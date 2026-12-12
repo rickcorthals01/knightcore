@@ -17,6 +17,9 @@ else
 
 ~ menu
 - Talk
+	if talk_reveals()
+		do chat_like()
+		=> menu
 	% Rosie: Have you tried the Magic Burger? It's SO good.
 	% Rosie: I love a good wizard story. The pointier the hat, the better.
 	% Rosie: Old Gerald says the pigeons are spies. I think he's lonely. And also right.

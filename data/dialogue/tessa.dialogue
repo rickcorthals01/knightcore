@@ -20,8 +20,19 @@ Tessa: I'm Tessa. You got any cigarettes?
 => menu
 
 ~ menu
-- Introduce yourself
+- Introduce yourself [if not GameState.get_flag("tessa_introduced") and not GameState.get_flag("kh_block_given") /]
+	do GameState.set_flag("tessa_introduced")
 	Tessa: That's nice. I hope you can handle yourself out there on the battlefield. I don't want to have to save anyone's ass out there.
+	=> menu
+- Talk
+	if talk_reveals()
+		do chat_like()
+	else
+		% Tessa: Pym asked me to spar again. I said no. He cried. A little.
+		% Tessa: EnergyKnight drinks six of those energy drinks before breakfast. Six.
+		% Tessa: I was the best in my village with a sword. Then I came here. Still the best.
+		% Tessa: Bossman Steve wears those sunglasses indoors. At night. Explain that.
+		% Tessa: The bar here is terrible. I come for the stools.
 	=> menu
 - Flirt
 	do flirt()

@@ -22,7 +22,7 @@ const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", 
 	"orb_read_archibald", "orb_read_energyknight", "orb_read_unknown", "orb_replied_archibald", "orb_replied_energyknight", "orb_replied_unknown", "witch_lead",
 	"kh_day", "knight_hall_open", "kh_joined", "met_tessa", "tessa_got_smokes", "tessa_thanked", "met_pym", "pym_introduced",
 	"kh_block_given", "kh_after_block", "tessa_after_block", "pym_after_block", "kh_squire_said",
-	"kh_courting", "kh_subaru_keys", "kh_subaru_set", "kh_subaru_filled", "kh_subaru_fixed"]
+	"tessa_introduced", "kh_courting", "kh_subaru_keys", "kh_subaru_set", "kh_subaru_filled", "kh_subaru_fixed"]
 
 ## A breather after you finish a step, before the next objective or talk pops up.
 static var step_pause: float = 1.5

@@ -8,6 +8,10 @@ id = "sweetheart"
 display_name = "The Sweetheart (placeholder)"
 likes = Array[String](["compliment", "magic"])
 needs = {"charisma": 2}
+talk_hints = {
+"compliment": "My mum says I have a lovely smile. Nobody else ever says so, though.",
+"magic": "I saw a wizard once! He sneezed and a pigeon caught fire. Best day of my life."
+}
 reactions = {
 "no": "Oh! Um. That's... a lot. Maybe tone it down a little?",
 "flex_no": "Please put your arm down, people are looking.",

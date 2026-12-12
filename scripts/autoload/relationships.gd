@@ -309,15 +309,34 @@ func can_flirt_today(npc_id: String) -> bool:
 	return int(last_flirt_day.get(npc_id, -1)) != Clock.day
 
 
-## Returns "" if you can try this approach, or why not.
 ## Court her is only in the menu for Knights who've had Lance's courting lesson (or are on it).
 func can_court() -> bool:
 	return GameState.player_class == GameState.PlayerClass.KNIGHT and (Training.has_done("lance", "courting") or GameState.get_flag("kh_courting"))
 
 
+## Returns "" if you can try this approach, or why not.
 func why_cant_use(approach: String) -> String:
 	if approach == "smoke" and not Inventory.has("silk_road_smokes"):
 		return "No smokes"
+	return ""
+
+
+## Talking to her (once) tells you one of her likes; a failed flirt tells you another (2026-12-12).
+func can_learn_by_talk(npc_id: String, girl: GirlType) -> bool:
+	return girl != null and not _known(npc_id).get("talked", false) and girl.likes.any(func(l: String) -> bool: return not l in _known(npc_id).likes)
+
+
+## Learns her first like you don't know yet, by talking. Returns e.g. "Likes smokers" ("" if none).
+func learn_by_talk(npc_id: String, girl: GirlType) -> String:
+	if not can_learn_by_talk(npc_id, girl):
+		return ""
+	var k := _known(npc_id)
+	k["talked"] = true
+	for like: String in girl.likes:
+		if not like in k.likes:
+			k.likes.append(like)
+			changed.emit()
+			return "Likes %s" % LIKE_TEXT.get(like, like)
 	return ""
 
 
@@ -383,7 +402,7 @@ func need_text(stat: String, minimum: Variant) -> String:
 
 func _known(npc_id: String) -> Dictionary:
 	if not known.has(npc_id):
-		known[npc_id] = {"likes": [], "needs": []}
+		known[npc_id] = {"likes": [], "needs": [], "talked": false}
 	return known[npc_id]
 
 
@@ -401,7 +420,7 @@ func from_save_data(data: Dictionary) -> void:
 	var saved_known: Dictionary = data.get("known", {})
 	for npc_id: String in saved_known:
 		var entry: Dictionary = saved_known[npc_id]
-		known[npc_id] = {"likes": Array(entry.get("likes", [])), "needs": Array(entry.get("needs", []))}
+		known[npc_id] = {"likes": Array(entry.get("likes", [])), "needs": Array(entry.get("needs", [])), "talked": bool(entry.get("talked", false))}
 	last_flirt_day = {}
 	var saved_days: Dictionary = data.get("last_flirt_day", {})
 	for npc_id: String in saved_days:

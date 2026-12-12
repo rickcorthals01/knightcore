@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12: Talking to girls, and Tessa's menu
+- **Talk gives a like away:** the first time you pick Talk with a girl, she lets slip one thing she likes ("New: Likes smokers"). Once per girl; her other like comes from a failed flirt. Works for Rosie, Tessa and the street girls.
+- **Tessa:** "Introduce yourself" is gone once you've used it (or after your first lesson). She has a Talk option now, with her own lines.
+
 ## 2026-12-12: Wait
 - **Wait** on the character screen (C), top right: "Do you want to stay here and wait a while?" Yes skips 10 minutes (one stage of the day), like the debug button. Not at night (Night and Midnight: sleep or wait it out), in a fight, while talking or while driving fast. Its place is for now.
 

@@ -139,8 +139,8 @@ func _tessa() -> void:
 	await _until_choosing()  # Her line comes with the next choices.
 	_check("giving a smoke uses it", Inventory.count("silk_road_smokes") == 0)
 	_check("Tessa thanks you", _talk._text.text.begins_with("Thanks. I got a feeling"))
-	_check("Tessa menu", _choice_texts() == ["1.  Introduce yourself", "2.  Flirt", "3.  Leave"])
-	_pick(1)  # Flirt -> the flirt menu, inside her conversation.
+	_check("Tessa menu", _choice_texts() == ["1.  Introduce yourself", "2.  Talk", "3.  Flirt", "4.  Leave"])
+	_pick(2)  # Flirt -> the flirt menu, inside her conversation.
 	await _until_choosing()
 	_check("flirt menu opens inside a conversation", _choice_texts().size() == 5)
 	_pick(1)  # Flex: she likes it, but you need Strength 3.
@@ -151,6 +151,21 @@ func _tessa() -> void:
 	_advance()  # Past the "(Rejected...)" note.
 	await _until_choosing()
 	_check("conversation continues after flirting", _talk._text.text.begins_with("Thanks for the cigs"))
+	_pick(0)  # Introduce yourself: once.
+	await _until_choosing()
+	_check("after introducing yourself: just Talk", _choice_texts() == ["1.  Talk", "2.  Flirt", "3.  Leave"])
+	_pick(0)  # Talk: gives a like away.
+	await _until_waiting()
+	_check("talking: she gives a like away", _talk._text.text.contains("smoke"))
+	_advance()
+	await _frames(2)
+	await _until_waiting()
+	_check("  New: Likes smokers", _talk._text.text == "New: Likes smokers" and "smoke" in Relationships._known("tessa").likes)
+	_advance()
+	await _until_choosing()
+	_pick(0)  # Talk again: just chat.
+	await _until_choosing()
+	_check("  only once (then just chat)", not _talk._text.text.begins_with("New:") and _talk._name_label.text == "Tessa")
 	_pick(2)
 	await _frames(3)
 	_check("Tessa: conversation closed", not _talk.is_talking())
@@ -195,6 +210,7 @@ func _save_load() -> void:
 	_check("save/load: affection", Relationships.get_affection("s1") == affection and affection > 0)
 	_check("save/load: what you learned", Relationships.known.has("t2") and Relationships.known["t2"].likes.size() == 2)
 	_check("save/load: last flirt day", Relationships.last_flirt_day == day_before)
+	_check("save/load: you've had the talk that gave Tessa's like away", Relationships._known("tessa").get("talked", false))
 
 
 # --- Helpers -------------------------------------------------------------------------------------

@@ -583,7 +583,7 @@ func _beat_14() -> void:
 	# Tessa at the bar.
 	_player.global_position = kp.tessa.global_position + kp.tessa.global_basis.z * 1.5 + Vector3(0, 0.3, 0)
 	_talk.talk_to(kp.tessa)
-	await _finish_talk([0, 2])
+	await _finish_talk([0, 3])  # a smoke (or No), then Leave (Introduce yourself, Talk, Flirt, Leave)
 	_check("met Tessa", GameState.get_flag("met_tessa"))
 	# Pym jumps you for a spar.
 	_player.global_position = kp.pym.global_position + kp.pym.global_basis.z * 1.5 + Vector3(0, 0.3, 0)

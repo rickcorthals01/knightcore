@@ -138,11 +138,35 @@ func _run_simple_girl() -> void:
 		var pick := await _choose(["Talk", "Flirt", "Leave"])
 		match pick:
 			0:
-				await _say(_npc.display_name, _npc.next_one_liner(), false)
+				if talk_reveals():
+					await chat_like()
+				else:
+					await _say(_npc.display_name, _npc.next_one_liner(), false)
 			1:
 				await flirt()
 			_:
 				return
+
+
+## Talking can give away one of her likes (once per girl). Conversations ask with
+## "if talk_reveals()" and play it with "do chat_like()".
+func talk_reveals() -> bool:
+	return _npc != null and Relationships.can_learn_by_talk(_npc.npc_id, _npc.girl_type)
+
+
+## She says the line that gives a like away, then the note ("New: Likes smokers").
+func chat_like() -> void:
+	if not talk_reveals():
+		return
+	var girl := _npc.girl_type
+	var like := ""
+	for l: String in girl.likes:
+		if not l in Relationships._known(_npc.npc_id).likes:
+			like = l
+			break
+	await _say(_npc.display_name, String(girl.talk_hints.get(like, "...")), true)
+	var learned := Relationships.learn_by_talk(_npc.npc_id, girl)
+	await _say(NARRATOR, "New: %s" % learned, true)
 
 
 ## The flirt menu. Conversations call this with "do flirt()", and continue when it's done.

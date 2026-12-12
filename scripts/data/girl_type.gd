@@ -14,6 +14,8 @@ extends Resource
 ## What she says. Keys: an approach id + "_yes" or "_no" (e.g. "flex_no"), or just "yes" / "no"
 ## as the fallback for any approach.
 @export var reactions: Dictionary = {}
+## What she says that gives a like away when you talk to her: like id -> line (Talk, once per girl).
+@export var talk_hints: Dictionary = {}
 
 
 func reaction(approach: String, success: bool) -> String:
