@@ -43,6 +43,7 @@ func _systems() -> Dictionary:
 		# Last, so its saved bars aren't cut short by maximums that gear and buffs raise.
 		"player_stats": PlayerStats,
 		"relationships": Relationships,
+		"training": Training,
 		"quests": QuestManager,
 	}
 

@@ -115,8 +115,8 @@ const PLACES := [
 	["Arms Shop", Vector3(-125, 0.3, 115), Vector2(0, -1)],
 	["Burgers", Vector3(-176, 0.3, 165), Vector2(-1, 0)],
 	["City night shop", Vector3(-176, 0.3, 215), Vector2(-1, 0)],
-	["Knight HQ", Vector3(-146, 0.3, -110), Vector2(-1, 0)],
-	["Wizard HQ", Vector3(135, 0.3, 210), Vector2(0, 1)],
+	["Knight Hall", Vector3(-146, 0.3, -110), Vector2(-1, 0)],
+	["Wizard Guild", Vector3(135, 0.3, 210), Vector2(0, 1)],
 	["Town Hall", Vector3(128, 0.3, 10), Vector2(1, 0)],
 	["Nightclub", Vector3(80, 0.3, -228), Vector2(1, 0)],
 	["Shady district", Vector3(240, 0.3, 60), Vector2(1, 0)],
@@ -1102,10 +1102,10 @@ func _west() -> void:
 	_lot(-252, -218, -24, -10)
 
 
-## North-west: Knight HQ (walk in), the sparring field and the Park with its two ponds.
+## North-west: Knight Hall (walk in), the sparring field and the Park with its two ponds.
 func _knights() -> void:
 	var size := Vector2(36, 50)
-	var hq := _shop("KnightHQ", "Knight HQ", Vector2(-180, -110), size, 10.0, DARK_STONE, SLATE, FACE_E, true, Color(0.9, 0.85, 0.75))
+	var hq := _shop("KnightHall", "Knight Hall", Vector2(-180, -110), size, 10.0, DARK_STONE, SLATE, FACE_E, true, Color(0.9, 0.85, 0.75))
 	# Shut from beat 10 on ("temporarily closed"), with a sign on the door.
 	_venue_door(hq, "knight_hq", size)
 	var closed := Label3D.new()
@@ -1180,7 +1180,7 @@ func _shopping() -> void:
 	_shop("ArmourShop", "Armour", Vector2(-120, 272), Vector2(26, 12), 5.0, DARK_STONE, SLATE, FACE_N, false)
 
 
-## South: the Hospital (walk in), Camelot Cuts, the Job Center, the Potion Seller and Wizard HQ.
+## South: the Hospital (walk in), Camelot Cuts, the Job Center, the Potion Seller and Wizard Guild.
 func _south() -> void:
 	var size := Vector2(28, 36)
 	var h := _shop("Hospital", "Hospital", HOSPITAL, size, 8.0, Color(0.9, 0.9, 0.92), Color(0.6, 0.62, 0.66), FACE_W, true, Color(0.9, 0.25, 0.25))
@@ -1198,10 +1198,10 @@ func _south() -> void:
 	_shop("CamelotCuts", "Camelot Cuts", Vector2(105, 92), Vector2(18, 14), 4.5, PLASTER, ROOF, FACE_N, false)
 	_shop("CityJobCenter", "Job Center", Vector2(105, 145), Vector2(22, 14), 4.5, Color(0.6, 0.65, 0.7), Color(0.3, 0.35, 0.4), FACE_S, false)
 	_shop("PotionSeller", "Potions", Vector2(55, 225), Vector2(20, 16), 5.0, Color(0.45, 0.6, 0.5), ROOF, FACE_N, false, Color(0.6, 1.0, 0.7))
-	# Wizard HQ (walk in): the hall downstairs, the Sanctum upstairs, and a tall tower out the back.
+	# Wizard Guild (walk in): the hall downstairs, the Sanctum upstairs, and a tall tower out the back.
 	var wsize := Vector2(30, 30)
 	var robe := Color(0.35, 0.3, 0.55)
-	var w := _shop("WizardHQ", "Wizard HQ", Vector2(135, 235), wsize, 9.0, robe, Color(0.2, 0.18, 0.4), FACE_N, true, Color(0.75, 0.65, 1.0))
+	var w := _shop("WizardGuild", "Wizard Guild", Vector2(135, 235), wsize, 9.0, robe, Color(0.2, 0.18, 0.4), FACE_N, true, Color(0.75, 0.65, 1.0))
 	_cyl(Vector3(-10, 14.0, -19), 5.0, 5.5, 28.0, robe, w, true, 14)
 	_cyl(Vector3(-10, 31.0, -19), 0.0, 6.0, 6.0, Color(0.2, 0.18, 0.4), w, false, 14)
 	_take(at(135, 235) + Vector2(10, 19), Vector2(12, 12), 0.0, 2.0)
@@ -1217,7 +1217,7 @@ func _south() -> void:
 	_sanctum(w)
 
 
-## Wizard HQ's upper floor, the Sanctum (building space, door at +z): stairs up the east side to a
+## Wizard Guild's upper floor, the Sanctum (building space, door at +z): stairs up the east side to a
 ## lounge, the spell range (west, at the back) and the Orb Room (east, at the back).
 const SANCTUM_FLOOR := WALK_TOP + 4.5
 

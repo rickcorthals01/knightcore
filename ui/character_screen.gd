@@ -211,6 +211,8 @@ func _fill_stats() -> void:
 	_clear(_stats_col)
 	_stats_col.add_child(UIStyle.header("Stats"))
 	_stat_row("Class", ["None", "Knight", "Wizard", "Witch"][GameState.player_class], UIStyle.TEXT, "")
+	if Training.rank() != "":
+		_stat_row("Rank", Training.rank(), UIStyle.GOLD)
 	for stat in PlayerStats.STAT_NAMES:
 		var base := float(PlayerStats.BASE_STATS[stat])
 		var value := PlayerStats.get_stat(stat)
@@ -219,6 +221,16 @@ func _fill_stats() -> void:
 		_stat_row(ModifierText.label(stat), ModifierText.number(value), _compare(value, base), tip)
 	_stats_col.add_child(_gap())
 	_stat_row("Purse", ModifierText.money(PlayerStats.money), UIStyle.GOLD)
+	# Training: each mentor, lessons done, and whether one's ready today.
+	var mentors := Training.mentors().filter(func(m: Dictionary) -> bool: return m.id in Training.opened)
+	if not mentors.is_empty():
+		_stats_col.add_child(_gap())
+		_stats_col.add_child(UIStyle.header("Training"))
+		for m: Dictionary in mentors:
+			var n := Training.lessons_done(m.id)
+			var total: int = m.lessons.size()
+			var state := "Done" if n >= total else ("%d/%d, ready" % [n, total] if Training.lesson_ready(m.id) else "%d/%d" % [n, total])
+			_stat_row(m.name, state, UIStyle.GOOD if Training.lesson_ready(m.id) else UIStyle.TEXT)
 
 
 func _stat_row(stat_label: String, value: String, color: Color, tip: String = "") -> void:

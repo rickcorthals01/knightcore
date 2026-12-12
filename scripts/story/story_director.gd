@@ -719,12 +719,12 @@ var _range_hits := 0
 
 func _beat_10() -> void:
 	if not GameState.get_flag("b10_met"):
-		_objective("Go to the Knight's Guild", "Knight HQ")
-		_track_point(City.to_world(City.place("Knight HQ")))
+		_objective("Go to the Knight's Guild", "Knight Hall")
+		_track_point(City.to_world(City.place("Knight Hall")))
 		if not await _until(func() -> bool:
 				if GameState.get_flag("b10_met"):
 					return true
-				var hq := _city_building("KnightHQ")
+				var hq := _city_building("KnightHall")
 				if hq == null:
 					return false
 				if _city_wizard() != null and not wizard.has_meta("placed"):
@@ -810,12 +810,12 @@ func _range_wizard() -> NPC:
 	return wizard
 
 
-# --- Beats 12-13: the night at Wizard HQ, the orb, the three texts ------------------------------
+# --- Beats 12-13: the night at Wizard Guild, the orb, the three texts ------------------------------
 
 func _beat_12() -> void:
 	if not GameState.get_flag("b12_in"):
-		_objective("Meet the wizard at Wizard HQ", "Tonight")
-		_track_point(City.to_world(City.place("Wizard HQ")))
+		_objective("Meet the wizard at Wizard Guild", "Tonight")
+		_track_point(City.to_world(City.place("Wizard Guild")))
 		if not await _until(func() -> bool:
 				if GameState.get_flag("b12_in"):
 					return true
@@ -906,15 +906,15 @@ func _beat_13() -> void:
 	_next_beat()
 
 
-## Something in Wizard HQ's Sanctum (null while the City isn't there).
+## Something in Wizard Guild's Sanctum (null while the City isn't there).
 func _sanctum_node(node_name: String) -> Node:
-	var hq := _city_building("WizardHQ")
+	var hq := _city_building("WizardGuild")
 	return hq.get_node_or_null(node_name) if hq else null
 
 
-## Archibald by Wizard HQ's door; he talks to you when you come up to him.
+## Archibald by Wizard Guild's door; he talks to you when you come up to him.
 func _hq_wizard_outside() -> void:
-	var hq := _city_building("WizardHQ")
+	var hq := _city_building("WizardGuild")
 	if hq == null or _city_wizard() == null:
 		return
 	if wizard.get_meta("spot", "") != "hq_door":
@@ -929,7 +929,7 @@ func _hq_wizard_outside() -> void:
 
 ## Archibald in the Sanctum at a spot (building space, on the upper floor), facing the door side.
 func _sanctum_wizard(local: Vector3) -> void:
-	var hq := _city_building("WizardHQ")
+	var hq := _city_building("WizardGuild")
 	if hq == null or _city_wizard() == null:
 		return
 	wizard.dialogue_cue = "sanctum_idle"
@@ -940,18 +940,18 @@ func _sanctum_wizard(local: Vector3) -> void:
 ## with Archibald. False if the scene went away.
 func _into_sanctum() -> bool:
 	var near := func() -> bool:
-		var hq := _city_building("WizardHQ")
+		var hq := _city_building("WizardGuild")
 		return hq != null and player.global_position.distance_to(hq.global_position) < 60.0
 	if not near.call():
-		_objective("Go to Wizard HQ", "")
-		_track_point(City.to_world(City.place("Wizard HQ")))
+		_objective("Go to Wizard Guild", "")
+		_track_point(City.to_world(City.place("Wizard Guild")))
 		if not await _until(near):
 			return false
 	var hud: Node = player.get_node("HUD")
 	await hud.fade_out(0.8)
 	if Clock.stage < Clock.Stage.EVENING:
 		Clock.skip_stages(Clock.Stage.NIGHT - Clock.stage)
-	var hq := _city_building("WizardHQ")
+	var hq := _city_building("WizardGuild")
 	if hq == null:
 		return false
 	if player.car:
@@ -1256,5 +1256,6 @@ static func jump_to_beat(tree: SceneTree, n: int) -> void:
 		Inventory.remove("personal_orb", Inventory.count("personal_orb"))
 	if n == 13 and not Inventory.has("personal_orb"):
 		Inventory.add("personal_orb")
+	Training.reset()
 	GameState.set_player_class(GameState.PlayerClass.NONE)
 	tree.reload_current_scene()

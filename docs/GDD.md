@@ -307,6 +307,16 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
 | Wizard | Wizard hat | Rings |
 | Witch | Witch hat | Nails |
 
+**Decided for Phase 22 (2026-12-12), groundwork for Milestone 3:**
+- **Renames:** Knight HQ is now the **Knight Hall**, and Wizard HQ the **Wizard Guild**.
+- **Lessons:** one lesson per mentor per in-game day, any time. A mentor opens up once you've finished the one before.
+- **Ranks:**
+  - **Knight:** Trainee, then Squire (after EnergyKnight), Sergeant (Steve), Knight-Errant (Lance), Knight-in-Waiting (Rollo), and Knight (knighted by the King).
+  - **Wizard:** Apprentice, then Wizard after Archibald's fifth lesson.
+  - **Witch:** Initiate, Maiden (after the ritual), and Witch (at Dancing Hill).
+- **Where you see it:** when a lesson is ready, the tracker shows it ("Lesson: EnergyKnight, Knight Hall") with a marker, if the story and your job have none. The character screen shows your rank and a Training list (mentors, lessons done, ready today).
+- **Class gear:** the **hat** (Knight Helmet, Wizard Hat, Witch Hat) is a joining gift. The **hands** item (Gauntlets, Rings, Nails) comes from a mentor's side quest; the side quests get designed later.
+
 ### 14.1 Knight: the Knight's Guild (City)
 - **Mentors:** EnergyKnight (fighting, Energy), Bossman Steve (guns; "not the boss, but he is the bossman"), Bob (the actual boss, gives quests), Lance (lancing, plus exclusive date mechanics), Rollo (driving and fuel).
 - **Trainees:** Tessa (tsundere, smokes, drinks energy drinks; datable), Pym (loose cannon, wants to spar, says "bro"). They live in the Knight hall and **don't show up until you reach the City** (decided 2026-12-11); until then they only exist in the test room.

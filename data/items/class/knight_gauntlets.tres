@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "knight_gauntlets"
+display_name = "Knight Gauntlets"
+description = ""
+slot = 2
+allowed_classes = Array[int]([1])
+modifiers = {"strength": 2.0}
+price = 0
+wear_color = Color(0.55, 0.57, 0.6, 1)

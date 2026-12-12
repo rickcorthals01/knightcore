@@ -86,13 +86,13 @@ func _loading() -> void:
 func _buildings() -> void:
 	var c := _city()
 	for walk_in: Array in [["Hospital", ""], ["Inn", "InnBar"], ["ArmsShop", ""], ["Burgers", "MagicBurger"], ["NightShop", "MysticalEast"],
-			["KnightHQ", ""], ["WizardHQ", ""], ["GentlemansClub", "ClubBar"], ["ShadyInn", "ShadyInnBar"]]:
+			["KnightHall", ""], ["WizardGuild", ""], ["GentlemansClub", "ClubBar"], ["ShadyInn", "ShadyInnBar"]]:
 		var b := c.get_node_or_null(walk_in[0]) as Node3D
 		var ok := b != null
 		if ok and walk_in[1] != "":
 			ok = b.get_node_or_null(walk_in[1]) is ShopCounter
 		_check("walk in: %s%s" % [walk_in[0], " (with its counter)" if walk_in[1] != "" else ""], ok)
-	_check("Knight HQ has 3 training dummies", c.get_node("KnightHQ").find_children("TrainingDummy*", "", false, false).size() == 3)
+	_check("Knight Hall has 3 training dummies", c.get_node("KnightHall").find_children("TrainingDummy*", "", false, false).size() == 3)
 	_check("the Inn has a room to rent", c.get_node("Inn").get_node_or_null("InnBed") != null)
 	var pumps := c.find_children("*", "FuelPump", true, false)
 	_check("two gas stations with working pumps (%d pumps)" % pumps.size(), pumps.size() == 4)
@@ -113,9 +113,9 @@ func _buildings() -> void:
 	Input.action_release("move_forward")
 	var out := City.to_city(_player.global_position)
 	_check("...and you can walk out up the bank (y %.2f, %.1f m east)" % [out.y, out.x + 60.0], out.y > -0.05 and _player.wading == 0 and out.x > -52.0)
-	# Walk into every walk-in building through its door (the Club at night; Knight HQ while it's open).
+	# Walk into every walk-in building through its door (the Club at night; Knight Hall while it's open).
 	Clock.set_stage(Clock.Stage.NIGHT)
-	for walk_in: String in ["Hospital", "Inn", "ArmsShop", "Burgers", "NightShop", "KnightHQ", "WizardHQ", "GentlemansClub", "ShadyInn", "ShadyNightShop"]:
+	for walk_in: String in ["Hospital", "Inn", "ArmsShop", "Burgers", "NightShop", "KnightHall", "WizardGuild", "GentlemansClub", "ShadyInn", "ShadyNightShop"]:
 		var b: Node3D = c.get_node(walk_in)
 		var size: Vector2 = b.get_meta("size")
 		var door := b.get_node_or_null("Door") as VenueDoor
@@ -133,8 +133,8 @@ func _buildings() -> void:
 		var l := b.to_local(_player.global_position)
 		_check("you can walk into %s (%.1f m in)" % [walk_in, size.y * 0.5 - l.z], l.z < size.y * 0.5 - 1.5)
 	Clock.set_stage(Clock.Stage.MIDDAY)
-	# Wizard HQ's stairs take you up to the Sanctum.
-	var whq: Node3D = c.get_node("WizardHQ")
+	# Wizard Guild's stairs take you up to the Sanctum.
+	var whq: Node3D = c.get_node("WizardGuild")
 	_player.global_position = whq.to_global(Vector3(12.5, City.WALK_TOP + 0.6, 14.5))
 	_player.velocity = Vector3.ZERO
 	_player.rotation.y = whq.global_rotation.y
@@ -143,7 +143,7 @@ func _buildings() -> void:
 	await _seconds(6.0)
 	Input.action_release("move_forward")
 	var upstairs := whq.to_local(_player.global_position)
-	_check("you can walk up Wizard HQ's stairs to the Sanctum (y %.1f)" % upstairs.y, upstairs.y > City.SANCTUM_FLOOR - 0.3)
+	_check("you can walk up Wizard Guild's stairs to the Sanctum (y %.1f)" % upstairs.y, upstairs.y > City.SANCTUM_FLOOR - 0.3)
 	# The Gentleman's Club only opens at night.
 	var door: VenueDoor = c.get_node("GentlemansClub/Door")
 	door.refresh()

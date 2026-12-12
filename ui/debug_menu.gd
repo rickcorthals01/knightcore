@@ -74,6 +74,18 @@ func _ready() -> void:
 	for c: int in GameState.PlayerClass.values():
 		var class_label := String(GameState.PlayerClass.keys()[c]).capitalize()
 		_button(grid, "Class: " + class_label, func() -> void: GameState.set_player_class(c))
+	_button(grid, "Open mentors + hat", func() -> void:
+		for m: Dictionary in Training.mentors():
+			Training.open(m.id)
+		var hat := Training.give_joining_gift()
+		_say(("Got %s" % hat) if hat != "" else "Rank: %s" % Training.rank()))
+	_button(grid, "Next lesson done", func() -> void:
+		for m: Dictionary in Training.mentors():
+			if Training.next_lesson(m.id) != "" and (m == Training.mentors()[0] or Training.mentor_finished(Training.mentors()[Training.mentors().find(m) - 1].id)):
+				Training.last_day.erase(m.id)
+				Training.complete(m.id, Training.next_lesson(m.id))
+				_say("Rank: %s" % Training.rank())
+				return)
 
 	col.add_child(UIStyle.header("Bars and money"))
 	grid = _grid(col)

@@ -33,7 +33,7 @@ do GameState.set_flag("b11_lesson")
 ~ range_done
 Archibald: Five! Not bad. Most beginners shoot the ceiling. Or me.
 Archibald: Guns are fine. But you want to see real magic? The wizard definition of a good time?
-Archibald: Come to Wizard HQ tonight. Bring nothing. Tell no one. Especially not the knights.
+Archibald: Come to Wizard Guild tonight. Bring nothing. Tell no one. Especially not the knights.
 do GameState.set_flag("b11_done")
 => END
 
@@ -41,7 +41,7 @@ do GameState.set_flag("b11_done")
 Archibald: Ah, my favourite delivery boy. Run along, I'm people-watching.
 => END
 
-# --- Beat 12: the night at Wizard HQ ---
+# --- Beat 12: the night at Wizard Guild ---
 
 ~ hq_outside
 Archibald: You came! And on time. Well, on time-ish. Wizards don't own clocks.

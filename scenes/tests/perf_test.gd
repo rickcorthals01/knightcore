@@ -26,7 +26,7 @@ func _ready() -> void:
 	var spots: Array = [["Smalltowne roundabout", Vector3(0, 1.0, 30)]]
 	for f: float in [0.15, 0.5, 0.85]:
 		spots.append(["Road %d%%" % int(f * 100), RoadPath.centre(RoadPath.length() * f) + Vector3(0, 1.0, 0)])
-	for label: String in ["City", "City Hospital", "Arms Shop", "Wizard HQ", "Knight HQ", "Shady district", "Gentleman's Club", "City gas station"]:
+	for label: String in ["City", "City Hospital", "Arms Shop", "Wizard Guild", "Knight Hall", "Shady district", "Gentleman's Club", "City gas station"]:
 		spots.append([label, City.to_world(City.place(label) + Vector3(0, 0.7, 0))])
 	var night: Array = [["City (night)", City.to_world(City.place("City") + Vector3(0, 0.7, 0))]]
 	var results: Array = []

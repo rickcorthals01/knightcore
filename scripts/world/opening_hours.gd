@@ -32,7 +32,7 @@ const HOURS := {
 	"knight_hq": ALWAYS,  # until the story shuts it (STORY_CLOSED)
 	"witch_coven": [MIDNIGHT],
 }
-## Venue id -> the story beat from which it's shut for good (for now). Knight HQ: "temporarily closed".
+## Venue id -> the story beat from which it's shut for good (for now). Knight Hall: "temporarily closed".
 const STORY_CLOSED := {"knight_hq": 10}
 ## Venue id -> days it stays shut all day. The Job Center isn't open yet on day 1 (story beat 2).
 const CLOSED_DAYS := {"job_center": [1]}

@@ -128,12 +128,15 @@ func job_objective() -> String:
 	return j.objective
 
 
-## Where the tracker's marker points: the story first, else the job, else a date.
+## Where the tracker's marker points: the story first, else the job, else a lesson, else a date.
 func marker() -> Variant:
 	if has_story_target:
 		return story_target
 	if has_job_target:
 		return job_target
+	var lesson := Training.lesson_place()
+	if lesson != "":
+		return City.to_world(City.place(lesson))
 	if has_date_target:
 		return date_target
 	return null

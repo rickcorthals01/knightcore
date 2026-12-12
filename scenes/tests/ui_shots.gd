@@ -8,6 +8,10 @@ func _ready() -> void:
 	add_child(room)
 	await _frames(10)
 	GameState.set_player_class(GameState.PlayerClass.KNIGHT)
+	for m: Dictionary in Training.mentors():
+		Training.open(m.id)
+	Training.complete("energyknight", "block")
+	Clock.day += 1
 	for item_id: String in ["debug_knight_helmet", "debug_leather_jacket", "debug_sword", "debug_wizard_hat", "debug_witch_nails"]:
 		Inventory.add(item_id)
 	Equipment.equip("debug_knight_helmet")

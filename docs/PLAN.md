@@ -268,7 +268,34 @@ Each phase is built, then played by you, like Milestone 1.
 
 **Still open:** where the King's Keep sits on the world map (not needed for M2).
 
+---
+
+## Milestone 3: the class paths (design interview, 2026-12-12)
+- **Scope:** all three class paths, each up to where your notes end (`Developer Text Folder/Story Knight.txt`, `Story Wizard.md`, `Story Witch.txt`). Your playthrough of Milestone 2 and the `m2` tag wait until the systems and quests are done; looks and feel get polished after that.
+- **Side places:** only the ones a path's own steps send you to. The "go find this scroll" places (Tower of Bazel, Nedward the Foul, the Thunder Monks, Subaruville, Mermaid Waterfalls) are mentioned in dialogue and come later. **Before building any new place I ask you for reference photos.**
+- **Systems:** the car workshop (Globby's) and NPC traffic. The wanted system, the orb's extra features and audio stay later.
+- **Renames:** Knight HQ becomes the **Knight Hall** (the class hub for Knights: bar, courtyard, Tessa and Pym). Wizard HQ becomes the **Wizard Guild**.
+- **Lessons:** one lesson per mentor per in-game day, any time of day. Free play in between.
+- **Wizard Mana:** for a Wizard, a fade to black lowers max Mana by 10 for a day; dates, dancers and flirts give the bigger Mana bonuses.
+- **The Knight path past the notes:** I draft placeholder dialogue for every lesson; you rewrite what you like.
+
+### Milestone 3 phases [Proposed]
+Each phase starts with its own short design interview.
+1. **Phase 22: groundwork** (built 2026-12-12). The renames. Mentor lessons (one a day) and ranks. The class shown everywhere it matters. Class gear slots.
+2. **Phase 23: Knight 1.** Joining (EnergyKnight's text), the Knight Hall inside (bar, courtyard), Tessa and Pym move there. EnergyKnight's lessons: blocking, parrying, dodging, heavy blows (they use Energy).
+3. **Phase 24: Knight 2.** Bossman Steve (guns; ammo and where to find it), Lance (lancing; courting, the Knight date mechanics), Rollo (the drive: fill up, repair at the shop, back to the Hall).
+4. **Phase 25: Knight 3.** Bob's quest to be knighted by the King (the King's Keep, up the north-west road), then the King's quest: the big battle against the Templars. Knight ending.
+5. **Phase 26: Wizard.** The five lessons with Archibald: Mana, teleportation (items), divination (stats, bags, thoughts), conjuration (a fire stream at the dummy), transfiguration (apple into a chicken). Becoming a Wizard. The Wizard Mana rule.
+6. **Phase 27: Witch 1.** The Creepy Path and the cottage. The three choices, and the fight if you refuse (beating her locks the Witch path). The hospital quest; the midnight ritual, off-screen (only implied, a fade and the aftermath). Waking up female, with the creator's female presets.
+7. **Phase 28: Witch 2.** Dancing Hill at midnight: the coven, the dance minigame, the Lord of Darkness's shadow. Esmerelda's Frenzy lesson with the sacrificial blade; the séance; living at the coven.
+8. **Phase 29: Witch 3.** The Broodmother's cave and spider summoning. Corruption: the corrupted forms by Resolve (slugs, demons, Leadheads, succubi). Step 10: commune with the Lord at the altar. Witch ending point.
+9. **Phase 30: the car workshop and NPC traffic.** Globby's upgrades and customisation; cars driving the roads and City streets.
+10. **Phase 31: checks.** Every path played through by the tests, save/load on every path, then tag `m3`.
+
+
 ## Not in Milestone 1 (later)
+- A 2004-era MMO look for the UI: chunky framed panels, ornate borders and icon-based bars, in our own art (your note, 2026-12-12)
+- Jiggle physics for comedic effect (like Conan Exiles), on male and female characters: secondary-motion bones on the skeleton only, no explicit skins (your note, 2026-12-12)
 - The Black Forest darker and thicker, when its full area is designed (your note, 2026-12-11)
 - The wanted system (Templars respond to crime) [§7]
 - Heavy attacks (story lesson), guns, class lessons and class gear [§8, §14]

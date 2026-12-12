@@ -1,6 +1,6 @@
 class_name BigOrb
 extends Interactable
-## The big orb in Wizard HQ's Orb Room. Wizards scroll it for dancers, goblin fights and the
+## The big orb in Wizard Guild's Orb Room. Wizards scroll it for dancers, goblin fights and the
 ## Outerrealm; for now it shows nothing usable (a placeholder). Looking into it sets the story flag
 ## "b12_orb_looked".
 

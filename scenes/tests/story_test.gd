@@ -392,12 +392,12 @@ func _beat_9() -> void:
 func _beat_10() -> void:
 	await _frames(3)
 	_check("tracker: go to the Knight's Guild", _tracker().objective_text().begins_with("Go to the Knight's Guild"))
-	_player.global_position = City.to_world(City.place("Knight HQ") + Vector3(4, 0.4, 0))
+	_player.global_position = City.to_world(City.place("Knight Hall") + Vector3(4, 0.4, 0))
 	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
 	await _frames(20)
-	var door := _story._city_building("KnightHQ").get_node("Door") as VenueDoor
+	var door := _story._city_building("KnightHall").get_node("Door") as VenueDoor
 	door.refresh()
-	_check("Knight HQ is closed", door.is_shut and not OpeningHours.is_open("knight_hq"))
+	_check("Knight Hall is closed", door.is_shut and not OpeningHours.is_open("knight_hq"))
 	_check("a wizard waits outside", is_instance_valid(_story.wizard) and _story.wizard.display_name == "Archibald")
 	_player.global_position = _story.wizard.global_position + Vector3(0, 0.3, 0) - _story.wizard.global_basis.z * 2.5
 	await _until(func() -> bool: return _talk.is_talking(), 3.0)
@@ -450,7 +450,7 @@ func _beat_11() -> void:
 	_check("5 targets down: he talks to you", _talk.is_talking() and _story._range_hits >= 5)
 	await _finish_talk()
 	await _frames(10)
-	_check("on to beat 12: tonight at Wizard HQ", int(GameState.get_flag("beat")) == 12 and _tracker().objective_text().begins_with("Meet the wizard at Wizard HQ"))
+	_check("on to beat 12: tonight at Wizard Guild", int(GameState.get_flag("beat")) == 12 and _tracker().objective_text().begins_with("Meet the wizard at Wizard Guild"))
 	# No Mana, no bullets.
 	PlayerStats.mana = 2.0
 	var before := PlayerStats.mana
@@ -461,11 +461,11 @@ func _beat_11() -> void:
 func _beat_12() -> void:
 	await _frames(3)
 	Clock.set_stage(Clock.Stage.MIDDAY)
-	_player.global_position = City.to_world(City.place("Wizard HQ") + Vector3(0, 0.4, 0))
+	_player.global_position = City.to_world(City.place("Wizard Guild") + Vector3(0, 0.4, 0))
 	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
 	await _frames(20)
-	var hq := _story._city_building("WizardHQ")
-	_check("he waits by Wizard HQ's door", _story.wizard.global_position.distance_to(hq.to_global(Vector3(3.5, 0, 19))) < 1.5)
+	var hq := _story._city_building("WizardGuild")
+	_check("he waits by Wizard Guild's door", _story.wizard.global_position.distance_to(hq.to_global(Vector3(3.5, 0, 19))) < 1.5)
 	_player.global_position = hq.to_global(Vector3(3.5, City.WALK_TOP + 0.3, 16.5))
 	await _until(func() -> bool: return _talk.is_talking(), 3.0)
 	_check("he talks to you", _talk.is_talking())

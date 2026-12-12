@@ -45,7 +45,7 @@ TALK> Yo bro, I'm looking forward to our next combat lessons. It's like I just w
 
 3. After meeting them both, energy knight shows up at the courtyard, Tessa comes out as well.
 Alright class, time for our first training. Today I will teach you how to block.
-You get taught how to block.
+You get taught how to block. (this uses energy, which you can replenish with energy drinks, or waiting for the bar to recharge)
 
 Ok class, make sure to come back tomorrow for your next lesson.
 After the class you can talk to the students.
@@ -55,3 +55,28 @@ Tessa> That was kind of boring, honestly. I already know how to block. Hopefully
 Pym> Wowowow bro. Ok bro. Nice, nice. Now I know how to block bro. My enemies stand no chance. They think they can hit me? I'll hit them with the blam, blocked! Nice, nice. Wanna spar?
 	YES> SPAR
 	MAYBE LATER> end conversation
+
+You can come back to Energy Knight three times on three different mornigns to learn:
+Parrying
+Dodging
+Heavy Blows
+(all these attacks use energy, which is why EnergyKnight teaches them)
+After completeing these you  rank up and unlock the next mentor.
+
+Bossman Steve has two lessons:
+Guns (and how to use them)
+Ammo (and where to find it)
+After completeing these you rank up and unlock the next mentor.
+
+Lance has two lessons:
+Lancing
+Courting
+After completing these you rank up and unlock the next mentor.
+
+Rollo has one lesson which is a drive:
+How to drive the car, fill it with gas, repair it at the shop, and then return to the guild hall.
+After completing this you boss, Bob, has a special quest for you to get knighted at the king.
+After knighting you, the king will give you a special quest to eradicate the Templars. You can then fight a huge battle.
+END for Knight.
+
+You still unlock the full open world after that ofcourse, and can access the knight hall to interact with characters, date Tessa, train with Pym.

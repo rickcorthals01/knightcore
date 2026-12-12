@@ -14,7 +14,7 @@ func _ready() -> void:
 		_out = OS.get_cmdline_user_args()[0]
 	GameState.set_flag("made_character", true)
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
-	GameState.set_flag("beat", 10)  # Knight HQ shows its "temporarily closed" door
+	GameState.set_flag("beat", 10)  # Knight Hall shows its "temporarily closed" door
 	Clock.set_stage(Clock.Stage.MIDDAY)
 	if OS.get_cmdline_user_args().size() > 2:  # a third argument picks the time of day, e.g. "night"
 		var wanted := OS.get_cmdline_user_args()[2].to_upper()
@@ -57,7 +57,7 @@ func _ready() -> void:
 		["19_club_floor", Vector3(9, 1.9, 6), Vector3(-2, 1.0, -1), "GentlemansClub", "Gentleman's Club"],
 		["19_shady_inn", Vector3(7.75, 1.75, -3.2), Vector3(0, 1.4, 6), "ShadyInn", "Shady Inn"],
 		["19_range", Vector3(-16.5, 1.7, -4.2), Vector3(18.5, 1.4, -4.75), "ArmsShop", "Arms Shop"],
-		["19_knight_hq_door", Vector3(2, 1.7, 36), Vector3(0, 2.0, 25), "KnightHQ", "Knight HQ"],
+		["19_knight_hq_door", Vector3(2, 1.7, 36), Vector3(0, 2.0, 25), "KnightHall", "Knight Hall"],
 		["20_top_centre", Vector3(0, 380, 60), Vector3(0, 0, 60.01)],
 		["21_top_west", Vector3(-280, 300, 20), Vector3(-280, 0, 20.01)],
 		["22_top_east", Vector3(300, 300, 40), Vector3(300, 0, 40.01)],
@@ -70,11 +70,11 @@ func _ready() -> void:
 		["30_terrace", Vector3(26.7, 2, 180), Vector3(400, 4, 180)],
 		["31_ramparts", Vector3(80, 2.5, 400), Vector3(266.7, 4, 390.7)],
 		["32_reie_south", Vector3(260, 3, 336), Vector3(213.3, 1, 240)],
-		["33_wizard_hq", Vector3(10, 2.5, 42), Vector3(0, 9, 0), "WizardHQ", "Wizard HQ"],
-		["34_stairs", Vector3(12.5, 1.8, 14.3), Vector3(12.5, 4.5, 2), "WizardHQ", "Wizard HQ"],
-		["35_sanctum", Vector3(-12, 6.4, 13.5), Vector3(0, 5.6, 2), "WizardHQ", "Wizard HQ"],
-		["36_spell_range", Vector3(-2, 6.4, -4.5), Vector3(-12, 5.8, -9), "WizardHQ", "Wizard HQ"],
-		["37_orb_room", Vector3(7.2, 6.4, -4), Vector3(10, 6.3, -9), "WizardHQ", "Wizard HQ"],
+		["33_wizard_hq", Vector3(10, 2.5, 42), Vector3(0, 9, 0), "WizardGuild", "Wizard Guild"],
+		["34_stairs", Vector3(12.5, 1.8, 14.3), Vector3(12.5, 4.5, 2), "WizardGuild", "Wizard Guild"],
+		["35_sanctum", Vector3(-12, 6.4, 13.5), Vector3(0, 5.6, 2), "WizardGuild", "Wizard Guild"],
+		["36_spell_range", Vector3(-2, 6.4, -4.5), Vector3(-12, 5.8, -9), "WizardGuild", "Wizard Guild"],
+		["37_orb_room", Vector3(7.2, 6.4, -4), Vector3(10, 6.3, -9), "WizardGuild", "Wizard Guild"],
 	]
 	var streamer: RegionStreamer = _town.get_node("Regions")
 	var only := OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else ""

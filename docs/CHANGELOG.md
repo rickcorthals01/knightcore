@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-12: Phase 22, groundwork for the class paths
+- **Renames:** Knight HQ is now the **Knight Hall**, and Wizard HQ the **Wizard Guild** (signs, places, objectives, dialogue).
+- **Training** (new): mentors, lessons and ranks for each class.
+  - One lesson per mentor per in-game day. A mentor opens once the story says so and the mentor before is finished.
+  - The class scenes in the next phases call it when a lesson is done.
+  - **Knight:** EnergyKnight (block, parry, dodge, heavy), Bossman Steve (guns, ammo), Lance (lancing, courting), Rollo (the drive).
+  - **Wizard:** Archibald's five lessons.
+  - **Witch:** Esmerelda's three.
+- **Ranks:**
+  - **Knight:** Trainee, Squire, Sergeant, Knight-Errant, Knight-in-Waiting, then Knight when the King knights you.
+  - **Wizard:** Apprentice, then Wizard.
+  - **Witch:** Initiate, Maiden, then Witch (from the story).
+  - Ranking up shows "Rank: ..." on the HUD.
+- **Tracker:** a gold "Lesson: EnergyKnight, Knight Hall" line, with a marker when the story and your job have none.
+- **Character screen:** your rank under your class, and a Training list (each mentor's lessons done, and whether one's ready today).
+- **Class gear:**
+  - Hats: Knight Helmet (+2 Stamina, +10 Health), Wizard Hat (+2 Intelligence) and Witch Hat (+1 Intelligence, +1 Corruption).
+  - Hands: Knight Gauntlets (+2 Strength), Wizard Rings (+1 Intelligence, +1 Charisma) and Witch Nails (+2 Corruption).
+  - The hat is the joining gift; the hands items wait for the mentor side quests. Hats don't show on your head yet (a looks job for later).
+- Debug menu: "Open mentors + hat" and "Next lesson done".
+- Tests: `tools/training_test.gd` (26 checks).
+
 ## 2026-12-12: Phase 21, polish
 - **Flirting (your note):** after a successful flirt you can keep flirting with her. Only a failed flirt ends it for the day.
 - **Frame rate:** measured with the new `perf_test` (windowed) on your RTX 4070.

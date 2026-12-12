@@ -36,6 +36,7 @@ var _slot_row: HBoxContainer
 
 
 func _ready() -> void:
+	Training.ranked_up.connect(func(r: String) -> void: notify("Rank: %s" % r))
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
