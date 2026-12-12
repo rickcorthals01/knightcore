@@ -9,6 +9,12 @@ var _stats_col: VBoxContainer
 var _buffs_col: VBoxContainer
 var _time_label: Label
 var _preview: CharacterPreview
+## Wait (skip 10 minutes, one stage of the day): asks first, so it can't be spammed.
+var wait_button: Button
+var _ask: PanelContainer
+var _ask_text: Label
+var _ask_yes: Button
+var _ask_no: Button
 
 
 func _ready() -> void:
@@ -38,6 +44,9 @@ func _ready() -> void:
 	_time_label = UIStyle.label("", 14, UIStyle.TEXT_DIM)
 	_time_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(_time_label)
+	wait_button = UIStyle.button("Wait")
+	wait_button.pressed.connect(ask_wait)
+	title_row.add_child(wait_button)
 	title_row.add_child(UIStyle.label("[C] Close", 12, UIStyle.TEXT_DIM))
 	var cols := HBoxContainer.new()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -50,6 +59,7 @@ func _ready() -> void:
 	_equipment_col = _column(cols, 1.15)
 	_stats_col = _column(cols, 1.0)
 	_buffs_col = _column(cols, 1.0)
+	_build_ask()
 	PlayerStats.stats_changed.connect(_refresh)
 	EventBus.item_changed.connect(func(_id: String, _n: int) -> void: _refresh())
 
@@ -72,7 +82,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle()
 		get_viewport().set_input_as_handled()
 	elif visible and event.is_action_pressed("pause"):
-		close()
+		if _ask.visible:
+			answer_wait(false)
+		else:
+			close()
 		get_viewport().set_input_as_handled()
 
 
@@ -91,6 +104,7 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+	_ask.visible = false
 	UIManager.close_menu(self)
 
 
@@ -297,3 +311,57 @@ func _gap(height: float = 10.0) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size.y = height
 	return c
+
+
+# --- Waiting ---------------------------------------------------------------------------------------
+
+func _build_ask() -> void:
+	_ask = PanelContainer.new()
+	_ask.add_theme_stylebox_override("panel", UIStyle.panel_style())
+	_ask.set_anchors_preset(Control.PRESET_CENTER)
+	_ask.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_ask.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_ask.visible = false
+	add_child(_ask)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	_ask.add_child(box)
+	_ask_text = UIStyle.label("", 16, UIStyle.TEXT)
+	_ask_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_ask_text)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	_ask_yes = UIStyle.button("Yes")
+	_ask_yes.pressed.connect(func() -> void: answer_wait(true))
+	row.add_child(_ask_yes)
+	_ask_no = UIStyle.button("No")
+	_ask_no.pressed.connect(func() -> void: answer_wait(false))
+	row.add_child(_ask_no)
+
+
+## The Wait button: asks first (or says why not: at night, in a fight, ...). Night (Night and
+## Midnight) can't be skipped: sleep or wait it out.
+func ask_wait() -> void:
+	var why := SaveSystem.why_cant_save()
+	if why == "Nowhere to save":
+		why = ""
+	if why == "" and Clock.stage >= Clock.Stage.NIGHT:
+		why = "Not at night. Sleep or wait it out."  # night can't be skipped (2026-12-12)
+	_ask_text.text = why if why != "" else "Do you want to stay here and wait a while?"
+	_ask_yes.visible = why == ""
+	_ask_no.text = "No" if why == "" else "OK"
+	_ask.visible = true
+
+
+## Yes: 10 minutes go by (one stage of the day).
+func answer_wait(yes: bool) -> void:
+	_ask.visible = false
+	if yes:
+		Clock.skip_stages(1)
+		_refresh()
+
+
+func asking_wait() -> bool:
+	return _ask.visible

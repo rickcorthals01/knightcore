@@ -32,6 +32,10 @@ func _ready() -> void:
 	room.get_node("Player/CharacterScreen").open()
 	await _frames(10)
 	_shot(out + "/character_screen.png")
+	room.get_node("Player/CharacterScreen").ask_wait()
+	await _frames(5)
+	_shot(out + "/character_wait.png")
+	room.get_node("Player/CharacterScreen").answer_wait(false)
 	room.get_node("Player/CharacterScreen").close()
 	# The orb, with beat 13's texts (you've replied to the witch), and the Wizard Brew.
 	GameState.set_player_class(GameState.PlayerClass.NONE)

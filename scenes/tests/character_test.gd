@@ -105,6 +105,26 @@ func _player_checks() -> void:
 	var preview: CharacterPreview = screen._preview
 	_check("character screen shows your look", preview.model.hair_id() == "long" and preview.model.beard_id() == "full")
 	_check("...and your rags", (preview.model.material.get_shader_parameter("chest_color") as Color).a > 0.9)
+	# Wait (2026-12-12): asks first, Yes skips 10 minutes, No doesn't.
+	var stage := Clock.stage
+	var day := Clock.day
+	screen.wait_button.pressed.emit()
+	_check("Wait asks first", screen.asking_wait() and screen._ask_text.text == "Do you want to stay here and wait a while?" and Clock.stage == stage)
+	screen.answer_wait(false)
+	_check("  No: no time passes", not screen.asking_wait() and Clock.stage == stage)
+	screen.wait_button.pressed.emit()
+	screen.answer_wait(true)
+	_check("  Yes: 10 minutes pass (one stage)", (Clock.stage == (stage + 1) % Clock.STAGE_COUNT) and (Clock.day == day or Clock.stage == 0) and screen._time_label.text.ends_with(Clock.stage_name()))
+	Clock.set_stage(Clock.Stage.NIGHT)
+	screen.wait_button.pressed.emit()
+	_check("  not at night: sleep or wait it out", screen.asking_wait() and screen._ask_text.text.begins_with("Not at night") and not screen._ask_yes.visible)
+	screen.answer_wait(false)
+	Clock.set_stage(Clock.Stage.MIDNIGHT)
+	screen.wait_button.pressed.emit()
+	_check("  nor at midnight", not screen._ask_yes.visible)
+	screen.answer_wait(false)
+	_check("  still night", Clock.stage == Clock.Stage.MIDNIGHT)
+	Clock.set_stage(Clock.Stage.MORNING)
 	screen.close()
 	await _frames(2)
 	var fp: CharacterModel = _player.fp_arms.model

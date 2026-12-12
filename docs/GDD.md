@@ -168,6 +168,7 @@ Burgers stack like beer does. Each burger is a 10-minute buff, and your **burger
 
 ## 6. Time
 
+- **Waiting (decided 2026-12-12):** "Wait" on the character screen skips 10 minutes (one stage) after a Yes/No question. Night and Midnight can't be skipped: you sleep or wait them out for real. Not in a fight, while talking or while driving fast.
 - **Day/night cycle in 7 stages:** Sunrise → Morning → Midday → Afternoon → Evening → Night → Midnight.
 - **Each stage lasts 10 real minutes**, so a full day is 70 real minutes. A 10-minute buff lasts about one stage.
 - **Sleeping** moves time forward **3 stages**. **Blacking out** moves it forward **2 stages**.

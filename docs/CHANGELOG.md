@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-12: Wait
+- **Wait** on the character screen (C), top right: "Do you want to stay here and wait a while?" Yes skips 10 minutes (one stage of the day), like the debug button. Not at night (Night and Midnight: sleep or wait it out), in a fight, while talking or while driving fast. Its place is for now.
+
 ## 2026-12-12: Phase 24, Knight 2 (Bossman Steve, Lance and Rollo)
 - **Guns cost 25 Mana a shot** (was 5), for everyone: about 6 shots for a Knight. More Intelligence means more Mana, so more shots.
 - **Mana Potion:** +150 Mana over 5 s, 12 silver, at a new stall by the Potion Seller's door (open in the day).
