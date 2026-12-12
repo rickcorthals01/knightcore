@@ -283,7 +283,7 @@ Each phase is built, then played by you, like Milestone 1.
 Each phase starts with its own short design interview.
 1. **Phase 22: groundwork** (built 2026-12-12). The renames. Mentor lessons (one a day) and ranks. The class shown everywhere it matters. Class gear slots.
 2. **Phase 23: Knight 1** (built 2026-12-12). Joining (EnergyKnight's text), the Knight Hall inside (bar, courtyard), Tessa and Pym move there. EnergyKnight's lessons: blocking, parrying, dodging, heavy blows (they use Energy).
-3. **Phase 24: Knight 2.** Bossman Steve (guns; ammo and where to find it), Lance (lancing; courting, the Knight date mechanics), Rollo (the drive: fill up, repair at the shop, back to the Hall).
+3. **Phase 24: Knight 2** (built 2026-12-12). Bossman Steve (guns; ammo and where to find it), Lance (lancing; courting, the Knight date mechanics), Rollo (the drive: fill up, repair at the shop, back to the Hall).
 4. **Phase 25: Knight 3.** Bob's quest to be knighted by the King (the King's Keep, up the north-west road), then the King's quest: the big battle against the Templars. Knight ending.
 5. **Phase 26: Wizard.** The five lessons with Archibald: Mana, teleportation (items), divination (stats, bags, thoughts), conjuration (a fire stream at the dummy), transfiguration (apple into a chicken). Becoming a Wizard. The Wizard Mana rule.
 6. **Phase 27: Witch 1.** The Creepy Path and the cottage. The three choices, and the fight if you refuse (beating her locks the Witch path). The hospital quest; the midnight ritual, off-screen (only implied, a fade and the aftermath). Waking up female, with the creator's female presets.
@@ -294,6 +294,13 @@ Each phase starts with its own short design interview.
 
 
 ## Not in Milestone 1 (later)
+- Your notes (2026-12-12), fixes and ideas for later:
+  - The base body has shorts and a bra built in; it should be a smooth Ken-doll body (nothing explicit).
+  - NPCs in the open world walk one way while their walk animation plays another way.
+  - Hairstyles and beards still don't fit the heads right.
+  - The City is hard to find your way round: a City map and street signs (and finish designing it).
+  - More quests in Smalltowne before you're sent off to the City (you're writing them).
+  - Animation reference videos are in "Developer Text Folder/Video Animation References" for when animations are made in Blender.
 - The girl types and their dates (Witch, Cutie, Daring, Nerd, the Beach girl, the Subarese): see GDD §9 (your note, 2026-12-12)
 - Side quests that grow out of jobs, starting with the knights' camp in the goblin zone: see GDD §10. Needs reference photos first (your note, 2026-12-12)
 - A 2004-era MMO look for the UI: chunky framed panels, ornate borders and icon-based bars, in our own art (your note, 2026-12-12)

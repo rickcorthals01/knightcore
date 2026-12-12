@@ -17,6 +17,15 @@ var _morning_after := false
 var _fading := false
 ## Her date scene opens by itself once per approach (walk away and back to open it again).
 var _auto_ready := true
+## A Knight date's activity under way ("joust", "ride", "duel"), and "end" once it's done.
+var activity := ""
+## The jousting dummies knocked down, or metres driven, so far.
+var progress := 0.0
+var _templar: NPC
+var _last_car_pos := Vector3.INF
+## Knock this many dummies / drive this far for the Knight dates.
+const JOUST_COUNT := 3
+const RIDE_METRES := 600.0
 
 
 func _ready() -> void:
@@ -29,6 +38,9 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if girl == null or not is_instance_valid(girl) or player == null or _fading:
+		return
+	if activity != "":
+		_run_activity()
 		return
 	var want := "home"
 	if _morning_after:
@@ -60,6 +72,7 @@ func _physics_process(_delta: float) -> void:
 ## Sends her to a spot.
 func _go(spot: String) -> void:
 	_target = spot
+	_auto_ready = true  # a new spot: her scene can open by itself again
 	var at: Vector3 = spots[spot][0]
 	var facing: float = spots[spot][1]
 	# Short trips she walks; longer ones (across town, into the Tavern) she's just there.
@@ -93,6 +106,13 @@ func _on_lunch(npc_id: String) -> void:
 func _on_dialogue_ended(npc_id: String) -> void:
 	if npc_id != GIRL:
 		return
+	if activity == "end":
+		activity = ""
+		return
+	var kind := Relationships.knight_date_kind(GIRL)
+	if kind != "" and Relationships.date_started(GIRL) and activity == "":
+		_begin_activity(kind)
+		return
 	if _morning_after:
 		_morning_after = false
 		return
@@ -122,4 +142,97 @@ func _fade_to_black() -> void:
 	await get_tree().create_timer(1.0).timeout
 	await hud.fade_in(1.5)
 	_fading = false
+	player.get_node("TalkUI").talk_to(girl)
+
+
+# --- Knight dates (Phase 24) ------------------------------------------------------------------------
+
+func _begin_activity(kind: String) -> void:
+	activity = kind
+	progress = 0.0
+	_last_car_pos = Vector3.INF
+	match kind:
+		"joust":
+			for jd: Node in get_tree().get_nodes_in_group("joust_dummies"):
+				if (jd as Node3D).global_position.distance_to(girl.global_position) < 60.0:
+					jd.knocked.connect(_on_joust_knock)
+		"duel":
+			_templar = People.templar()
+			_templar.display_name = "Templar"
+			girl.get_parent().add_child(_templar)
+			var away := girl.global_basis.z
+			away.y = 0.0
+			_templar.global_position = girl.global_position + away.normalized() * 8.0
+			player.get_node("TalkUI").show_bubble(_templar, "That girl's coming with me, Knight!")
+		"ride":
+			girl.visible = false  # she's in the car with you
+			girl.process_mode = Node.PROCESS_MODE_DISABLED
+	_update_note()
+
+
+func _on_joust_knock() -> void:
+	if activity == "joust":
+		progress += 1.0
+		_update_note()
+		player.get_node("TalkUI").show_bubble(girl, ["Wooo!", "My hero!", "Again! Again!"][int(progress - 1.0) % 3], 60.0)
+
+
+func _update_note() -> void:
+	var was := Relationships.date_note
+	match activity:
+		"joust":
+			Relationships.date_note = "knock the dummies down, %d/%d" % [int(progress), JOUST_COUNT]
+		"duel":
+			Relationships.date_note = "beat the Templar"
+		"ride":
+			var c: Variant = player.get("car")
+			if progress >= RIDE_METRES:
+				Relationships.date_note = "stop and let her out"
+			elif c == null or not c.knight:
+				Relationships.date_note = "get in your Knight car"
+			else:
+				Relationships.date_note = "drive her around, %d/%d m" % [int(progress), int(RIDE_METRES)]
+		_:
+			Relationships.date_note = ""
+	if Relationships.date_note != was:
+		Relationships.changed.emit()
+
+
+func _run_activity() -> void:
+	match activity:
+		"joust":
+			if progress >= JOUST_COUNT:
+				for jd: Node in get_tree().get_nodes_in_group("joust_dummies"):
+					if jd.knocked.is_connected(_on_joust_knock):
+						jd.knocked.disconnect(_on_joust_knock)
+				_end_activity()
+		"duel":
+			if _templar == null or not is_instance_valid(_templar) or _templar.state == NPC.State.DEAD:
+				_end_activity()
+		"ride":
+			var c: Variant = player.get("car")
+			var before := progress
+			if c != null and c.knight and progress < RIDE_METRES:
+				var at: Vector3 = (c as Node3D).global_position
+				if _last_car_pos != Vector3.INF:
+					progress += minf(at.distance_to(_last_car_pos), 5.0)
+				_last_car_pos = at
+			else:
+				_last_car_pos = Vector3.INF
+			if progress >= RIDE_METRES and c == null:
+				# Out she gets, next to you.
+				var side := player.global_basis.x
+				girl.process_mode = Node.PROCESS_MODE_INHERIT
+				girl.visible = true
+				girl.place_at(player.global_position + side * 1.5, player.global_rotation.y + PI)
+				_end_activity()
+				return
+			if int(progress / 10.0) != int(before / 10.0) or Engine.get_physics_frames() % 15 == 0:
+				_update_note()
+
+
+func _end_activity() -> void:
+	activity = "end"
+	Relationships.date_note = ""
+	girl.dialogue_cue = Relationships.date_cue(GIRL) + "_end"
 	player.get_node("TalkUI").talk_to(girl)

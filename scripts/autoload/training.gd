@@ -13,7 +13,7 @@ const MENTORS := {
 	GameState.PlayerClass.KNIGHT: [
 		{"id": "energyknight", "name": "EnergyKnight", "where": "Knight Hall", "lessons": ["block", "parry", "dodge", "heavy"], "rank": "Squire"},
 		{"id": "steve", "name": "Bossman Steve", "where": "Knight Hall", "lessons": ["guns", "ammo"], "rank": "Sergeant"},
-		{"id": "lance", "name": "Lance", "where": "Knight Hall", "lessons": ["lancing", "courting"], "rank": "Knight-Errant"},
+		{"id": "lance", "name": "Lance", "where": "Sparring field", "lessons": ["lancing", "courting"], "rank": "Knight-Errant"},
 		{"id": "rollo", "name": "Rollo", "where": "Knight Hall", "lessons": ["drive"], "rank": "Knight-in-Waiting"},
 	],
 	GameState.PlayerClass.WIZARD: [

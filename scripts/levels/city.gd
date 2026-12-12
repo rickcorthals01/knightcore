@@ -123,6 +123,9 @@ const PLACES := [
 	["Gentleman's Club", Vector3(420, 0.3, 70), Vector2(0, 1)],
 	["Shady Inn", Vector3(290, 0.3, 82), Vector2(0, 1)],
 	["City gas station", Vector3(-385, 0.3, 152), Vector2(0, -1)],
+	["Potion Seller", Vector3(55, 0.3, 208), Vector2(0, 1)],
+	["Workshop", Vector3(-235, 0.3, -16), Vector2(0, -1)],
+	["Sparring field", Vector3(-262, 0.3, -130), Vector2(0, -1)],
 ]
 ## Parked cars to steal: [name, City position (x, z before K), yaw in City space, paint].
 const CARS := [
@@ -130,6 +133,13 @@ const CARS := [
 	["CityCarB", Vector3(-10, 0.6, -228), PI * 0.5, Color(0.12, 0.12, 0.14)],
 	["CityCarC", Vector3(14, 0.6, 124), 0.0, Color(0.85, 0.85, 0.88)],
 	["CityCarD", Vector3(300, 0.6, 52), PI * 0.5, Color(0.35, 0.3, 0.15)],
+]
+
+## Knight cars (Phase 24): a lance and a bumper shield; only Knights drive them.
+## [name, City position (x, z before K), yaw in City space, paint, name shown, keys flag].
+const KNIGHT_CARS := [
+	["CityLanceCar", Vector3(-235.3, 0.6, -153), -PI * 0.5, Color(0.85, 0.85, 0.9), "Knight car", ""],
+	["CityKnightSubaru", Vector3(-136, 0.6, -140), PI, Color(0.15, 0.25, 0.6), "Knight Subaru", "kh_subaru_keys"],
 ]
 
 ## How many windows light up at night.
@@ -363,6 +373,16 @@ static func add_fixed(level: Node3D) -> void:
 		car.position = to_world(at3(c[1]))
 		car.rotation.y = y + float(c[2])
 		level.add_child(car)
+	for c: Array in KNIGHT_CARS:
+		var kc := Car.new()
+		kc.name = c[0]
+		kc.display_name = c[4]
+		kc.knight = true
+		kc.keys_flag = c[5]
+		kc.paint = c[3]
+		kc.position = to_world(at3(c[1]))
+		kc.rotation.y = y + float(c[2])
+		level.add_child(kc)
 
 
 # --- Building it -------------------------------------------------------------------------------------
@@ -1099,6 +1119,14 @@ func _west() -> void:
 	# The Workshop (the Car Workshop), at the top of its lane.
 	var ws := _shop("Workshop", "Workshop", Vector2(-235, -34), Vector2(28, 16), 6.0, Color(0.55, 0.55, 0.58), SLATE, FACE_S, false)
 	_deco(Vector3(-6, 2.0, 8.05), Vector3(8, 4, 0.1), Color(0.4, 0.42, 0.45), ws)  # the big garage door
+	# A repair bay out front (Phase 24): park by it and pay.
+	var bay := RepairBay.new()
+	bay.name = "RepairBay"
+	bay.venue = "workshop"
+	bay.position = Vector3(3.0, 0.0, 9.5)
+	_solid_box(bay, Vector3(1.6, 1.1, 0.7), Color(0.85, 0.7, 0.2))
+	ws.add_child(bay)
+	_sign("Repairs", Vector3(3.0, 2.0, 9.5), ws, 60)
 	_lot(-252, -218, -24, -10)
 
 
@@ -1131,6 +1159,12 @@ func _knights() -> void:
 	_deco(Vector3(c.x, 0.01, c.y), Vector3(46, 0.02, 36), DIRT, null, false)
 	for edge: Array in [[Vector3(0, 0, -18), 46.0, 0.0], [Vector3(0, 0, 18), 46.0, 0.0], [Vector3(-23, 0, 0), 36.0, PI * 0.5], [Vector3(23, 0, 6), 24.0, PI * 0.5]]:
 		_box(Vector3(c.x, 0.55, c.y) + edge[0], Vector3(edge[1], 0.12, 0.12), WOOD, null, edge[2])
+	# The jousting lane (Phase 24): three dummies down the middle, west to east, for Knight cars.
+	for i in 3:
+		var jd := JoustDummy.new()
+		jd.name = "JoustDummy%d" % i
+		jd.position = Vector3(c.x - 16.0 + i * 10.0, 0, c.y)
+		add_child(jd)
 	# The Park: grass, oaks and benches round its two ponds (real water: see PONDS).
 	for i in 50:
 		var p := at(_rng.randf_range(-450, -305), _rng.randf_range(-200, -30))
@@ -1242,7 +1276,8 @@ func _south() -> void:
 	_lot(5, 27, 100, 132)
 	_shop("CamelotCuts", "Camelot Cuts", Vector2(105, 92), Vector2(18, 14), 4.5, PLASTER, ROOF, FACE_N, false)
 	_shop("CityJobCenter", "Job Center", Vector2(105, 145), Vector2(22, 14), 4.5, Color(0.6, 0.65, 0.7), Color(0.3, 0.35, 0.4), FACE_S, false)
-	_shop("PotionSeller", "Potions", Vector2(55, 225), Vector2(20, 16), 5.0, Color(0.45, 0.6, 0.5), ROOF, FACE_N, false, Color(0.6, 1.0, 0.7))
+	var potions := _shop("PotionSeller", "Potions", Vector2(55, 225), Vector2(20, 16), 5.0, Color(0.45, 0.6, 0.5), ROOF, FACE_N, false, Color(0.6, 1.0, 0.7))
+	_counter("res://data/shops/potion_seller.tres", Vector3(4.0, WALK_TOP, 9.2), Color(0.35, 0.5, 0.4), potions)  # a stall by the door (Phase 24)
 	# Wizard Guild (walk in): the hall downstairs, the Sanctum upstairs, and a tall tower out the back.
 	var wsize := Vector2(30, 30)
 	var robe := Color(0.35, 0.3, 0.55)

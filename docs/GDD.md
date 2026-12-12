@@ -358,6 +358,23 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
   4. Then the first lesson in the courtyard: blocking.
 - **Lessons:** EnergyKnight shows the move, then you practise against Pym (block 3 of his swings, parry 3, dodge 3, land 3 heavy blows). Tessa watches and comments. Parry, dodge and heavy blow are one a day, after the block lesson. Finishing all four makes you a Squire.
 
+**Decided for Phase 24 (2026-12-12), Knight 2:**
+- **Guns use Mana, for everyone.** Knights use a little magic (guns, the orb, the teleport network); Wizards are much better at it. A revolver shot costs **25 Mana**, so a Knight (150 Mana) gets about 6 shots; more Intelligence means more Mana, so more shots. Later, a side quest gives a six-shooter made for Knights.
+- **Bossman Steve** (not the boss, the bossman; cool sunglasses), two lessons in the courtyard:
+  1. **Guns:** shoot the 3 dummies with the revolver.
+  2. **Ammo:** Mana is a Knight's ammo. Top it up with beer, flirting and dates (Smitten), and a new **Mana Potion** sold at the Potion Seller. Go buy one and bring it to him. Then you're a **Sergeant**.
+- **Knight cars:** always have a **lance** and a **front bumper shield**, and **only Knights can drive them**. Your Templar car stays a normal car.
+- **Lance** (prince charming), two lessons:
+  1. **Lancing (car jousting):** his Knight car waits at the sparring field. Knock 3 jousting dummies off their posts with the lance. A lance hit on a person at speed knocks them down.
+  2. **Courting:** Knights get a new flirt approach, **Court her** (a bow, a kneel, a flower). It never fails, but gives +5 Affection instead of +10. Court a girl (Tessa at the bar will do). He also tells you about Knight dates. Then you're a **Knight-Errant**.
+- **Knight dates:** when you ask out any girl you can date, a Knight can pick a Knight date instead of hers:
+  - **A joust in her honour:** she watches you knock jousting dummies down.
+  - **A car ride in the Knight Subaru:** she rides along; drive her about and back.
+  - **A duel for her:** a Templar shows up and you beat him.
+  - Each gives more Affection than a normal date.
+- **Rollo** (car guy), one lesson, the drive: he gives you a beaten-up **Knight Subaru** (an empty tank and damaged). Fill it up at the gas station, get it repaired at the Workshop (it gets a repair bay), and drive it back to the Hall. Then it's yours, and you're a **Knight-in-Waiting**.
+
+
 ### 14.2 Wizard: the Wizard's Guild (City) and the Wizard Sanctum
 - **People:** the Wizard you met before (your mentor), an older wizard, the High Wizards, a travelling wizard; trainees Skeenus the Shady (Grey Wizard) and Roberto (a young, nerdy wizard).
 - **Mana joke:** mana is "stored in the balls". Flirting and dating boost Mana (§5.3). Whether going all the way should *lower* Mana is still open (Open Questions).

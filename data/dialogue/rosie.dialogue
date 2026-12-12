@@ -44,6 +44,18 @@ else
 		else
 			Rosie: The Tavern, tonight! I'll be the one in the nice dress. Well. Nicer.
 	=> END
+- Ask her out on a Knight date [if Relationships.can_knight_date("rosie") /]
+	if Relationships.knight_too_late()
+		Rosie: A Knight date? Now? Tomorrow, Sir Knight. I need time to pick an outfit.
+	else
+		do Relationships.ask_knight_date("rosie")
+		if Relationships.knight_date_kind("rosie") == "joust"
+			Rosie: A joust? In my honour? Like in the stories? This afternoon, by the old horse paddock!
+		elif Relationships.knight_date_kind("rosie") == "ride"
+			Rosie: A ride in a real Knight car? With the pointy stick? Pick me up at MagicBurger this evening!
+		else
+			Rosie: You'd fight for me? Nobody's ever fought for me. Except Gerald, once, with a pigeon. The park, this afternoon!
+	=> END
 - Leave
 	=> END
 
@@ -140,4 +152,58 @@ else
 ~ morning_after
 Rosie: Morning, sleepyhead! You snore like a dragon. A cute dragon.
 Rosie: I made breakfast. It's burnt. Eat it anyway.
+=> END
+
+# --- Knight dates (Phase 24 drafts). The DateDirector runs the joust, the ride or the duel after the
+# first part, then opens the "_end" part.
+
+~ kdate_joust
+do Relationships.start_date("rosie")
+Rosie: You came! And you brought the car with the stick! The lance. Sorry. The lance.
+Rosie: Knock them all down for me. I'll cheer. I've been practising my cheering.
+=> END
+
+~ kdate_joust_end
+Rosie: THAT WAS AMAZING! You hit him right in the straw face!
+- Bow to her
+	do Relationships.change_affection("rosie", 5)
+	Rosie: Oh stop it. No, don't stop it. Do it again.
+- Rev the engine
+	Rosie: Vroom! Hehe.
+Rosie: Best date ever. Don't tell the ducks.
+do Relationships.finish_date("rosie")
+=> END
+
+~ kdate_ride
+do Relationships.start_date("rosie")
+Rosie: Is that it? Is that the Knight car? It has a SHIELD on the FRONT.
+Rosie: Drive me around! Not too fast. Okay, a bit fast.
+=> END
+
+~ kdate_ride_end
+Rosie: My hair is EVERYWHERE. I love it.
+- Tell her she looks great like that
+	do Relationships.change_affection("rosie", 5)
+	Rosie: Liar. Sweet liar.
+- Ask if she wants to go again
+	Rosie: Tomorrow! My stomach needs a minute.
+Rosie: Thank you, Sir Knight.
+do Relationships.finish_date("rosie")
+=> END
+
+~ kdate_duel
+do Relationships.start_date("rosie")
+Rosie: Hi! So... is the fighting part now? I've never been on a fighting date.
+Rosie: Oh no. Oh no, there's a Templar. Is he part of it? He's coming over here!
+=> END
+
+~ kdate_duel_end
+Rosie: You beat him! For me! I'm going to faint. I'm not going to faint. I might faint.
+- Catch her anyway
+	do Relationships.change_affection("rosie", 5)
+	Rosie: ...Okay, I fainted a little.
+- Wipe your sword
+	Rosie: So cool. So, so cool.
+Rosie: Nobody's ever fought for me before. Not with a real sword.
+do Relationships.finish_date("rosie")
 => END

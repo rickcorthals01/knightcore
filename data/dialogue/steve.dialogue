@@ -1,0 +1,40 @@
+# Bossman Steve (Knight Hall courtyard). Not the boss. The bossman. Cool sunglasses.
+# Phase 24 drafts, waiting for your approval.
+
+~ start
+=> idle
+
+~ idle
+% Bossman Steve: Not the boss. The bossman.
+% Bossman Steve: These shades? Prescription. Don't ask.
+% Bossman Steve: Come back tomorrow, Knight. The bossman has a schedule.
+=> END
+
+~ lesson_guns
+Bossman Steve: Alright Squire, guns. Knights use a little bit of magic. Guns, the orb, the teleport network. All magic.
+Bossman Steve: Wizards are way better at it. We only shoot when we really need to.
+Bossman Steve: Every shot costs Mana. You've got about six in you before you're empty. Make them count.
+Bossman Steve: Three dummies. Shoot each one. Go.
+=> END
+
+~ guns_done
+Bossman Steve: Not bad. Not bossman good, but not bad.
+Bossman Steve: Come back tomorrow. Ammo.
+=> END
+
+~ lesson_ammo
+Bossman Steve: Today: ammo. Your ammo is Mana. No Mana, no bang.
+Bossman Steve: It comes back by itself, slowly. A beer helps. So does flirting. A good date? Even better.
+Bossman Steve: Or the quick way: a Mana Potion. The Potion Seller sells them, south side of the City.
+Bossman Steve: Go buy one and bring it to the bossman.
+=> END
+
+~ ammo_wait
+Bossman Steve: Mana Potion. Potion Seller. South side. Chop chop.
+=> END
+
+~ ammo_done
+Bossman Steve: Ah. Thank you. *drinks it*
+Bossman Steve: What? The bossman was low.
+Bossman Steve: You're a Sergeant now. Lance has something for you. Try not to stare, everyone does.
+=> END

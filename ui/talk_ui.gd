@@ -160,6 +160,8 @@ func flirt() -> void:
 	var ids: Array = Relationships.APPROACHES.keys()
 	var labels: Array[String] = []
 	var disabled: Array[bool] = []
+	if not Relationships.can_court():
+		ids.erase("court")
 	for id: String in ids:
 		labels.append(Relationships.APPROACHES[id])
 		disabled.append(Relationships.why_cant_use(id) != "")
@@ -181,6 +183,12 @@ func flirt() -> void:
 		if result.learned != "":
 			note = "Rejected. New: %s" % result.learned
 	await _say(NARRATOR, note, true)
+
+
+## Conversations call this with "do give_silver(60)": a mentor hands you money.
+func give_silver(amount: int) -> void:
+	PlayerStats.earn(amount)
+	get_parent().get_node("HUD").notify("+%d silver" % amount)
 
 
 ## Conversations call this with "do spar()": a friendly fight starts when the conversation closes.

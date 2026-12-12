@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cbx5rnkvcnaey"
+path="res://.godot/imported/lance.dialogue-d56fa8e2f80998ee0dfc44015b49862d.tres"
+
+[deps]
+
+source_file="res://data/dialogue/lance.dialogue"
+dest_files=["res://.godot/imported/lance.dialogue-d56fa8e2f80998ee0dfc44015b49862d.tres"]
+
+[params]
+
+defaults=true

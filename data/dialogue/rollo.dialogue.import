@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://by0twvr6ynb45"
+path="res://.godot/imported/rollo.dialogue-f47a62a7618d648964c053a27a5bb044.tres"
+
+[deps]
+
+source_file="res://data/dialogue/rollo.dialogue"
+dest_files=["res://.godot/imported/rollo.dialogue-f47a62a7618d648964c053a27a5bb044.tres"]
+
+[params]
+
+defaults=true

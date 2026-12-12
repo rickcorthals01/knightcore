@@ -290,3 +290,30 @@ static func globby() -> NPC:
 	n.look["skin"] = GOBLIN_SKIN
 	n.size = 0.8
 	return n
+
+
+## Bossman Steve (Knight Hall courtyard): guns and ammo. Not the boss, the bossman (Phase 24).
+static func steve() -> NPC:
+	var n := named("steve", "Bossman Steve", {"hair": 0, "hair_color": 0, "beard": 1, "beard_color": 0, "face": 1}, Color(0.12, 0.12, 0.14), Color(0.2, 0.2, 0.22), "res://data/dialogue/steve.dialogue")
+	n.team = "allies"
+	n.resolve = NPC.Resolve.DEFENSIVE
+	n.one_liners.assign(["The bossman."])
+	return n
+
+
+## Lance, prince charming (the sparring field): car jousting and courting (Phase 24).
+static func lance() -> NPC:
+	var n := named("lance", "Lance", {"hair": 2, "hair_color": 3, "beard": 0, "beard_color": 0, "face": 0}, Color(0.9, 0.9, 0.95), Color(0.3, 0.35, 0.7), "res://data/dialogue/lance.dialogue")
+	n.team = "allies"
+	n.resolve = NPC.Resolve.DEFENSIVE
+	n.one_liners.assign(["Splendid."])
+	return n
+
+
+## Rollo, the car guy (out front of the Knight Hall): the drive (Phase 24).
+static func rollo() -> NPC:
+	var n := named("rollo", "Rollo", {"hair": 1, "hair_color": 0, "beard": 2, "beard_color": 0, "face": 1}, Color(0.25, 0.35, 0.5), Color(0.2, 0.2, 0.25), "res://data/dialogue/rollo.dialogue")
+	n.team = "allies"
+	n.resolve = NPC.Resolve.DEFENSIVE
+	n.one_liners.assign(["Vroom."])
+	return n

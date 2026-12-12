@@ -549,6 +549,7 @@ func _dates(rosie: NPC) -> void:
 	dd.spots = {
 		"home": [Vector3(-8, 0.05, 27), 0.3],
 		"park": [Vector3(-7.6, 0.05, 30.4), -PI * 0.5],
+		"joust": [Vector3(108, 0.05, -29), 0.0],  # by the paddock gate, watching (Knight dates)
 		"terrace": [Vector3(-5.5, WALK_TOP, -22.3), 0.0],
 		"tavern": [tavern.to_global(Vector3(-2.5, WALK_TOP, 4.0)), tavern.global_rotation.y],
 		"cottage": [cottage.to_global(Vector3(0.5, WALK_TOP, 0.5)), cottage.global_rotation.y + PI],
@@ -636,6 +637,12 @@ func _horse_breeder() -> void:
 		if p.y == z0 and p.x > 105.0 and p.x < 111.0:
 			continue  # the gate
 		_box(Vector3(p.x, 0.65, p.y), Vector3(0.2, 1.3, 0.2), fence)
+	# The empty paddock's jousting lane (Phase 24, Knight dates): no horses, so cars.
+	for i in 3:
+		var jd := JoustDummy.new()
+		jd.name = "PaddockJoustDummy%d" % i
+		jd.position = Vector3(101.0 + i * 8.0, 0, -16.0)
+		add_child(jd)
 	for rail_y: float in [0.6, 1.1]:
 		_deco(Vector3((x0 + 105.0) * 0.5, rail_y, z0), Vector3(105.0 - x0, 0.12, 0.08), fence)
 		_deco(Vector3((111.0 + x1) * 0.5, rail_y, z0), Vector3(x1 - 111.0, 0.12, 0.08), fence)

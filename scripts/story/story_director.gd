@@ -11,7 +11,7 @@ extends Node
 static var force_on: bool = false
 
 const BEAT_TITLES := ["", "A new world", "Smalltowne", "A night at the Tavern", "Get a job, bum",
-	"The horse breeder", "The keys", "Special delivery", "Getting paid", "A night out", "Closed for business", "Magic bullets", "The Wizard's Guild", "Choose your path", "The Knight Hall", "Squire", "To be continued"]
+	"The horse breeder", "The keys", "Special delivery", "Getting paid", "A night out", "Closed for business", "Magic bullets", "The Wizard's Guild", "Choose your path", "The Knight Hall", "Squire", "Sergeant", "Knight-Errant", "Knight-in-Waiting", "To be continued"]
 ## Beats from 14 on are your class's path; these classes have none yet (Phase 26 on).
 const PATH_BEATS_FROM := 14
 ## Every story flag, so the debug menu can wind the story back.
@@ -21,7 +21,8 @@ const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", 
 	"b12_in", "b12_brew_given", "b12_range", "b12_fireball", "magic_lighter", "b12_smoked", "b12_orb_room", "b12_orb_looked", "b12_done",
 	"orb_read_archibald", "orb_read_energyknight", "orb_read_unknown", "orb_replied_archibald", "orb_replied_energyknight", "orb_replied_unknown", "witch_lead",
 	"kh_day", "knight_hall_open", "kh_joined", "met_tessa", "tessa_got_smokes", "tessa_thanked", "met_pym", "pym_introduced",
-	"kh_block_given", "kh_after_block", "tessa_after_block", "pym_after_block", "kh_squire_said"]
+	"kh_block_given", "kh_after_block", "tessa_after_block", "pym_after_block", "kh_squire_said",
+	"kh_courting", "kh_subaru_keys", "kh_subaru_set", "kh_subaru_filled", "kh_subaru_fixed"]
 
 ## A breather after you finish a step, before the next objective or talk pops up.
 static var step_pause: float = 1.5
@@ -108,7 +109,7 @@ func _run() -> void:
 			11: await _beat_11()
 			12: await _beat_12()
 			13: await _beat_13()
-			14, 15:
+			14, 15, 16, 17, 18:
 				if GameState.player_class == GameState.PlayerClass.KNIGHT:
 					await knight.run_beat(b)
 				else:
@@ -1317,4 +1318,16 @@ static func jump_to_beat(tree: SceneTree, n: int) -> void:
 		Inventory.add("knight_helmet")
 		Inventory.add("knight_sword")
 		Equipment.equip("knight_sword")
+	if n >= 16:
+		GameState.set_flag("kh_squire_said")
+		for l: String in ["parry", "dodge", "heavy"]:
+			Training.complete("energyknight", l)
+		Training.last_day["energyknight"] = 2
+	# Mentors before the one this beat is about: done, their last lesson yesterday.
+	for pair: Array in [[17, "steve"], [18, "lance"]]:
+		if n >= pair[0]:
+			Training.open(pair[1])
+			for l: String in Training.mentor(pair[1]).lessons:
+				Training.complete(pair[1], l)
+			Training.last_day[pair[1]] = 2
 	tree.reload_current_scene()

@@ -1,0 +1,28 @@
+# Rollo, the car guy (out front of the Knight Hall, by the Knight Subaru). Phase 24 drafts.
+
+~ start
+=> idle
+
+~ idle
+% Rollo: Vroom.
+% Rollo: Treat her nice and she'll treat you nice. Mostly.
+% Rollo: Tomorrow, man. The engine needs to rest. And me.
+=> END
+
+~ lesson_drive
+Rollo: Knight-Errant! Rollo. I do the cars.
+Rollo: This is the Knight Subaru. She's yours now. Lance and shield come with it, Knights only.
+Rollo: Bit of a mess though. She's on fumes and the engine sounds sick.
+Rollo: Here's 60 silver. Fill her up at the gas station, get her fixed at the Workshop, and drive her back here.
+do give_silver(60)
+do GameState.set_flag("kh_subaru_keys")
+=> END
+
+~ drive_wait
+Rollo: Gas station, then the Workshop, then back here. In the Subaru, man.
+=> END
+
+~ drive_done
+Rollo: Look at her! Purring like a kitten. A kitten with a lance.
+Rollo: You're a Knight-in-Waiting now. Waiting for what? The King. Big day, when it comes.
+=> END

@@ -4,6 +4,8 @@ extends Interactable
 ## (A stand-in until the City's Car Workshop.)
 
 const CAR_RANGE := 10.0
+## Whose opening hours it keeps (Globby's in Smalltowne, the Workshop in the City).
+@export var venue: String = "globbys"
 
 
 func _ready() -> void:
@@ -12,7 +14,7 @@ func _ready() -> void:
 
 func interact(player: Node) -> void:
 	var hud: Node = player.get_node("HUD")
-	if not OpeningHours.is_open("globbys"):
+	if not OpeningHours.is_open(venue):
 		hud.notify("Closed")
 		return
 	var c := FuelPump.nearest_car(self, CAR_RANGE)

@@ -25,6 +25,8 @@ const HOURS := {
 	"job_center": DAYTIME,
 	"globbys": DAYTIME,  # Globby's workshop
 	"gas_station": ALWAYS,
+	"potion_seller": DAYTIME,
+	"workshop": DAYTIME,
 	"guild_lessons": DAYTIME,
 	"nightclub": NIGHT_ONLY,
 	"gentlemans_club": NIGHT_ONLY,

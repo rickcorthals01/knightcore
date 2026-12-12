@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c6oljau8r4t58"
+path="res://.godot/imported/steve.dialogue-27c135a7680faf1489f75e8febdc3cfd.tres"
+
+[deps]
+
+source_file="res://data/dialogue/steve.dialogue"
+dest_files=["res://.godot/imported/steve.dialogue-27c135a7680faf1489f75e8febdc3cfd.tres"]
+
+[params]
+
+defaults=true

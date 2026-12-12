@@ -213,7 +213,7 @@ switch_weapon={
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://data/dialogue/pym.dialogue", "res://data/dialogue/tessa.dialogue", "res://data/dialogue/breeder.dialogue", "res://data/dialogue/clerk.dialogue", "res://data/dialogue/energy_knight.dialogue", "res://data/dialogue/globby.dialogue", "res://data/dialogue/wench.dialogue", "res://data/dialogue/witch.dialogue", "res://data/dialogue/nurse.dialogue", "res://data/dialogue/wizard.dialogue", "res://data/dialogue/rosie.dialogue")
+locale/translations_pot_files=PackedStringArray("res://data/dialogue/pym.dialogue", "res://data/dialogue/tessa.dialogue", "res://data/dialogue/breeder.dialogue", "res://data/dialogue/clerk.dialogue", "res://data/dialogue/energy_knight.dialogue", "res://data/dialogue/globby.dialogue", "res://data/dialogue/wench.dialogue", "res://data/dialogue/witch.dialogue", "res://data/dialogue/nurse.dialogue", "res://data/dialogue/wizard.dialogue", "res://data/dialogue/rosie.dialogue", "res://data/dialogue/lance.dialogue", "res://data/dialogue/rollo.dialogue", "res://data/dialogue/steve.dialogue")
 
 [physics]
 

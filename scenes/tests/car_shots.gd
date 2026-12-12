@@ -63,6 +63,14 @@ func _ready() -> void:
 	var gas: Node3D = _town.get_node("NorthWestRoad/GasStation")
 	await _free_view("car_07_gas_station", gas.to_global(Vector3(12, 4, 10)), gas.to_global(Vector3(0, 1, 0)))
 	await _free_view("car_08_smoking", car.global_transform * Vector3(4, 2.5, 6), car.global_position + Vector3.UP)
+	# A Knight car (Phase 24): the lance and the bumper shield.
+	var kc := Car.new()
+	kc.knight = true
+	kc.paint = Color(0.15, 0.25, 0.6)
+	_town.add_child(kc)
+	kc.place(Vector3(10, 0.4, 30), PI * 0.25)
+	await _frames(20)
+	await _free_view("car_10_knight_car", kc.global_transform * Vector3(-4, 2.2, 7), kc.global_position + Vector3.UP * 0.8)
 	print("saved car shots")
 	get_tree().quit()
 

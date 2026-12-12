@@ -32,6 +32,12 @@ const MODEL_LIFT := 0.0  # raises the imported model so its tyres sit on the gro
 @export var paint: Color = Color(0.46, 0.54, 0.48)
 ## Story flag that makes this your car (the starter car: "has_car_keys"). Empty: anyone's, so you steal it.
 @export var keys_flag: String = ""
+## A Knight car (Phase 24): a lance and a front bumper shield, and only Knights can drive it.
+@export var knight: bool = false
+## How fast the lance has to be going to knock someone (or a jousting dummy) over, m/s.
+const LANCE_SPEED := 5.0
+signal lance_hit(target: Node)
+var _lance_tip: Area3D
 
 var fuel: float = 1.0
 var health: float = 100.0
@@ -76,6 +82,8 @@ func _ready() -> void:
 	_build_body()
 	_build_inside()
 	_build_lights_and_smoke()
+	if knight:
+		_build_knight_gear()
 	brake = 8.0  # parked
 
 
@@ -408,6 +416,8 @@ func is_broken() -> bool:
 
 ## Your car: the starter car once you have the keys, or one you stole.
 func is_yours() -> bool:
+	if knight:
+		return GameState.player_class == GameState.PlayerClass.KNIGHT and (keys_flag == "" or GameState.get_flag(keys_flag))
 	return stolen or (keys_flag != "" and GameState.get_flag(keys_flag))
 
 
@@ -454,6 +464,9 @@ func repair_price() -> int:
 func can_interact(_player: Node) -> bool:
 	if driver != null or _breaking_in:
 		return false
+	if knight and GameState.player_class != GameState.PlayerClass.KNIGHT:
+		prompt = "Knights only"
+		return true
 	if is_yours():
 		prompt = "Drive"
 	elif keys_flag != "":
@@ -467,6 +480,8 @@ func interact(player: Node) -> void:
 	if not can_interact(player):
 		return
 	match prompt:
+		"Knights only":
+			_tell("Knights only", player)
 		"Locked":
 			_tell("Locked", player)
 		"Steal":
@@ -549,6 +564,66 @@ func set_driver(d: Node3D) -> void:
 		engine_force = 0.0
 		brake = 8.0
 
+
+
+## The lance (on the driver's left, reaching well past the bumper) and the bumper shield.
+func _build_knight_gear() -> void:
+	var metal := _mat(Color(0.62, 0.63, 0.66))
+	var shield := MeshInstance3D.new()
+	var sb := BoxMesh.new()
+	sb.size = Vector3(1.9, 0.7, 0.12)
+	shield.mesh = sb
+	shield.material_override = metal
+	shield.position = Vector3(0, 0.75, LENGTH * 0.5 + 0.12)
+	shield.name = "BumperShield"
+	add_child(shield)
+	var cross_mat := _mat(Color(0.7, 0.1, 0.1))
+	for size: Vector3 in [Vector3(0.14, 0.55, 0.04), Vector3(0.5, 0.14, 0.04)]:
+		var bar := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		bar.mesh = bm
+		bar.material_override = cross_mat
+		bar.position = shield.position + Vector3(0, 0, 0.07)
+		add_child(bar)
+	var lance := MeshInstance3D.new()
+	var lm := CylinderMesh.new()
+	lm.top_radius = 0.03
+	lm.bottom_radius = 0.09
+	lm.height = 5.0
+	lm.radial_segments = 8
+	lance.mesh = lm
+	lance.material_override = _mat(Color(0.85, 0.82, 0.75))
+	lance.rotation.x = PI * 0.5  # lies along the car, point forward
+	lance.position = Vector3(0.75, 1.15, LENGTH * 0.5 + 0.5)
+	lance.name = "Lance"
+	add_child(lance)
+	# The tip: an Area that knocks people and jousting dummies over.
+	_lance_tip = Area3D.new()
+	_lance_tip.name = "LanceTip"
+	var col := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.7
+	col.shape = sphere
+	_lance_tip.add_child(col)
+	_lance_tip.position = Vector3(0.75, 1.15, LENGTH * 0.5 + 2.8)
+	_lance_tip.collision_mask = 1 | 4
+	add_child(_lance_tip)
+	_lance_tip.body_entered.connect(_on_lance)
+	_lance_tip.area_entered.connect(_on_lance)
+
+
+func _on_lance(other: Node) -> void:
+	if driver == null or absf(speed()) < LANCE_SPEED or other == driver:
+		return
+	if other.has_method("joust"):
+		other.call("joust", global_basis.z)
+		lance_hit.emit(other)
+	elif other.has_method("take_hit") and other != self:
+		var hit := Hit.make(absf(speed()) * 3.0, global_basis.z * 6.0 + Vector3.UP * 3.0, driver, "car")
+		hit.knockdown = true
+		other.call("take_hit", hit)
+		lance_hit.emit(other)
 
 # --- Driving ---------------------------------------------------------------------------------
 

@@ -1,0 +1,40 @@
+# Lance, prince charming (the sparring field, by his Knight car). Phase 24 drafts.
+
+~ start
+=> idle
+
+~ idle
+% Lance: Ah, it is you. Splendid.
+% Lance: Do not touch the hair.
+% Lance: Tomorrow, my friend. Even I need my beauty sleep.
+=> END
+
+~ lesson_lancing
+Lance: Sergeant! At last. I am Lance. Yes, like the lance. My parents had a vision.
+Lance: The horses are gone, alas. So we joust the modern way. With cars.
+Lance: A Knight car always has a lance and a shield on the bumper. Only Knights may drive one.
+Lance: Take mine. Knock the three dummies off their posts. Line them up on your left and go fast.
+=> END
+
+~ lancing_done
+Lance: Magnificent! Almost as magnificent as me.
+Lance: Come back tomorrow, and I shall teach you the finest art of all.
+=> END
+
+~ lesson_courting
+Lance: Today: courting. The way of the Knight.
+Lance: Not flexing. Not cigarettes. A bow, a kneel, a flower. You court her.
+Lance: It always works. A little. She never says no to a Knight, but she won't swoon either.
+Lance: Go court a girl. Tessa's at the bar. Good luck with that one.
+=> END
+
+~ courting_wait
+Lance: Go on, court a girl. When you flirt, pick Court her.
+=> END
+
+~ courting_done
+Lance: You did it! I could tell from here. You have the glow.
+Lance: One more thing. As a Knight you can take a girl on Knight dates.
+Lance: A joust in her honour. A ride in your car. A duel for her. They love it. More than the park bench, anyway.
+Lance: You're a Knight-Errant now. Rollo wants you out front. He has a car. Of course he does.
+=> END

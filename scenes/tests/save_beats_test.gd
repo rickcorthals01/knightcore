@@ -1,6 +1,6 @@
 extends Node
-## Phase 21: save and load at the start of every beat (1-15), and for beats 8-15 in the City too
-## (14-15, the Knight's path, at the Knight Hall as well).
+## Phase 21: save and load at the start of every beat (1-18), and for beats 8-18 in the City too
+## (14-18, the Knight's path, at the Knight Hall as well).
 ## After loading: the same beat, the same objective, a marker if it had one, and you're where you
 ## saved, standing. Saves go to user://test_saves/.
 ## Run: godot --headless --path . --fixed-fps 60 res://scenes/tests/save_beats_test.tscn
@@ -26,7 +26,7 @@ func _go() -> void:
 	GameState.set_flag("made_character", true)
 	get_tree().change_scene_to_file(TOWN)
 	await _until(_town_ready, 10.0)
-	for n in range(1, 16):
+	for n in range(1, 19):
 		await _beat(n)
 	for f: String in DirAccess.get_files_at(SaveSystem.save_dir):
 		DirAccess.remove_absolute(SaveSystem.save_dir + f)

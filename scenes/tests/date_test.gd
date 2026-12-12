@@ -44,6 +44,7 @@ func _ready() -> void:
 	await _third_date()
 	_saving()
 	await _after_all_dates()
+	await _knight_dates()
 	print("ALL PASSED" if _fails == 0 else "FAILED", ": %d failure(s)" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -202,6 +203,73 @@ func _after_all_dates() -> void:
 		kinds[s] = true
 	_check("six more dates, mixed up (%s)" % [spots], spots.size() == 6 and repeats == 0 and kinds.size() >= 2)
 	_check("  each one +10 Affection", Relationships.get_affection("rosie") == 60)
+
+
+## Knight dates (Phase 24): a joust, a ride and a duel, for a Knight after Lance's courting lesson.
+func _knight_dates() -> void:
+	var morning := func() -> void:
+		Clock.skip_stages(Clock.STAGE_COUNT - Clock.stage + Clock.Stage.MORNING)
+		Relationships.change_affection("rosie", 40 - Relationships.get_affection("rosie"))
+	morning.call()
+	GameState.set_player_class(GameState.PlayerClass.NONE)
+	await _open_talk()
+	_check("not a Knight: no Knight date", not "Ask her out on a Knight date" in _choice_labels())
+	await _finish_talk([_choice_labels().size() - 1])
+	GameState.set_player_class(GameState.PlayerClass.KNIGHT)
+	Training.done.append("lance/courting")
+	var kinds := []
+	var car := Car.new()
+	car.name = "TestKnightCar"
+	car.knight = true
+	_town.add_child(car)
+	car.place(Vector3(20, 0.4, 40), 0.0)
+	for kind: String in ["joust", "ride", "duel"]:
+		await _open_talk()
+		var labels := _choice_labels()
+		_check("%s: a Knight can ask her on a Knight date" % kind, "Ask her out on a Knight date" in labels)
+		await _finish_talk([labels.find("Ask her out on a Knight date")])
+		_check("  she picks the %s" % kind, Relationships.knight_date_kind("rosie") == kind)
+		var spot: Array = _dates.spots[Relationships.date_spot("rosie")]
+		Clock.set_stage(int(Relationships.KNIGHT_DATES[Relationships.knight_dates_done % 3].stage))
+		await _until(func() -> bool: return _at(spot[0]), 30.0)
+		_check("  she's at the date spot", _at(spot[0]))
+		var before := Relationships.get_affection("rosie")
+		_player.global_position = _rosie.global_position + Vector3(0, 0.3, 1.5)
+		await _until(func() -> bool: return _talk.is_talking(), 4.0)
+		await _finish_talk()
+		_check("  then the %s starts (%s)" % [kind, Relationships.date_text()], _dates.activity == kind and Relationships.date_text() != "")
+		match kind:
+			"joust":
+				for jd: Node in get_tree().get_nodes_in_group("joust_dummies"):
+					if (jd as Node3D).global_position.distance_to(_rosie.global_position) < 60.0:
+						jd.joust(Vector3.FORWARD)
+						await _frames(2)
+			"ride":
+				_check("  she gets in (out of sight)", not _rosie.visible)
+				car.interact(_player)
+				await _frames(3)
+				for i in 140:
+					car.place(Vector3(20, 0.4, 40) + Vector3(0, 0, (i % 40) * 4.5), 0.0)
+					await get_tree().physics_frame
+				_check("  drove her 600 m (%s)" % Relationships.date_text(), Relationships.date_text().ends_with("let her out"))
+				_player.exit_car()
+			"duel":
+				var templar: NPC = _dates._templar
+				_check("  a Templar shows up", is_instance_valid(templar) and templar.team == "templars")
+				await _until(func() -> bool: return not templar.is_down() and templar.is_inside_tree(), 2.0)
+				while is_instance_valid(templar) and templar.state != NPC.State.DEAD:
+					templar.take_hit(Hit.make(999.0, Vector3(0, 1, 2), _player, "fist"))
+					await _frames(10)
+		await _until(func() -> bool: return _talk.is_talking(), 6.0)
+		_check("  done: she talks", _talk.is_talking())
+		await _finish_talk()
+		_check("  +20 Affection and more (%d -> %d)" % [before, Relationships.get_affection("rosie")], Relationships.get_affection("rosie") >= before + 20 and not Relationships.has_date("rosie"))
+		kinds.append(kind)
+		morning.call()
+	_check("Knight dates don't count as her dates", Relationships.knight_dates_done == 3)
+	car.queue_free()
+	GameState.set_player_class(GameState.PlayerClass.NONE)
+	Training.done.erase("lance/courting")
 
 # --- Helpers -------------------------------------------------------------------------------------
 

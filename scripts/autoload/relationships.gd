@@ -6,6 +6,9 @@ const MIN_AFFECTION := 0
 const MAX_AFFECTION := 100
 ## Affection gained from a successful flirt.
 const AFFECTION_PER_FLIRT := 10
+## Court her (Knights, from Lance's lesson): never fails, but gives less (Phase 24).
+const AFFECTION_PER_COURT := 5
+signal courted(npc_id: String)
 
 ## The ways you can flirt. Approach id -> what the button says.
 const APPROACHES := {
@@ -13,6 +16,7 @@ const APPROACHES := {
 	"flex": "Flex your muscles",
 	"smoke": "Offer her a smoke",
 	"magic": "Talk about magic",
+	"court": "Court her",
 }
 ## How a like reads once you've learned it: "Likes ...".
 const LIKE_TEXT := {
@@ -54,6 +58,19 @@ const DATES := {
 	],
 }
 const NAMES := {"rosie": "Rosie"}
+## Knight dates (Phase 24): a Knight who's had Lance's courting lesson can ask any girl you can date
+## out on one instead of her next date. They take turns, give more Affection, and don't count as her dates.
+## spot: a date spot the level knows; stage: when; cue: the start of the scene in her dialogue.
+const KNIGHT_DATES := [
+	{"kind": "joust", "spot": "joust", "where": "the horse paddock", "stage": 3, "cue": "kdate_joust"},
+	{"kind": "ride", "spot": "terrace", "where": "MagicBurger", "stage": 4, "cue": "kdate_ride"},
+	{"kind": "duel", "spot": "park", "where": "the park", "stage": 3, "cue": "kdate_duel"},
+]
+const KNIGHT_DATE_AFFECTION := 20
+## How many Knight dates you've had (which one is next).
+var knight_dates_done := 0
+## What the date's activity says on the tracker right now (the director sets it), e.g. "1/3".
+var date_note := ""
 
 ## npc_id -> how many dates you've been on.
 var dates_done: Dictionary = {}
@@ -114,6 +131,43 @@ func can_ask_out(npc_id: String) -> bool:
 
 
 ## Too late today for her next date (its time of day has passed).
+## "Ask her out on a Knight date" shows: a Knight after Lance's courting lesson, and she'd say yes today.
+func can_knight_date(npc_id: String) -> bool:
+	return can_ask_out(npc_id) and GameState.player_class == GameState.PlayerClass.KNIGHT and Training.has_done("lance", "courting")
+
+
+func next_knight_date() -> Dictionary:
+	return KNIGHT_DATES[knight_dates_done % KNIGHT_DATES.size()]
+
+
+func knight_too_late() -> bool:
+	return Clock.stage > int(next_knight_date().stage)
+
+
+func ask_knight_date(npc_id: String) -> void:
+	if not can_knight_date(npc_id) or knight_too_late():
+		return
+	date[npc_id] = {"day": Clock.day, "stage": int(next_knight_date().stage), "index": -1, "knight": knight_dates_done % KNIGHT_DATES.size()}
+	changed.emit()
+
+
+## The date set with her, as its DATES or KNIGHT_DATES entry ({} if none).
+func _date_info(npc_id: String) -> Dictionary:
+	if not date.has(npc_id):
+		return {}
+	var d: Dictionary = date[npc_id]
+	if d.has("knight"):
+		return KNIGHT_DATES[int(d.knight)]
+	return DATES[npc_id][int(d.index)]
+
+
+## The Knight date she's on ("joust", "ride", "duel") or "".
+func knight_date_kind(npc_id: String) -> String:
+	if not date.has(npc_id) or not date[npc_id].has("knight"):
+		return ""
+	return String(_date_info(npc_id).kind)
+
+
 func too_late(npc_id: String) -> bool:
 	return Clock.stage > int(next_date(npc_id).get("stage", 0))
 
@@ -142,21 +196,28 @@ func date_is_now(npc_id: String) -> bool:
 func date_spot(npc_id: String) -> String:
 	if not date.has(npc_id):
 		return ""
-	return String(DATES[npc_id][int(date[npc_id].index)].spot)
+	return String(_date_info(npc_id).spot)
 
 
 func date_cue(npc_id: String) -> String:
 	if not date.has(npc_id):
 		return ""
-	return String(DATES[npc_id][int(date[npc_id].index)].cue)
+	return String(_date_info(npc_id).cue)
 
 
 ## The tracker line, e.g. "Date: Rosie, the park, afternoon".
 func date_text() -> String:
 	for npc_id: String in date:
-		var d: Dictionary = DATES[npc_id][int(date[npc_id].index)]
+		var d := _date_info(npc_id)
+		if date_note != "":
+			return "Date: %s, %s" % [NAMES.get(npc_id, npc_id), date_note]
 		return "Date: %s, %s, %s" % [NAMES.get(npc_id, npc_id), d.where, Clock.stage_name(int(d.stage)).to_lower()]
 	return ""
+
+
+## The date scene has started (her talk ran start_date) and not finished yet.
+func date_started(npc_id: String) -> bool:
+	return _date_start.has(npc_id) and date.has(npc_id)
 
 
 ## Her conversation calls this when the date scene starts.
@@ -167,6 +228,16 @@ func start_date(npc_id: String) -> void:
 ## Her conversation calls this at the end of the date scene. A date that went well gives Smitten.
 func finish_date(npc_id: String) -> void:
 	if not date.has(npc_id):
+		return
+	if date[npc_id].has("knight"):
+		change_affection(npc_id, KNIGHT_DATE_AFFECTION)
+		date.erase(npc_id)
+		_date_start.erase(npc_id)
+		date_note = ""
+		knight_dates_done += 1
+		no_ask_day[npc_id] = Clock.day
+		Buffs.add("smitten")
+		changed.emit()
 		return
 	var gained := get_affection(npc_id) - int(_date_start.get(npc_id, get_affection(npc_id)))
 	change_affection(npc_id, DATE_AFFECTION)
@@ -183,9 +254,12 @@ func finish_date(npc_id: String) -> void:
 func _check_missed() -> void:
 	for npc_id: String in date.keys():
 		var d: Dictionary = date[npc_id]
+		if _date_start.has(npc_id):
+			continue  # the date has started: it runs over its time
 		if Clock.day > int(d.day) or Clock.stage > int(d.stage):
 			date.erase(npc_id)
 			change_affection(npc_id, MISSED_DATE)
+			date_note = ""
 			no_ask_day[npc_id] = Clock.day
 			date_missed.emit(npc_id)
 			changed.emit()
@@ -236,6 +310,11 @@ func can_flirt_today(npc_id: String) -> bool:
 
 
 ## Returns "" if you can try this approach, or why not.
+## Court her is only in the menu for Knights who've had Lance's courting lesson (or are on it).
+func can_court() -> bool:
+	return GameState.player_class == GameState.PlayerClass.KNIGHT and (Training.has_done("lance", "courting") or GameState.get_flag("kh_courting"))
+
+
 func why_cant_use(approach: String) -> String:
 	if approach == "smoke" and not Inventory.has("silk_road_smokes"):
 		return "No smokes"
@@ -246,6 +325,10 @@ func why_cant_use(approach: String) -> String:
 ## all her needs. A failed flirt teaches you one thing about her and gives the Rejected buff.
 ## Returns {"success": bool, "line": what she says, "learned": "Likes muscles" or ""}.
 func flirt(npc_id: String, girl: GirlType, approach: String) -> Dictionary:
+	if approach == "court":
+		change_affection(npc_id, AFFECTION_PER_COURT)
+		courted.emit(npc_id)
+		return {"success": true, "line": girl.reaction("court", true) if girl.reactions.has("court_yes") else "Oh! A real knight. How gallant.", "learned": ""}
 	if approach == "smoke":
 		Inventory.remove("silk_road_smokes")  # She takes it either way.
 	var liked := approach in girl.likes
@@ -306,7 +389,7 @@ func _known(npc_id: String) -> Dictionary:
 
 func to_save_data() -> Dictionary:
 	return {"affection": affection, "known": known, "last_flirt_day": last_flirt_day, "dates_done": dates_done,
-		"date": date, "no_ask_day": no_ask_day, "girlfriends": girlfriends}
+		"date": date, "no_ask_day": no_ask_day, "girlfriends": girlfriends, "knight_dates_done": knight_dates_done}
 
 
 func from_save_data(data: Dictionary) -> void:
@@ -332,11 +415,15 @@ func from_save_data(data: Dictionary) -> void:
 	for npc_id: String in saved_date:
 		var d: Dictionary = saved_date[npc_id]
 		date[npc_id] = {"day": int(d.day), "stage": int(d.stage), "index": int(d.index)}
+		if d.has("knight"):
+			date[npc_id]["knight"] = int(d.knight)
 	no_ask_day = {}
 	var saved_no: Dictionary = data.get("no_ask_day", {})
 	for npc_id: String in saved_no:
 		no_ask_day[npc_id] = int(saved_no[npc_id])
 	girlfriends = Array(data.get("girlfriends", []))
+	knight_dates_done = int(data.get("knight_dates_done", 0))
+	date_note = ""
 	_date_start = {}
 	fade_with = ""
 	changed.emit()

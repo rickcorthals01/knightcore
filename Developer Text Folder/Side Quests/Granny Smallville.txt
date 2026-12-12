@@ -1,0 +1,33 @@
+A granny in Smallville hasn't heard from her grandchildren in a while. 
+They moved to the city, since then, nothing.
+
+Go see what they're up to in the city.
+
+1. In the city
+You enter the house of Waldo and Nancy
+They run an illegal potions business, and they are the owner of the illegal potions shop In the city.
+They say they got their best recipes from the weird shit their grandma used to make.
+
+Now that you're here, can you do a few things for us?
+A. Some thugs have stolen supplies, go to their hideout and steal the boxes with supplies back. 0/7 thugs beat, 0/1 supply box (have to take it and deliver it back to them) 30 silver reward
+B. One of our clients has drunken a transformation potion and has permanently turned himself into a boar. 
+B.1 Go outside the city walls into the forest and find him, give him this potion so he returns back to normal.
+You go and find him, he turns back into a human and mourns. I wanted to be a boar! Get another potion and turn me back this instant!
+B.2 Go back to the shop, get another potion, return to the man in the forest and turn him into a boar again.
+B.3 Return to the shop for your reward. 30ilver.
+C. Delivery time. Bring a potion of instant death to a witch client in the black forest. (not in the coven, outsiders not allowed.) (she waits somewhere in the black forest). You find the witch, who thanks you and pays you, but then ofcourse tries to kill you. Fight her, win, and return to the city to report. Reward: 50 silver.
+
+After doing all these quests (which you can do in any order)
+2. Thanks stranger! You helped us a lot. You can tell grandma we're doing all right. Feel free to come by here any time for a potion as well. I'm sure she'll reward you greatly if you bring her good news.
+
+This unlocks illegal potions in the illegalsop. (before that they would only sell you regular potions , and say stuff like, *nervous laughter* Illegal potions?! we'd never sell those! We only sell legal potions. Have a look.
+
+3. Return to grandma in Smallville.
+Oh that's great news! I knitted this sweater , but I think you should have it!
+Grants: Grandma's Knitted Sweater.
+- 1 Charisma
++ 10 Strength or Intelligence (based on class)
++ Grandma's blessing:Earn 50% more silver from jobs and quests.
+Witches can't do this sidequest.
+
+

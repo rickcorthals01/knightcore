@@ -53,6 +53,9 @@ func _ready() -> void:
 	await _beat_13()
 	await _beat_14()
 	await _beat_15()
+	await _beat_16()
+	await _beat_17()
+	await _beat_18()
 	_watching = false
 	var seen := _no_marker.keys()
 	seen.sort()
@@ -448,7 +451,7 @@ func _beat_11() -> void:
 		await _frames(2)
 		shots += 1
 		if shots == 1:
-			_check("a shot costs 5 Mana (%.1f)" % (mana - PlayerStats.mana), mana - PlayerStats.mana > 3.5 and mana - PlayerStats.mana < 5.5)  # minus a little regen
+			_check("a shot costs 25 Mana (%.1f)" % (mana - PlayerStats.mana), mana - PlayerStats.mana > 23.5 and mana - PlayerStats.mana < 25.5)  # minus a little regen
 			_check("  and knocks the target down", t.is_down)
 		await _frames(int(PlayerCombat.GUN_COOLDOWN * 60) + 2)
 	await _until(func() -> bool: return _talk.is_talking(), 4.0)
@@ -643,9 +646,6 @@ func _beat_15() -> void:
 	await _finish_talk()
 	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 16, 3.0)
 	_check("all four lessons: a Squire", Training.rank() == "Squire" and int(GameState.get_flag("beat")) == 16)
-	_check("  then: to be continued", QuestManager.story_title == "To be continued")
-	Player.pretend_captured = false
-	PlayerCombat.heavy_knockdown_chance = 0.2
 
 
 ## Practises a drill against Pym: does `step` every frame, aiming at him, until the lesson's tracker
@@ -783,3 +783,160 @@ func _drill_step(kind: String) -> void:
 				_player.global_position = kp.pym.global_position + kp.pym.global_basis.z * 1.4 + Vector3(0, 0.3, 0)
 				_aim(kp.pym.global_position + Vector3(0, 1.2, 0))
 				c.heavy_attack()
+
+
+# --- Phase 24: Bossman Steve, Lance and Rollo ------------------------------------------------------
+
+## Walks up to a mentor for his lesson and clicks through what he says.
+func _to_mentor(n: NPC, label: String) -> void:
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Lesson: "), 6.0)
+	_check("%s: %s" % [label, _tracker().objective_text().replace("\n", ", ")], _tracker().objective_text().begins_with("Lesson: "))
+	_player.global_position = n.global_position + n.global_basis.z * 2.0 + Vector3(0, 0.3, 0)
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+
+
+## Back to a mentor (out of the car) for his "done" talk.
+func _back_to(n: NPC) -> void:
+	if _player.car:
+		_player.exit_car()
+		await _frames(3)
+	_player.global_position = n.global_position + n.global_basis.z * 2.0 + Vector3(0, 0.3, 0)
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	await _frames(5)
+
+
+func _beat_16() -> void:
+	var kp := _story.knight
+	_check("beat 16: Sergeant", QuestManager.story_title == "Sergeant")
+	await _until(func() -> bool: return is_instance_valid(kp.steve), 4.0)
+	_check("  Bossman Steve is in the courtyard", is_instance_valid(kp.steve) and kp.steve.global_position.distance_to(kp.spot("steve_yard")[0]) < 1.5)
+	_check("  a gun shot costs 25 Mana (about 6 for a Knight)", is_equal_approx(PlayerCombat.GUN_MANA, 25.0) and floori(PlayerStats.BASE_MAX_MANA / PlayerCombat.GUN_MANA) == 6)
+	await _to_mentor(kp.steve, "same day: Steve's first lesson")
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Shoot the 3 dummies"), 4.0)
+	_check("guns: shoot the 3 dummies (%s)" % _tracker().objective_text().replace("\n", ", "), _tracker().objective_text() == "Shoot the 3 dummies\nWith your revolver, 0/3")
+	for i in 3:
+		var dm: TrainingDummy = kp.hall().get_node("TrainingDummy%d" % i)
+		dm.take_hit(Hit.make(5.0, Vector3.ZERO, _player, "fist" if i == 0 else "gun"))
+		await _frames(3)
+	_check("  a punch doesn't count", _tracker().objective_text().ends_with("2/3"))
+	kp.hall().get_node("TrainingDummy0").take_hit(Hit.make(5.0, Vector3.ZERO, _player, "gun"))
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	_check("  all 3 shot: Steve talks", _talk.is_talking())
+	await _finish_talk()
+	await _frames(5)
+	_check("  guns learned", Training.has_done("steve", "guns"))
+	await _until(func() -> bool: return _tracker().objective_text().ends_with("next one tomorrow"), 4.0)
+	_check("  ammo is tomorrow", _tracker().objective_text() == "Bossman Steve's lessons\n1/2, next one tomorrow")
+	Clock.day += 1
+	await _to_mentor(kp.steve, "next day: ammo")
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Buy a Mana Potion"), 4.0)
+	_check("ammo: buy a Mana Potion at the Potion Seller", _tracker().objective_text() == "Buy a Mana Potion\nThe Potion Seller" and await _marker_shows())
+	var counter := _find_counter("potion_seller")
+	_check("  the Potion Seller sells them", counter != null and Database.get_item("mana_potion") != null)
+	Inventory.add("mana_potion")
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Bring it"), 4.0)
+	_check("  bought: bring it to Steve", _tracker().objective_text().begins_with("Bring it to Bossman Steve"))
+	await _back_to(kp.steve)
+	_check("  he drinks it", not Inventory.has("mana_potion"))
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 17, 3.0)
+	_check("both lessons: a Sergeant", Training.rank() == "Sergeant" and int(GameState.get_flag("beat")) == 17)
+
+
+func _find_counter(shop_id: String) -> Node:
+	for c: Node in get_tree().get_nodes_in_group("shop_counters"):
+		if c.get("shop") and c.shop.id == shop_id:
+			return c
+	for c: Node in _town.find_children("*", "ShopCounter", true, false):
+		if c.get("shop") and c.shop.id == shop_id:
+			return c
+	return null
+
+
+func _beat_17() -> void:
+	var kp := _story.knight
+	_check("beat 17: Knight-Errant", QuestManager.story_title == "Knight-Errant")
+	_player.global_position = City.to_world(City.place("Sparring field") + Vector3(0, 0.4, 0))
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _frames(10)
+	var lc := kp.car("CityLanceCar")
+	_check("Lance's Knight car: a lance and a bumper shield", lc != null and lc.knight and lc.has_node("Lance") and lc.has_node("BumperShield"))
+	_check("  Lance waits by it", is_instance_valid(kp.lance) and kp.lance.global_position.distance_to(lc.global_position) < 4.0)
+	await _to_mentor(kp.lance, "Lance's first lesson")
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Knock 3 dummies"), 4.0)
+	_check("lancing: knock 3 dummies off their posts", _tracker().objective_text() == "Knock 3 dummies off their posts\nIn Lance's Knight car, 0/3")
+	_check("  a Knight can drive it", lc.can_interact(_player) and lc.prompt == "Drive")
+	lc.interact(_player)
+	await _frames(5)
+	_check("  in the car", _player.car == lc)
+	# A real charge: lined up so the lance (on the left) meets the first dummy.
+	var dummies := get_tree().get_nodes_in_group("joust_dummies").filter(func(d: Node) -> bool: return (d as Node3D).global_position.distance_to(lc.global_position) < 60.0)
+	_check("  3 jousting dummies on the field", dummies.size() == 3)
+	var jd: JoustDummy = dummies[0]
+	var fwd := lc.global_basis.z
+	var left := lc.global_basis.x
+	lc.place(jd.global_position - fwd * 10.0 - left * 0.75 + Vector3.UP * 0.3, lc.global_rotation.y)
+	await _frames(2)
+	var hit := await _until(func() -> bool:
+		lc.linear_velocity = fwd * 12.0
+		return jd.down, 3.0)
+	_check("  the lance knocks a dummy off at speed", hit)
+	lc.linear_velocity = Vector3.ZERO
+	for d: JoustDummy in dummies:
+		if not d.down:
+			d.joust(fwd)
+		await _frames(2)
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Back to Lance"), 4.0)
+	_check("  all 3: back to Lance", _tracker().objective_text().begins_with("Back to Lance"))
+	await _back_to(kp.lance)
+	_check("  lancing learned", Training.has_done("lance", "lancing"))
+	_check("  no Court her yet", not Relationships.can_court())
+	Clock.day += 1
+	await _to_mentor(kp.lance, "next day: courting")
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Court a girl"), 4.0)
+	_check("courting: court a girl", _tracker().objective_text() == "Court a girl\nFlirt, then pick Court her")
+	_check("  Court her is in the flirt menu now", Relationships.can_court())
+	var before := Relationships.get_affection("tessa")
+	var r := Relationships.flirt("tessa", kp.tessa.girl_type, "court")
+	_check("  courting never fails, +5", r.success and Relationships.get_affection("tessa") == before + 5)
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Back to Lance"), 4.0)
+	await _back_to(kp.lance)
+	_check("  courting learned (Court her stays)", Training.has_done("lance", "courting") and Relationships.can_court())
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 18, 3.0)
+	_check("both lessons: a Knight-Errant", Training.rank() == "Knight-Errant" and int(GameState.get_flag("beat")) == 18)
+
+
+func _beat_18() -> void:
+	var kp := _story.knight
+	_player.global_position = City.to_world(City.place("Knight Hall") + Vector3(0, 0.4, 0))
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _frames(10)
+	var sub := kp.car("CityKnightSubaru")
+	_check("the Knight Subaru waits out front, with Rollo", sub != null and sub.knight and is_instance_valid(kp.rollo) and sub.global_position.distance_to(kp.rollo.global_position) < 10.0)
+	_check("  not yours yet", not sub.is_yours())
+	var silver := PlayerStats.money
+	await _to_mentor(kp.rollo, "Rollo's lesson")
+	_check("  he gives you 60 silver and the keys", PlayerStats.money == silver + 60 and sub.is_yours())
+	_check("  it's on fumes and smoking", sub.fuel < 0.2 and sub.health < 30.0)
+	sub.place(sub.global_position + sub.global_basis.z * 40.0, sub.global_rotation.y)  # off you go
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Fill up"), 4.0)
+	_check("drive: fill it up", _tracker().objective_text() == "Fill up the Knight Subaru\nThe gas station" and await _marker_shows())
+	sub.refuel(1.0)
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Get the"), 4.0)
+	_check("  then: get it repaired at the Workshop", _tracker().objective_text() == "Get the Knight Subaru repaired\nThe Workshop" and await _marker_shows())
+	_check("  the Workshop has a repair bay", _town.find_children("RepairBay", "", true, false).size() >= 1)
+	sub.repair()
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Drive it back"), 4.0)
+	_check("  then: drive it back to Rollo", _tracker().objective_text().begins_with("Drive it back to Rollo"))
+	sub.place(kp.rollo.global_position + kp.rollo.global_basis.x * 5.0 + Vector3.UP * 0.3, sub.global_rotation.y)
+	await _frames(5)
+	await _back_to(kp.rollo)
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 19, 3.0)
+	_check("the drive: a Knight-in-Waiting", Training.has_done("rollo", "drive") and Training.rank() == "Knight-in-Waiting" and int(GameState.get_flag("beat")) == 19)
+	_check("  then: to be continued", QuestManager.story_title == "To be continued")
+	GameState.set_player_class(GameState.PlayerClass.WIZARD)
+	_check("only Knights can drive a Knight car", sub.can_interact(_player) and sub.prompt == "Knights only")
+	GameState.set_player_class(GameState.PlayerClass.KNIGHT)
+	Player.pretend_captured = false
+	PlayerCombat.heavy_knockdown_chance = 0.2

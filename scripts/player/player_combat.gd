@@ -22,7 +22,7 @@ const FIREBALL_COOLDOWN := 0.6
 
 ## The revolver fires magic bullets (beat 11): no ammo, each shot costs Mana.
 const GUN_DAMAGE := 15.0
-const GUN_MANA := 5.0
+const GUN_MANA := 25.0  # a Knight (150 Mana) gets about 6 shots
 const GUN_RANGE := 80.0
 const GUN_COOLDOWN := 0.3
 const GUN_PUSH := 1.5

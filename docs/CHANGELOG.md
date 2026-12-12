@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-12: Phase 24, Knight 2 (Bossman Steve, Lance and Rollo)
+- **Guns cost 25 Mana a shot** (was 5), for everyone: about 6 shots for a Knight. More Intelligence means more Mana, so more shots.
+- **Mana Potion:** +150 Mana over 5 s, 12 silver, at a new stall by the Potion Seller's door (open in the day).
+- **Bossman Steve** in the courtyard, a lesson a day:
+  - Guns: shoot the 3 dummies with the revolver.
+  - Ammo: buy a Mana Potion and bring it to him; he drinks it. Then you're a **Sergeant**.
+- **Knight cars:** a lance on the driver's side and a shield on the front bumper. Only Knights can drive them; anyone else gets "Knights only". At speed, the lance knocks people over.
+- **Jousting dummies:** three in the sparring field and three in Smalltowne's empty horse paddock. The lance knocks them off their posts; they go back up after 20 s.
+- **Lance** at the sparring field, by his Knight car:
+  - Lancing: knock 3 dummies off in his car.
+  - Courting: **Court her** becomes a flirt approach for Knights. It never fails and gives +5 Affection. Court a girl (Tessa will do). Then you're a **Knight-Errant**.
+- **Knight dates:** a Knight can ask a girl out on a Knight date instead of her next date. They take turns, each gives +20 Affection and Smitten, and they don't count as her dates:
+  - **A joust:** at the horse paddock, in the afternoon. Knock the 3 dummies down while she cheers.
+  - **A ride:** from MagicBurger, in the evening. She gets in your Knight car; drive 600 m and let her out.
+  - **A duel:** at the park, in the afternoon. A Templar shows up; beat him.
+- **Rollo** out front of the Knight Hall, with the **Knight Subaru** (on fumes and smoking). He gives you the keys and 60 silver. Fill it up at the gas station, get it repaired at the Workshop's new repair bay, and drive it back. Then you're a **Knight-in-Waiting**.
+- The tracker has new places: Potion Seller, Workshop, Sparring field.
+- All the mentors' and Rosie's new lines are drafts for you to approve.
+- **Fix:** a date's scene didn't open by itself if you'd stayed close to her since her last date.
+
 ## 2026-12-12: fixes from your playtest
 - **Pym's lines repeating:** at the Knight Hall the story no longer moves on while you're still talking to someone or sparring with Pym. The end of a lesson drill no longer replays his after-spar lines.
 - **A breather between steps:** 1.5 s after a finished beat or lesson drill, and 2.5 s after a fight's last enemy goes down, before the next objective or talk shows up.
