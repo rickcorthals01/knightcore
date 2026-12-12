@@ -111,6 +111,17 @@ func _ready() -> void:
 		var j := QuestManager.job()
 		if j:
 			QuestManager.add_job_progress(j.count))
+	col.add_child(UIStyle.header("Dating"))
+	grid = _grid(col)
+	_button(grid, "Rosie +20 Affection", func() -> void:
+		Relationships.change_affection("rosie", 20)
+		_say("Rosie: %d" % Relationships.get_affection("rosie")))
+	_button(grid, "Rosie -20 Affection", func() -> void:
+		Relationships.change_affection("rosie", -20)
+		_say("Rosie: %d" % Relationships.get_affection("rosie")))
+	_button(grid, "Reset flirt day", func() -> void:
+		Relationships.last_flirt_day.clear()
+		Relationships.no_ask_day.clear())
 	col.add_child(UIStyle.header("Places"))
 	_places = _grid(col)
 	_status = UIStyle.label("", 12, UIStyle.TEXT_DIM)

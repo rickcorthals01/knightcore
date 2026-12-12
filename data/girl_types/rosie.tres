@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GirlType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/girl_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rosie"
+display_name = "The Sweetheart (Rosie)"
+likes = Array[String](["compliment", "magic"])
+needs = {"charisma": 3}
+reactions = {
+"no": "Oh! Um. That's... a lot. Maybe tone it down a little?",
+"flex_no": "Please put your arm down, the ducks are staring.",
+"smoke_no": "Ew, no thank you! I'll keep my lungs pink, thanks.",
+"compliment_no": "Aw, that's sweet... but you're mumbling. Say it like you mean it!",
+"compliment_yes": "Stop it! You're making me go all red. Redder. Ugh!",
+"magic_no": "Magic? Cool... I think? You lost me at \"arcane\".",
+"magic_yes": "Wait, you can really do that? That's AMAZING. Tell me everything!",
+"yes": "Hehe, stop it! You're making me blush."
+}

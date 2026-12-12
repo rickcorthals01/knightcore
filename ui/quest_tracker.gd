@@ -9,6 +9,7 @@ const EDGE := 40.0
 var _title: Label
 var _objective: Label
 var _job: Label
+var _date: Label
 var _marker: Control
 var _distance: Label
 
@@ -32,6 +33,7 @@ func _ready() -> void:
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(gap)
 	_job = _line(box, 13, UIStyle.TEXT_DIM)
+	_date = _line(box, 13, Color(0.95, 0.6, 0.75))
 	_marker = Control.new()
 	_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marker.draw.connect(_draw_diamond)
@@ -42,6 +44,7 @@ func _ready() -> void:
 	_distance.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marker.add_child(_distance)
 	QuestManager.changed.connect(_refresh)
+	Relationships.changed.connect(_refresh)
 	_refresh()
 
 
@@ -62,6 +65,8 @@ func _refresh() -> void:
 	var j := QuestManager.job()
 	_job.text = ("Job: " + QuestManager.job_objective()) if j else ""
 	_job.visible = j != null
+	_date.text = Relationships.date_text()
+	_date.visible = _date.text != ""
 
 
 func objective_text() -> String:
@@ -70,6 +75,10 @@ func objective_text() -> String:
 
 func job_text() -> String:
 	return _job.text
+
+
+func date_text() -> String:
+	return _date.text
 
 
 func marker_visible() -> bool:

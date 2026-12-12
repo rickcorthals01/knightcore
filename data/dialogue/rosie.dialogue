@@ -1,0 +1,136 @@
+# Rosie, the Sweetheart of Smalltowne park (Phase 20). PLACEHOLDER lines: rewrite freely.
+# flirt() opens the flirt menu. Dates: the DateDirector sets her cue to date_park, date_terrace
+# or date_tavern when she's at the date spot at the date's time.
+
+~ start
+if GameState.get_flag("rosie_stood_up")
+	do GameState.set_flag("rosie_stood_up", false)
+	Rosie: Oh, NOW you show up. I waited for ages. A pigeon took pity on me.
+	=> menu
+if Relationships.wants_to_be_girlfriend("rosie")
+	=> girlfriend
+if Relationships.is_girlfriend("rosie")
+	Rosie: There's my favourite person! Did you eat your lunch? All of it?
+else
+	Rosie: Hi there! Lovely day, isn't it?
+=> menu
+
+~ menu
+- Talk
+	% Rosie: Have you tried the Magic Burger? It's SO good.
+	% Rosie: I love a good wizard story. The pointier the hat, the better.
+	% Rosie: Old Gerald says the pigeons are spies. I think he's lonely. And also right.
+	% Rosie: I'm knitting a scarf for the wizard statue. It looks cold.
+	=> menu
+- Flirt
+	do flirt()
+	=> menu
+- Ask her out [if Relationships.can_ask_out("rosie") /]
+	if Relationships.too_late("rosie")
+		Rosie: Now? It's way past my bedtime for that. Ask me tomorrow!
+	else
+		do Relationships.ask_out("rosie")
+		if Relationships.next_date_index("rosie") == 0
+			Rosie: A date? With me? YES. The park, this afternoon. By the benches. Don't be late!
+		elif Relationships.next_date_index("rosie") == 1
+			Rosie: Yes! MagicBurger, this evening. I'll save us a table on the terrace.
+		else
+			Rosie: The Tavern, tonight! I'll be the one in the nice dress. Well. Nicer.
+	=> END
+- Leave
+	=> END
+
+~ girlfriend
+Rosie: Can I ask you something? You have to say yes. No pressure. But yes.
+Rosie: Will you be my... boyfriend? Girlfriend? Whatever you are! Mine!
+- Yes
+	do Relationships.make_girlfriend("rosie")
+	Rosie: YES! Okay. I'm making you lunch. Every day. You can't stop me.
+- Not yet
+	Rosie: Oh. Okay! That's fine! Totally fine. I'll ask again. Tomorrow. And the day after.
+=> menu
+
+~ date_park
+do Relationships.start_date("rosie")
+Rosie: You came! I brought bread for the ducks. There are no ducks. I checked. Twice.
+Rosie: So... tell me something about you. Something real.
+- Tell her about the wizard you met
+	do Relationships.change_affection("rosie", 10)
+	Rosie: A real wizard? With the hat and everything? Oh my gosh. Does he do birthdays?
+- Tell her about all your fights
+	do Relationships.change_affection("rosie", -5)
+	Rosie: Oh. Wow. That's... a lot of punching. Are your knuckles okay?
+- Tell her you like her laugh
+	do Relationships.change_affection("rosie", 5)
+	Rosie: My laugh? It sounds like a goose falling down the stairs! ...Thank you, though.
+Rosie: Next question. The most important one. Cats or dogs?
+- Cats
+	do Relationships.change_affection("rosie", 5)
+	Rosie: Correct answer.
+- Dogs
+	Rosie: Hm. I'll allow it. For now.
+- Horses
+	do Relationships.change_affection("rosie", -5)
+	Rosie: ...We don't talk about horses around here. Not since the incident.
+Rosie: This was nice. Really nice. Let's do it again sometime?
+do Relationships.finish_date("rosie")
+=> END
+
+~ date_terrace
+do Relationships.start_date("rosie")
+Rosie: I ordered for us. Two Magic Burgers. I hope you're not allergic to magic.
+- Make a fry float with magic
+	do Relationships.change_affection("rosie", 10)
+	Rosie: The fry FLOATED. Okay. You're officially the coolest person I know.
+- Eat yours in one bite
+	do Relationships.change_affection("rosie", 5)
+	Rosie: That was disgusting. I loved it.
+- Complain about the price
+	do Relationships.change_affection("rosie", -5)
+	Rosie: It's ten silver. You're a knight-in-training, not a monk.
+Rosie: Can I tell you a secret? I've never been outside Smalltowne. Not once.
+- Promise to show her the City
+	do Relationships.change_affection("rosie", 10)
+	Rosie: The City? With the canals and the big bell tower? You'd do that? ...You'd better.
+- Say Smalltowne's the best place anyway
+	do Relationships.change_affection("rosie", 5)
+	Rosie: Right? We've got a burger place AND a roundabout.
+- Tell her the world is full of monsters
+	do Relationships.change_affection("rosie", -5)
+	Rosie: ...Thanks. I'll be sleeping with the lights on now.
+Rosie: Same time next week? Or... sooner?
+do Relationships.finish_date("rosie")
+=> END
+
+~ date_tavern
+do Relationships.start_date("rosie")
+if Relationships.dates_done.get("rosie", 0) >= 3
+	Rosie: Our table! Greta saves it for us now. She rolls her eyes, but she saves it.
+else
+	Rosie: I've never been in here at night! It smells like beer and bad decisions. I love it.
+- Dance with her
+	do Relationships.change_affection("rosie", 10)
+	Rosie: That was the worst dancing I've ever seen. Again!
+- Buy her a drink
+	do Relationships.change_affection("rosie", 5)
+	Rosie: Something pink, with an umbrella! ...They don't have umbrellas. A beer, then.
+- Arm-wrestle a drunk to impress her
+	do Relationships.change_affection("rosie", -5)
+	Rosie: You lost. To Old Gerald. He's ninety.
+if Relationships.can_fade("rosie")
+	Rosie: It's late. My cottage is just by the park... Walk me home?
+	- Walk her home
+		do Relationships.finish_date("rosie")
+		do Relationships.fade_to_black("rosie")
+	- Call it a night
+		Rosie: Okay. Next time, then. Sleep tight!
+		do Relationships.finish_date("rosie")
+else
+	Rosie: It's late! Walk me to my door? Just the door. A girl needs some mystery.
+	do Relationships.finish_date("rosie")
+=> END
+
+~ morning_after
+Rosie: Morning, sleepyhead! You snore like a dragon. A cute dragon.
+Rosie: I made breakfast. It's burnt. Eat it anyway.
+=> END

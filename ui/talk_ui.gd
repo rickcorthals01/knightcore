@@ -97,13 +97,17 @@ func _run_dialogue(resource: DialogueResource, cue: String) -> void:
 		else:
 			if line.text != "":
 				await _say_line(line, false)
+			# Choices whose [if ...] fails are left out.
+			var shown: Array[DialogueResponse] = []
 			var labels: Array[String] = []
 			for response: DialogueResponse in line.responses:
-				labels.append(response.text)
+				if response.is_allowed:
+					shown.append(response)
+					labels.append(response.text)
 			var pick := await _choose(labels)
 			if pick < 0:
 				return
-			line = await DialogueManager.get_next_dialogue_line(resource, line.responses[pick].next_id, [self])
+			line = await DialogueManager.get_next_dialogue_line(resource, shown[pick].next_id, [self])
 
 
 ## A girl with a type but no written conversation: her one-liners, plus Flirt.

@@ -54,6 +54,7 @@ func _ready() -> void:
 	_tavern()
 	_job_center()
 	_park()
+	_rosie_cottage()
 	_nw_road_sites()
 	_horse_breeder()
 	_starting_hill()
@@ -514,6 +515,45 @@ func _park() -> void:
 	_place("Park", Vector3(-9, 0.15, 22), 180.0)
 
 
+## Rosie's cottage, just south of the park, its door facing the park.
+func _rosie_cottage() -> void:
+	var size := Vector2(8, 7)
+	var b := _building("RosieCottage", Vector3(-10, 0, 50), size, 3.2, Color(0.95, 0.85, 0.8), Color(0.7, 0.3, 0.35), PI)
+	_keep_clear(b, size + Vector2(6, 6))
+	var bed := _bed(Vector3(-2.2, WALK_TOP, -1.8), b)
+	bed.name = "RosieBed"
+	_table(Vector3(2.0, WALK_TOP, -1.5), b, Color(0.9, 0.8, 0.75))
+	_deco(Vector3(0, WALK_TOP + 0.02, 0.5), Vector3(3.0, 0.03, 2.0), Color(0.85, 0.5, 0.65), b)  # rug
+	var lamp := OmniLight3D.new()
+	lamp.position = Vector3(0, WALK_TOP + 2.6, 0)
+	lamp.omni_range = 7.0
+	lamp.light_energy = 0.9
+	lamp.light_color = Color(1.0, 0.85, 0.7)
+	b.add_child(lamp)
+	# A path from the door to the park.
+	_deco(Vector3(-10, 0.05, 44.0), Vector3(1.4, 0.04, 6.0), DIRT.lightened(0.15))
+	_place("Rosie's cottage", b.to_global(Vector3(0, WALK_TOP + 0.1, 5.5)), 0.0)
+
+
+## Dates with Rosie: where she meets you, and the director that runs them.
+func _dates(rosie: NPC) -> void:
+	var tavern: Node3D = get_node("Tavern")
+	var cottage: Node3D = get_node("RosieCottage")
+	var dd := DateDirector.new()
+	dd.name = "Dates"
+	dd.girl = rosie
+	dd.player = get_node("Player")
+	dd.spots = {
+		"home": [Vector3(-8, 0.05, 27), 0.3],
+		"park": [Vector3(-7.6, 0.05, 30.4), -PI * 0.5],
+		"terrace": [Vector3(-5.5, WALK_TOP, -22.3), 0.0],
+		"tavern": [tavern.to_global(Vector3(-2.5, WALK_TOP, 4.0)), tavern.global_rotation.y],
+		"cottage": [cottage.to_global(Vector3(0.5, WALK_TOP, 0.5)), cottage.global_rotation.y + PI],
+		"cottage_you": [cottage.to_global(Vector3(-0.8, WALK_TOP + 0.1, -1.0)), cottage.global_rotation.y],
+	}
+	add_child(dd)
+
+
 ## Globby's workshop (right side) and the gas station (left side) along the north-west road.
 func _nw_road_sites() -> void:
 	var site := Node3D.new()
@@ -683,9 +723,10 @@ func _lamps() -> void:
 func _people() -> void:
 	# Tessa and Pym live in the Knight hall in the City: you first meet them there (not in Smalltowne).
 	# Until the City is built, they can be tried out in the test room.
-	_npc("rosie", "Rosie", Vector3(-8, 0.05, 27), Color(0.85, 0.5, 0.65),
+	var rosie := _npc("rosie", "Rosie", Vector3(-8, 0.05, 27), Color(0.85, 0.5, 0.65),
 		["Hi there! Lovely day, isn't it?", "Have you tried the Magic Burger? It's SO good.", "I love a good wizard story."],
-		"", "res://data/girl_types/sweetheart.tres", NPC.Resolve.COWARDLY, 0.3)
+		"res://data/dialogue/rosie.dialogue", "res://data/girl_types/rosie.tres", NPC.Resolve.COWARDLY, 0.3)
+	_dates(rosie)
 	_npc("gerald", "Old Gerald", Vector3(-10.6, 0.05, 32), Color(0.4, 0.4, 0.35),
 		["Back in my day, we walked to the tavern. Both ways.", "Eh? Speak up, sonny.", "Don't trust the Witches. Or the pigeons."], "", "", NPC.Resolve.ASSERTIVE, -PI * 0.5)
 	# Girls on the street you can flirt with.

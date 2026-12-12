@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "packed_lunch"
+display_name = "Packed Lunch"
+description = "+3/s Health regen, 5 min. From Rosie."
+price = 0
+use_style = 2
+buff_id = "packed_lunch"
+use_time = 1.8
+icon_text = "Lnch"
+icon_color = Color(0.85, 0.6, 0.4, 1)

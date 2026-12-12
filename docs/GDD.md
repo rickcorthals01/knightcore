@@ -238,6 +238,16 @@ Burgers stack like beer does. Each burger is a 10-minute buff, and your **burger
   - Ask her out and she names a place and time. Show up and a short hand-written scene plays, with choices that raise or lower Affection. Miss it and she's annoyed. Dates go as written, with no random mishaps.
   - Rewards: a **Smitten** buff (bigger Mana pool and faster Mana regen, stronger as Affection grows); **Affection milestones** (girlfriend, gifts, unlocks); and at high Affection a date can **fade to black** (adults only).
   - Milestone 2 has one datable girl written in full: **Rosie**, dated at Smalltowne places.
+- **Decided for Phase 20 (2026-12-12), dating Rosie:**
+  - **Her type:** the Sweetheart, kept. A bubbly park girl who loves wizard stories. Likes compliments and magic talk; needs Charisma 3.
+  - **Asking her out:** from 20 Affection, "Ask her out" shows in her conversation. She names the next date's place and a time of day **later today**; it shows on the tracker ("Date: ..."). Be there during that stage and talk to her. If it's already past that stage, she says to ask tomorrow. **Missing it:** −10 Affection, and she won't be asked out again until tomorrow. One date a day.
+  - **Three dates**, each a short hand-written scene with 2–3 choices that raise or lower Affection:
+    1. The **park bench**, in the afternoon.
+    2. The **MagicBurger terrace**, in the evening.
+    3. The **Tavern**, at night. After the third, further dates are at the Tavern.
+  - **Smitten** (after a date that went well): +15 max Mana and +1/s Mana regen for 10 minutes.
+  - **Milestones:** 20 Affection, you can ask her out. **60: girlfriend**; she asks you at your next talk. From then on she leaves a **packed lunch** in your inventory every morning (food that heals). **80: the Tavern date fades to black**, and you wake up at her cottage the next morning, Smitten and with full Energy, with one goofy line from her.
+  - Rosie gets a small **cottage** by the park.
 - **Known datables so far:** Tessa, the tavern wenches, girls on the street, the Subarese (Subaruville), the mermaid (Mermaid Waterfalls), and dancers (through the orb).
 
 ## 10. Jobs

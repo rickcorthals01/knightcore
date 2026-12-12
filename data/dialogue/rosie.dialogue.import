@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bytyyhs4jvp2r"
+path="res://.godot/imported/rosie.dialogue-2365967d364850a5cc89aaf837d6f8b3.tres"
+
+[deps]
+
+source_file="res://data/dialogue/rosie.dialogue"
+dest_files=["res://.godot/imported/rosie.dialogue-2365967d364850a5cc89aaf837d6f8b3.tres"]
+
+[params]
+
+defaults=true

@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-12: Phase 20, dating Rosie
+- **Rosie** (the park) has her own conversation now: Talk, Flirt, Ask her out and Leave. She's the Sweetheart: she likes compliments and magic talk and needs Charisma 3. Daisy keeps the old placeholder type.
+- **Asking her out** (from 20 Affection): she names the place and a time later today, and it shows on the tracker in pink ("Date: Rosie, the park, afternoon"). Be there then: walk up to her and the date starts. One date a day.
+  - **Missing it:** −10 Affection, "Missed your date with Rosie", and she's grumpy the next time you talk. No asking again that day.
+  - Too late in the day: she says to ask tomorrow.
+- **Three dates**, hand-written, each with two choices that raise or lower Affection:
+  1. The park bench (afternoon).
+  2. The MagicBurger terrace (evening).
+  3. The Tavern (night). Dates after that are at the Tavern too.
+- **Smitten** after a date that went well: +15 max Mana, +1/s Mana regen, 10 minutes.
+- **60 Affection: girlfriend.** She asks you. From then on a **Packed Lunch** (+3/s Health regen, 5 min) is in your bag every morning.
+- **80 Affection: the Tavern date fades to black.** You wake up at her cottage the next morning, Smitten and with full Energy.
+- **Rosie's cottage**, just south of the park (it's in the debug menu's places).
+- Conversations now hide choices you can't pick (before, a choice with an [if] showed anyway).
+- Debug menu: Rosie ±20 Affection, and resetting the flirt and asking-out day.
+- Tests: date_test (37 checks) plays the whole thing. town_shots has the cottage and the three dates.
+- All of Rosie's lines are placeholders.
+
 ## 2026-12-12: Phase 19, beats 12–13 and the orb
 - **Beat 12, the night at Wizard HQ:**
   - Archibald waits outside Wizard HQ. Talking to him takes you in (on to the night if it's still day) and up to the Sanctum.
