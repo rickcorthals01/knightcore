@@ -5,6 +5,9 @@ extends Node3D
 ## Every helper takes an optional parent; positions are local to that parent (default: the level).
 
 const GRID: Texture2D = preload("res://assets/textures/grid_1m.png")
+## Trees are drawn in patches this many metres across, out to TREE_DRAW_DISTANCE (crowns; trunks half that).
+const TREE_PATCH := 80.0
+const TREE_DRAW_DISTANCE := 600.0
 
 ## Fixed looks for the named characters (indexes into Looks).
 const NAMED_LOOKS := {
@@ -289,19 +292,31 @@ func _plant(trees: Array[Transform3D], pine: bool, crown_color: Color = Color(0,
 		ball.rings = 4
 		crown = ball
 	var crown_y := 4.4 if pine else 3.6
+	# In patches (TREE_PATCH metres across), so trees off screen or far away aren't drawn (Phase 21).
+	var patches: Dictionary = {}
+	for t: Transform3D in trees:
+		var key := Vector2i(floori(t.origin.x / TREE_PATCH), floori(t.origin.z / TREE_PATCH))
+		if not patches.has(key):
+			patches[key] = []
+		patches[key].append(t)
 	for part: Array in [[trunk, 1.2, Color(0.4, 0.28, 0.18)], [crown, crown_y, crown_color if crown_color.a > 0.0 else (Color(0.17, 0.36, 0.2) if pine else Color(0.3, 0.5, 0.22))]]:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = part[0]
-		mm.instance_count = trees.size()
-		for i in trees.size():
-			var t: Transform3D = trees[i]
-			mm.set_instance_transform(i, t.translated_local(Vector3(0, part[1], 0)))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = ("Pine" if pine else "Oak") + ("Trunks" if part[0] == trunk else "Crowns")
-		mmi.multimesh = mm
-		mmi.material_override = _material(part[2], false)
-		add_child(mmi)
+		for key: Vector2i in patches:
+			var group: Array = patches[key]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = part[0]
+			mm.instance_count = group.size()
+			for i in group.size():
+				var t: Transform3D = group[i]
+				mm.set_instance_transform(i, t.translated_local(Vector3(0, part[1], 0)))
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = ("Pine" if pine else "Oak") + ("Trunks" if part[0] == trunk else "Crowns")
+			mmi.multimesh = mm
+			mmi.material_override = _material(part[2], false)
+			mmi.visibility_range_end = TREE_DRAW_DISTANCE if part[0] != trunk else TREE_DRAW_DISTANCE * 0.5
+			mmi.visibility_range_end_margin = 40.0
+			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			add_child(mmi)
 	if not solid:
 		return
 	var body := StaticBody3D.new()

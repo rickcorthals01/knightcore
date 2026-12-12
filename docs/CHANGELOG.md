@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-12: Phase 21, polish
+- **Flirting (your note):** after a successful flirt you can keep flirting with her. Only a failed flirt ends it for the day.
+- **Frame rate:** measured with the new `perf_test` (windowed) on your RTX 4070.
+  - **Merging:** static grey-box meshes are merged per patch of ground, one mesh per kind of material, with each box keeping its colour (`MeshMerge`). Doors, lamps, counters, people, cars and the windmill sails stay separate.
+  - **Trees:** drawn in 80 m patches, out to 600 m.
+  - **Results:** the City went from 6.7–7.9 ms a frame and 2,600–4,600 draw calls to 4.1–4.5 ms and 530–800. Smalltowne went from 1,160 draw calls to 485, and the Black Forest from 4 million triangles to 0.57 million.
+- **The City at night:**
+  - 40% of the house windows glow warm after dark.
+  - Street lamps every 32 m (was 50) and lamps round the market square.
+  - The Sanctum lounge is warmer, with a lamp in Skeenus's corner.
+- **Tracker and markers:**
+  - Every objective now points somewhere. In fights the marker sits on the nearest enemy still standing.
+  - Your date gets a marker too, when the story and your job have none.
+  - Fixed two stale objectives: the end of the street fight, and the start of beat 13.
+  - story_test now fails if any objective shows with no marker (except "Reply to a message", which is on the orb).
+- **Save/load:** the new `save_beats_test` saves and loads at the start of every beat (1–13), and in the City for beats 8–13. It checks the beat, the objective, the marker and your position, and all pass.
+- city_shots takes a time of day (e.g. `night`) and shoots the middle of that stage.
+
 ## 2026-12-12: Phase 20, dating Rosie
 - **Rosie** (the park) has her own conversation now: Talk, Flirt, Ask her out and Leave. She's the Sweetheart: she likes compliments and magic talk and needs Charisma 3. Daisy keeps the old placeholder type.
 - **Asking her out** (from 20 Affection): she names the place and a time later today, and it shows on the tracker in pink ("Date: Rosie, the park, afternoon"). Be there then: walk up to her and the date starts. One date a day.

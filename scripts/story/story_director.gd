@@ -213,7 +213,7 @@ func _beat_3() -> void:
 			t.stay_down_when_beaten = true
 			t.can_die = false
 		_objective("Fight the Subaru Templars outside", "0/4")
-		_clear_track()
+		_track_nearest(templars)
 		ek.aggressive = true
 		await _wait(1.5)
 		for t in templars:
@@ -516,6 +516,8 @@ func _beat_9() -> void:
 		if is_instance_valid(ek):
 			ek.calm_down()
 			await _talk(ek, "fight_won")
+		QuestManager.set_story(QuestManager.story_title, "")  # the fight's over; nothing to do until you wake up
+		_clear_track()
 	await _wake_in_shady_inn()
 	player.get_node("HUD").notify("Room paid by EnergyKnight")
 	await _wait(2.0)
@@ -620,6 +622,7 @@ func _street_fight() -> void:
 		ek.aggressive = true
 	while is_inside_tree() and _street_beaten < _street_templars.size():
 		_objective("Beat the Subaru Templars", "%d/%d" % [_street_beaten, _street_templars.size()])
+		_track_nearest(_street_templars)
 		await get_tree().physics_frame
 		if not player.is_dead:
 			for t in _street_templars:
@@ -629,6 +632,8 @@ func _street_fight() -> void:
 		player.knocked_out.disconnect(_street_setup)
 	player.knockout_only = false
 	_objective("Beat the Subaru Templars", "3/3")
+	if is_instance_valid(ek):
+		_track(ek)  # he has something to say
 
 
 ## Puts everyone on their spots with three fresh Templars (the start, and after a knockout).
@@ -888,6 +893,8 @@ func _beat_12() -> void:
 
 func _beat_13() -> void:
 	if GameState.player_class == GameState.PlayerClass.NONE:
+		_objective("Reply to a message", "Tab")
+		_clear_track()
 		await _wait(3.0)
 		if OrbUI.unread() > 0:
 			player.get_node("HUD").notify("New message")
@@ -1043,6 +1050,17 @@ func _track_point(at: Vector3) -> void:
 	QuestManager.set_story_target(at)
 
 
+## The marker on the nearest one still standing (fights).
+func _track_nearest(enemies: Array) -> void:
+	var best: Node3D = null
+	for n: Variant in enemies:
+		if is_instance_valid(n) and not (n as NPC).is_down() and (best == null
+				or player.global_position.distance_to((n as NPC).global_position) < player.global_position.distance_to(best.global_position)):
+			best = n
+	if best and best != _tracked:
+		_track(best)
+
+
 func _clear_track() -> void:
 	_tracked = null
 	QuestManager.clear_story_target()
@@ -1110,6 +1128,7 @@ func _fight(enemies: Array, label: String) -> bool:
 		n.defeated.connect(func(_n: NPC) -> void: beaten[0] += 1)
 	while is_inside_tree() and beaten[0] < total:
 		_objective(label, "%d/%d" % [beaten[0], total])
+		_track_nearest(enemies)
 		await get_tree().physics_frame
 		if not is_inside_tree():
 			return false
@@ -1117,6 +1136,7 @@ func _fight(enemies: Array, label: String) -> bool:
 			for n: NPC in enemies:
 				if is_instance_valid(n) and not n.is_down() and not n.aggressive and n.state != NPC.State.WALK_HOME:
 					n.aggressive = true  # picks the fight up again after you respawn
+	_clear_track()
 	_objective(label, "%d/%d" % [total, total])
 	return true
 

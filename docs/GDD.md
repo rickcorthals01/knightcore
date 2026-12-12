@@ -228,7 +228,7 @@ Burgers stack like beer does. Each burger is a 10-minute buff, and your **burger
   - Choosing **Flirt** opens 3–4 **approaches** (for example: compliment her looks, flex your muscles, offer her a smoke, talk about magic).
   - **Likes** are the approaches she responds to. **Needs** are **stat minimums** you must meet (for example Charisma 4+, Strength 10+, or Corruption for a darker type). Beers and smokes can push you over a Charisma need.
   - It works only if the approach is one she likes **and** you meet her needs. A failed flirt reveals a hint (one like or one need) and gives the Rejected buff (+15 max Mana, −1 Charisma, Strength and Intelligence for 10 minutes).
-  - **One flirt per girl per day**, success or fail.
+  - **A failed flirt ends flirting with her for the day.** After a successful flirt you can keep flirting (changed 2026-12-12).
   - A **successful flirt gives Affection only.** Buffs and rewards come from dates, which are designed later.
 - **You can date several girls at once, with no downsides.**
 - Each girl has an affection value (0–100; +10 per successful flirt), flags, and dialogue written by hand.

@@ -21,6 +21,7 @@ var _auto_ready := true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	tree_exiting.connect(func() -> void: QuestManager.has_date_target = false)
 	Relationships.date_missed.connect(_on_missed)
 	Relationships.lunch_left.connect(_on_lunch)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
@@ -36,6 +37,11 @@ func _physics_process(_delta: float) -> void:
 		want = Relationships.date_spot(GIRL)
 	if want != _target:
 		_go(want)
+	# The marker points at the date spot while you have a date (and nothing else to do).
+	var spot := Relationships.date_spot(GIRL)
+	QuestManager.has_date_target = spot != "" and spots.has(spot)
+	if QuestManager.has_date_target:
+		QuestManager.date_target = spots[spot][0]
 	var there := _flat_distance(girl.global_position, spots[_target][0]) < 1.5
 	if _morning_after:
 		girl.dialogue_cue = "morning_after"

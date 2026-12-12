@@ -68,6 +68,9 @@ func _ready() -> void:
 	var story := StoryDirector.new()
 	story.name = "Story"
 	add_child(story)
+	# Fewer draw calls: the town's static meshes merged per 40 m patch (Phase 21).
+	for g: Dictionary in MeshMerge.collect(self, 40.0):
+		MeshMerge.merge(self, g)
 	SaveSystem.apply_world(self)
 
 

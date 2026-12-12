@@ -184,6 +184,8 @@ func build(background: bool) -> void:
 	var m := mix((s_from + s_to) * 0.5)
 	_plant(pines, true, Color(0.08, 0.2, 0.12).lerp(Color(0.17, 0.36, 0.2), 1.0 - m.x))
 	_walls()
+	for g: Dictionary in MeshMerge.collect(self, 60.0):
+		MeshMerge.merge(self, g)
 	ready_to_use = true
 
 

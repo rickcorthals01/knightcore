@@ -132,6 +132,36 @@ const CARS := [
 	["CityCarD", Vector3(300, 0.6, 52), PI * 0.5, Color(0.35, 0.3, 0.15)],
 ]
 
+## How many windows light up at night.
+const LIT_WINDOWS := 0.4
+## Lamps along the streets every this many metres (alternating sides).
+const LAMP_EVERY := 32.0
+
+## The lit windows' shared material: it glows while the street lamps are on.
+static var _window_lit: StandardMaterial3D
+
+
+static func window_lit() -> StandardMaterial3D:
+	if _window_lit == null:
+		_window_lit = StandardMaterial3D.new()
+		_window_lit.albedo_color = Color(0.45, 0.55, 0.65)
+		_window_lit.emission = Color(1.0, 0.72, 0.4)
+		_window_lit.emission_enabled = true
+		_window_lit.set_meta("merge_shared", true)
+		Clock.stage_changed.connect(func(_s: int) -> void: _light_windows())
+		_light_windows()
+	return _window_lit
+
+
+static func _light_windows() -> void:
+	var on := int(Clock.stage) in StreetLamp.ON_STAGES
+	_window_lit.emission_energy_multiplier = 1.4 if on else 0.0
+	_window_lit.albedo_color = Color(0.85, 0.7, 0.45) if on else Color(0.45, 0.55, 0.65)
+
+
+## Static meshes are merged per patch this many metres across (MeshMerge).
+const MERGE_CELL := 40.0
+
 ## True once everything is built.
 var ready_to_use := false
 
@@ -355,6 +385,14 @@ func build(background: bool) -> void:
 	for step: Callable in steps:
 		step.call()
 		if background and is_inside_tree():
+			await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	# Fewer draw calls: merge the static meshes, a few dozen groups a frame.
+	var groups := MeshMerge.collect(self, MERGE_CELL)
+	for i in groups.size():
+		MeshMerge.merge(self, groups[i])
+		if background and i % 40 == 39 and is_inside_tree():
 			await get_tree().process_frame
 		if not is_inside_tree():
 			return
@@ -720,7 +758,19 @@ func _market_square() -> void:
 		var p := Vector3(side * 40.0, 0, 36.0)
 		_cyl(p + Vector3(0, 4.0, 0), 0.1, 0.1, 8.0, WOOD, null, true)
 		_deco(p + Vector3(side * -0.9, 6.2, 0), Vector3(1.6, 2.6, 0.05), Color(0.6, 0.12, 0.15), null, false)
-
+	# Lamps round the edge of the square (Phase 21 look pass: it was dark at night).
+	var inset := sq.grow(-2.5)
+	var corners := [inset.position, Vector2(inset.end.x, inset.position.y), inset.end, Vector2(inset.position.x, inset.end.y)]
+	for c in 4:
+		var a: Vector2 = corners[c]
+		var b: Vector2 = corners[(c + 1) % 4]
+		var count := maxi(1, roundi(a.distance_to(b) / 22.0))
+		for i in count:
+			var p := a.lerp(b, float(i) / count)
+			var lamp := StreetLamp.new()
+			lamp.name = "SquareLamp%d_%d" % [c, i]
+			lamp.position = Vector3(p.x, ROAD_TOP, p.y)
+			add_child(lamp)
 
 ## The city wall round the oval, with round towers, crenellations and a gate wherever a road goes
 ## through it (the road crosses the moat on a bridge). Over the canals it's an arch.
@@ -891,6 +941,7 @@ func _windmill(at: Vector2, rot_y: float) -> void:
 	roof.rotation.x = 0.0
 	var hub := Node3D.new()
 	hub.position = Vector3(0, 8.0, 2.8)
+	hub.add_to_group("no_merge")  # the sails turn
 	m.add_child(hub)
 	for i in 4:
 		var arm := Node3D.new()
@@ -1227,8 +1278,14 @@ func _sanctum(w: Node3D) -> void:
 	warm.position = Vector3(-2, up + 3.5, 6)
 	warm.light_color = Color(1.0, 0.75, 0.5)
 	warm.omni_range = 14.0
-	warm.light_energy = 1.6
+	warm.light_energy = 2.2
 	w.add_child(warm)
+	var corner := OmniLight3D.new()  # Skeenus's corner of the lounge
+	corner.position = Vector3(-11, up + 2.5, 5)
+	corner.light_color = Color(1.0, 0.7, 0.45)
+	corner.omni_range = 9.0
+	corner.light_energy = 1.5
+	w.add_child(corner)
 	# Who hangs out up here.
 	for p: Array in [[People.skeenus(), Vector3(-11, 0, 4), PI * 0.5], [People.roberto(), Vector3(-1, 0, 11.4), 0.0], [People.old_wizard(), Vector3(-5, 0, 1.0), PI]]:
 		var n: NPC = p[0]
@@ -1599,7 +1656,10 @@ func _block(center: Vector2, size: Vector2, rot_y: float, detailed: bool = true)
 		for x: float in [-size.x * 0.28, size.x * 0.28]:
 			if f == 0 and absf(x - door.position.x) < 1.5:
 				continue
-			_deco(Vector3(x, 1.6 + f * 3.0, front), Vector3(1.0, 1.4, 0.06), Color(0.45, 0.55, 0.65), n, false).visibility_range_end = far
+			var win := _deco(Vector3(x, 1.6 + f * 3.0, front), Vector3(1.0, 1.4, 0.06), Color(0.45, 0.55, 0.65), n, false)
+			win.visibility_range_end = far
+			if _rng.randf() < LIT_WINDOWS:
+				win.material_override = window_lit()
 	if _rng.randf() < 0.25:
 		var l := _sign(SMALL_SHOPS[_rng.randi() % SMALL_SHOPS.size()], Vector3(0, 2.7, front + 0.06), n, 64)
 		l.visibility_range_end = far
@@ -1647,7 +1707,7 @@ func _lamps() -> void:
 					add_child(lamp)
 					n += 1
 				flip = -flip
-				t += 50.0
+				t += LAMP_EVERY
 
 
 ## How many people walk about: townsfolk on the main streets, shady types behind the wall.

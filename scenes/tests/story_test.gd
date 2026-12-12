@@ -33,6 +33,7 @@ func _ready() -> void:
 	_hud = _player.get_node("HUD")
 	_story = _town.get_node("Story")
 	await _frames(10)
+	_watch_markers()
 	await _beat_1()
 	await _beat_2()
 	await _beat_3()
@@ -47,6 +48,10 @@ func _ready() -> void:
 	await _beat_11()
 	await _beat_12()
 	await _beat_13()
+	_watching = false
+	var seen := _no_marker.keys()
+	seen.sort()
+	_check("every objective points somewhere (none without a marker: %s)" % [seen], seen.is_empty())
 	StoryDirector.force_on = false
 	print("ALL PASSED" if _fails == 0 else "FAILED", ": %d failure(s)" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
@@ -536,6 +541,27 @@ func _beat_13() -> void:
 	await _until(func() -> bool: return _hud.banner_text() == "To be continued", 3.0)
 	_check("to be continued (beat 14)", int(GameState.get_flag("beat")) == 14 and _hud.banner_text() == "To be continued")
 
+
+
+## Notes every objective that stays on the tracker 3+ seconds with no marker (Phase 21 audit).
+var _no_marker: Dictionary = {}
+var _watching := true
+
+
+func _watch_markers() -> void:
+	var since := 0.0
+	var last := ""
+	while _watching:
+		await get_tree().create_timer(0.5, true, true).timeout
+		var obj := QuestManager.story_objective
+		# "Reply to a message" is done on the orb (Tab), so it has no place to point at.
+		if obj == "" or obj.begins_with("Reply to a message") or QuestManager.marker() != null or _talk.is_talking():
+			since = 0.0
+			continue
+		since = since + 0.5 if obj == last else 0.0
+		last = obj
+		if since >= 1.0:
+			_no_marker["b%d: %s" % [int(GameState.get_flag("beat")), obj]] = true
 
 ## Turns you (and the camera) to look straight at a point.
 func _aim(point: Vector3) -> void:

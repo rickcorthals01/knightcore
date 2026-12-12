@@ -263,7 +263,8 @@ Each phase is built, then played by you, like Milestone 1.
    - **City rework: medieval Bruges** (built 2026-12-12, waiting for your look). Oval wall with gates, moat, canals you can wade in, the market square with the belfry, cobbled curving streets, terraces with stepped gables, a ring street inside the wall, fields and windmills outside. GDD §15.1b+.
 6. **Phase 19: beats 12–13 and the orb** (built 2026-12-12, waiting for your playtest). The night at Wizard HQ (the brew, Fireball at a dummy, lighting a smoke with magic, the Orb Room). Your orb, with messages only. The three class texts; replying to one locks your class.
 7. **Phase 20: dating Rosie** (built 2026-12-12, waiting for your playtest). Her type (likes and needs), asking her out, dates at Smalltowne places, the Smitten buff, Affection milestones (girlfriend, gifts) and the fade to black.
-8. **Phase 21: polish and a full playthrough**, then tag `m2`.
+8. **Phase 21: polish and a full playthrough**, then tag `m2`. Polish built 2026-12-12 (frame rate, the City at night, markers, save/load at every beat); waiting for your playthrough.
+   - Decided 2026-12-12: **you** play it through (no bot run). Polish: a **frame rate pass** (the City and the drive), a **look pass on the City** (night lighting, lamps, canals, the Sanctum), the **tracker and markers** (every beat, date and job points somewhere clear), and **save/load everywhere** (every beat, each region). Only `m2` gets a tag. Your note so far: keep flirting after a success (done).
 
 **Still open:** where the King's Keep sits on the world map (not needed for M2).
 

@@ -19,6 +19,9 @@ var job_id: String = ""
 var job_progress: int = 0
 var job_target: Vector3 = Vector3.ZERO
 var has_job_target: bool = false
+## Where your date is (DateDirector sets it while you have one).
+var date_target: Vector3 = Vector3.ZERO
+var has_date_target: bool = false
 ## Job id -> times handed in.
 var jobs_done: Dictionary = {}
 
@@ -125,12 +128,14 @@ func job_objective() -> String:
 	return j.objective
 
 
-## Where the tracker's marker points: the story first, else the job.
+## Where the tracker's marker points: the story first, else the job, else a date.
 func marker() -> Variant:
 	if has_story_target:
 		return story_target
 	if has_job_target:
 		return job_target
+	if has_date_target:
+		return date_target
 	return null
 
 

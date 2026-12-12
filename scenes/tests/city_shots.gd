@@ -2,7 +2,7 @@ extends Node
 ## Pictures of the City (Phase 15): arriving on the west road, the roundabout and the King, the
 ## shopping block, the Hospital, the guild halls, the Town Hall, the Nightclub, the shady district
 ## and some insides, plus views from above.
-##   godot --path . res://scenes/tests/city_shots.tscn -- <output folder> [name prefix]
+##   godot --path . res://scenes/tests/city_shots.tscn -- <output folder> [name prefix] [time of day, e.g. night]
 
 var _out := "user://"
 var _town: Node3D
@@ -16,6 +16,11 @@ func _ready() -> void:
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
 	GameState.set_flag("beat", 10)  # Knight HQ shows its "temporarily closed" door
 	Clock.set_stage(Clock.Stage.MIDDAY)
+	if OS.get_cmdline_user_args().size() > 2:  # a third argument picks the time of day, e.g. "night"
+		var wanted := OS.get_cmdline_user_args()[2].to_upper()
+		if Clock.Stage.has(wanted):
+			Clock.set_stage(Clock.Stage[wanted])
+			Clock.stage_time = Clock.STAGE_LENGTH * 0.5  # the middle of it, not the blend from the one before
 	_town = load("res://scenes/levels/smalltowne.tscn").instantiate()
 	add_child(_town)
 	_player = _town.get_node("Player")

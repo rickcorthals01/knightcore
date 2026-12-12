@@ -25,7 +25,7 @@ const LIKE_TEXT := {
 var affection: Dictionary = {}
 ## npc_id -> {"likes": [approach ids you've learned], "needs": [stat names you've learned]}
 var known: Dictionary = {}
-## npc_id -> the day you last flirted with her (one flirt per girl per day).
+## npc_id -> the day a flirt with her last failed (no more flirting with her that day).
 var last_flirt_day: Dictionary = {}
 
 # --- Dating (Phase 20) ---------------------------------------------------------------------------
@@ -222,7 +222,6 @@ func why_cant_use(approach: String) -> String:
 ## all her needs. A failed flirt teaches you one thing about her and gives the Rejected buff.
 ## Returns {"success": bool, "line": what she says, "learned": "Likes muscles" or ""}.
 func flirt(npc_id: String, girl: GirlType, approach: String) -> Dictionary:
-	last_flirt_day[npc_id] = Clock.day
 	if approach == "smoke":
 		Inventory.remove("silk_road_smokes")  # She takes it either way.
 	var liked := approach in girl.likes
@@ -232,6 +231,7 @@ func flirt(npc_id: String, girl: GirlType, approach: String) -> Dictionary:
 	if success:
 		change_affection(npc_id, AFFECTION_PER_FLIRT)
 	else:
+		last_flirt_day[npc_id] = Clock.day  # a fail ends flirting with her for today; a success doesn't
 		Buffs.add("failed_flirt")
 		# Teach the reason it failed: a like if you picked wrong, otherwise a need you're short of.
 		var k := _known(npc_id)
