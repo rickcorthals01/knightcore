@@ -72,6 +72,7 @@ var _last_ground_position: Vector3
 
 ## How strong the drunk effects are at each level (0 = sober, 5 = Wasted).
 const DRUNK_STRENGTH: Array[float] = [0.0, 0.12, 0.25, 0.45, 0.7, 1.0]
+const BREWED_SWAY := 0.4
 var creator: CharacterCreator
 var pause_menu: PauseMenu
 ## Your real arms in first person.
@@ -96,6 +97,9 @@ func _ready() -> void:
 	creator = CharacterCreator.new()
 	creator.name = "CharacterCreator"
 	add_child(creator)
+	var orb := OrbUI.new()
+	orb.name = "OrbUI"
+	add_child(orb)
 	pause_menu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
@@ -401,8 +405,35 @@ func _play_use_motion(item: ItemData) -> void:
 	var held := _make_held_item(item)
 	fp_arms.left_hand.add_child(held)
 	fp_arms.act("drink", item.use_time)
+	if item.use_style == ItemData.UseStyle.SMOKE and GameState.get_flag("magic_lighter"):
+		_fingertip_flame(held)
 	await get_tree().create_timer(item.use_time, false).timeout
 	held.queue_free()
+
+
+## Beat 12 on: a little flame from your fingertip lights the smoke (cosmetic). It sits at the
+## cigarette's tip for a moment, then goes out.
+func _fingertip_flame(smoke: Node3D) -> void:
+	var flame := MeshInstance3D.new()
+	flame.name = "Flame"
+	var ball := SphereMesh.new()
+	ball.radius = 0.012
+	ball.height = 0.036
+	flame.mesh = ball
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.6, 0.15)
+	flame.material_override = mat
+	flame.position = Vector3(0, 0.05, 0)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.6, 0.2)
+	light.omni_range = 0.8
+	light.light_energy = 1.5
+	flame.add_child(light)
+	smoke.add_child(flame)
+	get_tree().create_timer(0.8, false).timeout.connect(func() -> void:
+		if is_instance_valid(flame):
+			flame.queue_free())
 
 
 ## A placeholder shape for the item in your hand: bottle or can, burger, or cigarette. It sits in
@@ -478,6 +509,8 @@ func _spray_vomit(effect: Dictionary) -> void:
 
 func _update_drunk(delta: float) -> void:
 	var target: float = DRUNK_STRENGTH[Consumption.drunk_level]
+	if Buffs.has("brewed"):
+		target = maxf(target, BREWED_SWAY)  # the Wizard Brew: a swirly head too
 	_drunk_amount = move_toward(_drunk_amount, target, delta * 0.15)  # Eases in and out over a few seconds.
 	_drunk_time += delta
 	var a := _drunk_amount
@@ -485,6 +518,7 @@ func _update_drunk(delta: float) -> void:
 	_drunk_offset = Vector3(sin(_drunk_time * 0.7) * 0.06, sin(_drunk_time * 1.3) * 0.03, 0.0) * a
 	_camera.fov = GameSettings.field_of_view + sin(_drunk_time * 0.5) * 5.0 * a
 	_hud.set_drunk(a)
+	_hud.set_brewed(Buffs.has("brewed"))
 
 
 # --- Walking off Fat -------------------------------------------------------------

@@ -45,6 +45,8 @@ func _ready() -> void:
 	await _beat_9()
 	await _beat_10()
 	await _beat_11()
+	await _beat_12()
+	await _beat_13()
 	StoryDirector.force_on = false
 	print("ALL PASSED" if _fails == 0 else "FAILED", ": %d failure(s)" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
@@ -284,7 +286,7 @@ func _beat_8() -> void:
 	_check("and pays you 100 silver", PlayerStats.money == before + 100)
 	_check("the hospital has you on its books", GameState.get_flag("hospital_respawn"))
 	await _frames(5)
-	_check("to be continued (beat 9)", int(GameState.get_flag("beat")) == 9 and _hud.banner_text() == "To be continued")
+	_check("on to beat 9", int(GameState.get_flag("beat")) == 9)
 	# Dying now wakes you in the hospital, a tenth of your silver poorer (at least 10).
 	PlayerStats.money = 250
 	PlayerStats.health = 0.5
@@ -379,7 +381,7 @@ func _beat_9() -> void:
 	_check("  the next morning, with a Hangover", Clock.stage == Clock.Stage.MORNING and Buffs.has("hangover"))
 	_check("  not knocked-out-only any more", not _player.knockout_only)
 	await _frames(10)
-	_check("to be continued (beat 10)", _hud.banner_text() == "To be continued")
+	_check("on to beat 10", int(GameState.get_flag("beat")) == 10)
 
 
 func _beat_10() -> void:
@@ -443,12 +445,96 @@ func _beat_11() -> void:
 	_check("5 targets down: he talks to you", _talk.is_talking() and _story._range_hits >= 5)
 	await _finish_talk()
 	await _frames(10)
-	_check("to be continued (beat 12)", int(GameState.get_flag("beat")) == 12 and _hud.banner_text() == "To be continued")
+	_check("on to beat 12: tonight at Wizard HQ", int(GameState.get_flag("beat")) == 12 and _tracker().objective_text().begins_with("Meet the wizard at Wizard HQ"))
 	# No Mana, no bullets.
 	PlayerStats.mana = 2.0
 	var before := PlayerStats.mana
 	await _player.combat.attack()
 	_check("no Mana: no shot", PlayerStats.mana >= before - 0.01 and PlayerStats.mana < 5.0)
+
+
+func _beat_12() -> void:
+	await _frames(3)
+	Clock.set_stage(Clock.Stage.MIDDAY)
+	_player.global_position = City.to_world(City.place("Wizard HQ") + Vector3(0, 0.4, 0))
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _frames(20)
+	var hq := _story._city_building("WizardHQ")
+	_check("he waits by Wizard HQ's door", _story.wizard.global_position.distance_to(hq.to_global(Vector3(3.5, 0, 19))) < 1.5)
+	_player.global_position = hq.to_global(Vector3(3.5, City.WALK_TOP + 0.3, 16.5))
+	await _until(func() -> bool: return _talk.is_talking(), 3.0)
+	_check("he talks to you", _talk.is_talking())
+	await _finish_talk()
+	await _until(func() -> bool: return _player.global_position.y > hq.global_position.y + 4.0, 5.0)
+	_check("in you go: up in the Sanctum", _player.global_position.y > hq.global_position.y + 4.0)
+	_check("  and it's night now", Clock.stage >= Clock.Stage.EVENING)
+	_check("  Skeenus, Roberto and the old wizard are there", get_tree().get_nodes_in_group("sanctum").size() == 3)
+	# The brew.
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	_check("he gives you the brew", Inventory.has("wizard_brew") and QuickSlots.slot_of("wizard_brew") >= 0)
+	await _frames(5)
+	_check("tracker: drink the brew", _tracker().objective_text().begins_with("Drink the brew"))
+	await _player.use_quick_slot(QuickSlots.slot_of("wizard_brew"))
+	_check("you're Brewed (+2 Intelligence)", Buffs.has("brewed") and PlayerStats.get_stat("intelligence") >= 2.0)
+	# Fireball the dummy, from the range's doorway.
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	await _frames(5)
+	_check("tracker: Fireball the dummy", _tracker().objective_text().begins_with("Hit the dummy with a Fireball"))
+	_check("  the Fireball is in your hand", _player.combat.weapon == "fireball")
+	_player.global_position = hq.to_global(Vector3(-3.0, City.SANCTUM_FLOOR + 0.1, -5.0))
+	await _frames(5)
+	var dummy := hq.get_node("SanctumDummy") as Node3D
+	for i in 6:
+		if GameState.get_flag("b12_fireball") or _talk.is_talking():
+			break
+		PlayerStats.refill()
+		_aim(dummy.global_position + Vector3(0, 1.1, 0))
+		_player.combat.attack()
+		await _frames(70)
+	_check("the Fireball hits the dummy", GameState.get_flag("b12_fireball"))
+	# The smoke, lit with magic.
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	_check("he teaches you to light a smoke", GameState.get_flag("magic_lighter") and Inventory.has("silk_road_smokes"))
+	await _frames(5)
+	_check("tracker: light a smoke", _tracker().objective_text().begins_with("Light a smoke with magic"))
+	_player.use_quick_slot(QuickSlots.slot_of("silk_road_smokes"))
+	await _frames(12)
+	_check("  a flame on your fingertip lights it", not _player.find_children("Flame", "", true, false).is_empty())
+	await _until(func() -> bool: return not _player.is_using_item, 5.0)
+	# The Orb Room.
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	await _frames(5)
+	_check("tracker: look into the big orb", _tracker().objective_text().begins_with("Look into the big orb"))
+	(hq.get_node("BigOrb") as BigOrb).interact(_player)
+	_check("  it shows nothing yet", _hud.notice_text() == "Nothing yet")
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	_check("he gives you your own orb", Inventory.has("personal_orb"))
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 13, 3.0)
+	_check("on to beat 13", int(GameState.get_flag("beat")) == 13)
+
+
+func _beat_13() -> void:
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Reply to a message"), 6.0)
+	_check("tracker: reply to a message", _tracker().objective_text().begins_with("Reply to a message"))
+	_check("three texts, all new", OrbUI.visible_threads().size() == 3 and OrbUI.unread() == 3)
+	var orb: OrbUI = _player.get_node("OrbUI")
+	orb.open()
+	await _frames(3)
+	_check("Tab holds up the orb", orb.is_open() and UIManager.is_menu_open())
+	orb.close()
+	OrbUI.reply("unknown")
+	_check("replying to the witch: a lead, but no class yet", GameState.get_flag("witch_lead") and GameState.player_class == GameState.PlayerClass.NONE)
+	_check("  and you can still choose", OrbUI.can_reply("archibald") and OrbUI.can_reply("energyknight"))
+	OrbUI.reply("energyknight")
+	_check("replying to EnergyKnight: you're a Knight", GameState.player_class == GameState.PlayerClass.KNIGHT)
+	_check("  for good", not OrbUI.can_reply("archibald"))
+	await _until(func() -> bool: return _hud.banner_text() == "To be continued", 3.0)
+	_check("to be continued (beat 14)", int(GameState.get_flag("beat")) == 14 and _hud.banner_text() == "To be continued")
 
 
 ## Turns you (and the camera) to look straight at a point.

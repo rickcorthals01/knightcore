@@ -194,6 +194,37 @@ static func clerk() -> NPC:
 static func wizard() -> NPC:
 	var n := named("wizard", "Archibald", {"body": 0, "hair": 2, "hair_color": 5, "beard": 1, "beard_color": 5, "face": 0}, Color(0.32, 0.2, 0.55), Color(0.26, 0.16, 0.45), "res://data/dialogue/wizard.dialogue")
 	n.feet_color = Color(0.2, 0.12, 0.3)
+	_wizard_hat(n, Color(0.26, 0.16, 0.45))
+	return n
+
+
+## The other wizards in the Sanctum (beat 12). PLACEHOLDER lines: rewrite freely.
+static func skeenus() -> NPC:
+	var n := named("skeenus", "Skeenus", {"body": 0, "hair": 1, "hair_color": 0, "beard": 2, "beard_color": 0, "face": 1}, Color(0.42, 0.42, 0.44), Color(0.3, 0.3, 0.32))
+	_wizard_hat(n, Color(0.38, 0.38, 0.4))
+	n.one_liners.assign(["Psst. Want a scroll? Fell off a cart.", "Grey's not a colour. It's a lifestyle.", "Don't tell Archibald I'm here. I'm always here."])
+	return n
+
+
+static func roberto() -> NPC:
+	var n := named("roberto", "Roberto", {"body": 0, "hair": 0, "hair_color": 2, "face": 0}, Color(0.2, 0.35, 0.7), Color(0.18, 0.25, 0.5))
+	_wizard_hat(n, Color(0.2, 0.3, 0.65))
+	n.one_liners.assign(["Did you know Mana has a half-life? I did a paper on it.", "First night? Don't drink the brew too fast. Or do. For science.", "I'm a level two wizard. Basically level three."])
+	return n
+
+
+static func old_wizard() -> NPC:
+	var n := named("old_wizard", "Old Wizard", {"body": 0, "hair": 2, "hair_color": 5, "beard": 1, "beard_color": 5, "face": 1}, Color(0.45, 0.32, 0.2), Color(0.35, 0.25, 0.15))
+	_wizard_hat(n, Color(0.4, 0.28, 0.18))
+	n.size = 0.95
+	n.one_liners.assign(["Back in my day orbs were round. Still are. Nothing changes.", "Hm? Who are you? Never mind, don't care.", "Hand me that cushion. No. The other cushion."])
+	return n
+
+
+## A pointy hat with a brim.
+static func _wizard_hat(n: NPC, color: Color) -> void:
+	var felt := StandardMaterial3D.new()
+	felt.albedo_color = color
 	var hat := MeshInstance3D.new()
 	hat.name = "Hat"
 	var cone := CylinderMesh.new()
@@ -201,8 +232,6 @@ static func wizard() -> NPC:
 	cone.bottom_radius = 0.24
 	cone.height = 0.6
 	hat.mesh = cone
-	var felt := StandardMaterial3D.new()
-	felt.albedo_color = Color(0.26, 0.16, 0.45)
 	hat.material_override = felt
 	hat.position = Vector3(0, 2.02, 0)
 	n.add_child(hat)
@@ -215,7 +244,6 @@ static func wizard() -> NPC:
 	brim.material_override = felt
 	brim.position = Vector3(0, 1.74, 0)
 	n.add_child(brim)
-	return n
 
 
 static func nurse() -> NPC:

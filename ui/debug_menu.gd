@@ -102,7 +102,7 @@ func _ready() -> void:
 		c.refuel(1.0)))
 	col.add_child(UIStyle.header("Story"))
 	grid = _grid(col)
-	for b in range(1, 12):
+	for b in range(1, 14):
 		_button(grid, "Beat %d" % b, func() -> void:
 			UIManager.close_menu(self)
 			visible = false

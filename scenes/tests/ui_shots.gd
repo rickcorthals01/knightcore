@@ -28,6 +28,25 @@ func _ready() -> void:
 	room.get_node("Player/CharacterScreen").open()
 	await _frames(10)
 	_shot(out + "/character_screen.png")
+	room.get_node("Player/CharacterScreen").close()
+	# The orb, with beat 13's texts (you've replied to the witch), and the Wizard Brew.
+	GameState.set_player_class(GameState.PlayerClass.NONE)
+	Inventory.add("personal_orb")
+	GameState.set_flag("b12_done")
+	GameState.set_flag("orb_replied_unknown")
+	var orb: OrbUI = room.get_node("Player/OrbUI")
+	orb._open_thread = "unknown"
+	orb.open()
+	await _frames(10)
+	_shot(out + "/orb_witch.png")
+	orb._open_thread = "energyknight"
+	orb._fill()
+	await _frames(5)
+	_shot(out + "/orb_knight.png")
+	orb.close()
+	Buffs.add("brewed")
+	await _frames(240)
+	_shot(out + "/brewed.png")
 	get_tree().quit()
 
 

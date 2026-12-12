@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-12: Phase 19, beats 12–13 and the orb
+- **Beat 12, the night at Wizard HQ:**
+  - Archibald waits outside Wizard HQ. Talking to him takes you in (on to the night if it's still day) and up to the Sanctum.
+  - He gives you the **Wizard Brew** and you drink it yourself: **Brewed** gives a swirly, colour-shifting view, +2 Intelligence and +3/s Mana regen for 10 minutes.
+  - Lessons: Fireball the dummy on the spell range, then smoke the cigarette he gives you. From then on a little flame on your fingertip lights every smoke (cosmetic).
+  - You look into the big orb in the Orb Room (a placeholder: "Nothing yet"), and he gives you your own **orb**.
+- **Wizard HQ** has an upstairs now: stairs up the east side to the Sanctum. It has a lounge with Skeenus, Roberto and the Old Wizard (placeholder lines), the spell range with tapestries, paintings and a dummy, and the Orb Room. The tower moved out the back.
+- **The orb (Tab):** your messages. Threads down the side, a reply button where you can reply. New messages show "[Tab] n new" on the HUD.
+- **Beat 13:** three texts arrive, from Archibald, EnergyKnight and an unknown number.
+  - Replying to Archibald or EnergyKnight makes you a Wizard or a Knight for good. It shows on the character screen, then "To be continued".
+  - Replying to the unknown number (the witches) only gives you a lead to the Coven; you can still choose Knight or Wizard.
+- The mid-story "To be continued" banners after beats 8, 9 and 11 are gone; the story runs straight on now.
+- Debug menu: beats 12 and 13.
+- Tests: story_test plays beats 12–13 (28 checks) and city_test walks up Wizard HQ's stairs. city_shots has Wizard HQ, the stairs, the Sanctum, the spell range and the Orb Room, and ui_shots has the orb and the brew.
+- No sound yet, so a new message has no chime; it shows on the HUD.
+
 ## 2026-12-12: The City as medieval Bruges
 - **Wall and moat:** an oval city wall with round towers and crenellations, and a gate with towers wherever a road leaves (six in all). The City banner hangs over the west gate where you arrive. A moat runs outside; roads cross it on bridges. Closed exits are still closed, just past their bridge.
 - **Water:** the ground is now a height map, so water is real.

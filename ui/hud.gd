@@ -101,6 +101,13 @@ func set_drunk(amount: float) -> void:
 		(_drunk_overlay.material as ShaderMaterial).set_shader_parameter("strength", amount)
 
 
+## The Wizard Brew's colours (Brewed).
+func set_brewed(on: bool) -> void:
+	if on:
+		_drunk_overlay.visible = true
+	(_drunk_overlay.material as ShaderMaterial).set_shader_parameter("trippy", 1.0 if on else 0.0)
+
+
 ## The use prompt under the crosshair. Empty hides it.
 func set_prompt(text: String) -> void:
 	_prompt.text = "[E]  " + text if text != "" else ""

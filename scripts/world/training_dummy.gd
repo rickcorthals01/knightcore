@@ -1,6 +1,10 @@
+class_name TrainingDummy
 extends StaticBody3D
 ## A training dummy: takes hits (and vomit), shows its health bar on the HUD while you hit it,
 ## pops up what each hit did, and resets after a few seconds at 0.
+
+## Fired on every hit, with what hit it (Hit.kind: "fire" for a Fireball, "gun", ...).
+signal hit_by(kind: String)
 
 @export var display_name: String = "Training Dummy"
 @export var max_health: float = 100.0
@@ -96,5 +100,6 @@ func _hud() -> Node:
 
 
 func take_hit(hit: Hit) -> void:
+	hit_by.emit(hit.kind)
 	take_damage(hit.damage)
 	_popup("-%d" % roundi(hit.damage), Color(1.0, 0.85, 0.5))

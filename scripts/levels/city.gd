@@ -1147,11 +1147,13 @@ func _south() -> void:
 	_shop("CamelotCuts", "Camelot Cuts", Vector2(105, 92), Vector2(18, 14), 4.5, PLASTER, ROOF, FACE_N, false)
 	_shop("CityJobCenter", "Job Center", Vector2(105, 145), Vector2(22, 14), 4.5, Color(0.6, 0.65, 0.7), Color(0.3, 0.35, 0.4), FACE_S, false)
 	_shop("PotionSeller", "Potions", Vector2(55, 225), Vector2(20, 16), 5.0, Color(0.45, 0.6, 0.5), ROOF, FACE_N, false, Color(0.6, 1.0, 0.7))
-	# Wizard HQ (walk in): a hall with a tall tower.
+	# Wizard HQ (walk in): the hall downstairs, the Sanctum upstairs, and a tall tower out the back.
 	var wsize := Vector2(30, 30)
-	var w := _shop("WizardHQ", "Wizard HQ", Vector2(135, 235), wsize, 9.0, Color(0.35, 0.3, 0.55), Color(0.2, 0.18, 0.4), FACE_N, true, Color(0.75, 0.65, 1.0))
-	_cyl(Vector3(-11, 14.0, -11), 6.0, 6.5, 28.0, Color(0.35, 0.3, 0.55), w, true, 14)
-	_cyl(Vector3(-11, 31.0, -11), 0.0, 7.0, 6.0, Color(0.2, 0.18, 0.4), w, false, 14)
+	var robe := Color(0.35, 0.3, 0.55)
+	var w := _shop("WizardHQ", "Wizard HQ", Vector2(135, 235), wsize, 9.0, robe, Color(0.2, 0.18, 0.4), FACE_N, true, Color(0.75, 0.65, 1.0))
+	_cyl(Vector3(-10, 14.0, -19), 5.0, 5.5, 28.0, robe, w, true, 14)
+	_cyl(Vector3(-10, 31.0, -19), 0.0, 6.0, 6.0, Color(0.2, 0.18, 0.4), w, false, 14)
+	_take(at(135, 235) + Vector2(10, 19), Vector2(12, 12), 0.0, 2.0)
 	for x: float in [-10.0, 10.0]:  # bookshelves
 		_box(Vector3(x, WALK_TOP + 1.5, -13.5), Vector3(7, 3.0, 1.0), WOOD.darkened(0.2), w)
 	_cyl(Vector3(0, WALK_TOP + 0.6, -6), 0.6, 0.8, 1.2, STONE, w, true)  # the pedestal and its orb
@@ -1161,6 +1163,78 @@ func _south() -> void:
 	glow.light_color = Color(0.5, 0.7, 1.0)
 	glow.omni_range = 8.0
 	w.add_child(glow)
+	_sanctum(w)
+
+
+## Wizard HQ's upper floor, the Sanctum (building space, door at +z): stairs up the east side to a
+## lounge, the spell range (west, at the back) and the Orb Room (east, at the back).
+const SANCTUM_FLOOR := WALK_TOP + 4.5
+
+
+func _sanctum(w: Node3D) -> void:
+	var up := SANCTUM_FLOOR
+	var plank := WOOD.darkened(0.1)
+	# The floor, with the stairwell (x 10..15, z 1..15) left open.
+	_box(Vector3(-2.5, up - 0.15, 0), Vector3(25, 0.3, 30), plank, w)
+	_box(Vector3(12.5, up - 0.15, -7), Vector3(5, 0.3, 16), plank, w)
+	_box(Vector3(9.9, up + 0.5, 8), Vector3(0.15, 1.0, 14), WOOD.darkened(0.3), w)  # the rail
+	# The stairs: 15 steps of 0.3 m, up towards the back.
+	for k in 15:
+		var top := WALK_TOP + (k + 1) * 0.3
+		var z1 := 13.0 - k * 0.767
+		_box(Vector3(12.5, (WALK_TOP + top) * 0.5, z1 - 0.3835), Vector3(4, top - WALK_TOP, 0.767), plank, w)
+	# Walls: across at z -3 (doorways to the range and the Orb Room), and between those two rooms.
+	var wall := Color(0.35, 0.3, 0.55).darkened(0.15)
+	var h := 9.0 - up
+	for run: Vector2 in [Vector2(-15, -4), Vector2(-1.6, 7), Vector2(9.4, 15)]:
+		_box(Vector3((run.x + run.y) * 0.5, up + h * 0.5, -3), Vector3(run.y - run.x, h, 0.3), wall, w)
+	_box(Vector3(5, up + h * 0.5, -9), Vector3(0.3, h, 12), wall, w)
+	# The lounge: sofas round a low table, a rug.
+	_deco(Vector3(-3, up + 0.01, 6), Vector3(12, 0.02, 9), Color(0.45, 0.15, 0.3), w, false)
+	_box(Vector3(-3, up + 0.25, 6), Vector3(3.0, 0.5, 1.6), WOOD.darkened(0.2), w)
+	for s: Array in [[Vector3(-3, 0, 9.5), 0.0], [Vector3(-3, 0, 2.5), PI], [Vector3(-8.5, 0, 6), PI * 0.5]]:
+		_box(s[0] + Vector3(0, up + 0.35, 0), Vector3(4.0, 0.7, 1.2), Color(0.3, 0.2, 0.5), w, s[1])
+	for z: float in [-1.0, 13.0]:  # banners on the walls
+		_deco(Vector3(-14.6, up + 2.4, z), Vector3(0.05, 3.0, 1.6), Color(0.55, 0.4, 0.85), w, false)
+	# The spell range: tapestries, paintings, the dummy at the far (west) end.
+	for z: float in [-12.0, -6.0]:
+		_deco(Vector3(-14.6, up + 2.2, z), Vector3(0.05, 3.2, 2.4), Color(0.6, 0.25, 0.2) if z < -9.0 else Color(0.25, 0.45, 0.35), w, false)
+	for x: float in [-11.0, -6.0, -1.0]:
+		_deco(Vector3(x, up + 2.0, -14.6), Vector3(1.6, 1.2, 0.05), Color(0.75, 0.6, 0.3), w, false)  # frames
+		_deco(Vector3(x, up + 2.0, -14.57), Vector3(1.3, 0.9, 0.05), Color(0.3, 0.35, 0.5).lightened(x * -0.02), w, false)
+	var dummy: StaticBody3D = load("res://scripts/world/training_dummy.gd").new()
+	dummy.name = "SanctumDummy"
+	dummy.position = Vector3(-12, up, -9)
+	w.add_child(dummy)
+	var lamp := OmniLight3D.new()
+	lamp.position = Vector3(-5, up + 3.5, -9)
+	lamp.light_color = Color(1.0, 0.8, 0.55)
+	lamp.omni_range = 12.0
+	lamp.light_energy = 1.6
+	w.add_child(lamp)
+	# The Orb Room: the big orb on its pedestal (a placeholder for now).
+	_cyl(Vector3(10, up + 0.5, -9), 0.8, 1.1, 1.0, STONE, w, true, 12)
+	var orb := BigOrb.new()
+	orb.name = "BigOrb"
+	orb.position = Vector3(10, up + 1.9, -9)
+	w.add_child(orb)
+	var blue := OmniLight3D.new()
+	blue.position = Vector3(10, up + 2.5, -9)
+	blue.light_color = Color(0.45, 0.65, 1.0)
+	blue.omni_range = 9.0
+	w.add_child(blue)
+	var warm := OmniLight3D.new()
+	warm.position = Vector3(-2, up + 3.5, 6)
+	warm.light_color = Color(1.0, 0.75, 0.5)
+	warm.omni_range = 14.0
+	warm.light_energy = 1.6
+	w.add_child(warm)
+	# Who hangs out up here.
+	for p: Array in [[People.skeenus(), Vector3(-11, 0, 4), PI * 0.5], [People.roberto(), Vector3(-1, 0, 11.4), 0.0], [People.old_wizard(), Vector3(-5, 0, 1.0), PI]]:
+		var n: NPC = p[0]
+		add_child(n)
+		n.add_to_group("sanctum")
+		n.place_at(w.to_global(p[1] + Vector3(0, up, 0)), w.global_rotation.y + float(p[2]))
 
 
 ## East: the Town Hall by the roundabout, the Greedy Goblin, the graveyard, a night shop and a

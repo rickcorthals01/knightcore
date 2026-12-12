@@ -210,6 +210,7 @@ func _item_name(item: ItemData, amount: int = 1) -> Label:
 func _fill_stats() -> void:
 	_clear(_stats_col)
 	_stats_col.add_child(UIStyle.header("Stats"))
+	_stat_row("Class", ["None", "Knight", "Wizard", "Witch"][GameState.player_class], UIStyle.TEXT, "")
 	for stat in PlayerStats.STAT_NAMES:
 		var base := float(PlayerStats.BASE_STATS[stat])
 		var value := PlayerStats.get_stat(stat)

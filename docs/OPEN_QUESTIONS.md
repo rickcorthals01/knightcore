@@ -78,7 +78,7 @@ All the Phase 10 choices are OK (numbers, Crisps, tinted stolen cars, Space for 
 4. Subaru Templars and "Subaru knights" (beat 6): the same faction? I've assumed yes.
 5. Fireball is learned in beat 5 and again in beat 12. Proposed: a weak version first, then the proper version.
 6. The car's name: "Subaru" is a real trademark, so pick a parody name before any public release (the same goes for Subaruville and the Subarese).
-7. What is "VOD" (beat 12)?
+7. ~~What is "VOD" (beat 12)?~~ Answered 2026-12-12: not a stat; the brew gives the Brewed buff (GDD §18).
 8. Should romance going all the way lower a Wizard's Mana (the "stored in the balls" joke), or only boost it?
 9. The Wizard's Guild (City) and the Wizard Sanctum: are they separate places?
 10. Is the class choice permanent?

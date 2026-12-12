@@ -526,6 +526,23 @@ You get the orb in beat 12. It works as the game's phone and menu: calls and tex
 - **Beat 10:** the morning after, Knight HQ is shut ("temporarily closed": a CLOSED sign, from beat 10 on). Archibald waits outside and sends you to the Arms Shop.
 - **Beat 11:** at the gun range he gives you a **revolver** and the **magic bullets** spell: each shot costs **5 Mana** and does **15 damage** (no ammo). The lesson: knock down **5 targets**. Then he invites you to Wizard HQ tonight (beat 12).
 
+**Decided for Phase 19 (2026-12-12), beats 12–13:**
+- **Getting there:** after beat 11, Archibald waits outside Wizard HQ. Talking to him takes you in: a fade, it skips to night if it isn't evening or night already, and you're upstairs in the Sanctum with him (like beat 9).
+- **Wizard HQ gets an upstairs.** The ground floor stays the hall with the bookshelves and the pedestal orb. Stairs go up to the Sanctum, which has:
+  - a lounge where Skeenus, Roberto and the older wizard hang out (placeholder lines)
+  - the spell range: tapestries, paintings and a target dummy
+  - the Orb Room
+- **The brew:** VOD isn't a stat. Archibald hands you a **Wizard Brew** and you drink it yourself. It gives **Brewed**: a swirly, colour-shifting camera, +2 Intelligence and +3/s Mana regen for 10 minutes.
+- **Lessons:**
+  1. Hit the dummy with a Fireball.
+  2. Smoke the cigarette he gives you. From then on your fingertip lights every smoke with a little flame (cosmetic, no cost).
+- **The Orb Room:** the big orb is a placeholder for now. Looking into it shows nothing usable yet; dancers, goblin fights and the Outerrealm come later.
+- **The personal orb:** he gives it to you at the end of beat 12. **Tab** holds it up: a list of message threads, messages only for now. A new message chimes and shows on the HUD.
+- **Beat 13, the three texts** arrive right after: Archibald (Wizard), EnergyKnight (Knight), and an unknown number (the witches).
+  - Replying to Archibald or EnergyKnight **locks your class** for good, shows it on the character screen, and the banner says "To be continued".
+  - **Everyone gets the witch's text** (the "haven't engaged the witches" condition is gone).
+  - Replying to the witch **doesn't lock anything**. It gives you a lead to the Coven. The Witch class only locks once you visit the Coven and agree to the ritual (Milestone 3). Until then you can still reply to Knight or Wizard.
+
 ## 19. Characters (so far)
 
 | Character | Role |

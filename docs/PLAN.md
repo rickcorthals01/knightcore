@@ -261,7 +261,7 @@ Each phase is built, then played by you, like Milestone 1.
 4. **Phase 17: beat 9, the night out** ✅ done (playtested 2026-12-11). The Gentleman's Club (dancers on the stage and on the floor, tipping), the scripted bender, the Templar fight in the shady district, and waking up in the Shady Inn with a hangover.
 5. **Phase 18: beats 10–11 and guns** (built 2026-12-11, waiting for your playtest). Knight HQ is closed; the wizard sends you to the Arms Shop. Guns: the magic bullets spell, where each shot costs Mana. Shooting at the gun range.
    - **City rework: medieval Bruges** (built 2026-12-12, waiting for your look). Oval wall with gates, moat, canals you can wade in, the market square with the belfry, cobbled curving streets, terraces with stepped gables, a ring street inside the wall, fields and windmills outside. GDD §15.1b+.
-6. **Phase 19: beats 12–13 and the orb.** The night at Wizard HQ (the brew, Fireball at a dummy, lighting a smoke with magic, the Orb Room). Your orb, with messages only. The three class texts; replying to one locks your class.
+6. **Phase 19: beats 12–13 and the orb** (built 2026-12-12, waiting for your playtest). The night at Wizard HQ (the brew, Fireball at a dummy, lighting a smoke with magic, the Orb Room). Your orb, with messages only. The three class texts; replying to one locks your class.
 7. **Phase 20: dating Rosie.** Her type (likes and needs), asking her out, dates at Smalltowne places, the Smitten buff, Affection milestones (girlfriend, gifts) and the fade to black.
 8. **Phase 21: polish and a full playthrough**, then tag `m2`.
 

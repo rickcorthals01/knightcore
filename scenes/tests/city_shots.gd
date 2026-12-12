@@ -65,6 +65,11 @@ func _ready() -> void:
 		["30_terrace", Vector3(26.7, 2, 180), Vector3(400, 4, 180)],
 		["31_ramparts", Vector3(80, 2.5, 400), Vector3(266.7, 4, 390.7)],
 		["32_reie_south", Vector3(260, 3, 336), Vector3(213.3, 1, 240)],
+		["33_wizard_hq", Vector3(10, 2.5, 42), Vector3(0, 9, 0), "WizardHQ", "Wizard HQ"],
+		["34_stairs", Vector3(12.5, 1.8, 14.3), Vector3(12.5, 4.5, 2), "WizardHQ", "Wizard HQ"],
+		["35_sanctum", Vector3(-12, 6.4, 13.5), Vector3(0, 5.6, 2), "WizardHQ", "Wizard HQ"],
+		["36_spell_range", Vector3(-2, 6.4, -4.5), Vector3(-12, 5.8, -9), "WizardHQ", "Wizard HQ"],
+		["37_orb_room", Vector3(7.2, 6.4, -4), Vector3(10, 6.3, -9), "WizardHQ", "Wizard HQ"],
 	]
 	var streamer: RegionStreamer = _town.get_node("Regions")
 	var only := OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else ""

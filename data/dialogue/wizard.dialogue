@@ -40,3 +40,55 @@ do GameState.set_flag("b11_done")
 ~ idle
 Archibald: Ah, my favourite delivery boy. Run along, I'm people-watching.
 => END
+
+# --- Beat 12: the night at Wizard HQ ---
+
+~ hq_outside
+Archibald: You came! And on time. Well, on time-ish. Wizards don't own clocks.
+Archibald: Upstairs is the Sanctum. Members only. Tonight, you're a member. Sort of.
+do GameState.set_flag("b12_in")
+=> END
+
+~ brew
+Archibald: First things first. A wizard never starts a night sober. Here.
+do Inventory.add("wizard_brew")
+Archibald: My own recipe. Mushrooms, moonwater, and something Skeenus won't tell me about.
+- What does it do?
+	Archibald: Opens the mind. And the eyes. And, briefly, the bowels. Drink up.
+- Is this safe?
+	Archibald: Nothing fun is safe. Drink up.
+do GameState.set_flag("b12_brew_given")
+=> END
+
+~ fireball
+Archibald: Feeling it? Good. The colours are normal. The talking paintings are not. Ignore them.
+Archibald: Now, the range. That dummy insulted my mother. Fireball it.
+do GameState.set_flag("b12_range")
+=> END
+
+~ smoke
+Archibald: Ha! Crispy. A natural.
+Archibald: Now the important lesson. Have a smoke.
+do Inventory.add("silk_road_smokes")
+Archibald: Lighters are for knights. A wizard lights it with a snap of the fingers. Your turn.
+do GameState.set_flag("magic_lighter")
+=> END
+
+~ orb_room
+Archibald: Smooth. You're officially cooler than every knight alive.
+Archibald: One more thing. The Orb Room, through there. Go on, look into the big one.
+do GameState.set_flag("b12_orb_room")
+=> END
+
+~ orb_gift
+Archibald: Cloudy, isn't it? It's on the blink. The maintenance wizard's on holiday. For six years.
+Archibald: Usually there's dancers, goblin fights, the Outerrealm... Don't be one of those wizards who stares at it all day.
+Archibald: Speaking of which: your very own orb. Pocket-sized. Messages only, for now.
+do Inventory.add("personal_orb")
+Archibald: Tab holds it up. Keep it away from cats.
+do GameState.set_flag("b12_done")
+=> END
+
+~ sanctum_idle
+Archibald: Mingle! Skeenus doesn't bite. Much.
+=> END

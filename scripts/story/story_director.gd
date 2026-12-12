@@ -1,6 +1,6 @@
 class_name StoryDirector
 extends Node
-## Runs the story, beats 1-11 (GDD §18), and spawns what Job Center jobs need.
+## Runs the story, beats 1-13 (GDD §18), and spawns what Job Center jobs need.
 ## The beat you're on is the story flag "beat" (1-9); each beat sets up the town, sets the
 ## tracker's objective (QuestManager) and waits for you. Dialogue (data/dialogue/) sets the
 ## flags that move a scene on. Loading a save restarts the beat it was in, using its flags (you stay where you saved).
@@ -11,11 +11,13 @@ extends Node
 static var force_on: bool = false
 
 const BEAT_TITLES := ["", "A new world", "Smalltowne", "A night at the Tavern", "Get a job, bum",
-	"The horse breeder", "The keys", "Special delivery", "Getting paid", "A night out", "Closed for business", "Magic bullets", "To be continued"]
+	"The horse breeder", "The keys", "Special delivery", "Getting paid", "A night out", "Closed for business", "Magic bullets", "The Wizard's Guild", "Choose your path", "To be continued"]
 ## Every story flag, so the debug menu can wind the story back.
 const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", "b3_insulted",
 	"b3_done", "room_paid", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open",
-	"b5_hold", "b5_done", "horses_dead", "spell_fireball", "has_car_keys", "b7_potions", "b8_paid", "hospital_respawn", "b9_met", "b9_pitch", "b9_won", "b10_met", "b11_lesson", "b11_done", "spell_magic_bullets"]
+	"b5_hold", "b5_done", "horses_dead", "spell_fireball", "has_car_keys", "b7_potions", "b8_paid", "hospital_respawn", "b9_met", "b9_pitch", "b9_won", "b10_met", "b11_lesson", "b11_done", "spell_magic_bullets",
+	"b12_in", "b12_brew_given", "b12_range", "b12_fireball", "magic_lighter", "b12_smoked", "b12_orb_room", "b12_orb_looked", "b12_done",
+	"orb_read_archibald", "orb_read_energyknight", "orb_read_unknown", "orb_replied_archibald", "orb_replied_energyknight", "orb_replied_unknown", "witch_lead"]
 
 ## Story spots in Smalltowne (world positions).
 const HILL_SPAWN := Vector3(0, 5.3, 106)
@@ -89,6 +91,8 @@ func _run() -> void:
 			9: await _beat_9()
 			10: await _beat_10()
 			11: await _beat_11()
+			12: await _beat_12()
+			13: await _beat_13()
 			_:
 				_objective("To be continued", "")
 				return
@@ -452,7 +456,6 @@ func _beat_8() -> void:
 		if not await _until(func() -> bool: return GameState.get_flag("b8_paid")):
 			return
 	_clear_track()
-	player.get_node("HUD").show_banner("To be continued", 5.0)
 	_next_beat()
 
 
@@ -516,7 +519,6 @@ func _beat_9() -> void:
 	await _wake_in_shady_inn()
 	player.get_node("HUD").notify("Room paid by EnergyKnight")
 	await _wait(2.0)
-	player.get_node("HUD").show_banner("To be continued", 5.0)
 	_next_beat()
 
 
@@ -773,7 +775,6 @@ func _beat_11() -> void:
 	_clear_track()
 	if wizard and is_instance_valid(wizard):
 		wizard.dialogue_cue = "idle"
-	player.get_node("HUD").show_banner("To be continued", 5.0)
 	_next_beat()
 
 
@@ -802,6 +803,158 @@ func _range_wizard() -> NPC:
 		wizard.dialogue_cue = "range_intro" if not GameState.get_flag("b11_lesson") else "idle"
 		wizard.place_at(arms.to_global(Vector3(-17.0, City.WALK_TOP, -3.0)), arms.global_rotation.y - PI * 0.5)
 	return wizard
+
+
+# --- Beats 12-13: the night at Wizard HQ, the orb, the three texts ------------------------------
+
+func _beat_12() -> void:
+	if not GameState.get_flag("b12_in"):
+		_objective("Meet the wizard at Wizard HQ", "Tonight")
+		_track_point(City.to_world(City.place("Wizard HQ")))
+		if not await _until(func() -> bool:
+				if GameState.get_flag("b12_in"):
+					return true
+				_hq_wizard_outside()
+				return false):
+			return
+	if not GameState.get_flag("b12_done"):
+		if not await _into_sanctum():
+			return
+		if not GameState.get_flag("b12_brew_given"):
+			await _talk(wizard, "brew")
+		# The brew: you drink it yourself.
+		if not GameState.get_flag("b12_range"):
+			if not Buffs.has("brewed"):
+				if not Inventory.has("wizard_brew"):
+					Inventory.add("wizard_brew")
+				if QuickSlots.slot_of("wizard_brew") < 0:
+					QuickSlots.assign(_free_quick_slot(), "wizard_brew")
+				_objective("Drink the brew", "Press %d" % (QuickSlots.slot_of("wizard_brew") + 1))
+				_track(wizard)
+				if not await _until(func() -> bool: return Buffs.has("brewed")):
+					return
+			await _talk(wizard, "fireball")
+		# Fireball the dummy.
+		if not GameState.get_flag("b12_fireball"):
+			var dummy := _sanctum_node("SanctumDummy") as TrainingDummy
+			if dummy == null:
+				return
+			if "fireball" in player.combat.available_weapons():
+				player.combat.set_weapon("fireball")
+			var burnt := func(kind: String) -> void:
+				if kind == "fire":
+					GameState.set_flag("b12_fireball")
+			dummy.hit_by.connect(burnt)
+			_objective("Hit the dummy with a Fireball", "Q switches")
+			_track(dummy)
+			if not await _until(func() -> bool: return GameState.get_flag("b12_fireball")):
+				return
+			if is_instance_valid(dummy):
+				dummy.hit_by.disconnect(burnt)
+		# Light a smoke with magic.
+		if not GameState.get_flag("b12_smoked"):
+			if not GameState.get_flag("magic_lighter"):
+				await _talk(wizard, "smoke")
+			var smoked := Buffs.count("silk_road_smokes")
+			if not Inventory.has("silk_road_smokes"):
+				Inventory.add("silk_road_smokes")
+			if QuickSlots.slot_of("silk_road_smokes") < 0:
+				QuickSlots.assign(_free_quick_slot(), "silk_road_smokes")
+			_objective("Light a smoke with magic", "Press %d" % (QuickSlots.slot_of("silk_road_smokes") + 1))
+			_track(wizard)
+			if not await _until(func() -> bool: return Buffs.count("silk_road_smokes") > smoked):
+				return
+			GameState.set_flag("b12_smoked")
+		# The Orb Room.
+		if not GameState.get_flag("b12_orb_looked"):
+			if not GameState.get_flag("b12_orb_room"):
+				await _talk(wizard, "orb_room")
+			_objective("Look into the big orb", "Orb Room")
+			var orb := _sanctum_node("BigOrb") as Node3D
+			if orb:
+				_track(orb)
+			if not await _until(func() -> bool: return GameState.get_flag("b12_orb_looked")):
+				return
+		_sanctum_wizard(Vector3(7.0, 0, -1.0))
+		_track(wizard)
+		await _talk(wizard, "orb_gift")
+		if not await _until(func() -> bool: return GameState.get_flag("b12_done")):
+			return
+	if wizard and is_instance_valid(wizard):
+		wizard.dialogue_cue = "sanctum_idle"
+	_clear_track()
+	_next_beat()
+
+
+func _beat_13() -> void:
+	if GameState.player_class == GameState.PlayerClass.NONE:
+		await _wait(3.0)
+		if OrbUI.unread() > 0:
+			player.get_node("HUD").notify("New message")
+		if not await _until(func() -> bool:
+				_objective("Reply to a message", "Tab, or find the Coven" if GameState.get_flag("witch_lead") else "Tab")
+				return GameState.player_class != GameState.PlayerClass.NONE):
+			return
+	player.get_node("HUD").show_banner("To be continued", 5.0)
+	_next_beat()
+
+
+## Something in Wizard HQ's Sanctum (null while the City isn't there).
+func _sanctum_node(node_name: String) -> Node:
+	var hq := _city_building("WizardHQ")
+	return hq.get_node_or_null(node_name) if hq else null
+
+
+## Archibald by Wizard HQ's door; he talks to you when you come up to him.
+func _hq_wizard_outside() -> void:
+	var hq := _city_building("WizardHQ")
+	if hq == null or _city_wizard() == null:
+		return
+	if wizard.get_meta("spot", "") != "hq_door":
+		wizard.set_meta("spot", "hq_door")
+		wizard.dialogue_cue = "hq_outside"
+		wizard.place_at(hq.to_global(Vector3(3.5, 0.05, 19.0)), hq.global_rotation.y + PI)
+	if player.global_position.distance_to(wizard.global_position) < 20.0:
+		_objective("Talk to the wizard", "")
+		_track(wizard)
+	_talk_when_close(wizard, "hq_outside", 4.0)
+
+
+## Archibald in the Sanctum at a spot (building space, on the upper floor), facing the door side.
+func _sanctum_wizard(local: Vector3) -> void:
+	var hq := _city_building("WizardHQ")
+	if hq == null or _city_wizard() == null:
+		return
+	wizard.dialogue_cue = "sanctum_idle"
+	wizard.place_at(hq.to_global(local + Vector3(0, City.SANCTUM_FLOOR, 0)), hq.global_rotation.y + PI)
+
+
+## A short fade: in through the door (on to the night if it's still day) and up to the Sanctum,
+## with Archibald. False if the scene went away.
+func _into_sanctum() -> bool:
+	var near := func() -> bool:
+		var hq := _city_building("WizardHQ")
+		return hq != null and player.global_position.distance_to(hq.global_position) < 60.0
+	if not near.call():
+		_objective("Go to Wizard HQ", "")
+		_track_point(City.to_world(City.place("Wizard HQ")))
+		if not await _until(near):
+			return false
+	var hud: Node = player.get_node("HUD")
+	await hud.fade_out(0.8)
+	if Clock.stage < Clock.Stage.EVENING:
+		Clock.skip_stages(Clock.Stage.NIGHT - Clock.stage)
+	var hq := _city_building("WizardHQ")
+	if hq == null:
+		return false
+	if player.car:
+		player.exit_car()
+	_put_player(hq.to_global(Vector3(-3.0, City.SANCTUM_FLOOR + 0.1, 12.5)), hq.global_rotation.y)
+	_sanctum_wizard(Vector3(1.5, 0, 8.0))
+	_track(wizard)
+	await _wait(0.4)
+	await hud.fade_in(1.0)
+	return true
 
 
 # --- Jobs: what each one puts in the world ---------------------------------------------------
@@ -1046,7 +1199,7 @@ func _skip_to_evening() -> void:
 
 # --- Debug: jump to the start of a beat --------------------------------------------------------
 
-## Sets the story up as it is at the start of beat n (1-11), then reloads the level.
+## Sets the story up as it is at the start of beat n (1-13), then reloads the level.
 static func jump_to_beat(tree: SceneTree, n: int) -> void:
 	for f: String in STORY_FLAGS:
 		GameState.flags.erase(f)
@@ -1063,6 +1216,9 @@ static func jump_to_beat(tree: SceneTree, n: int) -> void:
 		9: ["b1_talked", "b1_done", "b3_insulted", "b3_done", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open", "b5_hold", "b5_done", "horses_dead", "spell_fireball", "has_car_keys", "b7_potions", "b8_paid", "hospital_respawn"],
 		10: ["b1_talked", "b1_done", "b3_insulted", "b3_done", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open", "b5_hold", "b5_done", "horses_dead", "spell_fireball", "has_car_keys", "b7_potions", "b8_paid", "hospital_respawn", "b9_met", "b9_pitch", "b9_won"],
 		11: ["b1_talked", "b1_done", "b3_insulted", "b3_done", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open", "b5_hold", "b5_done", "horses_dead", "spell_fireball", "has_car_keys", "b7_potions", "b8_paid", "hospital_respawn", "b9_met", "b9_pitch", "b9_won", "b10_met"],
+		12: ["b1_talked", "b1_done", "b3_insulted", "b3_done", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open", "b5_hold", "b5_done", "horses_dead", "spell_fireball", "has_car_keys", "b7_potions", "b8_paid", "hospital_respawn", "b9_met", "b9_pitch", "b9_won", "b10_met", "b11_lesson", "b11_done", "spell_magic_bullets"],
+		13: ["b1_talked", "b1_done", "b3_insulted", "b3_done", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open", "b5_hold", "b5_done", "horses_dead", "spell_fireball", "has_car_keys", "b7_potions", "b8_paid", "hospital_respawn", "b9_met", "b9_pitch", "b9_won", "b10_met", "b11_lesson", "b11_done", "spell_magic_bullets",
+			"b12_in", "b12_brew_given", "b12_range", "b12_fireball", "magic_lighter", "b12_smoked", "b12_orb_room", "b12_orb_looked", "b12_done"],
 	}
 	for f: String in steps.get(n, []):
 		GameState.set_flag(f)
@@ -1074,4 +1230,11 @@ static func jump_to_beat(tree: SceneTree, n: int) -> void:
 		Inventory.add("strange_potions")
 	if n <= 11 and Inventory.has("revolver"):
 		Inventory.remove("revolver", Inventory.count("revolver"))
+	if n >= 12 and not Inventory.has("revolver"):
+		Inventory.add("revolver")
+	if n <= 12 and Inventory.has("personal_orb"):
+		Inventory.remove("personal_orb", Inventory.count("personal_orb"))
+	if n == 13 and not Inventory.has("personal_orb"):
+		Inventory.add("personal_orb")
+	GameState.set_player_class(GameState.PlayerClass.NONE)
 	tree.reload_current_scene()

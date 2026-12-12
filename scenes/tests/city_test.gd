@@ -133,6 +133,17 @@ func _buildings() -> void:
 		var l := b.to_local(_player.global_position)
 		_check("you can walk into %s (%.1f m in)" % [walk_in, size.y * 0.5 - l.z], l.z < size.y * 0.5 - 1.5)
 	Clock.set_stage(Clock.Stage.MIDDAY)
+	# Wizard HQ's stairs take you up to the Sanctum.
+	var whq: Node3D = c.get_node("WizardHQ")
+	_player.global_position = whq.to_global(Vector3(12.5, City.WALK_TOP + 0.6, 14.5))
+	_player.velocity = Vector3.ZERO
+	_player.rotation.y = whq.global_rotation.y
+	await _frames(5)
+	Input.action_press("move_forward")
+	await _seconds(6.0)
+	Input.action_release("move_forward")
+	var upstairs := whq.to_local(_player.global_position)
+	_check("you can walk up Wizard HQ's stairs to the Sanctum (y %.1f)" % upstairs.y, upstairs.y > City.SANCTUM_FLOOR - 0.3)
 	# The Gentleman's Club only opens at night.
 	var door: VenueDoor = c.get_node("GentlemansClub/Door")
 	door.refresh()

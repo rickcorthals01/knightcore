@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "brewed"
+display_name = "Brewed"
+description = ""
+is_debuff = false
+duration = 600.0
+modifiers = {"intelligence": 2.0, "mana_regen": 3.0}
+multipliers = {}
+max_effective_stacks = 0
+follow_up_id = ""
+icon_text = "Brew"
+icon_color = Color(0.6, 0.45, 1, 1)
