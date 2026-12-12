@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "drunk_1"
+display_name = "Tipsy"
+description = "1+ beers"
+duration = 0.0
+modifiers = {}
+icon_text = "D1"
+icon_color = Color(0.75, 0.55, 0.1, 1)
+managed = true

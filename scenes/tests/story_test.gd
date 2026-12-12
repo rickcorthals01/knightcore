@@ -1,0 +1,523 @@
+extends Node
+## Plays Smalltowne's story, beats 1-11, plus the Job Center jobs and the quest tracker (Phase 11).
+## Runs headless:
+##   godot --headless --path . --fixed-fps 60 res://scenes/tests/story_test.tscn
+## Fights are won by hitting enemies directly (combat itself is tested in combat_test).
+
+var _fails := 0
+var _town: Node3D
+var _player: Player
+var _talk: TalkUI
+var _story: StoryDirector
+var _hud: Node
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for f: String in StoryDirector.STORY_FLAGS:
+		GameState.flags.erase(f)
+	GameState.set_flag("made_character", true)
+	QuestManager.reset()
+	Clock.day = 1
+	Clock.set_stage(Clock.Stage.MORNING)
+	Clock.process_mode = Node.PROCESS_MODE_DISABLED  # time only moves when the story moves it
+	NPC.block_chance = 0.0
+	StoryDirector.force_on = true
+	StoryDirector.chant_time = 6.0
+	PlayerStats.money = 0
+	_town = load("res://scenes/levels/smalltowne.tscn").instantiate()
+	_town.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_town)
+	_player = _town.get_node("Player")
+	_talk = _player.get_node("TalkUI")
+	_hud = _player.get_node("HUD")
+	_story = _town.get_node("Story")
+	await _frames(10)
+	await _beat_1()
+	await _beat_2()
+	await _beat_3()
+	await _beat_4()
+	await _jobs()
+	await _beat_5()
+	await _beat_6()
+	await _beat_7()
+	await _beat_8()
+	await _beat_9()
+	await _beat_10()
+	await _beat_11()
+	StoryDirector.force_on = false
+	print("ALL PASSED" if _fails == 0 else "FAILED", ": %d failure(s)" % _fails)
+	get_tree().quit(1 if _fails > 0 else 0)
+
+
+func _beat_1() -> void:
+	_check("new game: beat 1", int(GameState.get_flag("beat")) == 1)
+	_check("you wake on the starting hill", _player.global_position.distance_to(StoryDirector.HILL_SPAWN) < 2.0)
+	_check("Fireball isn't known yet", not "fireball" in _player.combat.available_weapons())
+	_check("the Templars' car isn't in town yet", not _town.has_node("StarterCar"))
+	await _until(func() -> bool: return _talk.is_talking(), 10.0)
+	_check("EnergyKnight walks up and talks to you", _talk.is_talking())
+	await _finish_talk()
+	_check("  he gives you an energy drink", Inventory.has("energy_drink"))
+	_check("tracker: the race", _tracker().objective_text().begins_with("Race EnergyKnight"))
+	_check("  with a marker", await _marker_shows())
+	_check("  EnergyKnight runs for town", await _until(func() -> bool: return _story.ek.state == NPC.State.WALK_HOME, 3.0))
+	# You sprint off... and teleport, because tests are cheaters.
+	_player.global_position = StoryDirector.TOWN_EDGE + Vector3(0, 0.3, 0)
+	await _frames(5)
+	_check("you got there first", GameState.get_flag("b1_won_race"))
+	await _until(func() -> bool: return _story.ek.state == NPC.State.IDLE, 30.0)
+	_player.global_position = _story.ek.global_position + Vector3(0, 0.3, 2.0)
+	await _until(func() -> bool: return _talk.is_talking(), 5.0)
+	await _finish_talk()
+	_check("beat 2: Smalltowne", await _until(func() -> bool: return int(GameState.get_flag("beat")) == 2, 3.0))
+
+
+func _beat_2() -> void:
+	await _frames(5)
+	_check("tracker: meet him at the Tavern in the evening", _tracker().objective_text().contains("Tavern in the evening"))
+	_check("the Job Center is closed today", not OpeningHours.is_open("job_center"))
+	await _until(func() -> bool: return _story.ek.state == NPC.State.IDLE and _story.ek.global_position.distance_to(_story._tavern_spot("ek")) < 1.0, 40.0)
+	_check("EnergyKnight waits at the Tavern bar", _story.ek.global_position.distance_to(_story._tavern_spot("ek")) < 1.0)
+	_player.global_position = _story._tavern_spot("ek") + Vector3(0, 0.3, 0) + (_story.ek.global_basis.z * -1.5)
+	await _frames(3)
+	_check("too early: nothing happens yet", int(GameState.get_flag("beat")) == 2)
+	_talk.talk_to(_story.ek)
+	await _finish_talk([0])  # Wait for the evening
+	_check("waiting skips to the evening", await _until(func() -> bool: return Clock.stage == Clock.Stage.EVENING, 5.0))
+	_check("beat 3 starts in the Tavern", await _until(func() -> bool: return int(GameState.get_flag("beat")) == 3, 3.0))
+
+
+func _beat_3() -> void:
+	await _until(func() -> bool: return _talk.is_talking(), 5.0)
+	_check("the scene at the bar", _talk.is_talking())
+	await _finish_talk()
+	_check("  he insults Greta", GameState.get_flag("b3_insulted"))
+	await _frames(5)
+	_check("the Templars' car turns up", _town.has_node("StarterCar"))
+	var templars := _enemies("templar")
+	_check("4 Subaru Templars", templars.size() == 4)
+	await _until(func() -> bool: return templars.all(func(t: NPC) -> bool: return t.aggressive), 4.0)
+	_check("  they pick a fight", templars.all(func(t: NPC) -> bool: return t.aggressive))
+	_check("  EnergyKnight fights with you", _story.ek.aggressive)
+	_check("tracker counts them", _tracker().objective_text().contains("0/4"))
+	await _beat_up(templars)
+	await _frames(480)  # longer than a knockout lasts
+	_check("  beaten Templars stay down, out cold (not killed, not running)", templars.all(func(t: NPC) -> bool:
+		return is_instance_valid(t) and t.state == NPC.State.DOWN))
+	var downed: NPC = templars[0]
+	downed.take_hit(Hit.make(5.0, Vector3(0, 0, 1), _player, "fist"))
+	await _frames(40)
+	_check("  hitting one on the ground doesn't start the fight again", downed.state == NPC.State.DOWN and not downed.aggressive)
+	_check("tracker: talk to EnergyKnight", await _until(func() -> bool: return _tracker().objective_text().begins_with("Talk to EnergyKnight"), 3.0))
+	await _until(func() -> bool: return _story.ek.state == NPC.State.IDLE, 10.0)
+	_player.global_position = _story.ek.global_position + Vector3(-2.0, 0.3, 0)
+	await _until(func() -> bool: return _talk.is_talking(), 5.0)
+	await _finish_talk()
+	_check("Greta says yes; your room is paid for", GameState.get_flag("b3_done") and GameState.get_flag("room_paid"))
+	_check("tracker: sleep", await _until(func() -> bool: return _tracker().objective_text().begins_with("Sleep"), 3.0))
+	var bed: Interactable = _town.get_node("Tavern/TavernBed")
+	bed.can_interact(_player)
+	_check("  the bed is free tonight", bed.prompt == "Sleep")
+	PlayerStats.money = 0
+	bed.interact(_player)
+	_check("beat 4: the next morning", await _until(func() -> bool: return int(GameState.get_flag("beat")) == 4, 10.0))
+	_check("  day 2, Morning", Clock.day == 2 and Clock.stage == Clock.Stage.MORNING)
+	_check("  the free night is used up", not GameState.get_flag("room_paid"))
+	_check("the Job Center is open now", OpeningHours.is_open("job_center"))
+
+
+func _beat_4() -> void:
+	await _frames(5)
+	_player.global_position = _story.ek.global_position + Vector3(0, 0.3, 0) - _story.ek.global_basis.z * 1.5
+	await _until(func() -> bool: return _talk.is_talking(), 5.0)
+	await _finish_talk()
+	_check("\"Get a job, bum\"", GameState.get_flag("b4_told"))
+	await _frames(3)
+	_check("tracker: go to the Job Center", _tracker().objective_text().begins_with("Go to the Job Center"))
+	var thieves := _enemies("goblin") + _enemies("orc")
+	_check("two goblins and an orc in the queue", thieves.size() == 3)
+	_check("  minding their own business", thieves.all(func(n: NPC) -> bool: return not n.aggressive))
+	var jc: Node3D = _town.get_node("JobCenter")
+	_player.global_position = jc.to_global(Vector3(0, 0.4, 3.5))
+	await _frames(5)
+	_check("they go for your wallet", thieves.all(func(n: NPC) -> bool: return n.aggressive))
+	await _beat_up(thieves)
+	_check("tracker: talk to the clerk", await _until(func() -> bool: return _tracker().objective_text().begins_with("Talk to the clerk"), 3.0))
+	var clerk: NPC = _town.get_node("Clerk")
+	_check("no jobs before the story job", not QuestManager.can_take("parcel_gas"))
+	_talk.talk_to(clerk)
+	await _finish_talk()
+	_check("the delivery job; jobs open", GameState.get_flag("got_story_job") and GameState.get_flag("jobs_open"))
+	_check("beat 5: you need a steed", await _until(func() -> bool: return int(GameState.get_flag("beat")) == 5, 3.0))
+
+
+func _jobs() -> void:
+	var clerk: NPC = _town.get_node("Clerk")
+	# Kill: goblins in the east woods.
+	_talk.talk_to(clerk)
+	await _finish_talk([0])  # Goblin trouble
+	_check("took Goblin trouble", QuestManager.job_id == "goblin_trouble")
+	_check("  the tracker shows the job", _tracker().job_text().begins_with("Job: Beat goblins") and _tracker().job_text().ends_with("0/3"))
+	var camp: Node3D = _town.get_node("JobGoblinCamp")
+	var goblins := _enemies("goblin").filter(func(n: NPC) -> bool: return n.global_position.distance_to(camp.global_position) < 8.0)
+	_check("  3 goblins at the camp", goblins.size() == 3)
+	_check("  one job at a time", not QuestManager.can_take("parcel_gas"))
+	await _beat_up(goblins)
+	_check("  3/3: hand it in", QuestManager.job_is_done() and _tracker().job_text().contains("Hand in"))
+	_talk.talk_to(clerk)
+	await _finish_talk([99])  # after handing in: Leave (the last option)
+	_check("  paid 30 silver", PlayerStats.money == 30 and QuestManager.job_id == "")
+	# Collect: mushrooms.
+	QuestManager.take_job("mushroom_picking")
+	await _frames(3)
+	var shrooms := _town.find_children("*", "Pickup", true, false)
+	_check("5 mushrooms to pick", shrooms.size() == 5)
+	for p: Pickup in shrooms:
+		p.interact(_player)
+	await _frames(2)
+	_check("  picked them all", Inventory.count("mushroom") == 5 and QuestManager.job_is_done())
+	_check("  paid 20 on hand-in, mushrooms handed over", QuestManager.hand_in() == 20 and Inventory.count("mushroom") == 0)
+	# Deliver: a parcel to the gas station.
+	QuestManager.take_job("parcel_gas")
+	var drop: DeliveryPoint = _town.get_node("JobDropGasStation")
+	var other: DeliveryPoint = _town.get_node("JobDropBreeder")
+	_check("parcel job: you get the parcel", Inventory.has("parcel"))
+	_check("  only the right drop-off takes it", drop.can_interact(_player) and not other.can_interact(_player))
+	drop.interact(_player)
+	_check("  delivered", QuestManager.job_is_done() and not Inventory.has("parcel"))
+	_check("  paid 15", QuestManager.hand_in() == 15 and PlayerStats.money == 65)
+	# Quitting takes the parcel back.
+	QuestManager.take_job("parcel_breeder")
+	QuestManager.quit_job()
+	_check("quitting a delivery takes the parcel back", QuestManager.job_id == "" and not Inventory.has("parcel"))
+
+
+func _beat_5() -> void:
+	await _frames(3)
+	_check("tracker: get a horse", _tracker().objective_text().begins_with("Get a horse"))
+	var horses := get_tree().get_nodes_in_group("horses")
+	_check("5 horses in the paddock", horses.size() == 5)
+	_player.global_position = StoryDirector.BREEDER + Vector3(-6, 0.3, -3)
+	await _until(func() -> bool: return _talk.is_talking(), 5.0)
+	_check("the witch and the breeder", _talk.is_talking())
+	await _finish_talk()
+	_check("you learn Fireball", GameState.get_flag("spell_fireball") and "fireball" in _player.combat.available_weapons())
+	await _frames(5)
+	_check("the horses go wild", get_tree().get_nodes_in_group("horses").all(func(h: Horse) -> bool: return h.frenzied))
+	_check("tracker: hold them off, with a countdown", _tracker().objective_text().begins_with("Hold off the horses") and _tracker().objective_text().ends_with(" s"))
+	# Dying mid-wave starts the scene again from the stables.
+	PlayerStats.take_damage(9999.0, true)
+	_check("dying in the horse fight: back to 'get a horse'", await _until(func() -> bool: return not _player.is_dead and _tracker().objective_text().begins_with("Get a horse"), 25.0))
+	_check("  the horses calm down, no timer", get_tree().get_nodes_in_group("horses").all(func(h: Horse) -> bool: return not h.frenzied) and not GameState.get_flag("b5_hold"))
+	_check("  Fireball is still known", GameState.get_flag("spell_fireball"))
+	_player.global_position = StoryDirector.BREEDER + Vector3(-6, 0.3, -3)
+	await _until(func() -> bool: return _talk.is_talking(), 8.0)
+	await _finish_talk()
+	await _frames(5)
+	_check("  back at the stables, the scene plays again", get_tree().get_nodes_in_group("horses").all(func(h: Horse) -> bool: return h.frenzied))
+	_player.global_position = StoryDirector.BREEDER + Vector3(-30, 0.3, 0)  # run away
+	await _until(func() -> bool: return GameState.get_flag("horses_dead"), 15.0)
+	_check("the reversal kills them all. Oops.", get_tree().get_nodes_in_group("horses").all(func(h: Horse) -> bool: return h.dead))
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Talk to the witch"), 5.0)
+	_player.global_position = _story.witch.global_position + Vector3(2, 0.3, 0)
+	await _until(func() -> bool: return _talk.is_talking(), 5.0)
+	await _finish_talk()
+	_check("beat 6: find another ride", await _until(func() -> bool: return int(GameState.get_flag("beat")) == 6, 3.0))
+
+
+func _beat_6() -> void:
+	await _frames(5)
+	var templars := _enemies("templar")
+	_check("4 Templars at the Tavern, no leftovers", templars.size() == 4 and templars.all(func(t: NPC) -> bool: return t.can_die))
+	_check("  your car is outside, locked", _town.has_node("StarterCar") and not (_town.get_node("StarterCar") as Car).is_yours())
+	_player.global_position = _story._tavern_spot("ek") + Vector3(0, 0.3, 0)
+	await _frames(5)
+	_check("  they recognise you", templars.all(func(t: NPC) -> bool: return t.aggressive))
+	await _beat_up(templars)
+	await _frames(5)
+	var keys := _town.find_children("*", "Pickup", true, false)
+	_check("the last one drops the car keys", keys.size() == 1 and (keys[0] as Pickup).item_id == "car_keys")
+	(keys[0] as Pickup).interact(_player)
+	_check("  the car is yours", GameState.get_flag("has_car_keys") and (_town.get_node("StarterCar") as Car).is_yours())
+	_check("beat 7: drive to Globby's", await _until(func() -> bool: return int(GameState.get_flag("beat")) == 7, 3.0))
+
+
+func _beat_7() -> void:
+	await _frames(3)
+	_check("tracker: drive to Globby's", _tracker().objective_text().begins_with("Drive to Globby"))
+	var globby: NPC = _town.get_node("Globby")
+	_talk.talk_to(globby)
+	await _finish_talk()
+	_check("Globby gives you the strange potions", Inventory.has("strange_potions"))
+	await _frames(3)
+	_check("tracker: drive them to the City hospital", _tracker().objective_text().begins_with("Drive the potions to the City hospital"))
+	var end := StoryDirector.city_gate()
+	var back := -RoadPath.forward(RoadPath.length() - 20.0)
+	var car: Car = _town.get_node("StarterCar")
+	car.place(end + back * 20.0 + Vector3(0, 0.3, 0), atan2(-back.x, -back.z))
+	await _frames(5)
+	car.interact(_player)
+	await _frames(3)
+	car.place(end + back * 6.0 + Vector3(0, 0.3, 0), atan2(-back.x, -back.z))
+	await _frames(10)
+	_check("the City gate isn't the end any more", int(GameState.get_flag("beat")) == 7)
+	_player.exit_car()
+	await _frames(3)
+	# Walk in to the hospital's front desk (teleported; the City builds around you).
+	_player.global_position = City.reception() + Vector3(0, 0.6, 0)
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _frames(30)
+	_check("walking into the hospital: beat 8", int(GameState.get_flag("beat")) == 8)
+	_check("tracker: give the potions to the nurse", _tracker().objective_text().begins_with("Give the potions to the nurse"))
+
+
+func _beat_8() -> void:
+	var nurse := get_tree().get_first_node_in_group("nurse") as NPC
+	_check("the nurse is at reception", nurse != null and nurse.global_position.distance_to(City.reception()) < 4.0)
+	if nurse == null:
+		return
+	var before := PlayerStats.money
+	_talk.talk_to(nurse)
+	await _finish_talk()
+	_check("she takes the potions", not Inventory.has("strange_potions"))
+	_check("and pays you 100 silver", PlayerStats.money == before + 100)
+	_check("the hospital has you on its books", GameState.get_flag("hospital_respawn"))
+	await _frames(5)
+	_check("to be continued (beat 9)", int(GameState.get_flag("beat")) == 9 and _hud.banner_text() == "To be continued")
+	# Dying now wakes you in the hospital, a tenth of your silver poorer (at least 10).
+	PlayerStats.money = 250
+	PlayerStats.health = 0.5
+	_player.global_position = City.to_world(City.place("City") + Vector3(0, 0.3, 0))
+	await _frames(5)
+	_player.take_hit(Hit.make(5.0, Vector3.ZERO, null, "enemy"))
+	_check("0 Health: you die", _player.is_dead)
+	await _until(func() -> bool: return not _player.is_dead and not get_tree().paused, 10.0)
+	_check("you wake up in the hospital", _player.global_position.distance_to(City.hospital_bed()) < 1.0)
+	_check("the hospital bill is 25 of 250 silver", PlayerStats.money == 225)
+	_check("the bill is at least 10", Player.hospital_bill(40) == 10 and Player.hospital_bill(0) == 10)
+	await _frames(20)
+	_check("standing on the hospital floor", _player.is_on_floor() and _player.global_position.y > City.hospital_bed().y - 0.5)
+
+
+func _beat_9() -> void:
+	await _frames(3)
+	_check("tracker: meet EnergyKnight at the Club", _tracker().objective_text().begins_with("Meet EnergyKnight"))
+	Clock.set_stage(Clock.Stage.MIDDAY)
+	_player.global_position = City.to_world(City.place("Gentleman's Club") + Vector3(0, 0.4, 0))
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _frames(30)
+	_check("by day he isn't there", _story.ek == null or not is_instance_valid(_story.ek))
+	Clock.set_stage(Clock.Stage.EVENING)
+	var talks := [0]
+	var count_talks := func(_id: String) -> void: talks[0] += 1
+	EventBus.dialogue_started.connect(count_talks)
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	_check("in the evening he's outside, and talks to you", _talk.is_talking() and is_instance_valid(_story.ek))
+	await _finish_talk([1])  # "Is this a good idea?"
+	await _frames(10)
+	EventBus.dialogue_started.disconnect(count_talks)
+	_check("  the talk doesn't start over (%d)" % talks[0], talks[0] == 1)
+	_check("  you're going in", GameState.get_flag("b9_met"))
+	var club := _story._city_building("GentlemansClub")
+	var in_club := func() -> bool:
+		var l := club.to_local(_player.global_position)
+		return absf(l.x) < 15.0 and absf(l.z) < 12.0
+	await _until(func() -> bool: return in_club.call() and not _hud.is_fading(), 6.0)
+	_check("a fade, and you're in the Club at night", in_club.call() and Clock.stage == Clock.Stage.NIGHT)
+	# The dancers, and tipping.
+	var dancers := get_tree().get_nodes_in_group("dancers")
+	_check("4 dancers", dancers.size() == 4)
+	var d: Dancer = dancers[0]
+	_check("  dancing on the stage", d.global_position.y > club.global_position.y + 0.7 and d.idle_clip == "flirt")
+	PlayerStats.money = 12
+	var tips := d.tips()
+	d.interact(_player)
+	_check("a tip: 5 silver, Charmed", PlayerStats.money == 7 and Buffs.has("charmed") and d.tips() == tips + 1)
+	d.interact(_player)
+	d.interact(_player)
+	_check("no silver, no tip", PlayerStats.money == 2 and d.tips() == tips + 2)
+	# The rounds.
+	for i in 6:
+		if Buffs.count("beer") >= StoryDirector.CLUB_ROUNDS:
+			break
+		await _until(func() -> bool: return Inventory.has("beer") or _talk.is_talking(), 5.0)
+		if _talk.is_talking():
+			await _finish_talk()
+			await _until(func() -> bool: return Inventory.has("beer"), 3.0)
+		_player.use_quick_slot(QuickSlots.slot_of("beer"))
+		await _until(func() -> bool: return not _player.is_using_item, 5.0)
+		await _frames(3)
+	_check("EnergyKnight gets you 5 beers", Buffs.count("beer") >= 5)
+	_check("  and pitches the Knight's Guild", GameState.get_flag("b9_pitch"))
+	_check("  you're drunk (level 3)", Consumption.drunk_level >= 3)
+	# Outside: the Templars.
+	await _until(func() -> bool: return _story._street_templars.size() == 3 and not _hud.is_fading() \
+		and _tracker().objective_text().begins_with("Beat the Subaru Templars"), 10.0)
+	_check("outside: 3 Subaru Templars", _story._street_templars.size() == 3)
+	var start := City.to_world(StoryDirector.STREET[0])
+	_check("  you're on the street by the Club", _player.global_position.distance_to(start) < 2.0)
+	var silver := PlayerStats.money
+	var first: NPC = _story._street_templars[0]
+	PlayerStats.health = 0.5
+	_player.take_hit(Hit.make(5.0, Vector3.ZERO, first, "enemy"))
+	_check("going down...", _player.is_dead)
+	await _until(func() -> bool: return not _player.is_dead and not get_tree().paused, 10.0)
+	_check("  only knocks you out: no hospital, no bill", _player.global_position.distance_to(start) < 2.0 and PlayerStats.money == silver)
+	_check("  and the fight starts over", _story._street_templars.size() == 3 and not first in _story._street_templars)
+	await _frames(5)
+	for t: NPC in _story._street_templars.duplicate():
+		if is_instance_valid(t) and not t.is_down():
+			t.take_hit(Hit.make(999.0, Vector3(0, 1, 2), _player, "fist"))
+			await _frames(2)
+	await _until(func() -> bool: return _talk.is_talking(), 6.0)
+	_check("you win; EnergyKnight talks", _talk.is_talking() and GameState.get_flag("b9_won"))
+	await _finish_talk()
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 10, 15.0)
+	var inn := _story._city_building("ShadyInn")
+	_check("you wake up in the Shady Inn", inn != null and _player.global_position.distance_to(inn.to_global(Vector3(7.75, City.WALK_TOP + 0.1, -3.2))) < 1.0)
+	_check("  the next morning, with a Hangover", Clock.stage == Clock.Stage.MORNING and Buffs.has("hangover"))
+	_check("  not knocked-out-only any more", not _player.knockout_only)
+	await _frames(10)
+	_check("to be continued (beat 10)", _hud.banner_text() == "To be continued")
+
+
+func _beat_10() -> void:
+	await _frames(3)
+	_check("tracker: go to the Knight's Guild", _tracker().objective_text().begins_with("Go to the Knight's Guild"))
+	_player.global_position = City.to_world(City.place("Knight HQ") + Vector3(4, 0.4, 0))
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _frames(20)
+	var door := _story._city_building("KnightHQ").get_node("Door") as VenueDoor
+	door.refresh()
+	_check("Knight HQ is closed", door.is_shut and not OpeningHours.is_open("knight_hq"))
+	_check("a wizard waits outside", is_instance_valid(_story.wizard) and _story.wizard.display_name == "Archibald")
+	_player.global_position = _story.wizard.global_position + Vector3(0, 0.3, 0) - _story.wizard.global_basis.z * 2.5
+	await _until(func() -> bool: return _talk.is_talking(), 3.0)
+	_check("he talks to you", _talk.is_talking())
+	await _finish_talk()
+	await _frames(10)
+	_check("  meet him at the Arms Shop (beat 11)", GameState.get_flag("b10_met") and int(GameState.get_flag("beat")) == 11)
+
+
+func _beat_11() -> void:
+	await _frames(3)
+	_check("tracker: the Arms Shop", _tracker().objective_text().begins_with("Meet the wizard at the Arms Shop"))
+	_player.global_position = City.to_world(City.place("Arms Shop") + Vector3(0, 0.4, 0))
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _frames(20)
+	var arms := _story._city_building("ArmsShop")
+	_check("he's at the range", _story.wizard.global_position.distance_to(arms.to_global(Vector3(-17, 0, -3))) < 1.5)
+	_check("5 range targets", arms.find_children("RangeTarget*", "", false, false).size() == 5)
+	# To the booth (inside the range, behind its wall).
+	_player.global_position = arms.to_global(Vector3(-16.0, City.WALK_TOP + 0.3, -4.0))
+	await _until(func() -> bool: return _talk.is_talking(), 3.0)
+	_check("he talks to you", _talk.is_talking())
+	await _finish_talk()
+	_check("  he gives you a revolver", Inventory.has("revolver"))
+	_check("  and the magic bullets spell", GameState.get_flag("spell_magic_bullets") and "gun" in _player.combat.available_weapons())
+	await _frames(5)
+	_check("it's in your hand", _player.combat.weapon == "gun")
+	_check("tracker: knock down targets", _tracker().objective_text().begins_with("Knock down targets on the range"))
+	# Shoot: each shot costs 5 Mana and knocks a target down.
+	PlayerStats.refill()
+	var shots := 0
+	var targets := arms.find_children("RangeTarget*", "", false, false)
+	for i in 30:
+		if int(GameState.get_flag("beat")) != 11 or _talk.is_talking():
+			break
+		var t: RangeTarget = targets[i % targets.size()]
+		if t.is_down:
+			continue
+		_aim(t.global_position + Vector3(0, 1.3, 0))
+		await _frames(2)
+		var mana := PlayerStats.mana
+		_player.combat.attack()  # not awaited: the 5th hit opens his talk, which pauses the game
+		await _frames(2)
+		shots += 1
+		if shots == 1:
+			_check("a shot costs 5 Mana (%.1f)" % (mana - PlayerStats.mana), mana - PlayerStats.mana > 3.5 and mana - PlayerStats.mana < 5.5)  # minus a little regen
+			_check("  and knocks the target down", t.is_down)
+		await _frames(int(PlayerCombat.GUN_COOLDOWN * 60) + 2)
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	_check("5 targets down: he talks to you", _talk.is_talking() and _story._range_hits >= 5)
+	await _finish_talk()
+	await _frames(10)
+	_check("to be continued (beat 12)", int(GameState.get_flag("beat")) == 12 and _hud.banner_text() == "To be continued")
+	# No Mana, no bullets.
+	PlayerStats.mana = 2.0
+	var before := PlayerStats.mana
+	await _player.combat.attack()
+	_check("no Mana: no shot", PlayerStats.mana >= before - 0.01 and PlayerStats.mana < 5.0)
+
+
+## Turns you (and the camera) to look straight at a point.
+func _aim(point: Vector3) -> void:
+	var cam := _player.get_node("Head/Camera3D") as Camera3D
+	var to := point - cam.global_position
+	_player.rotation.y = atan2(-to.x, -to.z)
+	_player._pitch = rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length()))
+	_player._head.rotation.x = deg_to_rad(_player._pitch)
+
+
+# --- Helpers -------------------------------------------------------------------------------------
+
+func _tracker() -> QuestTracker:
+	return _hud.get_node("Control/QuestTracker") if _hud.has_node("Control/QuestTracker") else _hud.find_children("QuestTracker", "", true, false)[0]
+
+
+func _marker_shows() -> bool:
+	await _frames(3)
+	return _tracker().marker_visible()
+
+
+func _enemies(id: String) -> Array:
+	return get_tree().get_nodes_in_group("npcs").filter(func(n: NPC) -> bool: return n.npc_id == id and not n.is_down())
+
+
+## Knocks each one out with a big punch from you.
+func _beat_up(enemies: Array) -> void:
+	for n: NPC in enemies:
+		if is_instance_valid(n) and not n.is_down():
+			n.take_hit(Hit.make(999.0, Vector3(0, 1, 2), _player, "fist"))
+		await _frames(2)
+	await _frames(5)
+
+
+## Clicks through the conversation; at each choice picks the next of `picks` (else the first).
+func _finish_talk(picks: Array = []) -> void:
+	var give_up := Time.get_ticks_msec() + 30000
+	var i := 0
+	while _talk.is_talking() and Time.get_ticks_msec() < give_up:
+		if _talk._choosing:
+			var pick: int = picks[i] if i < picks.size() else 0
+			i += 1
+			await _frames(1)
+			_talk._chosen.emit(mini(pick, _talk._choices.get_child_count() - 1))
+		elif _talk._waiting_to_advance:
+			_talk._advance.emit()
+		elif _talk._text.is_typing:
+			_talk._text.skip_typing()
+		await _frames(1)
+	await _frames(2)
+
+
+## Waits (game time) until cond holds. Returns whether it did.
+func _until(cond: Callable, seconds: float) -> bool:
+	var frames := int(seconds * 60.0)
+	for f in frames:
+		if cond.call():
+			return true
+		await get_tree().physics_frame
+	return cond.call()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _check(label: String, ok: bool) -> void:
+	print(("PASS  " if ok else "FAIL  ") + label)
+	if not ok:
+		_fails += 1

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://do6ywdgghplbr"
+path="res://.godot/imported/energy_knight.dialogue-9f3887b45e9201a545423d43acc92938.tres"
+
+[deps]
+
+source_file="res://data/dialogue/energy_knight.dialogue"
+dest_files=["res://.godot/imported/energy_knight.dialogue-9f3887b45e9201a545423d43acc92938.tres"]
+
+[params]
+
+defaults=true

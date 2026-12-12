@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://deovhm1rdiien"
+path="res://.godot/imported/pym.dialogue-132b6d30aaa7fb39b3a98d8b6d44420f.tres"
+
+[deps]
+
+source_file="res://data/dialogue/pym.dialogue"
+dest_files=["res://.godot/imported/pym.dialogue-132b6d30aaa7fb39b3a98d8b6d44420f.tres"]
+
+[params]
+
+defaults=true

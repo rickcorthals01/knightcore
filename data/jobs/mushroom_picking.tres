@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/job_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mushroom_picking"
+title = "Mushroom picking"
+description = "MagicBurger needs mushrooms. Pick 5 in the south woods. Do not eat them."
+kind = 1
+pay = 20
+place = "JobMushrooms"
+count = 5
+item_id = "mushroom"
+objective = "Pick mushrooms in the south woods"

@@ -1,0 +1,42 @@
+# Archibald, the old wizard (beats 10-11): your Wizard mentor later. PLACEHOLDER lines: rewrite freely.
+# Eccentric, smug, cool, and a bit of a pervert.
+
+~ knight_hq
+Archibald: Closed, I'm afraid. "Temporarily." The knights are on a team-building retreat. Again.
+Archibald: You must be the one EnergyKnight keeps shouting about. The delivery boy with the fists.
+- Who are you?
+	Archibald: Archibald. Wizard. Retired adventurer, active enthusiast. Of many things.
+- When do they open?
+	Archibald: When the energy drinks run out. So, never.
+Archibald: Tell me, have you ever considered... magic?
+Archibald: Knights hit things. Wizards hit things from very far away, in much nicer robes.
+Archibald: But can you handle it? Magic isn't for everyone. Mostly, it's for me.
+Archibald: Meet me at the Arms Shop. Let's see if you can point a thing at another thing.
+do GameState.set_flag("b10_met")
+=> END
+
+~ range_intro
+Archibald: Ah, there you are. Lovely shop. The girl at the counter winked at me. Twice. Or it was dust.
+Archibald: This is a revolver. Crude. Loud. Adorable. Here, it's yours.
+do Inventory.add("revolver")
+Archibald: Now, bullets. Knights buy them by the bucket. A wizard makes his own.
+Archibald: Magic bullets: every shot costs a little Mana. Infinite ammo, as long as your Mana lasts.
+do GameState.set_flag("spell_magic_bullets")
+- Where does Mana come from?
+	Archibald: Wizards keep it somewhere... special. We'll have that talk when you're older.
+- Infinite? Really?
+	Archibald: Infinite-ish. There's always a catch. The catch is you.
+Archibald: Go on, then. Knock down five targets on the range. Q switches what's in your hand.
+do GameState.set_flag("b11_lesson")
+=> END
+
+~ range_done
+Archibald: Five! Not bad. Most beginners shoot the ceiling. Or me.
+Archibald: Guns are fine. But you want to see real magic? The wizard definition of a good time?
+Archibald: Come to Wizard HQ tonight. Bring nothing. Tell no one. Especially not the knights.
+do GameState.set_flag("b11_done")
+=> END
+
+~ idle
+Archibald: Ah, my favourite delivery boy. Run along, I'm people-watching.
+=> END

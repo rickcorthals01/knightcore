@@ -1,0 +1,15 @@
+# Globby, the workshop goblin (beat 7). PLACEHOLDER lines.
+
+~ start
+if GameState.get_flag("has_car_keys") and not GameState.get_flag("b7_potions")
+	Globby: You're the delivery guy? You're late. Also you're early. Globby doesn't care.
+	Globby: Strange potions. For the City hospital. Don't shake them. Don't drink them. Don't look at them too long.
+	do Inventory.add("strange_potions")
+	do GameState.set_flag("b7_potions")
+	Globby: The City's down the north-west road. Drive safe! Or don't. Globby fixes cars too.
+	=> END
+if GameState.get_flag("b7_potions")
+	Globby: Why are you still here? Hospital! City! Go!
+else
+	Globby: Globby fixes cars. Globby does not fix faces. Repairs at the bay.
+=> END

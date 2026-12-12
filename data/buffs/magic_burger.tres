@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "magic_burger"
+display_name = "Magic Burger"
+description = ""
+is_debuff = false
+duration = 600.0
+modifiers = {"health_regen": 3.0}
+multipliers = {}
+max_effective_stacks = 0
+follow_up_id = ""
+icon_text = "Brg"
+icon_color = Color(0.8, 0.5, 0.15, 1)

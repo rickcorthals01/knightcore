@@ -1,0 +1,111 @@
+# EnergyKnight, beats 1-4. PLACEHOLDER lines drafted from Story Knightcore.txt: rewrite freely.
+# The story director starts the cues; flags tell it a scene is over (don't rename those).
+
+~ hill
+EnergyKnight: WHOA. Rookie! You just fell out of the sky!
+EnergyKnight: Welcome to Isekailand. Happens all the time. Usually it's a truck.
+EnergyKnight: I'm EnergyKnight. My power comes from one thing, and one thing only.
+EnergyKnight: Energy. Drinks.
+- What?
+	EnergyKnight: You'll get it. Everybody gets it.
+- Cool.
+	EnergyKnight: Very cool. Ice cold, in fact.
+EnergyKnight: See that yellow bar? That's your Energy. Hold Shift to sprint. Sprinting burns Energy.
+EnergyKnight: Here. Your first one's on me.
+do Inventory.add("energy_drink")
+EnergyKnight: Run out of Energy, drink that. Press 1.
+EnergyKnight: Race you to Smalltowne! Loser buys the first round!
+do GameState.set_flag("b1_talked")
+=> END
+
+~ town
+if GameState.get_flag("b1_won_race")
+	EnergyKnight: You... beat me? Impossible. Did you drink something?
+else
+	EnergyKnight: HA! Too slow! You owe me a beer, rookie.
+EnergyKnight: This is Smalltowne. MagicBurger, the nightshop, the Job Center. Everything a man needs.
+EnergyKnight: I'm off to get ready. Tonight we hit the Tavern. The wenches won't know what hit them.
+EnergyKnight: Look around. Meet me at the Tavern this evening.
+do GameState.set_flag("b1_done")
+=> END
+
+~ tavern_wait
+EnergyKnight: Rookie! Bit early. The wenches don't come out until the evening.
+- Wait for the evening
+	do GameState.set_flag("b2_wait")
+	EnergyKnight: Patience. A true knight waits... with a drink.
+- Later
+	EnergyKnight: Don't be late!
+=> END
+
+~ tavern_scene
+EnergyKnight: Rookie! Watch and learn. This is how a knight does it.
+EnergyKnight: Hey there, wench. You must be tired. You've been running through my mind all night.
+Greta: It's seven o'clock.
+EnergyKnight: And you have the face of a... of a beautiful... horse.
+Greta: A HORSE?!
+EnergyKnight: A beautiful one!
+Greta: That's it. CHAD! Bring the boys! There's a knight in here calling me a horse!
+EnergyKnight: Uh oh. Her boyfriend's a Subaru Templar.
+EnergyKnight: Rookie. Outside. We got this. They have numbers... but we have Energy.
+do GameState.set_flag("b3_insulted")
+=> END
+
+~ after_fight
+EnergyKnight: WOOO! Did you see that?! Four Templars! FOUR!
+Greta: ...You fought four Subaru Templars. For me.
+EnergyKnight: I'd fight forty. You know. For a horse... a woman... as beautiful as you.
+Greta: Chad never fought anyone for me. He just revs his engine.
+Greta: Fine. One date. You can buy me a drink.
+EnergyKnight: YES! Rookie, your room's paid for tonight. Get some sleep. Don't wait up.
+do GameState.set_flag("room_paid")
+do GameState.set_flag("b3_done")
+=> END
+
+~ morning
+EnergyKnight: Morning, rookie! What a night.
+EnergyKnight: Listen. You can't live in a tavern for free. Well, I can. You can't.
+EnergyKnight: Get a job, bum.
+EnergyKnight: The Job Center opens today. Go stand in line like a real adult.
+do GameState.set_flag("b4_told")
+=> END
+
+~ idle
+EnergyKnight: Stay energized, rookie!
+=> END
+
+# --- Beat 9, the night out (Phase 17). PLACEHOLDER lines. ---
+
+~ club_outside
+EnergyKnight: ROOKIE! The delivery guy! Heard you got paid.
+EnergyKnight: You know what silver's for? Neither do I. Let's find out.
+EnergyKnight: This place is a "Gentleman's Club". I'm a gentleman. You're... here. Close enough.
+- Sure, let's go.
+	EnergyKnight: That's the spirit! First round's on me. So's the second. And the fifth.
+- Is this a good idea?
+	EnergyKnight: No! That's what makes it a great idea.
+do GameState.set_flag("b9_met")
+=> END
+
+~ club_pitch
+EnergyKnight: So. Rookie. Real talk.
+EnergyKnight: You hit things. You drink things. You got a car from some Templars. You know what that is?
+- A drinking problem?
+	EnergyKnight: That's KNIGHT material!
+- A crime?
+	EnergyKnight: That's KNIGHT material!
+EnergyKnight: The Knight's Guild. Here in the City. Armour, swords, honour, a pension.
+EnergyKnight: I'm a knight. Look at me. Look at this life. You could have this life.
+EnergyKnight: Go see them tomorrow. Tell them EnergyKnight sent you. Actually, don't. Long story.
+do GameState.set_flag("b9_pitch")
+=> END
+
+~ club_idle
+EnergyKnight: Drink up, rookie! The night is young! I am also young!
+=> END
+
+~ fight_won
+EnergyKnight: HA! Templars! Always Templars! Who keeps inviting them?
+EnergyKnight: You know what, rookie, I'm getting us a room. Inn's right there. I'm paying.
+EnergyKnight: I think. Where's my wallet. Oh, there it is. Wait, that's yours.
+=> END

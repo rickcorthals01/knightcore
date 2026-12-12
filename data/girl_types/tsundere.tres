@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GirlType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/girl_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tsundere"
+display_name = "The Tsundere (placeholder)"
+likes = Array[String](["smoke", "flex"])
+needs = {"strength": 3}
+reactions = {
+"no": "Did you think you could flirt with me? Honestly, look at yourself. You'll have to prove yourself first before I even take a look at you. Hmph.",
+"smoke_no": "...I'll take the smoke. Doesn't mean anything. Hmph.",
+"yes": "...Fine. You're not THAT bad. Don't let it go to your head.",
+"smoke_yes": "...You remembered. Whatever. Thanks. Idiot."
+}

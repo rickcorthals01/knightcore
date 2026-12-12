@@ -1,0 +1,28 @@
+# The City hospital's nurse, at reception (beat 8). PLACEHOLDER lines: rewrite freely.
+# Talking to her with Globby's potions pays you and makes the hospital your respawn point.
+
+~ start
+if Inventory.has("strange_potions") and not GameState.get_flag("b8_paid")
+	Nurse: Reception. Name, problem, and how much are you bleeding?
+	- Delivery. Strange potions, from Globby.
+		Nurse: From the goblin. Of course it is.
+	- Not bleeding. Yet.
+		Nurse: Give it time. Is that the crate from Globby?
+	Nurse: Put it down slowly. Slower. Thank you.
+	do Inventory.remove("strange_potions")
+	do PlayerStats.earn(100)
+	do GameState.set_flag("b8_paid")
+	do GameState.set_flag("hospital_respawn")
+	Nurse: One hundred silver, as agreed. Don't spend it all on beer. You will, but don't.
+	Nurse: Also, you're on our books now. If you die, you wake up here instead.
+	Nurse: The bill is a tenth of whatever's in your pockets. We're very reasonable.
+	- What if I'm broke?
+		Nurse: Then we take ten silver and a little bit of your dignity.
+	- Good to know.
+		Nurse: Everybody says that. Then they come back in pieces.
+	=> END
+if GameState.get_flag("b8_paid")
+	Nurse: You don't look dead. Come back when you are.
+else
+	Nurse: Take a number. We don't have numbers. Wait anyway.
+=> END

@@ -1,0 +1,151 @@
+Witches Coven:
+
+Mother Witch
+Mother witch 2
+Old Granmother witch
+Young witch 1
+Young withc 2
+Young witch 3
+Lord of Darkness , first as a statue, before you summon him
+
+1.
+You visit the witches coven, you find an old cottege deep in the forest.
+You knock three, the witch opens her door.
+
+Greetings, friend. I see you've answered the call? 
+That is what you're here for right? To join the coven?
+YES> I want to become a witch
+	Splendid news. Follow.
+NO> I made a mistake.
+	I see. Get out! *You get knocked unconscious and wake up on the path back to the village*
+
+if yes:
+The door opens. You can enter, but the witch is gone.
+'Come downstairs.'
+You see a door open to the basement.
+When down the witch reveals herself.
+'You must know. Men are not allowed to become witches, and I cannot take you to the coven as long as you are male.'
+'Do not fret, because we have a solution to this. We can turn you into a woman.'
+YES> I want to become a woman.
+NO> What? I'm getting out of here.
+	I see. Dissapointing! Get out! 
+if YES:
+'Good. The ritual to turn you is brutal, but will prove your trustworthiness to our coven immediately.'
+'You must steal a female newborn from the hospital In the city and bring it here. Her life as a woman is forfeit, so yours can begin. Are you willing to do this?'
+YES> I'm going to murder a baby to become a witch
+NO> W-What?! Get me out of here!
+	I see. Dissapointing. I can't let you get away now, you know too much. 
+	COMBAT STARTS.
+
+	WHEN WITCH DEFEATED -> can no longer become a witch, will have to become a Wizard or Knight. 
+YES> Good. Return to me here with the newborn.
+
+2.
+Mission: Steal a baby from the hospital.
+
+
+When returned:
+Knock on the door.
+'Yes?'
+'Ah. You.'
+'You have the newborn? Good. Return here at midnight.'
+
+3.You return at midnight.
+
+'Come inside.'
+You head back to the basement.
+An altar and a statue of the darkness lord is placed there.
+The witch performs the gruesome ritual, and the child is killed.
+You fall unconscious, get to customize your female character, and wake up again in the witches house.
+
+4.
+You go downstairs to meet the witch.
+'You are awake. Very good.'
+She inspects you
+'Look at you, beautiful. As fresh as daisies.'
+'The coven will want to meet you now. Come to dancing hill at midnight, and will introduce you to our leader.'
+
+5. Dancing hill, midnight.
+You meet the coven of women, all dressed in black hooded robes,  standing around a bonfire, petals in the shape of a magic symbol. An old giant stone stands behind them, reflecting the shadows.
+The witch introduces you.
+'Our coven welcomes a new maiden tonight.. She is here because she has served the Lord of darkness well.'
+'She has performed the ritual of Blood, and was born anew as you see here before you.'
+The witches gasp. 
+'Bring out our lord, so we can introduce properly.'
+The witches place the statue of the lord of darkness in the middle of the fire.
+
+'Join us in our ceremony new one, and become one with the dark.' 
+'Take off your robe.'
+
+The witches dance around the fire, you join them in the dance as a minigame.
+When done -> On the stone , the shadow of the dark lord takes place.
+'HE IS HERE.'
+
+The witches stop dancing, and prostrate themselves towards the shadow.
+'YOU HAVE PLEASED ME THUS FAR, YOUNG BLOOD.'
+'CONTINUE IN YOUR JOURNEY OF BLOOD.'
+'SPILL THE BLOOD OF MANY MORE INNOCENTS.'
+'OUR SALVATION WILL COME.'
+
+Continue to dance with the witches, and return home to the coven (your new home) to sleep.
+6.  next day, Esmerelda, a young witch, has a new quest for you.
+'You, I think we met before?'
+'Ah yes, you helped me solve my horse problem earlier. and I taught you fireball.'
+'Hope you've been using it well. I can teach you many more spells.'
+'One of which you can learn right now.'
+'It's called Frenzy, a blood magic spell.'
+'One thing about blood magic, you will always need a sacrifice first in order to use it. Here, take this sacrificial blade.'
+'Commit a murder with it to charge it, then your blood magic will unlock.
+'Go to town right now and charge it, then cast Frenzy on someone and.. well.. enjoy the show.'
+(Frenzy makes an NPC go berserk and start attacking everyone around them)
+
+After you do this quest:
+Return> Great! you did it! Hope you enjoyed the bloodshed. Let's have séance before dinner. 
+Return to me tomorrow for more spells.
+
+7. Return to dancing hill for the evening séance.
+The witches dance around a group of lit candles and offerings on the altar, no dark lord this time though.
+
+Great seancing! it's made me sleepy tho. BEst to go to bed.
+Go to sleep at the coven.
+
+8. next day(s) spells:
+Summoning: You've learned to manipulate the minds of the weak willed, but there are other ways to sow chaos. Today I will teach you how to summon creatures from the shadow realm, to terrify and terrorize.
+North of here likes the cave of the broodmother, go there and fetch me 5 spider fangs. 
+(Cave with giant spiders, Giant spider boss at the end, but not mandatory, drops something cool)
+You've returned alive? Great!
+Summoning requires you collect attributes of the creature you want to summon, so you want to know how to summon spiders? Fangs it is. We've got those now. I'll teach you how to summon your very own.
+Teaches you how to summon spiders.
+Summoning spell spiders unlocks.
+Casting this spell summons a giant spider that attacks nearby enemies or attacks whatever npc you are attacking. 
+Uses a lot of mana.
+
+Time for the séance, then sleep. 
+
+9. Next lesson.
+You've learn destruction, manipulation, summoning. Now time for the last school of our sacred magic. 
+Corruption. 
+This school of magic combines the three schools. With it, you can transform yourself or an other into a powerful frenzied demon version of themselves.
+It is not easy to cast though, and you could easily lose yourself to the spell, so beware. 
+To really be safe with it, you need the blessing of our Lord of darkness. But he will require much sacrifices first.
+In the meantime I will teach you the simplest form of corruption.
+Firstly you must charge your sacrificial blade, and cast frenzy on someone. Then you must murder them, and charge your blade with the frenzied blood. This will charge it with Corruption. Depending on how good a witch you are, you will have more corruption on your blade. 
+According to your level of corruption, you can stab a creature in the heart, which will transfer the corruption into them. 
+This will turn them into their darkest true form, according to their resolve. These corrupted soul will do your bidding, as long as the corruption in the blade lasts. Then they return to their normal selves, without ever knowing what happened.
+(Cowards turn into slugs, who spit acid/vomit, Defenders will turn into demons, who are strong and will do your bidding, Aggressives turn into Leadheads, strong with a giant Stone ball as a head. Wenches turn into succubi, who can turn enemies into stone.)
+
+Try it out, and return.
+
+You succeeded? Good.
+
+10. You've learned all you can from me.
+Return to the altar on dancing hill at midnight to commune with our lord, and see what sacrifice he requires of you.
+
+
+
+
+
+
+
+
+	

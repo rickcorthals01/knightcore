@@ -1,0 +1,164 @@
+class_name RegionStreamer
+extends Node
+## Loads the road regions near you and frees the far ones, so the world feels like one piece.
+## Smalltowne (the running scene) adds this; the regions become children of the town, in world
+## space. A region you're standing in is built at once; one you're heading towards is built in
+## the background over a few frames. The City at the end of the road works the same way. Parked
+## cars where nothing is loaded are frozen so they don't fall, and if you ever end up under the
+## land or below the world you're put back on the road.
+
+const LOAD_AHEAD := 450.0  # start building a region when you're this far (along the road) from it
+const FREE_BEYOND := 800.0  # free it again past this
+const CITY_LOAD := 500.0  # start building the City this far from its edge
+const CITY_FREE := 900.0
+const CHECK_EVERY := 0.25
+const FALL_LIMIT := -40.0
+
+## [id, from s, to s] along RoadPath.
+var _specs: Array = []
+## id -> RoadRegion (loaded or still building).
+var regions: Dictionary = {}
+## The City, while it's loaded or being built (null when you're far away).
+var city: City
+var _timer := 0.0
+
+
+func _ready() -> void:
+	add_to_group("region_streamer")
+	var fe := RoadPath.forest_end()
+	var me := RoadPath.mountain_start_end()
+	_specs = [
+		["black_forest", 0.0, fe],
+		["mountain_start", fe, me],
+		["mountain_drive", me, RoadPath.length()],
+	]
+
+
+func _physics_process(delta: float) -> void:
+	_timer -= delta
+	if _timer > 0.0:
+		return
+	_timer = CHECK_EVERY
+	update_now()
+
+
+## Checks what should be loaded right now (also called after teleports and loading a save).
+func update_now() -> void:
+	var player := _player()
+	if player == null:
+		return
+	var at := player.global_position
+	var here := RoadPath.local_of(at)
+	var in_town := RoadRegion.in_town(at)
+	var in_city := City.contains(at)
+	for spec: Array in _specs:
+		var id: String = spec[0]
+		var from: float = spec[1]
+		var to: float = spec[2]
+		var gap := 0.0 if here.x >= from and here.x <= to else minf(absf(here.x - from), absf(here.x - to))
+		var inside := gap == 0.0 and not in_town and not in_city and absf(here.y) < RoadPath.HALF_WIDTH + 5.0
+		var region: RoadRegion = regions.get(id)
+		if inside and (region == null or not region.ready_to_use):
+			if region:
+				region.queue_free()
+			_load(id, from, to, false)
+		elif region == null and gap < LOAD_AHEAD:
+			_load(id, from, to, true)
+		elif region and gap > FREE_BEYOND:
+			regions.erase(id)
+			region.queue_free()
+	_update_city(at, in_city)
+	_hold_cars()
+	if in_city:
+		if city and city.ready_to_use and at.y < City.frame().origin.y - 10.0:
+			_rescue_in_city(player)
+	elif at.y < FALL_LIMIT or (not in_town and absf(here.y) < RoadPath.HALF_WIDTH and ground_ready_at(at) and at.y < RoadRegion.height_at(at) - 8.0):
+		_rescue(player)
+
+
+func _load(id: String, from: float, to: float, background: bool) -> void:
+	var region := RoadRegion.make(id, from, to)
+	regions[id] = region
+	get_parent().add_child(region)
+	if background:
+		region.build(true)
+	else:
+		await region.build(false)
+
+
+func _update_city(at: Vector3, in_city: bool) -> void:
+	var gap := City.distance_to(at)
+	if in_city and (city == null or not city.ready_to_use):
+		if city:
+			city.queue_free()
+		city = _new_city()
+		await city.build(false)
+	elif city == null and gap < CITY_LOAD:
+		city = _new_city()
+		city.build(true)
+	elif city and gap > CITY_FREE:
+		city.queue_free()
+		city = null
+
+
+func _new_city() -> City:
+	var c := City.new()
+	c.name = "City"
+	get_parent().add_child(c)
+	return c
+
+
+## True when the ground at a world point is built (or the point isn't on the road or in the City).
+func ground_ready_at(p: Vector3) -> bool:
+	if RoadRegion.in_town(p):
+		return true
+	if City.contains(p, 2.0):
+		return city != null and city.ready_to_use
+	var l := RoadPath.local_of(p)
+	if absf(l.y) > RoadPath.HALF_WIDTH + 5.0:
+		return true
+	for spec: Array in _specs:
+		if l.x >= spec[1] and l.x <= spec[2]:
+			var r: RoadRegion = regions.get(spec[0])
+			return r != null and r.ready_to_use
+	return true
+
+
+## Parked cars wait, frozen, until the ground under them is there.
+func _hold_cars() -> void:
+	for c in get_tree().get_nodes_in_group("cars"):
+		var car := c as Car
+		if car == null or car.driver != null:
+			continue
+		var hold := not ground_ready_at(car.global_position)
+		if car.freeze != hold:
+			car.freeze = hold
+
+
+## Puts you (and your car) back on the road, near where you fell.
+func _rescue(player: Node3D) -> void:
+	var s := RoadPath.s_at(player.global_position)
+	var f := RoadPath.forward(s)
+	_put(player, RoadPath.point(s, 2.0) + Vector3(0, 1.0, 0), atan2(f.x, f.z))
+
+
+## Back to the City's west gate.
+func _rescue_in_city(player: Node3D) -> void:
+	_put(player, City.to_world(Vector3(City.ENTRY.x + 30.0, 1.0, City.ENTRY.z + 2.5)), City.yaw() + PI * 0.5)
+
+
+## car_yaw: which way a car faces (its front is +Z).
+func _put(player: Node3D, spot: Vector3, car_yaw: float) -> void:
+	var car: Car = player.get("car")
+	if car:
+		car.global_position = spot
+		car.linear_velocity = Vector3.ZERO
+		car.angular_velocity = Vector3.ZERO
+		car.rotation = Vector3(0, car_yaw, 0)
+	else:
+		player.global_position = spot
+		player.set("velocity", Vector3.ZERO)
+
+
+func _player() -> Node3D:
+	return get_tree().get_first_node_in_group("player") as Node3D

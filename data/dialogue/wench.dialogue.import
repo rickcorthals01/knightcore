@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dysydopr17hbv"
+path="res://.godot/imported/wench.dialogue-3818a22f18050cda48fc6575071c2540.tres"
+
+[deps]
+
+source_file="res://data/dialogue/wench.dialogue"
+dest_files=["res://.godot/imported/wench.dialogue-3818a22f18050cda48fc6575071c2540.tres"]
+
+[params]
+
+defaults=true

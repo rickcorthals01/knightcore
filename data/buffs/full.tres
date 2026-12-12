@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "full"
+display_name = "Full"
+description = ""
+is_debuff = true
+duration = 600.0
+modifiers = {"health_regen": 5.0}
+multipliers = {"move_speed": 0.85}
+max_effective_stacks = 0
+follow_up_id = ""
+icon_text = "Full"
+icon_color = Color(0.7, 0.4, 0.2, 1)

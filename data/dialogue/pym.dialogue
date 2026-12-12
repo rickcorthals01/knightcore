@@ -1,0 +1,36 @@
+# Pym, from Story Knight.txt (warming up in the Knight hall courtyard).
+# spar() starts a friendly fight once the conversation closes; afterwards he picks up at
+# "after_spar" (GameState flag "won_last_spar" says who won).
+
+~ start
+if GameState.get_flag("met_pym")
+	Pym: Yo bro.
+	=> menu
+do GameState.set_flag("met_pym")
+Pym: Yo yo yo bro, act quick.
+do spar()
+=> END
+
+~ after_spar
+if GameState.get_flag("won_last_spar")
+	Pym: Alright bro, you're a pretty good fight.
+else
+	Pym: Damn bro, sorry I beat your ass and everything.
+if not GameState.get_flag("pym_introduced")
+	do GameState.set_flag("pym_introduced")
+	Pym: The name's Pym.
+=> menu
+
+~ menu
+- Introduce yourself
+	Pym: Cool cool cool, you wanna spar with me bro?
+	- Sure..?
+		do spar()
+		=> END
+	- Maybe later
+		=> menu
+- Talk
+	Pym: Yo bro, I'm looking forward to our next combat lessons. It's like I just wanna kick some ass bro, you feel me?
+	=> menu
+- Leave
+	=> END

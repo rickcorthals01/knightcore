@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bfg21bydkp55m"
+path="res://.godot/imported/witch.dialogue-7c31e34eaa81963ace7585abe592159c.tres"
+
+[deps]
+
+source_file="res://data/dialogue/witch.dialogue"
+dest_files=["res://.godot/imported/witch.dialogue-7c31e34eaa81963ace7585abe592159c.tres"]
+
+[params]
+
+defaults=true

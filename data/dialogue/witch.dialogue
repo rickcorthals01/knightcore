@@ -1,0 +1,28 @@
+# The Witch (beat 5). PLACEHOLDER lines: rewrite freely.
+
+~ curse
+Horse Breeder: Help! HELP! She cursed my horses!
+Witch: I asked for a HORSE. He sold me a DONKEY.
+Horse Breeder: It was a very horse-like donkey!
+Witch: What did I need the horse for? None of your business. Horse girl stuff.
+Witch: Anyway. The curse got... a little out of hand. They're in a frenzy.
+Witch: I can reverse it, but I need time to chant. You. Keep them off me.
+Witch: Here. Catch.
+do GameState.set_flag("spell_fireball")
+Witch: That's Fireball. Press Q to get it in your hand. Throw it at anything with hooves.
+do GameState.set_flag("b5_hold")
+=> END
+
+~ after
+Witch: ...There. Curse reversed.
+Horse Breeder: They're... they're all DEAD!
+Witch: The curse is gone, isn't it?
+Witch: Oops.
+Horse Breeder: MY HORSES!
+Witch: Keep the Fireball. Call it a tip. Bye now!
+do GameState.set_flag("b5_done")
+=> END
+
+~ start
+Witch: Shoo.
+=> END

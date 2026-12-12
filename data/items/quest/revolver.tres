@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "revolver"
+display_name = "Revolver"
+description = "Fires magic bullets. 5 Mana a shot."
+icon_text = "Gun"
+icon_color = Color(0.55, 0.75, 1, 1)

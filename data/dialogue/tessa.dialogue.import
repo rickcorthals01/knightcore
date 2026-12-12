@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://btwk3bt46dpdm"
+path="res://.godot/imported/tessa.dialogue-f07eed10308c9d0d3d21c3e0abe809dc.tres"
+
+[deps]
+
+source_file="res://data/dialogue/tessa.dialogue"
+dest_files=["res://.godot/imported/tessa.dialogue-f07eed10308c9d0d3d21c3e0abe809dc.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,156 @@
+extends Node
+## What you're doing: the story's current objective, and the Job Center job you've taken.
+## The HUD's quest tracker shows both; its marker points at the story target (or the job's).
+## The story itself is run by the level's StoryDirector; it sets the objective here.
+
+signal changed
+signal job_started(job: JobData)
+signal job_ended(job: JobData)
+
+## The story: the beat's name and what to do now. Empty = nothing to show.
+var story_title: String = ""
+var story_objective: String = ""
+## Where the marker points (world position), if has_story_target.
+var story_target: Vector3 = Vector3.ZERO
+var has_story_target: bool = false
+
+## The job you've taken ("" = none), how far along it is, and where to go.
+var job_id: String = ""
+var job_progress: int = 0
+var job_target: Vector3 = Vector3.ZERO
+var has_job_target: bool = false
+## Job id -> times handed in.
+var jobs_done: Dictionary = {}
+
+
+# --- The story ---------------------------------------------------------------------------------
+
+func set_story(title: String, objective: String) -> void:
+	story_title = title
+	story_objective = objective
+	has_story_target = false
+	changed.emit()
+
+
+func set_story_target(at: Vector3) -> void:
+	story_target = at
+	has_story_target = true
+
+
+func clear_story_target() -> void:
+	has_story_target = false
+
+
+func clear_story() -> void:
+	set_story("", "")
+
+
+# --- Jobs --------------------------------------------------------------------------------------
+
+func job() -> JobData:
+	return Database.get_job(job_id) if job_id != "" else null
+
+
+## The Job Center gives out jobs once the story's beat 4 opens it, one at a time.
+func can_take(id: String) -> bool:
+	return job_id == "" and GameState.get_flag("jobs_open") and Database.get_job(id) != null
+
+
+func take_job(id: String) -> void:
+	if not can_take(id):
+		return
+	job_id = id
+	job_progress = 0
+	has_job_target = false
+	var j := job()
+	if j.kind == JobData.Kind.DELIVER and j.item_id != "":
+		Inventory.add(j.item_id)
+	job_started.emit(j)
+	changed.emit()
+
+
+## One more goblin beaten, mushroom picked, or the parcel delivered.
+func add_job_progress(amount: int = 1) -> void:
+	var j := job()
+	if j == null:
+		return
+	job_progress = mini(job_progress + amount, j.count)
+	changed.emit()
+
+
+func job_is_done() -> bool:
+	var j := job()
+	return j != null and job_progress >= j.count
+
+
+## At the Job Center: get paid. Returns the silver paid (0 if it isn't done).
+func hand_in() -> int:
+	var j := job()
+	if j == null or not job_is_done():
+		return 0
+	if j.kind == JobData.Kind.COLLECT:
+		Inventory.remove(j.item_id, j.count)
+	PlayerStats.earn(j.pay)
+	jobs_done[j.id] = int(jobs_done.get(j.id, 0)) + 1
+	_end_job(j)
+	return j.pay
+
+
+func quit_job() -> void:
+	var j := job()
+	if j == null:
+		return
+	if j.kind != JobData.Kind.KILL and j.item_id != "":
+		Inventory.remove(j.item_id, Inventory.count(j.item_id))
+	_end_job(j)
+
+
+func _end_job(j: JobData) -> void:
+	job_id = ""
+	job_progress = 0
+	has_job_target = false
+	job_ended.emit(j)
+	changed.emit()
+
+
+## The tracker line for the job, e.g. "Beat goblins in the east woods 1/3".
+func job_objective() -> String:
+	var j := job()
+	if j == null:
+		return ""
+	if job_is_done():
+		return "Hand in at the Job Center"
+	if j.count > 1:
+		return "%s %d/%d" % [j.objective, job_progress, j.count]
+	return j.objective
+
+
+## Where the tracker's marker points: the story first, else the job.
+func marker() -> Variant:
+	if has_story_target:
+		return story_target
+	if has_job_target:
+		return job_target
+	return null
+
+
+# --- Saving (Phase 12 saves positions too) -----------------------------------------------------
+
+func to_save_data() -> Dictionary:
+	return {"story_title": story_title, "story_objective": story_objective, "job_id": job_id,
+		"job_progress": job_progress, "jobs_done": jobs_done}
+
+
+func from_save_data(data: Dictionary) -> void:
+	story_title = data.get("story_title", "")
+	story_objective = data.get("story_objective", "")
+	job_id = data.get("job_id", "")
+	job_progress = int(data.get("job_progress", 0))
+	jobs_done = data.get("jobs_done", {})
+	has_story_target = false
+	has_job_target = false
+	changed.emit()
+
+
+func reset() -> void:
+	from_save_data({})

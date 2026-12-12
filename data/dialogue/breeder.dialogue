@@ -1,0 +1,8 @@
+# The horse breeder. PLACEHOLDER lines.
+
+~ start
+if GameState.get_flag("horses_dead")
+	Horse Breeder: All my horses... Do you want a donkey? I have a donkey.
+else
+	Horse Breeder: Finest horses in Smalltowne. Only horses in Smalltowne, actually.
+=> END

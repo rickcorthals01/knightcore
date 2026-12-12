@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "crisps"
+display_name = "Crisps"
+description = "+2/s Energy regen, 5 min"
+price = 4
+use_style = 2
+buff_id = "crisps"
+use_time = 1.2
+icon_text = "Crp"
+icon_color = Color(0.9, 0.75, 0.25, 1)

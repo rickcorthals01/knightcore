@@ -1,0 +1,29 @@
+# Tessa, from Story Knight.txt (meeting her at the Knight hall bar).
+# flirt() opens the flirt menu and continues here when it's done.
+
+~ start
+if GameState.get_flag("met_tessa")
+	Tessa: What do YOU want?
+	=> menu
+do GameState.set_flag("met_tessa")
+Tessa: I'm Tessa. You got any cigarettes?
+- Yes [if Inventory.has("silk_road_smokes") /]
+	do Inventory.remove("silk_road_smokes")
+	do GameState.set_flag("tessa_got_smokes")
+	Tessa: Thanks. I got a feeling we'll get along.
+- No
+	Tessa: No? What are you, some vaping pussy? Grow some balls and start smoking.
+=> menu
+
+~ menu
+- Introduce yourself
+	Tessa: That's nice. I hope you can handle yourself out there on the battlefield. I don't want to have to save anyone's ass out there.
+	=> menu
+- Flirt
+	do flirt()
+	if GameState.get_flag("tessa_got_smokes") and not GameState.get_flag("tessa_thanked")
+		do GameState.set_flag("tessa_thanked")
+		Tessa: Thanks for the cigs, tho. I'll be sure to remember it.
+	=> menu
+- Leave
+	=> END

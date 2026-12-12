@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "beer"
+display_name = "Beer"
+description = "+1 Charisma, +2/s Energy and Mana regen, 10 min"
+price = 5
+use_style = 1
+buff_id = "beer"
+use_time = 1.6
+icon_text = "Beer"
+icon_color = Color(0.5, 0.3, 0.1, 1)

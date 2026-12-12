@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "drunk_5"
+display_name = "Wasted"
+description = "10 beers. One more and you vomit."
+duration = 0.0
+modifiers = {"energy_regen": 10.0, "stamina": 5.0, "strength": 15.0}
+icon_text = "D5"
+icon_color = Color(0.75, 0.55, 0.1, 1)
+managed = true

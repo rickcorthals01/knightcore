@@ -1,0 +1,231 @@
+# Changelog
+
+## 2026-12-12: The Arms Shop door
+- You couldn't get into the Arms Shop: its gun rack stood just inside the front wall, across the doorway. It's now on the wall behind the counter.
+- city_test now walks into every walk-in building (Hospital, Inn, Arms Shop, Burgers, both night shops, Knight HQ while it's open, Wizard HQ, the Gentleman's Club at night, the Shady Inn), not just the Hospital.
+
+## 2026-12-11: Phase 18, beats 10–11 and guns
+- Beat 10: Knight HQ is shut from now on (a CLOSED sign on its door, `OpeningHours.STORY_CLOSED`). Archibald, an old wizard (`data/dialogue/wizard.dialogue`, placeholder lines), waits outside and sends you to the Arms Shop.
+- Beat 11: at the gun range he gives you a revolver and the magic bullets spell, then you knock down 5 targets. Then he invites you to Wizard HQ tonight, and "To be continued".
+- The revolver (Q to switch): each shot costs 5 Mana and does 15 damage, instantly, down the crosshair, with a blue streak and a little kick. It always points where you look. No Mana, no shot.
+- The Arms Shop range has 5 targets (`RangeTarget`) that fall back when shot and pop up 2 seconds later. Only bullets count.
+- The debug menu can jump to beats 10 and 11. story_test plays both; fp_shots and city_shots show the revolver, the range and the closed door.
+
+## 2026-12-11: Fixes after the Phase 17 playtest
+- EnergyKnight's talk outside the Club no longer starts over when it ends (the story checked "close to him and not talking" before "already talked"). story_test now counts that conversation.
+- Enemies in planned story fights (the Templars in beats 3 and 9, the Job Center thieves) no longer get up and walk off when beaten: they stay down, out cold, and are cleared away once you've left (`stay_down_when_beaten`).
+- Fewer townsfolk run: the Resolve mix is now 20/35/40/5 (was 35/35/25/5). Only the Cowardly ever run. Assertive people, hit twice, walk off in a huff; hit them once more and they fight you until knocked down (as does anyone but the Cowardly who gave up and gets hit again); Defensive and Aggressive people fight until knocked down, then get up and walk off.
+
+## 2026-12-11: Phase 17, beat 9 (the night out)
+- EnergyKnight waits outside the Gentleman's Club from the evening on; talking to him takes you in (skipping to night if needed).
+- He hands you 5 beers, one at a time (put in a quick slot), and pitches the Knight's Guild after the third. New lines in energy_knight.dialogue (placeholders).
+- Then 3 Subaru Templars on the street outside, with him on your side. Going down only knocks you out and restarts the fight (`Player.knockout_only`).
+- You wake up in the Shady Inn the next morning with a Hangover; he paid for the room. Then "To be continued" (beat 10).
+- The Club has 4 dancers (`Dancer`): two on the stage by the poles, two walking the floor. Tip 5 silver for a line and the Charmed buff (+2 Charisma, +10 max Mana, 5 minutes). Tips are counted per dancer for the private dance later.
+- NPCs can have their own standing clip (`idle_clip`); the dancers use the flirt clip as a dance for now.
+- The debug menu can jump to beat 9. story_test plays beat 9; city_shots has Club and Shady Inn views.
+
+## 2026-12-11: Phase 16, beats 7–8 (the hospital)
+- Beat 7 now ends at the City hospital, not the City gate: the tracker leads you to the reception desk.
+- A nurse at reception (`data/dialogue/nurse.dialogue`, placeholder lines) takes Globby's potions and pays you 100 silver (beat 8). Then "To be continued".
+- From then on dying wakes you in the City hospital, wherever you were. The hospital bill is a tenth of your silver, at least 10 ("Hospital bill: -X silver").
+- The debug menu can jump to beat 8 (you get the potions).
+- story_test plays beats 7–8 and the hospital respawn; the playthrough bot drives through the City to the nurse. city_shots has two hospital views and takes a name prefix.
+
+## 2026-12-11: A more compact City
+- The City is squeezed to 75% (about 705 x 525 m): every position moved closer to the roundabout, the buildings kept their size (`City.K`).
+- Street fronts are tighter terraces (gaps under 1.5 m), two rows deep on every main road: the second row faces a dirt back lane behind the first.
+- Every house and landmark outside the shady district gets a dirt path from its door to the nearest road or parking lot in front of it.
+- Removed three loose houses by the Workshop that sat in the open.
+
+## 2026-12-11: The freeze after spawning
+- **Fixed:** a 13-second freeze right after the game starts. When the Black Forest finished loading in the background, its ~10,000 tree trunks were added to the physics one by one onto a body already in the world, which rebuilt that body every time. The shapes now all go on first (trees, and the road's edge walls). That frame now takes about 0.1 s.
+- **Fixed:** building Smalltowne took about 2.4 s, 1.7 s of it the first man and woman (13 animation files, each a whole character model, and the woman's fitted to her body on the spot). Each body's finished mesh and animations are now saved once to `assets/characters/baked/` and loaded from there: about 60 ms each instead of 850-920 ms. Smalltowne now takes about 0.3 s to build. After changing how bodies or animations are built, bump `CharacterModel.BAKE_VERSION` (changes to the clip list or bodies are picked up by themselves).
+
+## 2026-12-11: Phase 15, the City
+- **The City** (`City`, built from code), 900 x 700 m on a plateau at the end of Mountain Drive, laid out from your map: the Statue of the King on the big roundabout; the west road in through a stone gate, past a gas station, the OK neighbourhoods and the Inn; Knight HQ, the sparring field and the Park with its two ponds; the shopping block round its parking lot; the Hospital, Camelot Cuts, the Job Center, the Potion Seller and Wizard HQ; the Town Hall, the Greedy Goblin, the graveyard, a night shop and a second gas station; the Nice Neighbourhood and the Nightclub with its lot.
+- **The shady district** behind a stone wall with one gate: beat-down and squatter houses, the illegal jobs center, Strange Potions, the Shady Inn, a night shop and the Gentleman's Club.
+- **Walk in:** the Hospital, the Inn (bar, and a room to rent), the Arms Shop with its range, MagicBurger, the night shop, Knight HQ (3 training dummies), Wizard HQ, the Gentleman's Club (stage, poles, bar; open at night) and the Shady Inn (bar). Everything else is a front for now.
+- About 400 ordinary buildings line the streets (terraces of houses and small shops, medieval plaster, timber and stone), with pavements, street lamps and 4 parked cars to steal.
+- **People:** 22 townsfolk walk the main streets, 8 shady types walk behind the wall (`NPC.stroll_to`).
+- The other roads out (south, south-west, east and the King's Keep road) are closed with barriers.
+- **Loading:** the City is built in the background when you're 500 m away and freed past 900 m; at once if you appear in it. Its teleport spots and parked cars are always there. Falling through it puts you back at its gate. Debug-menu teleports now build the ground at once.
+- Mountain Drive's last 250 m level out to meet the City; the barrier at the end is gone.
+- New: `city_test` (loading and freeing, standing on it, every walk-in and its counter, the wall's one gate, people walking, the rescue, and driving in from Mountain Drive to the roundabout) and `city_shots`.
+
+## 2026-12-11: Phase 14, the road to the City
+- **The road:** 5.5 km from Smalltowne's north-west road to the City gate (`RoadPath`, one smooth curve), about 5 minutes' drive. The Black Forest (thick, dark pines), Mountain Start (open, with a gas station on the right and the closed Beach turn-off on the left), then Mountain Drive, climbing to 85 m with the mountainside on the left and a guard rail and the valley on the right. The Creepy Path turn-off in the forest is closed too.
+- **Regions** (`RoadRegion`, built from code): the land either side of the road, trees, boulders, rails and invisible edge walls. `RegionStreamer` builds the next region in the background as you approach, builds the one you're in at once (teleports, loading a save), and frees the ones 800 m behind you. Parked cars without ground under them wait frozen; if you ever end up under the land you're put back on the road.
+- Smalltowne's north-west road no longer ends in a barrier, and the north map edge has a gap for it. Beat 7 now ends at the City gate ("To be continued" until Phase 16).
+- The tree, pump and cylinder helpers moved from Smalltowne into `GreyBoxLevel`.
+- New: `road_test` (loading, freeing, frozen cars, the fall rescue, the gas station, and a full autopilot drive: 5.2 min, never off the road), `road_shots`, and a check in `save_test` for saving on Mountain Drive.
+
+## 2026-12-11: Olde English font
+- All text uses Olde English (`assets/fonts/OldeEnglish.ttf`, through `ui/theme.tres`, the project theme). Headings and the title are no longer all capitals, which blackletter can't be read in.
+- Bigger text: every size is scaled by `UIStyle.TEXT_SCALE` (1.35) through `UIStyle.px()`, never below 17; the theme default is 22.
+
+## 2026-12-11: Food, drink and the character preview
+- Magic Burger: +3/s Health regen for 10 min (was Energy and Mana regen).
+- Beer: also +2/s Energy and Mana regen per beer (up to 5 beers), on top of +1 Charisma.
+- Energy Drink: now sold at MysticalEast (the night shop) for 6 coins (was 50). +10/s Energy regen and +50 max Energy, then Sugar Crash.
+- The character in the character screen and creator stands still facing you (no more spinning).
+
+## 2026-12-11: Retro look
+- The 3D world and your arms render at 360 lines tall, scaled up with blocky pixels; the HUD, text and menus stay sharp (`GameSettings.retro_look`, `RETRO_LINES`). On by default, with a "Retro look" switch in Options. Checked in `save_test`.
+
+## 2026-12-11: Your 8 polish fixes
+- **Fists:** tried curling the fingers further with a skeleton modifier; it looked worse, so your hands stay as the animations made them.
+- **Fleeing:** people run about 8 m (was 15) for at most 4 s, steer round walls, and stop to watch you when cornered instead of running on the spot.
+- **Downed people take hits:** ragdoll parts pass punches and Fireballs on to their person (`Hit.target_of`), so you can finish off someone who's down.
+- **Hair and beards:** the full beard is anchored along the jaw (it used to hover in front of the face, worst on bald men like Old Gerald and the Horse Breeder); the goatee keeps its own fit. Mohawk and Pigtails are retired (`Looks.RETIRED_HAIR` maps old saves to Short); Rosie now has short hair, Greta long hair, orcs are bald. EnergyKnight keeps his green mohawk.
+- **Horse fight:** dying mid-wave resets the scene: the extra horses go, the rest calm down in the paddock, the witch goes, and you walk back to the stables (Fireball stays learned).
+- **Gas station:** the canopy is wider (poles 12 m apart, was 6) so a car fits through either side of the pumps; the shop moved back.
+- **Fireball:** 35 Mana (was 20).
+- **Story people** (EnergyKnight, Greta, the clerk, Globby, the witch, the breeder) shrug off your hits with a line; no damage, no fight.
+- New shot scenes: `hair_shots`, `faces_shots`. New checks in `story_test` and `combat_test`.
+
+## 2026-12-11: Phase 13 (polish)
+- **Look pass** (`DayNight._ready`): glow, SSAO, saturation 1.12 and contrast 1.06; fog 0.0035 at sunrise and evening (was 0.006); warmer afternoon horizon; street lamp bulbs brighter (4.0). The grid texture is fainter (lines 0.78 and 0.68, were 0.7 and 0.45).
+- `look_shots`: the town at all 7 time stages from the street and the hill.
+- `playthrough_bot`: plays from the main menu with real inputs and logs findings (rough: it fights badly and doesn't walk back after dying).
+
+## 2026-12-11: Phase 12 (saving and menus)
+- **`SaveSystem` rewritten:** unlimited slots in `user://saves/` (JSON + a PNG picture each), the world (your position, cars, which level), 3 rotating autosaves at quest steps, new beats and building doors. No saving in fights, talks, sleep or fast driving.
+- **Main menu** (`scenes/main_menu.tscn`, now the first scene), **pause menu** (`PauseMenu`, Esc), **options** (`OptionsPanel`), **save list** (`SaveList`). Title picture: `TitleBackdrop` + a Meshy cut-out.
+- `GameSettings`: volume and fullscreen added; `changed` signal; `change()` applies and saves.
+- Buildings are in the group "buildings" (with their size), used for autosaves on entering.
+- A loaded beat-1 save no longer snaps you back to the hill.
+- Tests: `save_test` (39 checks), `menu_shots`. Script tests save into `user://test_saves/`.
+
+## 2026-12-11: Phase 11 (jobs, quests, story beats 1–7)
+- **After your playtest:** fixed a beat 3 Templar who could follow you into beat 6 and never die (hitting a beaten one as it walked off made it fight again). People walking off now never fight again and are always gone within 15 s; beat 6 clears leftovers.
+- **Quest tracker** (`QuestTracker`, top right) and a marker with the distance. `QuestManager` holds the story objective and your job.
+- **`StoryDirector`** (`scripts/story/`): beats 1–7 in Smalltowne. A new game starts on the hill. Debug menu: jump to any beat, finish a job.
+- **Jobs:** `JobData` (kill, collect, deliver) in `data/jobs/`; 4 jobs from the clerk. New items: Mushroom, Parcel, Strange Potions, Car Keys. `Pickup` and `DeliveryPoint`.
+- **People:** Greta, the clerk, the horse breeder (replaces the farmer), Globby, the witch, goblins and orcs (tinted placeholders), and box `Horse`s. NPCs can walk to spots, step up kerbs, get round tables, leave after losing a story fight, and signal when they're beaten.
+- **Dialogue drafts:** energy_knight, wench, clerk, witch, breeder, globby (placeholders to rewrite).
+- The Tavern bed is free the night EnergyKnight pays. The Templars' car only turns up in beat 3. Fireball needs beat 5 (it already needed the "spell_fireball" flag).
+- Fix: a menu freed while open (reloading mid-conversation) no longer leaves the game thinking a menu is open.
+- Tests: `story_test` (75 checks). Screenshots: `story_shots`.
+
+## 2026-12-11: Phase 10 (the car)
+- **After your review:** the Fuel Can is gone; you refuel only at the pump, with the car parked within 4.5 m. The Meshy starter car (boxy 80s sedan) replaces the box car; stolen cars are the same model tinted.
+- **`Car`** (`scripts/vehicles/car.gd`): a heavy rear-wheel-drive box car on Godot's VehicleBody3D, arcade-tuned. Walking keys drive it, Space is the handbrake, E gets in and out. Inside view with a dashboard, gauges, a turning wheel and headlights at night.
+- **Fuel** (a full tank is about 10 minutes), **damage** (crashes, smoke, breaking down), **stealing** (2 s to break in), running people over.
+- **Gas station:** `FuelPump`s and an open shop (new item: Crisps). **Globby's** `RepairBay`. **Drive-through** at MagicBurger, with lane arrows.
+- 4 parked cars in Smalltowne: yours by the Tavern (locked until you have the keys) and 3 to steal.
+- Player: gets in and out of cars, looks around from the seat, can't fight while driving.
+- Debug menu: Car keys, Car here, Empty tank, Break car, Fix car.
+- Tests: `car_test` (45 checks). Screenshots: `car_shots`.
+
+## 2026-12-11: Phase 9 (Smalltowne)
+- **Smalltowne** (`scenes/levels/smalltowne.tscn`, the new main scene): the roundabout with the fountain and wizard statue, MagicBurger with its terrace and drive-through, MysticalEast, the Tavern (bar, stairs, Room 1), the Job Center, the park. All grey-box, built from code (`scripts/levels/smalltowne.gd`).
+- **Outside town:** Globby's workshop and the gas station on the north-west road; the horse breeder on the dirt path; the forest path to the starting hill; the south-west road closed. A forest all round.
+- Walk-in interiors for 5 buildings. `VenueDoor` shuts a door while its place is closed. `JobDesk` placeholder. `StreetLamp` lights up at night.
+- Nights are deep purple and blue, with more fog.
+- New people: Vex and Daisy (flirtable), 8 townsfolk placed around town.
+- Tessa and Pym aren't in town: they live in the Knight hall and first appear in the City (approved).
+- Debug menu: Places (teleport).
+- `GreyBoxLevel`: shared grey-box helpers for the test room and the town.
+- Fix: the player no longer gets stuck on low kerbs.
+- Tests: `town_test` (82 checks). Screenshots: `town_shots`.
+
+## 2026-12-11: First person and the female body
+- **Real first-person arms** (`FirstPersonArms`): your own body, arms only, fixed to the camera. Punches, the slash, the block, Fireball and drinking all play the body's clips; the sword, flame and drinks sit in the real hands. The box arms are gone.
+- **Female body** from Meshy (85 credits): curvy, plain top and shorts, Mixamo skeleton. `CharacterModel.new("female")` or a look with `"body": "female"`. Her walk, run and flirt are her own; other clips are retargeted from the male body on load. A rigging fault (arm skin tied to the other hand) is repaired on load.
+- **Women in the game:** Tessa and Rosie; every second townsperson. New hair: Bob, Pigtails, Sleek.
+- A successful flirt makes her play the heart gesture. All 5 choices approved.
+- `combat_test` is steady now: fighters' random 30% block is off during the test (`NPC.block_chance`).
+- `CharacterModel.hold()` now blends like any clip (held poses no longer freeze half-blended).
+- Loading a save now updates your look everywhere.
+- Tests: `character_test` 43 checks. Screenshots: `female_shots`, `fp_shots`.
+
+## 2026-12-11: Phase 8 (characters)
+- **Real characters from Meshy** (98 credits): a rigged male body, 14 animations, 3 hairstyles and 2 beards. Sources in `assets/characters/MESHY_SOURCES.md`.
+- **`CharacterModel`**: body, animations, hair and beard on the head bone, clothing colours painted on body regions, and a skinned ragdoll.
+- **Character creator** at the start of a new game; your look is saved. **Character screen** shows your character.
+- **NPCs** (townsfolk, Templars, EnergyKnight, named characters) use the real body with outfits and looks. The box mannequin is retired.
+- First-person sleeves follow your chestpiece.
+- Tests: `scenes/tests/character_test.tscn` (29 checks).
+
+## 2026-12-10: Phase 7 (combat)
+- **Player combat** (`PlayerCombat`): left click attacks with what's in your hand, hold right click to block, Q switches. Fists (10 damage, 5 Energy), sword (25, 10 Energy, when equipped), Fireball (35, 20 Mana, once learned). Strength and Intelligence scale damage.
+- **Fireball** (`Fireball`): flies straight, explodes on impact; the blast knocks people over.
+- **People** (`NPC` is now a moving body): health, stumbling, knockouts, getting up, running away. Townsfolk are never killed. Fighters chase, attack with a wind-up, and sometimes block.
+- **Ragdolls** (`Mannequin`): a jointed box mannequin (11 parts) until real skeletons arrive in Phase 8.
+- **Templars and EnergyKnight** (`People`): debug "Templar fight" spawns 4 against you and EnergyKnight.
+- **Dying:** you drop, fade out, and wake at the Tavern bed 1 stage later with full bars, minus up to 20 silver.
+- **Sparring with Pym** is real: his scene starts the fight; it stops at 20% Health and he reacts to who won.
+- **Resolve:** townsfolk are Cowardly, Assertive, Defensive or Aggressive (hidden), each with their own lines. Runners stop about 15 m away, then walk home. Debug: "One of each Resolve", "Show Resolve".
+- Tests: `scenes/tests/combat_test.tscn` (54 checks).
+
+## 2026-12-10: Phase 6 (money and shops)
+- **Money:** `PlayerStats.earn()`, `spend()`, `can_afford()` and a `money_changed` signal. Never below 0. Shown as "1 gold 20 silver".
+- **Shops** (`ShopData` in `data/shops/`, `ShopCounter`, `ui/shop_ui.gd`): press E on the counter. Buy only. MagicBurger (burgers), MysticalEast (smokes, beer), Tavern bar (beer). Closed shops say "Closed".
+- **Tavern room:** the bed costs 10 silver a night; "Not enough silver" if you're short.
+- **Menu text trimmed** to short labels ("Empty", "None"); item and buff descriptions are facts only.
+- Debug menu: "Money to 0".
+- Tests: `scenes/tests/shop_test.tscn` (34 checks).
+
+## 2026-12-10: Phase 5 (talking, dialogue and flirting)
+- **NPCs** (`NPC`, `scripts/npc/npc.gd`): look at someone and press E ("Talk to Tessa"). Plain NPCs answer with a one-line text box that types out and fades; the game keeps running.
+- **Conversations** (`ui/talk_ui.gd`, Dialogue Manager files in `data/dialogue/`): speaker name, typewriter text and numbered choices. E, Space or a click skips the typing or continues; 1–9 or a click picks; Esc walks away. The game pauses while you talk.
+- **Flirting** (`Relationships`, girl types in `data/girl_types/`): 4 approaches; it works if she likes the approach and you meet her stat needs. A failed flirt teaches you one like or need (shown next time) and gives Rejected (+15 max Mana, −1 Charisma, Strength and Intelligence, 10 min). One flirt per girl per day; success gives +10 Affection. Saved with your game.
+- **Tessa and Pym** from `Story Knight.txt`, plus Rosie and Old Gerald, in the test room.
+- Tests: `scenes/tests/talk_test.tscn` (52 checks); the Rejected buff checks in the stats test.
+
+## 2026-12-10: Phase 4 (consumables, drinking and eating)
+- **Quick slots 1–4** (`QuickSlots`): press the number and your hand drinks, eats or smokes the item (placeholder motion with a bottle, burger or cigarette). Pick slots from the bag on the character screen; new consumables fill the first empty slot. A small bar bottom right shows each slot and how many you have. Gamepad: D-pad left/down/right and the right shoulder.
+- **Items:** Silk Road Smokes (15), Magic Burger (10), Beer (5), Energy Drink (50), in `data/items/consumables/`.
+- **Drunk system** (`Consumption`): 5 levels at 1, 3, 5, 7 and 10 beers (Tipsy, Buzzed, Drunk, Hammered, Wasted) with the tier bonuses; the level drops as beers wear off. Camera sway and roll, FOV breathing, a screen wobble, blur and double vision, and wandering legs from level 4.
+- **The 11th beer:** projectile vomit (bigger with more buffs; 10/15/20 damage plus Mana and Energy loss on whatever it hits), clears your buffs, then you black out and wake on the same spot 2 stages later.
+- **Hangover** after vomiting, or sleeping with 5+ beers. **Full** at 3 burgers, **Filled** at 5, **Fat** after sleeping while Filled; Fat ends after walking 500 m (the character screen shows how far is left).
+- **Training dummy** in the test room.
+- Tests: `tools/consume_test.gd` (48 checks); drinking and vomiting added to the movement test.
+
+## 2026-12-10: Phase 3 (time and the day/night cycle)
+- **Clock** reworked into 7 stages of 10 real minutes: Sunrise, Morning, Midday, Afternoon, Evening, Night, Midnight (a 70-minute day). A new day starts at Sunrise. The clock pauses with the game.
+- **Time skips** (`Clock.skip_stages`): sleeping skips 3 stages, blacking out will skip 2. Buff timers jump forward by the same amount, and follow-ups like Sugar Crash use up the leftover time.
+- **Lighting** (`DayNight` node): sun angle and colour, moonlight at night, sky colours, ambient light and fog for each stage, blending smoothly between them.
+- **Sleeping:** look at a bed and press E. The screen fades out, 3 stages pass, you wake refilled. Hooks are ready for the Hangover and Fat rules (Phase 4).
+- **Interaction:** look at something within reach and press E; a "[E] Sleep" style prompt shows under the crosshair. Works whether or not the mouse is captured.
+- **Opening hours** (`OpeningHours`): every venue in the GDD, including the Job Center being shut all of day 1.
+- HUD: a short stage notice when the stage changes; character screen shows the day and stage.
+- Debug menu: skip time by a minute, a stage or 3 stages; clock speed x60.
+- Tests: `tools/time_test.gd` (27 checks); sleeping added to the movement test; `scenes/tests/stage_shots.tscn` renders all 7 stages.
+
+## 2026-12-10: Phase 2 (stats, equipment and buffs)
+- **Trimmed after your review:** the HUD shows only the bars and buff icons (no numbers, name or timers). The character screen shows gear names, the 6 stats, your purse, and buffs with time and effects; bonuses, stat breakdowns and descriptions are in hover tooltips.
+- **Stats:** Health, Strength, Stamina, Intelligence, Charisma, Corruption. Final value = (base + gear + buffs) × multipliers, recalculated whenever gear or buffs change (`PlayerStats`). Stamina, Intelligence and Strength drive max Energy/Mana, regeneration, damage taken, and melee and spell damage.
+- **Bars:** Health 100, Energy 200, Mana 150, each with regeneration.
+- **Equipment** (`Equipment` autoload): 7 slots. Head and hands are class-locked and empty until you pick a class; changing class takes off gear you can no longer wear. You start in the four rags.
+- **Buffs** (`Buffs` autoload): real-time timers that pause with the game; each consumable is its own copy; follow-ups (energy drink → Sugar Crash); skipping time runs timers forward, with follow-ups using up leftover time; untimed debuffs (Fat); a cap on how many copies count (beer Charisma stops at 5).
+- **Data files:** items in `data/items/` (`ItemData`) and buffs in `data/buffs/` (`BuffData`), found automatically by the new `Database` autoload. Every buff from the GDD is defined: smokes, burger, beer, energy drink, Sugar Crash, failed flirt, Hangover, Full, Filled, Fat. What *triggers* them (eating, drinking, flirting, sleeping) comes in Phases 3–5.
+- **HUD** in the "Ignite the Depths" style: name, thin red health bar, Energy and Mana bars bottom left; buff icons with timers above them (copies grouped as "x3"); a hidden enemy bar top centre for Phase 7.
+- **Character screen (C):** equipment with take-off buttons, gear in your bag with wear buttons (and why you can't), stats with where each bonus comes from, and active buffs with time left and effects.
+- **Debug menu (F1):** add buffs, skip time, give test gear, change class, change bars and silver, save and load. Test gear is named "[Test]" and lives in `data/items/debug/`.
+- `UIManager` autoload: menus free the mouse (gauntlet cursor) and can pause the game.
+- Input: **C** now opens the character screen, so crouch is **Ctrl** only.
+- Saves now include equipment and buffs (with time left).
+- Tests: `tools/stats_test.gd` (69 checks), plus the smoke test and movement test still passing. `scenes/tests/ui_shots.tscn` renders HUD and character screen screenshots.
+
+## 2026-12-10: Phase 1 (first-person player)
+- First-person controller (`scenes/player/player.tscn`): walk 4.5 m/s, sprint 7.5 m/s (20 Energy per second), jump, crouch (hold Ctrl or C; stays crouched under low ceilings), automatic stair stepping up to 35 cm, walkable slopes up to 46°, head bob, gamepad look.
+- Placeholder first-person arms (rag sleeves, bare fists) that sway with your view and dip when sprinting.
+- Placeholder HUD: crosshair dot and an Energy bar. Energy comes back 1 second after you stop using it.
+- Knight's-gauntlet mouse cursor. Esc frees the mouse; click to grab it again.
+- `GameSettings` autoload: mouse sensitivity, gamepad look speed, invert Y, field of view, head bob, toggle crouch. Saved to `user://settings.cfg`.
+- Physics switched to Jolt (Godot's built-in, steadier character collisions).
+- New main scene: the grey-box test room (`scenes/levels/test_room.tscn`) with ramps (15°, 30°, 50°), stairs, step tests, a jump course and a crouch tunnel.
+- Automated movement test: `scenes/tests/player_test.tscn`, 20 checks (the 2 mouse-look checks need a window), all passing.
+- Fixed: mouse look did nothing because the crosshair dot sat under the captured mouse and swallowed its movement. All HUD elements now ignore the mouse.
+- Starting silver is now 0, as decided.
+
+## 2026-12-10: Phase 0 (project setup)
+- Created the Godot 4.7 project: Forward+, 1280×720 (first 640×360; switched to full resolution after a look test).
+- Added the folder layout and an input map (keyboard, mouse, gamepad), generated by `tools/setup_input_map.gd`.
+- Added the autoload systems: EventBus, ContentSettings, GameState, Clock, PlayerStats, Inventory, Relationships, QuestManager, SaveSystem. Save and load round-trip to `user://savegame.json`.
+- Installed Dialogue Manager v4.2.0 (MIT) for hand-written dialogue.
+- Added a grey-box test level (`scenes/levels/test_level.tscn`) as the main scene.
+- Added `tools/smoke_test.gd`, a headless system check.
+- Docs: GDD, OPEN_QUESTIONS, PLAN. The story files now live in `Developer Text Folder/`, which Godot ignores via `.gdignore`.

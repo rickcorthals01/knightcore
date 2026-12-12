@@ -1,0 +1,553 @@
+# Knightcore: Game Design Document
+
+> Draft 2 (2026-12-10), updated with the design interview answers. Built from the story files in `Developer Text Folder/`, which remain the source of truth for story and dialogue.
+> Anything marked **[Proposed]** is a design suggestion that hasn't been confirmed. Gaps and contradictions are listed in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+> Reference images: [Smalltowne sketch](reference/smalltowne_sketch.jpg), [UI reference](reference/ui_reference.png).
+
+---
+
+## 1. Pitch
+
+**Knightcore** is a goofy, low-poly, **first-person** open-world RPG and life sim. HumbleHero wakes up in **Isekailand**, a fantasy kingdom where knights run on energy drinks, wizards store their mana in their balls, and everyone drives a beat-up Subaru. You hold down a crappy job, eat MagicBurger, smoke, drink, party at night and date. Then you choose your destiny: become a **Knight**, become a **Wizard**, or betray everyone as a **Witch** and summon the Lord of Darkness.
+
+- **Tone:** crude, absurd, self-aware comedy. Dark moments are played for shock comedy, never for gore.
+- **Camera:** first person, with your own arms and hands visible (holding a cigarette, a beer, a sword, casting a spell). In the car you sit inside and see the dashboard.
+- **Feel:** a little arcade-y. Skyrim-like, but lighter and snappier, with enemies that ragdoll when you hit them.
+- **Look:** low-poly PS2-era graphics with a 2004 World of Warcraft fantasy feel. The mouse cursor, a little knight's gauntlet, appears in menus, shops, dialogue and the orb.
+- **Rendering (decided 2026-12-10):** **full resolution** (1280×720 base, scaling to the window size; image B in `reference/look_tests/`). **No PS1 shader**: normal, clean materials. The retro look comes from low-poly models and low-res textures. This can be switched to 640×360 later with one project setting.
+- **Retro look (decided 2026-12-11, replaces the line above):** the 3D world and your arms render at 360 lines tall and are scaled up with blocky pixels (`GameSettings.RETRO_LINES`). The HUD, text and menus stay sharp. On by default; "Retro look" in Options turns it off. No wobbly vertices, colour banding or texture warping.
+- **Art references (decided 2026-12-10, Phase 8):** low-poly with visible flat faces, detail in the textures. Proportions stay **WoW-chunky**; textures stay **clean** (no pixelation). Nights get deep purple and blue colours with fog (Phase 9). A grain and timestamp "2006 digital camera" look comes later, as a photo mode or optional filter. Characters and props come from **Meshy** (text to 3D, rigged and animated there).
+- **First person and female body (decided 2026-12-11, before Phase 9):** first person shows **real arms only**: the real body's arms and hands in front of the camera, with the Meshy punch, slash and block animations and items in the real hand; looking down shows nothing. The **female body** is curvy and stylised, plain (a simple top and shorts are part of the body, no explicit parts), on the same Mixamo skeleton. About 60 Meshy credits: body, 3 female hairstyles, 3 female animations. Tessa, Rosie and about half the townsfolk use it now; the Witch transformation comes later.
+- **Engine:** Godot 4.7, GDScript.
+
+## 2. Design pillars
+
+1. **Your life, your mess.** Food, vices, money and a job create a daily loop you can play straight or wreck.
+2. **The car is home.** Driving between regions, crashing and stopping at gas stations is the open-world glue. Driving should feel fun and impactful, not realistic.
+3. **Three ways to be a legend.** Knight, Wizard and Witch each change your abilities, your gear and what every region offers you.
+4. **Dress for the job.** Gear changes your stats WoW-style, and your look. The same outfit system dresses every NPC.
+5. **Systemic chaos.** Attack anyone, steal any car, and the Templars come for you. Unplanned nonsense is a feature.
+6. **Hand-written characters.** All dialogue and dating is scripted by hand (no AI-generated dialogue), so every line sounds like the character.
+
+## 3. Core loop
+
+**Daily loop:**
+Wake up at the tavern → eat or buy supplies (buffs) → take a job at the Job Center or go to class training → do quests and explore → evening: flirt, date, go out → sleep.
+
+**Long-term loop:**
+Earn silver → buy gear and better cars → learn lessons, spells and attacks → date more girls → progress your class story → reach your class ending.
+
+There are **no XP or levels**. You grow through lessons, spells, class attacks and gear (§5).
+
+## 4. Player character
+
+- **You always start as a man.** The only way to play as a woman is the Witch transformation (§14.3).
+- **One base body for everyone** (one male body; plus the female body for the Witch). There are no body types, which saves a lot of clothing work.
+- **Customisable at the start, with presets only (no sliders).** The options are:
+  - Hair style and hair colour
+  - Facial hair style and facial hair colour
+  - Face
+- You can re-customise later at Camelot Cuts in the City.
+- Outfits are fully customisable through equipment (§5). Each piece is a separate model worn on top of the body.
+- The same character system builds every NPC: a body plus an outfit preset. That's how Templars get different outfits in each region, and how townsfolk get varied (§13).
+- Because the game is first person, you mostly see your **arms**. Your gloves, gauntlets, nails, rings and sleeves must show on the first-person arms. Your full body shows on the character screen, in mirrors and in cutscenes.
+
+## 5. Stats, equipment and buffs (WoW-style)
+
+### 5.1 Stats
+
+| Stat | What it does |
+|---|---|
+| **Health** | Maximum hit points |
+| **Strength** | Melee damage |
+| **Stamina** | Maximum Energy, Energy regeneration, damage reduction |
+| **Intelligence** | Maximum Mana, Mana regeneration, spell damage |
+| **Charisma** | Flirting and dialogue |
+| **Corruption** | Dark magic, and **manipulation**: a social interaction a bit like flirting, but sinister |
+
+How much each stat point adds gets tuned during playtesting. Starting values (approved 2026-12-10): each Stamina point gives +10 max Energy, +1/s Energy regeneration and 1% less damage taken (up to 60%); each Intelligence point gives +10 max Mana, +0.5/s Mana regeneration and +5% spell damage; each Strength point gives +5% melee damage.
+
+**Starting stats:** Health 100, every other stat 0. You grow through gear and buffs. Base regeneration: Energy 15/s (starting 1 second after you last used it), Mana 5/s, Health none.
+
+**Resource bars:**
+- **Energy**, starting at **200**: sprinting, blocking and attacks.
+- **Mana**, starting at **150**: spells.
+- **Health:** hit points, from the Health stat.
+
+Final value = base value + the sum of your equipped gear's modifiers + any active buffs.
+
+### 5.2 Equipment slots
+
+| Slot | Who can wear it | Style |
+|---|---|---|
+| Helmet / hat | Class-locked: Knight helmet, Wizard hat, Witch hat | Fantasy |
+| Hands | Class-locked: Knight gauntlets, Wizard rings, Witch nails | Fantasy |
+| Chestpiece | Any class | More modern-looking clothes |
+| Legs | Any class | Modern |
+| Belt | Any class | Modern |
+| Boots | Any class | Modern |
+| Weapon | Swords, guns | |
+
+Every piece can carry stat modifiers. Before the class split, the head and hands slots stay empty.
+
+**Starting outfit (no modifiers):** Rag Chestpiece, Rag Legs, Cheap Belt, Broken Boots.
+
+### 5.3 Buffs and debuffs
+
+Consumables and actions give **timed modifiers**, each with a duration, to stats, maximum Energy and Mana, or regeneration.
+
+| Source | Price | Effect | Duration |
+|---|---|---|---|
+| **Silk Road Smokes** | 15 silver | +1 Charisma; −10 max Energy; −10 max Mana | 10 min |
+| **Magic Burger** | 10 silver | +3/s Health regeneration (changed 2026-12-11). Stacks per burger, but you can overeat (§5.5) | 10 min each |
+| **Flirting (unsuccessful): "Rejected"** | Free | +15 max Mana; −1 Charisma, −1 Strength, −1 Intelligence | 10 min |
+| **Beer** | 5 silver | +1 Charisma and +2/s Energy and Mana regeneration per beer, up to 5 beers (max +5 and +10/s; changed 2026-12-11); counts toward drunkenness; tier bonuses in §5.4 | 10 min each |
+| **Energy drink** | EnergyKnight gives you 1 in the tutorial and 1 when he leaves for the City (that scene comes later); **6 silver** at MysticalEast, the night shop (changed 2026-12-11) | +50 max Energy; +10/s Energy regeneration. Afterwards: the **Sugar Crash** debuff | 10 min |
+| ↳ **Sugar Crash** (debuff) | | −50 max Energy; −5/s Energy regeneration | 5 min, starting when the energy drink ends |
+| Successful flirt / date | | Bigger Mana pool and regeneration boost | ? |
+
+- The general rule: food heals; energy drinks help Energy. Cigarettes trade a bit of Energy and Mana for Charisma. Beer gives Charisma, Energy and Mana regeneration and drunk bonuses at a risk. Flirting and dating boost Mana.
+- **Buff durations are in real minutes.**
+- **Every consumable counts as its own buff.** Two burgers are 2 buffs, and every beer is a buff. This matters for vomiting (§5.4).
+- **Skipped time counts.** Sleeping (30 minutes) and blacking out (20 minutes) run every buff and debuff timer forward by the skipped time. Anything that would have run out in that time is gone when you wake; anything longer keeps going.
+- There are **no need meters**: no hunger, nicotine or buzz bars. Food and vices are buffs only.
+- **Money:** silver and gold, where **100 silver = 1 gold**.
+- **You start with 0 silver.** You've got to get a job.
+
+### 5.3a Using consumables
+
+- **Quick slots 1–4.** Each number key holds a consumable (for example 1 = beer). Press it and your first-person hand drinks, eats or smokes it straight away. You choose what goes in each slot from the bag on the character screen.
+- A small quick-slot bar sits bottom right: each slot's item and how many you have. New consumables go into the first empty slot automatically.
+
+### 5.4 Getting drunk
+
+- Each beer is a 10-minute buff. Your **beer count** is the number of beer buffs currently active, so it **drops by 1 each time a beer's timer runs out**.
+- Drinking gets you stronger, but you can barely see or walk straight. The bonuses **stack** as you pass each tier:
+
+Each beer also gives +1 Charisma, up to 5 beers (so at most +5). Beers 6 to 10 add no more Charisma.
+
+| Beer count | Drunk camera | Bonus (added to the earlier tiers) | Total bonus at this tier |
+|---|---|---|---|
+| 1 | Level 1: barely-there sway | — | — |
+| 3 | Level 2: slight sway | +5/s Energy regeneration | +5/s regen |
+| 5 | Level 3: sway and wobble | +5 Stamina | +5/s regen, +5 Stamina |
+| 7 | Level 4: wobble, blur, steering drifts | +5 Strength | +5/s regen, +5 Stamina, +5 Strength |
+| 10 | Level 5: heavy swirl, double vision | +5/s Energy regeneration, +10 Strength | +10/s regen, +5 Stamina, +15 Strength |
+| 11th beer | — | **Projectile vomit, then you black out** | |
+
+**Projectile vomit:**
+- Vomiting **clears all your buffs** (except Fat).
+- The more buffs you had, the bigger the projectile. It **damages and debuffs** whatever it hits:
+
+| Buffs active | Vomit effect on the target |
+|---|---|
+| 1 | 10 damage |
+| 2 | 15 damage, −5 Mana |
+| 3 or more | 20 damage, −10 Mana, −15 Energy (the maximum for now) |
+
+- Beer is a buff, so you always have at least one buff when you vomit. In practice, the 11-beer vomit is always the biggest one.
+
+**Blacking out:** you wake up in the same spot, **two time stages later** (§6).
+
+**Hangover:** if you vomit, or go to sleep, with a beer count of **5 or more**, you wake up with a **Hangover** debuff for **30 minutes**:
+- Max Energy halved
+- Energy regeneration −5/s
+
+### 5.5 Overeating
+
+Burgers stack like beer does. Each burger is a 10-minute buff, and your **burger count** is the number of burger buffs currently active. Eat too many and you slow down:
+
+| Trigger | Debuff | Description | Effect | Duration |
+|---|---|---|---|---|
+| Burger count reaches **3** | **Full** | "Your belly is full." | +5/s Health regeneration; walking and running speed −15% | 10 min |
+| Burger count reaches **5** | **Filled** | "You ate too much, fatty." | Replaces Full. Keeps the +5/s Health regeneration; walking and running speed −30% | 30 min |
+| Go to sleep with **Filled** active | **Fat** | "You ate too much and now you're fat. Work it off!" | Speed −15%; Energy regeneration −5/s | Until you've **walked 500 metres in total** |
+
+- Fat has no timer. Its tooltip shows how far you still need to walk.
+- Only walking and running count toward the 500 m, not driving.
+
+## 6. Time
+
+- **Day/night cycle in 7 stages:** Sunrise → Morning → Midday → Afternoon → Evening → Night → Midnight.
+- **Each stage lasts 10 real minutes**, so a full day is 70 real minutes. A 10-minute buff lasts about one stage.
+- **Sleeping** moves time forward **3 stages**. **Blacking out** moves it forward **2 stages**.
+- A new game starts on day 1, in the Morning. Sleeping refills Health, Energy and Mana, and works at any time of day.
+- The HUD has no clock. When the stage changes, its name shows briefly near the top of the screen; the character screen shows the day and stage.
+- Lessons at the guilds happen once per day ("come back tomorrow").
+- Venues have opening hours:
+
+| Venue | Open |
+|---|---|
+| MagicBurger, MysticalEast | Always (MysticalEast is a 24/7 nightshop) |
+| Job Center | Daytime, and not open yet on day 1 |
+| Tavern (Smalltowne), Inn (City) | Always |
+| Nightclub, Gentleman's Club, The Greedy Goblin | Night only |
+| Guild lessons | Morning or daytime |
+| Witch coven events | Midnight |
+
+## 7. Crime and the Templars
+
+- **For now:** you can **punch anyone** freely, and they **ragdoll**. You can **steal any car**. There are no consequences yet.
+- **Later, the wanted system:** attacking citizens brings the **Subaru Templars**, the kingdom's enforcers and a recurring gang, with outfits that change by region. Heat levels, escalation and what getting caught costs will be designed then.
+
+## 8. Combat
+
+- **First person**, close range, a little arcade-y. Enemies ragdoll in response to hits.
+- **Weapons:** fists (always available; punching ragdolls people), the sword (melee), spells (Fireball from beat 5) and the revolver (beat 11: magic bullets, 5 Mana a shot, 15 damage, hits instantly). Q switches.
+- **Melee:** a basic attack and **block**. **Heavy attacks are learned later** through a story lesson. Knights learn more attacks through lessons.
+- **Sparring:** the same system, but non-lethal and ending at low HP (Pym).
+- **Decided 2026-12-10 (before Phase 7):**
+  - **Controls:** left click attacks with what's in your hand (punch, swing, cast). Hold right click to block. A key switches between fists, sword and Fireball.
+  - **Base damage:** fist 10, sword 25, Fireball 35 (before Strength and Intelligence bonuses). Townsfolk have 100 HP. A punch costs 5 Energy, a sword swing 10.
+  - **Fireball:** 35 Mana (raised from 20 on 2026-12-11). It flies straight where you look and explodes on impact with a small blast that knocks people over.
+  - **Townsfolk are never killed.** At 0 HP they're knocked out (ragdoll), then get up and run away from you. Only enemies (Templars, monsters) die. A punch that doesn't knock them out still makes them stumble.
+  - **Ragdolls before real skeletons:** a jointed mannequin (about 10 physics pieces) until the real characters arrive in Phase 8. Combat code only says "go ragdoll with this push", so nothing else changes then.
+  - **Sparring with Pym is real from Phase 7**, using his victory and defeat lines.
+  - **Dying:** you ragdoll, the screen fades, and you wake in the Tavern bed with full bars, 1 stage later. A short "-20 silver" notice.
+- **Resolve (decided 2026-12-10):** every townsperson has a hidden Resolve. Players can't see it, except Wizards with a see-through spell (later).
+  1. **Cowardly** (20%): runs away when you hit them.
+  2. **Assertive** (35%): tells you to stop the first time; hit them again and they walk off in a huff. Hit them once more after that and they fight you until knocked down.
+  3. **Defensive** (40%): fights back until knocked down. Never runs.
+  4. **Aggressive** (5%): never runs; attacks you on sight when something about you sets them off, and fights until knocked down. Each has one trigger: you're drunk (7+ beers), high Corruption (10+), a class they hate, or you're wearing rags.
+  - Fewer runners (your note, 2026-12-11): the shares above were 35/35/25/5. Knocked-down people only run if they're Cowardly; everyone else gets up and walks off. Enemies in planned story fights never run: beaten, they stay down, out cold. **Only the Cowardly ever run** (your note, 2026-12-11): Assertive, Defensive and Aggressive people never do.
+  - Runners stop about 15 m from you (or after 6 seconds), watch you for a bit, then walk back home.
+  - Anyone but the Cowardly who gets knocked down gives up: they get up and walk off. Hit someone who gave up (anyone but the Cowardly) and they fight again.
+  - Each Resolve has its own short lines (a warning, a yelp, a taunt).
+- **Group fights:** for example 4v2 against the Subaru Templars, with EnergyKnight as an ally.
+- **Death:** you respawn at a location that depends on your progress.
+  - In **Smalltowne**: at the **Tavern**, and you lose **20 silver**. If you have less, you lose what you have; with no money, nothing else happens. Silver never goes below 0.
+  - **After beat 8** (decided 2026-12-11): anywhere, you wake up in the **City hospital** (between the cots, facing the door) 1 stage later. The **hospital bill** is a tenth of your silver, at least 10; if you have less, you lose what you have.
+
+## 9. Dating and talking to people
+
+- **Every character can be interacted with.** Most NPCs answer with a short **text box** (one line). Some open a **full conversation** with choices, as in Skyrim.
+- With most **young female characters** there's always a **Flirt** option.
+- Every girl is a **type** with her own **likes and needs** (the types will be defined later).
+- **The first few flirts are unsuccessful.** They're how you learn her likes and needs, and each one gives the Rejected buff. Once you know what she likes, you can flirt successfully and start dating.
+- **How a flirt plays (decided 2026-12-10):**
+  - Choosing **Flirt** opens 3–4 **approaches** (for example: compliment her looks, flex your muscles, offer her a smoke, talk about magic).
+  - **Likes** are the approaches she responds to. **Needs** are **stat minimums** you must meet (for example Charisma 4+, Strength 10+, or Corruption for a darker type). Beers and smokes can push you over a Charisma need.
+  - It works only if the approach is one she likes **and** you meet her needs. A failed flirt reveals a hint (one like or one need) and gives the Rejected buff (+15 max Mana, −1 Charisma, Strength and Intelligence for 10 minutes).
+  - **One flirt per girl per day**, success or fail.
+  - A **successful flirt gives Affection only.** Buffs and rewards come from dates, which are designed later.
+- **You can date several girls at once, with no downsides.**
+- Each girl has an affection value (0–100; +10 per successful flirt), flags, and dialogue written by hand.
+- **Class-specific dating:** Lance teaches Knight-only date mechanics, and Wizards get Mana from dating.
+- **Content:** suggestive and comedic. Intimacy fades to black. Every datable character is an adult.
+- **Dates (decided 2026-12-11):**
+  - Ask her out and she names a place and time. Show up and a short hand-written scene plays, with choices that raise or lower Affection. Miss it and she's annoyed. Dates go as written, with no random mishaps.
+  - Rewards: a **Smitten** buff (bigger Mana pool and faster Mana regen, stronger as Affection grows); **Affection milestones** (girlfriend, gifts, unlocks); and at high Affection a date can **fade to black** (adults only).
+  - Milestone 2 has one datable girl written in full: **Rosie**, dated at Smalltowne places.
+- **Known datables so far:** Tessa, the tavern wenches, girls on the street, the Subarese (Subaruville), the mermaid (Mermaid Waterfalls), and dancers (through the orb).
+
+## 10. Jobs
+
+- You get jobs at the **Job Center** in Smalltowne. The first job is a **delivery**, which is part of the story.
+- Most jobs follow three templates, all data-driven:
+  - **Kill:** go to a place and kill a number of a certain enemy.
+  - **Collect:** go to a place, collect a number of an item, and bring them back.
+  - **Deliver:** take a package to a location.
+- Jobs pay silver.
+- **Built in Phase 11 (2026-12-11):** 4 hand-made jobs from the Job Center clerk (one kill, one collect, two deliveries), one at a time, repeatable, handed in at the clerk for 15–30 silver.
+
+## 11. Driving
+
+Saints Row 3-style: not realistic, but fun and impactful.
+
+- **Controls:** the same keys as walking, so going from walking to driving feels seamless. Forward accelerates; back brakes, and reverses once you've stopped; left and right steer.
+- **View:** you sit inside the car. Inside view only for now, with no chase camera.
+- **Feel:** the starter car is **heavy**, so later, faster and lighter cars feel like a real upgrade.
+- **Car damage:** yes. The Car Workshop does **repairs only** for now.
+- **Traffic:** none for now.
+- **Fuel:** the tank drains while you drive. Gas stations sell fuel, cigarettes, booze and snacks. Long roads and gas stations are where the next region loads in the background.
+- The car can't enter the City, so you park at the gates.
+- You unlock the starter car by looting its keys from the Subaru Templars (story beat 6). You can also steal other cars (§7).
+- **Later:** car customisation (paint, parts, performance), see §16.
+
+- **Built in Phase 10 (2026-12-11):** you start with your car parked by the Tavern, locked until you have the keys. A full tank lasts about 10 minutes. People you hit go flying; townsfolk survive. At full damage the car breaks down; Globby's repairs it until the City's Car Workshop exists. The starter car is a beat-up boxy 80s sedan.
+
+## 12. UI
+
+- **Placeholder style:** the "Ignite the Depths" look ([reference](reference/ui_reference.png)). It's minimal and dark-fantasy:
+  - A thin, dark-framed red health bar with your name, bottom left.
+  - The enemy's name and health bar, top centre.
+  - A gothic pixel font, a mostly clean screen, and the rest of the space left to the scene.
+- Energy and Mana bars go under the health bar, bottom left, with buff and debuff icons just above them.
+- **Keep the screen quiet (decided 2026-12-10):** no numbers on the bars, no player name, no buff timers on the HUD. The character screen shows gear, the 6 stats, your purse, and buffs with time left and effects. Anything more detailed (item bonuses, where a stat comes from, buff descriptions) goes in hover tooltips.
+- **Short, plain menu text (decided 2026-12-10):** labels and empty states are a word or two ("Empty", "None", "No smokes"). No full sentences or jokes in menus, tooltips or system notes. The humour lives in character dialogue.
+- This is a placeholder reference only. Before any public release, all UI art and fonts are our own or properly licensed.
+- The orb UI comes later, since the orb arrives later in the game.
+
+## 13. NPCs
+
+- Built with the player's character system: a body preset plus an outfit preset (§4, §16).
+- Every NPC can be interacted with, at least with a text box (§9).
+- **Templar outfits by region**, for example Smalltowne Templars in tracksuits and the City Templars in plate.
+- Townsfolk get random outfits from region-themed outfit pools **[Proposed]**.
+
+## 14. Classes
+
+The class split happens at story beat 13. Before that, everyone gets the same early game.
+
+**Class gear:**
+
+| Class | Head | Hands |
+|---|---|---|
+| Knight | Helmet | Gauntlets |
+| Wizard | Wizard hat | Rings |
+| Witch | Witch hat | Nails |
+
+### 14.1 Knight: the Knight's Guild (City)
+- **Mentors:** EnergyKnight (fighting, Energy), Bossman Steve (guns; "not the boss, but he is the bossman"), Bob (the actual boss, gives quests), Lance (lancing, plus exclusive date mechanics), Rollo (driving and fuel).
+- **Trainees:** Tessa (tsundere, smokes, drinks energy drinks; datable), Pym (loose cannon, wants to spar, says "bro"). They live in the Knight hall and **don't show up until you reach the City** (decided 2026-12-11); until then they only exist in the test room.
+- **Progression:** attacks learned through lessons. Block → energy specials → guns → lancing → katana (Subaruville questline) → harpoon (Mermaid Waterfalls).
+- **Ending:** you become a chivalrous knight of the king and rise through the ranks.
+
+### 14.2 Wizard: the Wizard's Guild (City) and the Wizard Sanctum
+- **People:** the Wizard you met before (your mentor), an older wizard, the High Wizards, a travelling wizard; trainees Skeenus the Shady (Grey Wizard) and Roberto (a young, nerdy wizard).
+- **Mana joke:** mana is "stored in the balls". Flirting and dating boost Mana (§5.3). Whether going all the way should *lower* Mana is still open (Open Questions).
+- **Five lessons, one a day:** 1 Mana, 2 Teleportation, 3 Divination, 4 Conjuration, 5 Transfiguration.
+- **Spells** come from lessons, scrolls and mentors:
+  - Teleportation: 1. items, 2. yourself. Full version from the Tower of Bazel.
+  - Divination: 1. see stats, bag contents and thoughts, 2. "see through", from Nedward the Foul (a joke gag with nothing explicit shown).
+  - Conjuration: Fire (fireball, then a flamethrower stream), Lightning (the Thunder Monks), Water (the mermaids).
+  - Transfiguration: object to object (apple to chicken), scaling up later.
+- **Other unlocks:** Rent-a-Girlfriend in Subaruville (a summonable combat ally).
+- **Ending:** you become a free spirit and a full member of the Wizard's Guild.
+
+### 14.3 Witch: the Coven (in the forest, near Dancing Hill)
+- **People:** Mother Witch, Mother Witch 2, Old Grandmother Witch, Young Witches 1–3, and the Lord of Darkness (a statue, then a shadow).
+- **Entry:** the mysterious text in beat 13. The ritual turns the player female and opens character customisation (female presets).
+- **Corrupted gear only:** as a Witch you can only wear **corrupted gear**, which is made only for the female body. That keeps the clothing work from doubling.
+- The infant-sacrifice part of the ritual is **entirely off-screen**: implied through dialogue, a fade to black, and an aftermath scene.
+- Refusing at the cottage leads to a fight. If you defeat the witch, the Witch path is permanently locked.
+- **Abilities:** Curse of Oil (makes a target slippery and flammable) and blood magic (Rivers of Blood questline).
+- **Ending:** you summon the Lord of Darkness, who betrays and kills you.
+
+## 15. World
+
+One continuous world, made of regions joined by roads. Each region is its own Godot scene, and the next one loads in the background while you drive a road or stop at a gas station.
+
+### 15.0 The world map (rough outline, 2026-12-11)
+
+See the [rough world map](reference/world_map_rough.jpg). How to read it:
+- **Each outlined shape is one region:** a separately loaded area, and its outline is the border of what's loaded. The empty boxes get designed and filled in later, one at a time.
+- **The red lines are the roads** you can drive.
+- North is up.
+
+**The regions, and how they join up:**
+- **Smalltowne** (marked "smallville" on the map; the name stays Smalltowne, decided 2026-12-11) is in the south-middle. The **starter hill** is just south-east of it.
+  - **North:** the road runs through the **Black Forest** to **Mountain Start**.
+  - **South-west:** a road goes into the **Goblin Forest**. The **Orc Camps** (west) and the **Mud Swamps** (east) are south of it.
+  - **East:** a road to an area marked "(coming later)".
+- **The Black Forest** is the big forest north of Smalltowne. At its south-west corner the **Creepy Path** leads to the **Coven** (west) and the **Dancing Hill** (south).
+- **Mountain Start** is where the mountain begins. From there:
+  - **Beach Drive** runs west to the **Beach**, on the **Ocean**. The ocean covers the whole west edge.
+  - **Mountain Drive** winds north-east up to the **City**.
+- **The City** is the big hub in the middle. From it:
+  - **North-west:** a winding road up to **Knights HQ**.
+  - **North-east:** the **City Outskirts**, then the **Road to Mountain Peak** north to the **Mountain Peak**.
+  - **East:** the **Farms outside the City**, then the **Road to Subaruville** east to **Subaruville**.
+  - **South:** a second stretch of **Farms outside the City**. From there a long curving road heads south-east to the **Wizard Academy**.
+
+**Built so far (Phase 14):** the road from Smalltowne through the Black Forest, Mountain Start and Mountain Drive to the City gate (`RoadPath`, `RoadRegion`, `RegionStreamer`). The Creepy Path and Beach Drive turn-offs are closed for now.
+
+**How this fits the earlier notes (§15.2):**
+- The Road to the City is now the Black Forest, Mountain Start and Mountain Drive.
+- The Road East is now the Road to Subaruville.
+- The Witches' Coven and Dancing Hill sit off the Creepy Path, and the Goblin Camp is now the Goblin Forest.
+- **Guild halls and HQs (decided 2026-12-11):** the Knight's Guild and the Wizard's Guild halls stay in the City, where you do the first training quests. After those, **Knights HQ** and the **Wizard Academy** open up, with more quests and training. Knights HQ replaces the Knight Training Grounds and the Wizard Academy replaces the Wizard Sanctum.
+- **Mermaid Waterfalls** gets its own region in one of the empty boxes, placed when we design it (decided 2026-12-11).
+- **Scale (decided 2026-12-11): medium.** Each road takes about 2–3 minutes to drive at normal Subaru speed, so Smalltowne to the City is about 5–6 minutes.
+- **Placement (decided 2026-12-11; each area is designed in full later):** the **Tower of Bazel** sits in a corner of Mountain Start. The **Thunder Monks** live on the Mountain Peak. The **Wolf Pack** is in the Black Forest. The **Druid Rave** is placed later.
+
+### 15.1 Smalltowne (starter town, Milestone 1)
+
+See the [rough sketch](reference/smalltowne_sketch.jpg). It's a draft: keep the core idea and get creative with the rest.
+
+**Built in Phase 9 (2026-12-11):** grey-box, compact (the roundabout is about 30 m across). Walk-in interiors: MagicBurger, MysticalEast, the Tavern, the Job Center and Globby's workshop. The places outside town (Globby's, the gas station, the horse breeder, the starting hill) are grey-boxed too. Real Meshy buildings come in a later art pass.
+
+**Core layout (fixed):**
+- The town is built around a **roundabout**. In the middle is a **water fountain** with a **wizard statue**.
+- A **small park** with benches and trees is attached to the roundabout (south-west).
+- **MagicBurger** (north) has a **drive-through** and an outdoor terrace with tables and chairs.
+- The **Job Center** (north-east) and **MysticalEast**, the 24/7 nightshop (west). MysticalEast sells Silk Road Smokes and beer.
+- The **Tavern** (east, the building marked "Inn" on the sketch). It's a bar downstairs with rooms to rent upstairs, so you can drink, date, sleep and respawn there. A room costs **10 silver a night**; the bar sells beer. Shops: press E on the counter, buy only.
+- **Exits and what's along them:**
+  - **North-west road, by MagicBurger:** Globby's workshop and the gas station are off this road. It leads out to the forest and becomes the Road to the City **[Proposed]**.
+  - **North-east dirt path, from the Job Center:** the horse breeder (paddock and barn) is off this path, which continues to the forest.
+  - **South forest path:** leads to the **starting hill**, where you arrive in beat 1.
+  - **South-west main road:** where it leads will be decided later.
+
+### 15.1b The City (layout sketch, 2026-12-11)
+
+See the [rough City map](reference/city_map_rough.jpg). North is up. Like Smalltowne, it's a draft: keep the core idea and get creative with the rest.
+
+**The centre:** a big **roundabout** with the **Statue of the King** in the middle. The main roads leave it in every direction.
+
+**North:**
+- The **Nice Neighbourhood** (large houses) fills the wedge between the north-west and north-east roads.
+- The **Nightclub** sits at the top, with its own big **parking lot** to the west.
+- The **road to the King's Keep** leaves north-east, past the Nightclub.
+
+**West:**
+- The **Park**, with two ponds, in the far north-west.
+- The **Knight sparring field** and **Knight HQ** sit between the Park and the roundabout.
+- The **Workshop** (the Car Workshop) is south of Knight HQ, with an **OK Neighbourhood** (small houses) around it.
+- A second OK Neighbourhood lines the road going south-west, with the **Inn** at the roundabout end.
+- A **gas station** at the far west, on the road out.
+
+**South-west, the shopping block:**
+- The **Arms Shop** and the **Clothes Shop**.
+- **Burgers** (MagicBurger), a **night shop** (MysticalEast) and the **Armour Shop**, around a big **parking lot**.
+
+**South, between the two southern roads:**
+- The **Hospital**, **Camelot Cuts** (barber) and the **Job Center**.
+- Across the southern main road: the **Potion Seller** and **Wizard HQ**.
+
+**East:**
+- The **Town Hall**, right by the roundabout.
+- The **Greedy Goblin** to its north.
+- In the north-east: the **Graveyard**, another **night shop** and a **gas station**.
+
+**The shady district (east, behind a wall):**
+- A wall runs north–south, cutting off the east side.
+- Behind it:
+  - **Beat-down houses** and **squatter houses**
+  - the **illegal jobs center**
+  - **Strange Potions** (the witch seller)
+  - the **Shady Inn**
+  - a **night shop**
+  - the **Gentleman's Club**
+
+**Roads out:** to the west, the south-west, the south, the east and north-east (the King's Keep).
+
+**Decided 2026-12-11:**
+- **Knight HQ and Wizard HQ on this map are the City guild halls**, where training starts. The separate Knights HQ and Wizard Academy regions on the world map stay, for later.
+- **The King's Keep** is its own place up the north-east road, separate from the Knights HQ region. Where it sits on the world map: **[Open]**.
+- **You can drive anywhere in the City.** The old "no cars inside the gates" rule is dropped.
+- **Mountain Drive** (from Smalltowne) comes in on the **west road**, past the gas station.
+
+**Built (Phase 15):** see the CHANGELOG. The City sits on a plateau at the end of Mountain Drive, turned to line up with the road (its own north is the map's north).
+
+**Decided for Phase 15 (2026-12-11):**
+- **Size:** about 900 x 700 m at first; squeezed to about 705 x 525 m after your playtest (buildings felt too far apart).
+- **The shady district wall has one gate**, wide enough for cars.
+- **People:** townsfolk walking around, and shady types behind the wall. No Templars yet.
+- **Look:** medieval with modern bits: stone and timber buildings, towers and banners, plus street lamps, parking lots and gas stations.
+
+### 15.1c Area sketches (2026-12-11, from your drawings) [For later: not built yet]
+Your sketches in `Developer Text Folder/`. Read as below; each area gets its own design interview before it's built.
+- **The Black Forest** (`Black Forst map.jpg`): a wide forest block with the main road along its east edge.
+  - A fenced-in clearing (fence with gaps) in the west half holds the **Great Oak Tree**, a **Glowing Pond** just north of it and the **Pack of Wolves** just south of it.
+  - East of the clearing: the **Druid Rave** in a ring with one opening, a path running south from it to a track along the clearing's south side, out to the road. (This places the Druid Rave.)
+  - South-west corner: **skulls** and **dead bodies on sticks**, by the start of the **Creepy Path**, which leaves from the south-west corner.
+  - South, near the middle: the **Goblin Camp**.
+- **Mountain Start** (`Mountain start map.jpg`): the road from the Black Forest comes in from the west. A road curves north to south through it; a winding road with **palm trees** along it bends off towards a **"Beach!" sign post** where it meets the main road. A **gas station** sits by the south edge.
+- **The Beach** (`beach map.jpg`): the **ocean** on the west, a strip of **sand** along it.
+  - A row of **beach bar** stalls facing the sand: **Fruity Juice**, **Fried Fish**, **Cocktails** and **Coconutz**.
+  - A **Medieval Poke Bowl** place, with four small spots in front (tables or parasols?).
+  - A **night shop**, a **parking lot** and a **beach outfit store**, with a road looping round and leading out east.
+
+### 15.2 Other regions
+
+| Region | Contents | Notes |
+|---|---|---|
+| **Road to the City** | Dense forest, mountainside, gas station. Off-path: Witches' Coven, Witches' Dancing Hill, Goblin Camp, Wolf Pack (werewolf questline) | Story drive in beat 7 |
+| **The City** | See §15.1b. Hospital (respawn), Armour/Clothes, Weapons, Arms + gun range, Potion Seller, Nightclub, Gentleman's Club, Greedy Goblin, Knight's Guild, Wizard's Guild, Camelot Cuts (barber/customisation), shady alley (Strange Potions seller, witch), Car Workshop, MagicBurger, MysticalEast, Inn | Hub |
+| **Outskirts** | Small houses and farmsteads outside the walls; Nedward the Foul | |
+| **Road East** | A race-track road downhill through flat land; gas station; MagicBurger | |
+| **Subaruville** | A Japanese-inspired village: sake bars, karaoke clubs, the Subarese. Katana (Knight), Rent-a-Girlfriend (Wizard), Curse of Oil (Witch) | |
+| **Mermaid Waterfalls** | Date a mermaid. Water spells (Wizard), harpoon (Knight), Rivers of Blood (Witch) | |
+| **Wizard Sanctum**, **Knight Training Grounds**, **Tower of Bazel**, **Thunder Monks' mountain**, **Druid Rave** | Class and side locations | Placed in §15.0 (Druid Rave still open) |
+
+## 16. Technical approach: modular characters and cars
+
+**Characters (the player and every NPC):**
+- **One rig.** Every human uses the same skeleton, so every animation works on everyone.
+- **A base body**, split into regions: head, torso, arms, hands, legs and feet.
+  - The **male** body wears all normal gear.
+  - The **female** body (Witch only) wears corrupted gear only.
+- **Clothing pieces** are separate meshes skinned to that same skeleton. Each piece lists which body regions it hides, so no skin pokes through.
+- **Customisation uses presets only:** swappable face, hair and facial hair meshes, plus colour settings for hair and facial hair. There are no sliders.
+- **First person:** a separate arms model that shows your hand-slot gear and your chestpiece sleeves.
+- **Data:** each item is a Godot Resource with its slot, mesh, class restriction, stat modifiers and hidden body regions. An outfit preset is a list of items.
+
+**Cars (later):**
+- A base car mesh with **attachment points** for parts (bumpers, spoilers, rims).
+- **Paint** through material colour parameters.
+- **Performance parts** as stat modifiers on the car's handling: the same slot-and-modifier system as character gear.
+
+## 17. The orb (your phone, later)
+
+You get the orb in beat 12. It works as the game's phone and menu: calls and texts (the class choice happens by text in beat 13), the map, job listings, dancers, goblin fights, OnlySpells, and the Outerrealm. It will be designed later.
+
+## 18. Main story beats (shared by all classes)
+
+| # | Beat | Introduces |
+|---|---|---|
+| 1 | Wake up in Isekailand on the starting hill; EnergyKnight finds you and teaches you Energy on the walk to Smalltowne | Movement, Energy, tutorial |
+| 2 | Explore Smalltowne (MagicBurger, MysticalEast; the Job Center is closed) | Shops, silver, buffs, flirting |
+| 3 | Tavern: EnergyKnight insults a bar wench, her boyfriend's Subaru Templars arrive, a 4v2 fight, and the wench accepts EnergyKnight | Dating showcase, group combat |
+| 4 | "Get a job, bum": goblins and orcs steal your wallet in the Job Center queue; you get the package delivery job and need a steed | Jobs, combat |
+| 5 | The horse breeder: a witch's curse sends the horses into a frenzy; help reverse it, learn **Fireball**; all the horses die ("oops") | Spells |
+| 6 | Back at the bar, confront the Templars again and loot their **car keys**; you unlock the car | Driving |
+| 7 | Pick up strange potions at Globby's workshop and drive them to the City hospital, with optional detours | Region travel |
+| 8 | Hospital delivery: you get paid, and the hospital becomes your respawn point. From now on dying means waking up there and paying a hospital bill | Respawn |
+| 9 | Night: a scripted bender led by EnergyKnight. Drinks and his Knight's Guild pitch at the Gentleman's Club, a Templar fight in the shady district, then you wake up in the Shady Inn with a hangover | Nightlife |
+| 10 | The Knight's Guild is closed; a wizard offers an alternative and says to meet at the Arms Shop | |
+| 11 | Arms Shop: gun basics and the infinite-magic-bullets spell (needs Mana) | Guns |
+| 12 | Night at the Wizard's Guild: the brew, Fireball at a dummy, lighting a cigarette with magic, the Orb Room, and receiving your **personal orb** | Orb |
+| 13 | The class choice by text: the Knight friend, the Wizard and the mysterious witch each text you. Replying to one locks your class | **Class split** |
+
+**Decided for Phase 16 (2026-12-11):** the hospital pays **100 silver** for the potions. A **nurse at the reception desk** takes them (a short hand-written talk) and tells you about the hospital respawn and its bill. The potions can't break on the way. Beat 7 ends when you walk into the hospital (by car or on foot); beat 8 ends when she pays you.
+
+**Decided for Phase 17 (2026-12-11), beat 9:**
+- **Start:** after beat 8, EnergyKnight waits outside the Gentleman's Club from the evening on. Talking to him takes you in (a fade; it skips to night if needed).
+- **Drinking is real:** he hands you 5 beers, one at a time, and you drink them yourself. The drunk effects carry into the fight. After the third he pitches the Knight's Guild.
+- **The fight:** 3 Subaru Templars on the street by the Club, with EnergyKnight on your side. You must win: going down only knocks you out (no hospital, no bill) and the fight starts over.
+- **The morning:** you wake up in the Shady Inn the next morning with a Hangover. EnergyKnight paid for the room and is gone.
+- **Dancers:** 4 (Candy, Roxy, Jade, Velvet): two on the stage, two on the floor. A tip is 5 silver: she reacts and you get **Charmed** (+2 Charisma, +10 max Mana, 5 minutes). Tips add up per dancer, toward the private dance later.
+
+**Decided for Phase 18 (2026-12-11), beats 10-11:**
+- **The wizard:** Archibald (placeholder name), an old robed wizard: eccentric, smug, cool, and a bit of a pervert (comedic, nothing explicit). He becomes your Wizard mentor later.
+- **Beat 10:** the morning after, Knight HQ is shut ("temporarily closed": a CLOSED sign, from beat 10 on). Archibald waits outside and sends you to the Arms Shop.
+- **Beat 11:** at the gun range he gives you a **revolver** and the **magic bullets** spell: each shot costs **5 Mana** and does **15 damage** (no ammo). The lesson: knock down **5 targets**. Then he invites you to Wizard HQ tonight (beat 12).
+
+## 19. Characters (so far)
+
+| Character | Role |
+|---|---|
+| HumbleHero | The player (customisable) |
+| EnergyKnight | Your first mentor; his power comes from energy drinks |
+| Bar Wench | Tavern; becomes EnergyKnight's romance |
+| Subaru Templars | Enforcers and a recurring gang; respond to crime; outfits vary by region |
+| Goblins and Orcs | The unemployed thieves at the Job Center |
+| Horse Breeder | Smalltowne; quest giver |
+| The Witch (beat 5) | Cursed the horses over a donkey mix-up |
+| Globby | Owns the workshop; potion delivery |
+| Hospital desk clerk | Delivery payout, respawn |
+| The Wizard | Mentor, from beat 10 onward |
+| Knight, Wizard and Witch casts | See §14 |
+| Nedward the Foul, the Thunder Monks | Wizard side mentors |
+
+## 20. Saving and menus
+
+- **Unlimited save slots.** You can save anywhere except in a fight, a conversation, sleep or fast driving (approved 2026-12-11). Each save shows a screenshot and "Day, time · quest".
+- **3 rotating autosaves** (approved 2026-12-11).
+- **Autosaves** at every quest step, and whenever you enter or leave a location or town.
+- A **main menu** and a **pause menu** (resume, save, load, options, quit). The main menu is a still picture: a sunset over Smalltowne with EnergyKnight and his car.
+
+## 21. Content and rating
+
+- Target rating: **Mature (suggestive)**. All mature content goes through one `ContentSettings` flag.
+- Nudity and sex are implied, joked about, or faded to black, never shown explicitly.
+- Violence is cartoony, with ragdolls.
+- The infant sacrifice on the Witch path is never shown.
+- Steam requires an honest content survey; there is no AI-generated content.
+
+## 22. Later (not designed yet)
+
+The wanted system (Templars responding to crime), audio and music, the orb UI, girl types, car customisation, NPC traffic.
+
+**Out of scope:** multiplayer, voice acting, a procedural world, console ports.

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://d4j8waofgfc5y"
+path="res://.godot/imported/clerk.dialogue-5c23b105a41516d1be9f98aa12683933.tres"
+
+[deps]
+
+source_file="res://data/dialogue/clerk.dialogue"
+dest_files=["res://.godot/imported/clerk.dialogue-5c23b105a41516d1be9f98aa12683933.tres"]
+
+[params]
+
+defaults=true

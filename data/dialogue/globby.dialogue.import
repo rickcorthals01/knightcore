@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://btott0yisklnm"
+path="res://.godot/imported/globby.dialogue-0e6653759d5b3b210ea7eeeaf7c9ef95.tres"
+
+[deps]
+
+source_file="res://data/dialogue/globby.dialogue"
+dest_files=["res://.godot/imported/globby.dialogue-0e6653759d5b3b210ea7eeeaf7c9ef95.tres"]
+
+[params]
+
+defaults=true

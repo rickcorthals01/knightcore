@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "fat"
+display_name = "Fat"
+description = "Walk 500 m to lose it."
+is_debuff = true
+duration = 0.0
+modifiers = {"energy_regen": -5.0}
+multipliers = {"move_speed": 0.85}
+max_effective_stacks = 0
+follow_up_id = ""
+icon_text = "Fat"
+icon_color = Color(0.75, 0.6, 0.45, 1)
+walk_distance = 500.0

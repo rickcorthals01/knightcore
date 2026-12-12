@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/job_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "goblin_trouble"
+title = "Goblin trouble"
+description = "Goblins are camping in the east woods and stealing laundry. Beat up 3 of them."
+kind = 0
+pay = 30
+place = "JobGoblinCamp"
+count = 3
+enemy = "goblin"
+objective = "Beat goblins in the east woods"

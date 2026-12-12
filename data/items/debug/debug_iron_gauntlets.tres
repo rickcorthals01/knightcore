@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "debug_iron_gauntlets"
+display_name = "[Test] Iron Gauntlets"
+description = ""
+slot = 2
+allowed_classes = Array[int]([1])
+modifiers = {"strength": 3.0}
+price = 0

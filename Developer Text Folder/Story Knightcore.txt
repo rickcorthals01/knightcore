@@ -1,0 +1,105 @@
+This is the main Story/Walkthrough of KnightCore
+1.
+HumbleHero wakes up in ISEKAILAND
+He is found by EnergyKnight, a Knight who's ultimate source of power is energy drinks. He instructs the hero In the use of Energy on their way back to the village SmallTown. 
+
+2.
+After arriving, the knight prepares for a lit nite out in the tavern, where they will look for tavern wenches. The hero is free to explore the town on their own first.
+There is a MagicBurger, where you can get burgers.
+There's and MysticalEast, a 7/11/nightshop, where you can buy cigarettes, beer, or energy.
+then there's the Job Center, but it's not open yet.
+
+3.
+In the tavern, the dating gameplay mechanic is used; but energyKnight accidentally insults a BarWench, who calls her boyfriend to come beat up EnergyKight.
+
+
+Outside the tavern, SubaruTemplars arrive in their Subura. It's a 4v2 , but we have something they dont. Energy.
+
+After beating the asses of SubaruTemplars, the tavern wench is impressed, and accepts EnergyKnight's romance proposal.
+
+4.
+The day after, we wake up in the tavern. Energy Knight tells the player he should probably get a job and not be unemployed for money. After that they can go on quests; Get a job bum.
+
+HumbleHero must go to the Job Center. Here he can find unemployed Goblins and Orcs, who try to steal his wallet. beat them up and get back in the queue.
+
+Finally you got a job. Package delivery. You can't do this without a steed, so you must go to the Horse Breeder and get a horse.
+
+5.
+When you arrive there a witch has cursed the horse breeder for giving her a donkey instead of a horse. What she needed the horse for..? Horse girl stuff. Anyway the horses are in a frenzy and attacking everyone. You must help the witch reverse her spell and learn a magic spell: Fire ball.
+All the horses are dead now. OOps.
+You must find another way of transportation.
+The player must go back to the bar and unlock the Subaru. 
+
+6. Confront the Subaru knights once more and loot them to find Car Keys. This unlocks the subaru.
+After unlocking the Subaru, it's time to work.
+
+7. Drive to Globby's workshop, at the edge of town, and pick up a package of strange Potions. These must be delivered to the City hospital.
+Drive to the city.
+The player drives through a planned path, but he drives through the plains and forest. IN the forest some things could be found if the player decides to get out their car or drive off the path. These can also be explored later:
+- Witches Coven
+- Witches dancing hill
+- Goblin Camp
+- Pack of Wolves (starts a werewolf questchain)
+After arriving at the city gates, 2 guards will let you through.
+
+You can't take your Subaru tho, so time to walk.
+
+7.
+The player can explore the city before heading to the hospital.
+They can find the following:
+- Armor/Clothes shop
+- Weapons shop (steel)
+- Arms shop (guns & gunrange)
+- Potion Seller
+- Nightclub (only open at night)
+- Gentleman's Club (only open at night)
+- The Greedy Goblin club (gambling, only open at night)
+- Knight's Guild (work, class)
+- Wizard's Guild (work, class)
+- Camelot Cut's (barber/character customization)
+- in shady alley's: Strange Potions seller (drugs), witch (leads to the coven)
+- Car Workshop
+- A Magic Burger
+- A MysticalEast
+- Inn (bar/sleep)
+
+(add somewhere also: Wizard's Sanctum, Druid Rave, 
+Then you finally go the hospital.
+
+8.
+You get to the desk and tell them you are there for a delivery. They thank you and pay you. They assure you should anything happen you will always respawn here, like magic. Thanks, bye.
+
+You're done in the city for now, and it's getting late. Time to explore the nighttime ventures or head back home.
+
+9. You can find energy Knight in front of the Gentleman's club, who invites you in. You follow him and while watching the entertainment, he informs you if you want to become a knight like him you should join the Knight's Guild.
+You can go on a bender, beat up some templar, and end up buying a room in the inn
+
+10. the next day you can go to the Knight's Guild; Who are temporarily closed. You find a wizard there however, who informs you u could also become a Wizard. He first wants to know if you're up for it tho, can you handle the magic? Ok , meet him at the arms shop first, to show you how to fight. 
+
+11. In the arms shop , the wizard instructs you how to use a gun, and can even teach you a spell to supply you with infinite* magical bullets. (* as long as your mana doesn't burn out). You don't have a mana bar yet? We'll have to get you one, later.
+First. He wants to show you the wizard definition of a good time, so meet him at the Wizard's guild tonight.
+
+12. At night, the wizard awaits you inside the Wizard's guild. He takes you upstairs, and gives you a special brew to get things started. There are other wizards in the sanctum who seem chill. 
+The brew increases your VOD and gives you a drunk/swirly camera effect. 
+
+First, he takes you to the shooting range inside the Guild; This isa room filled with tapestry and paintings, and other wizardly trinkets. 
+He instructs you on how to shoot a fireball at a target dummy, and how to light your cigarette with fire magic.
+Then
+He takes you to the Orb room, and you can scroll on the orb.
+Here you can find dancers, illegal goblin fights, or you can enter the Outerrealm and start tripping balls. Don't be one of those wizard who stares at their orb all day though.
+
+After this he gives you a small personal orb for personal use. This you can use to call your friends, find jobs, access the map, hire dancers, goblin fights, etc.
+
+13. He says to text him if you want to become a Wizard, or text your Knight friend if you want to become a knight.
+If you havent engaged the witches at all, you also get a mysterious text for an unknown number: 'What they are telling you is a lie. Destroy all these evil men, join us.'
+
+Here the story splits into three, and you select which class, and therefore which story, to play.
+Continue in other files
+Story Knight.txt
+Story Wizard.txt
+Story Witch.txt
+(3 endings, based on your class
+Knight: you become a chivalrous kngithr of the king, and rise in the ranks.
+Wizard: you are a free spirit and join the Wizard's guild.
+Witch: you help summon the lord of darkness, and are tasked with destroying everything and everyone. In the end, he betrays and kills you.)
+

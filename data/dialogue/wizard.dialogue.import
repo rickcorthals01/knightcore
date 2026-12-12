@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://7jt8nc8v36xa"
+path="res://.godot/imported/wizard.dialogue-908668dccaf0b0dec73e5cfd6cd81fa9.tres"
+
+[deps]
+
+source_file="res://data/dialogue/wizard.dialogue"
+dest_files=["res://.godot/imported/wizard.dialogue-908668dccaf0b0dec73e5cfd6cd81fa9.tres"]
+
+[params]
+
+defaults=true

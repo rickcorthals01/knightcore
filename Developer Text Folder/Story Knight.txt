@@ -1,0 +1,57 @@
+GUILD:
+Your knight guild members,
+newbies who start like you:
+Tessa: a tsundere knight girl who loves smoking cigarettes and drinking energy
+Pym: a loose cannon young knight who bravely charges into battle
+
+Mentors:
+EnergyKnight, Teaches fight, energy 
+Bossman Steve: not the boss, but he is the bossman, wears cool sunglasses, Teaches guns
+Bob: the actual boss, the strongest knight to ever live, gives you quests
+Lance: prince charming, basically, teaches knight exclusive activities like Lancing and exclusive Date mechanics
+Rollo: car guy, teaches you how to drive the Subaru and fill it with gas
+
+
+1. You select knight as a class
+You want to be a knight like me? Great! I'll see you tomorrow at the Knight hall.
+
+2. you arrive at the knight hall next morning;
+EnergyKnight: Welcome! Don't worry, I've taken care of all the paper work, here, meet the other new trainees before we start the first training of the day. You can come here everyday to receive new training, quests and other stuff.
+Tessa is sitting by the bar- yes, we have a bar, and Pym Is already warming up outside in the courtyard. Go say hi.
+Player can choose who to approach first.
+
+Tessa:
+I'm Tessa. You got any cigarettes?
+YES> Thanks. I got a feeling we'll get along. (-1 cigarette)
+NO> No? What are you some vaping pussy? Grow some balls and start smoking.
+
+INTRODUCE YOURSELF> That's nice. I hope you can handle yourself out there in the battlefield. I dont't want to have to save anyone's ass out there.
+FLIRT> Did you think you could flirt with me? Honestly look at yourself. You'll have to prove yourself first before I even take a look at you. Hmp.
+	IF CIGARETTES GIVEN> Thanks for the cigs, tho. I'll be sure to remember it.
+
+Pym:
+Yo yo yo bro, act quick.
+PYM STARTS COMBAT
+YOU ARE NOW SPARRING WITH PYM
+
+VICTORY> Alright bro, you're a pretty good fight
+DEFEAT> Damn bro, sorry I beat your ass and everything.
+
+The name's Pym.
+INTRODUCE YOURSELF> Cool cool cool, you wanna spar with me bro?
+	SURE..?> SPAR
+	MAYBE LATER> go back to previous menu
+TALK> Yo bro, I'm looking forward to our next combat lessons. It's like I just wanna kick some ass bro, you feel me?
+
+3. After meeting them both, energy knight shows up at the courtyard, Tessa comes out as well.
+Alright class, time for our first training. Today I will teach you how to block.
+You get taught how to block.
+
+Ok class, make sure to come back tomorrow for your next lesson.
+After the class you can talk to the students.
+
+Tessa> That was kind of boring, honestly. I already know how to block. Hopefully they teach me something useful next time.
+
+Pym> Wowowow bro. Ok bro. Nice, nice. Now I know how to block bro. My enemies stand no chance. They think they can hit me? I'll hit them with the blam, blocked! Nice, nice. Wanna spar?
+	YES> SPAR
+	MAYBE LATER> end conversation

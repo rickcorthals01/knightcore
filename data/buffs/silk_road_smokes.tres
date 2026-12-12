@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "silk_road_smokes"
+display_name = "Silk Road Smokes"
+description = ""
+is_debuff = false
+duration = 600.0
+modifiers = {"charisma": 1.0, "max_energy": -10.0, "max_mana": -10.0}
+multipliers = {}
+max_effective_stacks = 0
+follow_up_id = ""
+icon_text = "Cig"
+icon_color = Color(0.55, 0.55, 0.6, 1)

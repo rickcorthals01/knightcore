@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hangover"
+display_name = "Hangover"
+description = ""
+is_debuff = true
+duration = 1800.0
+modifiers = {"energy_regen": -5.0}
+multipliers = {"max_energy": 0.5}
+max_effective_stacks = 0
+follow_up_id = ""
+icon_text = "Hang"
+icon_color = Color(0.4, 0.5, 0.3, 1)

@@ -1,0 +1,229 @@
+class_name People
+extends RefCounted
+## Makes the stock people: Subaru Templars, EnergyKnight, and townsfolk.
+## Numbers marked are first guesses to tune in playtesting.
+
+const TOWNSFOLK_LINES := [
+	["Lovely weather.", "Mind where you're walking."],
+	["Have you seen my goat?", "Not now, I'm busy."],
+	["The Job Center opens tomorrow, I heard.", "Morning."],
+]
+const TOWNSFOLK_NAMES := ["Townsman", "Farmer"]
+## How common each Resolve is: Cowardly, Assertive, Defensive, Aggressive.
+const RESOLVE_WEIGHTS := [20, 35, 40, 5]
+const AGGRO_TRIGGERS := ["drunk", "corruption", "class_knight", "class_wizard", "class_witch", "rags"]
+
+
+## An enemy. 60 Health, hits for 8.
+static func templar() -> NPC:
+	var n := NPC.new()
+	n.npc_id = "templar"
+	n.display_name = "Subaru Templar"
+	n.team = "templars"
+	n.aggressive = true
+	n.can_die = true
+	n.max_health = 60.0
+	n.attack_damage = 8.0
+	n.body_color = Color(0.15, 0.25, 0.6)  # Subaru blue
+	n.legs_color = Color(0.12, 0.12, 0.15)
+	n.look = Looks.from_choice({"hair": 1, "hair_color": 0, "beard": randi() % 2, "beard_color": 0, "face": randi() % 3})
+	n.one_liners.assign(["..."])
+	return n
+
+
+## Your ally in group fights. 200 Health, hits for 12, never dies.
+static func energy_knight() -> NPC:
+	var n := NPC.new()
+	n.npc_id = "energy_knight"
+	n.story_person = true
+	n.display_name = "EnergyKnight"
+	n.team = "allies"
+	n.aggressive = true
+	n.max_health = 200.0
+	n.attack_damage = 12.0
+	n.body_color = Color(0.2, 0.75, 0.3)
+	n.legs_color = Color(0.5, 0.5, 0.55)
+	n.look = {"hair": "mohawk", "hair_color": Color(0.3, 1.0, 0.4), "beard": "none", "skin": Looks.FACES[1]}
+	n.feet_color = Color(0.5, 0.5, 0.55)
+	n.one_liners.assign(["Stay energized, rookie!"])
+	return n
+
+
+static func townsperson(i: int) -> NPC:
+	var n := NPC.new()
+	n.npc_id = "townsperson_%d" % i
+	# About half are women.
+	var female := i % 2 == 1
+	n.display_name = "Townswoman" if female else TOWNSFOLK_NAMES[(i / 2) % TOWNSFOLK_NAMES.size()]
+	n.look = Looks.from_choice(Looks.random_choice("female" if female else "male"))
+	n.body_color = Color.from_hsv(fmod(0.13 * i + 0.05, 1.0), 0.45, 0.6)
+	n.one_liners.assign(TOWNSFOLK_LINES[i % TOWNSFOLK_LINES.size()])
+	n.resolve = random_resolve()
+	if n.resolve == NPC.Resolve.AGGRESSIVE:
+		n.trigger = AGGRO_TRIGGERS.pick_random()
+	return n
+
+
+## Cowardly 35%, Assertive 35%, Defensive 25%, Aggressive 5%.
+static func random_resolve() -> NPC.Resolve:
+	var roll := randi() % 100
+	for i in RESOLVE_WEIGHTS.size():
+		if roll < RESOLVE_WEIGHTS[i]:
+			return i as NPC.Resolve
+		roll -= RESOLVE_WEIGHTS[i]
+	return NPC.Resolve.COWARDLY
+
+
+## 4 Templars ahead of the player, EnergyKnight at their side.
+static func spawn_templar_fight(player: Node3D) -> void:
+	var world := player.get_parent()
+	var forward := -player.global_basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var side := forward.cross(Vector3.UP)
+	for i in 4:
+		var t := templar()
+		world.add_child(t)
+		t.global_position = player.global_position + forward * 9.0 + side * (i - 1.5) * 1.6
+	var ek := energy_knight()
+	world.add_child(ek)
+	ek.global_position = player.global_position + side * 1.5 + forward * 0.5
+
+
+static func spawn_townsfolk(player: Node3D, count: int) -> void:
+	var forward := -player.global_basis.z
+	forward.y = 0.0
+	var side := forward.normalized().cross(Vector3.UP)
+	for i in count:
+		var n := townsperson(i)
+		player.get_parent().add_child(n)
+		n.global_position = player.global_position + forward.normalized() * 4.0 + side * (i - (count - 1) * 0.5) * 1.4
+
+
+## One townsperson of each Resolve, for testing. The Aggressive one hates rags (you start in them).
+static func spawn_one_of_each(player: Node3D) -> void:
+	spawn_townsfolk(player, 4)
+	var spawned: Array = player.get_tree().get_nodes_in_group("npcs").slice(-4)
+	for i in spawned.size():
+		var n: NPC = spawned[i]
+		n.resolve = i as NPC.Resolve
+		n.trigger = "rags" if n.resolve == NPC.Resolve.AGGRESSIVE else ""
+		if n._resolve_label:
+			n._resolve_label.text = NPC.RESOLVE_NAMES[i] + (" (rags)" if n.trigger != "" else "")
+
+
+# --- Story people (Phase 11). Placeholder looks: tinted stock bodies until their Meshy models. ---
+
+const GOBLIN_SKIN := Color(0.5, 0.85, 0.4)
+const ORC_SKIN := Color(0.55, 0.7, 0.45)
+
+
+## A small green thief or job target. 35 Health, hits for 5.
+static func goblin() -> NPC:
+	var n := NPC.new()
+	n.npc_id = "goblin"
+	n.display_name = "Goblin"
+	n.team = "templars"  # "templars" = the enemy side
+	n.aggressive = true
+	n.can_die = true
+	n.max_health = 35.0
+	n.attack_damage = 5.0
+	n.size = 0.72
+	n.run_speed = 5.5
+	n.body_color = Color(0.45, 0.35, 0.2)
+	n.legs_color = Color(0.3, 0.25, 0.15)
+	n.look = {"body": "male", "hair": "none", "hair_color": Color.BLACK, "beard": "none", "skin": GOBLIN_SKIN}
+	n.one_liners.assign(["Shiny!"])
+	return n
+
+
+## A big grey-green thug. 90 Health, hits for 10.
+static func orc() -> NPC:
+	var n := NPC.new()
+	n.npc_id = "orc"
+	n.display_name = "Orc"
+	n.team = "templars"
+	n.aggressive = true
+	n.can_die = true
+	n.max_health = 90.0
+	n.attack_damage = 10.0
+	n.size = 1.18
+	n.run_speed = 4.2
+	n.body_color = Color(0.35, 0.3, 0.28)
+	n.legs_color = Color(0.2, 0.18, 0.16)
+	n.look = {"body": "male", "hair": "none", "hair_color": Color(0.08, 0.06, 0.05), "beard": "none", "skin": ORC_SKIN}
+	n.one_liners.assign(["Grr."])
+	return n
+
+
+## A named story person. dialogue_path is a .dialogue file; female picks the female body.
+static func named(id: String, display_name: String, choice: Dictionary, top: Color, legs: Color, dialogue_path: String = "") -> NPC:
+	var n := NPC.new()
+	n.story_person = true
+	n.npc_id = id
+	n.name = display_name.replace(" ", "")
+	n.display_name = display_name
+	n.look = Looks.from_choice(choice)
+	n.body_color = top
+	n.legs_color = legs
+	if dialogue_path != "":
+		n.dialogue = load(dialogue_path)
+	n.one_liners.assign(["..."])
+	return n
+
+
+static func bar_wench() -> NPC:
+	return named("wench", "Greta", {"body": 1, "hair": 2, "hair_color": 3, "face": 1}, Color(0.9, 0.85, 0.75), Color(0.45, 0.15, 0.15), "res://data/dialogue/wench.dialogue")
+
+
+static func witch() -> NPC:
+	var n := named("witch", "Witch", {"body": 1, "hair": 6, "hair_color": 0, "face": 0}, Color(0.25, 0.1, 0.35), Color(0.12, 0.08, 0.15), "res://data/dialogue/witch.dialogue")
+	n.feet_color = Color(0.1, 0.08, 0.1)
+	return n
+
+
+static func breeder() -> NPC:
+	return named("breeder", "Horse Breeder", {"body": 0, "hair": 0, "beard": 1, "beard_color": 4, "face": 1}, Color(0.55, 0.45, 0.3), Color(0.3, 0.35, 0.5), "res://data/dialogue/breeder.dialogue")
+
+
+static func clerk() -> NPC:
+	return named("clerk", "Clerk", {"body": 1, "hair": 4, "hair_color": 4, "face": 0}, Color(0.6, 0.65, 0.75), Color(0.25, 0.25, 0.3), "res://data/dialogue/clerk.dialogue")
+
+
+## Archibald, the old wizard (beats 10-11): long white hair and beard, a purple robe and a pointy hat.
+static func wizard() -> NPC:
+	var n := named("wizard", "Archibald", {"body": 0, "hair": 2, "hair_color": 5, "beard": 1, "beard_color": 5, "face": 0}, Color(0.32, 0.2, 0.55), Color(0.26, 0.16, 0.45), "res://data/dialogue/wizard.dialogue")
+	n.feet_color = Color(0.2, 0.12, 0.3)
+	var hat := MeshInstance3D.new()
+	hat.name = "Hat"
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 0.24
+	cone.height = 0.6
+	hat.mesh = cone
+	var felt := StandardMaterial3D.new()
+	felt.albedo_color = Color(0.26, 0.16, 0.45)
+	hat.material_override = felt
+	hat.position = Vector3(0, 2.02, 0)
+	n.add_child(hat)
+	var brim := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.34
+	disc.bottom_radius = 0.34
+	disc.height = 0.03
+	brim.mesh = disc
+	brim.material_override = felt
+	brim.position = Vector3(0, 1.74, 0)
+	n.add_child(brim)
+	return n
+
+
+static func nurse() -> NPC:
+	return named("nurse", "Nurse", {"body": 1, "hair": 3, "hair_color": 1, "face": 0}, Color(0.92, 0.94, 0.96), Color(0.55, 0.7, 0.85), "res://data/dialogue/nurse.dialogue")
+
+
+static func globby() -> NPC:
+	var n := named("globby", "Globby", {"body": 0, "hair": 0, "beard": 2, "beard_color": 0, "face": 0}, Color(0.4, 0.35, 0.25), Color(0.25, 0.2, 0.15), "res://data/dialogue/globby.dialogue")
+	n.look["skin"] = GOBLIN_SKIN
+	n.size = 0.8
+	return n
