@@ -24,6 +24,9 @@ func _ready() -> void:
 	NPC.block_chance = 0.0
 	StoryDirector.force_on = true
 	StoryDirector.chant_time = 6.0
+	_check("a breather between steps: 1.5 s, and 2.5 s after a fight", is_equal_approx(StoryDirector.step_pause, 1.5) and is_equal_approx(StoryDirector.fight_pause, 2.5))
+	StoryDirector.step_pause = 0.0  # the checks below look right after each step
+	StoryDirector.fight_pause = 0.0
 	PlayerStats.money = 0
 	_town = load("res://scenes/levels/smalltowne.tscn").instantiate()
 	_town.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -587,6 +590,11 @@ func _beat_14() -> void:
 	_check("Pym: act quick (a spar)", kp.pym.sparring)
 	kp.pym.take_hit(Hit.make(500.0, Vector3.ZERO, _player, "fist"))
 	await _until(func() -> bool: return _talk.is_talking(), 3.0)
+	# Still talking to Pym (he's said his name): the story waits.
+	await _until(func() -> bool: return GameState.get_flag("pym_introduced"), 3.0)
+	await _until(func() -> bool: return _talk._choosing, 3.0)
+	await _frames(90)
+	_check("mid-talk with Pym, the objective stays put", _tracker().objective_text().begins_with("Meet Tessa and Pym"))
 	await _finish_talk([2])
 	_check("met Pym", GameState.get_flag("pym_introduced"))
 	# The first lesson: blocking.
@@ -604,6 +612,7 @@ func _beat_14() -> void:
 	await _drill("block")
 	Input.action_release("block")
 	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	_check("after the drill: EnergyKnight talks, not Pym again", _talk._npc == _story.ek)
 	await _finish_talk()
 	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 15, 3.0)
 	_check("lesson done: blocking learned, on to beat 15", Training.has_done("energyknight", "block") and int(GameState.get_flag("beat")) == 15)

@@ -22,6 +22,8 @@ var has_job_target: bool = false
 ## Where your date is (DateDirector sets it while you have one).
 var date_target: Vector3 = Vector3.ZERO
 var has_date_target: bool = false
+## Side quests (blue markers). None yet: the first comes with the goblin camp.
+var side_targets: Array[Vector3] = []
 ## Job id -> times handed in.
 var jobs_done: Dictionary = {}
 
@@ -126,6 +128,24 @@ func job_objective() -> String:
 	if j.count > 1:
 		return "%s %d/%d" % [j.objective, job_progress, j.count]
 	return j.objective
+
+
+## Every marker to show, with its kind (the tracker colours them): "main" (story, class lessons),
+## "side", "job" and "date". [{at: Vector3, kind: String}]
+func markers() -> Array:
+	var out: Array = []
+	if has_story_target:
+		out.append({"at": story_target, "kind": "main"})
+	var lesson := Training.lesson_place()
+	if lesson != "" and not has_story_target:
+		out.append({"at": City.to_world(City.place(lesson)), "kind": "main"})
+	for s: Vector3 in side_targets:
+		out.append({"at": s, "kind": "side"})
+	if has_job_target:
+		out.append({"at": job_target, "kind": "job"})
+	if has_date_target:
+		out.append({"at": date_target, "kind": "date"})
+	return out
 
 
 ## Where the tracker's marker points: the story first, else the job, else a lesson, else a date.

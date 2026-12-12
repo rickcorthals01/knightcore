@@ -40,6 +40,10 @@ var _text: DialogueLabel
 var _hint_label: Label
 var _choices: VBoxContainer
 var _continue_mark: Label
+## Her Affection while you talk to someone you can date or flirt with (pink, 0-100).
+var _love_row: HBoxContainer
+var _love_bar: ProgressBar
+const LOVE_PINK := Color(0.95, 0.45, 0.7)
 
 
 func _ready() -> void:
@@ -64,6 +68,7 @@ func talk_to(npc: NPC, cue: String = "") -> void:
 	_opened_frame = Engine.get_process_frames()
 	UIManager.open_menu(self, true)
 	EventBus.dialogue_started.emit(npc.npc_id)
+	_refresh_love()
 	_box.visible = true
 	if npc.dialogue:
 		await _run_dialogue(npc.dialogue, cue if cue != "" else npc.dialogue_cue)
@@ -78,6 +83,22 @@ func talk_to(npc: NPC, cue: String = "") -> void:
 		_spar_pending = false
 		npc.spar_ended.connect(_on_spar_ended.bind(npc), CONNECT_ONE_SHOT)
 		npc.start_spar()
+
+
+## Shows her Affection bar while you talk to a girl (anyone with a girl type).
+func _refresh_love() -> void:
+	var show := _npc != null and is_instance_valid(_npc) and _npc.girl_type != null
+	_love_row.visible = show
+	if show:
+		_love_bar.value = Relationships.get_affection(_npc.npc_id)
+
+
+func love_shown() -> bool:
+	return _love_row.visible
+
+
+func love_value() -> float:
+	return _love_bar.value
 
 
 func is_talking() -> bool:
@@ -151,7 +172,7 @@ func flirt() -> void:
 	var result := Relationships.flirt(_npc.npc_id, girl, ids[pick])
 	if result.success:
 		_npc.gesture("flirt")
-	await _say(_npc.display_name, result.line, false)
+	await _say(_npc.display_name, result.line, true)  # read her answer before the verdict
 	var note: String
 	if result.success:
 		note = "Success"
@@ -335,8 +356,22 @@ func _build_box() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	_box.add_child(col)
+	var head := HBoxContainer.new()
+	col.add_child(head)
 	_name_label = UIStyle.label("", 18, UIStyle.GOLD)
-	col.add_child(_name_label)
+	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_name_label)
+	_love_row = HBoxContainer.new()
+	_love_row.add_theme_constant_override("separation", 8)
+	_love_row.visible = false
+	head.add_child(_love_row)
+	_love_row.add_child(UIStyle.label("Affection", 13, LOVE_PINK))
+	_love_bar = UIStyle.bar(LOVE_PINK, Vector2(UIStyle.px(160), UIStyle.px(10)))
+	_love_bar.max_value = Relationships.MAX_AFFECTION
+	_love_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_love_row.add_child(_love_bar)
+	Relationships.changed.connect(_refresh_love)
+	EventBus.affection_changed.connect(func(_id: String, _v: int) -> void: _refresh_love())
 	_text = (load("res://addons/dialogue_manager/nodes/dialogue_label/dialogue_label.tscn") as PackedScene).instantiate()
 	_text.add_theme_font_size_override("normal_font_size", UIStyle.px(18))
 	_text.custom_minimum_size.y = 48

@@ -862,10 +862,10 @@ func start_spar() -> void:
 	add_to_group("fighters")
 
 
-## Ends a spar now, nobody wins (a lesson drill is over).
+## Ends a spar now, nobody wins (a lesson drill is over). Quietly: no "after the spar" talk.
 func stop_spar() -> void:
 	if sparring:
-		_end_spar(false)
+		_end_spar(false, true)
 
 
 ## Called by the player when they drop to 20% while sparring.
@@ -873,7 +873,7 @@ func player_lost_spar() -> void:
 	_end_spar(false)
 
 
-func _end_spar(player_won: bool) -> void:
+func _end_spar(player_won: bool, quiet: bool = false) -> void:
 	if not sparring:
 		return
 	sparring = false
@@ -886,7 +886,8 @@ func _end_spar(player_won: bool) -> void:
 		remove_from_group("fighters")
 	health = max_health
 	PlayerStats.health = maxf(PlayerStats.health, PlayerStats.max_health * 0.5)  # Both patch up.
-	spar_ended.emit(player_won)
+	if not quiet:
+		spar_ended.emit(player_won)
 
 
 # --- Animation ---------------------------------------------------------------------------------

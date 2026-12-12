@@ -89,7 +89,7 @@ func _driving() -> void:
 	while _car.speed() > 0.5 and stop_time < 8.0:
 		await get_tree().physics_frame
 		stop_time += 1.0 / 60.0
-	_check("brakes to a stop (%.1f s)" % stop_time, stop_time > 1.5 and stop_time < 6.0)
+	_check("brakes hard: stops from top speed in under 3.5 s (%.1f s)" % stop_time, stop_time > 0.8 and stop_time < 3.5)
 	_check("  braking isn't a crash (health %.0f)" % _car.health, _car.health == 100.0)
 	await _seconds(2.0)
 	Input.action_release("move_back")

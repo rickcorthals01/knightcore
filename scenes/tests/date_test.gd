@@ -43,6 +43,7 @@ func _ready() -> void:
 	await _girlfriend()
 	await _third_date()
 	_saving()
+	await _after_all_dates()
 	print("ALL PASSED" if _fails == 0 else "FAILED", ": %d failure(s)" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -79,7 +80,7 @@ func _first_date() -> void:
 	_check("walk up to her and the date starts", await _until(func() -> bool: return _talk.is_talking(), 3.0))
 	var before := Relationships.get_affection("rosie")
 	await _finish_talk([0, 0])  # the wizard story, cats
-	_check("good answers: +15 Affection", Relationships.get_affection("rosie") == before + 15)
+	_check("good answers +15, and the date +10", Relationships.get_affection("rosie") == before + 25)
 	_check("  Smitten (+15 max Mana)", Buffs.has("smitten"))
 	_check("  date done, off the tracker", Relationships.dates_done.get("rosie", 0) == 1 and _tracker().date_text() == "")
 	_check("  no second date today", not Relationships.can_ask_out("rosie"))
@@ -115,7 +116,7 @@ func _second_date() -> void:
 	_check("the date starts", await _until(func() -> bool: return _talk.is_talking(), 3.0))
 	var before := Relationships.get_affection("rosie")
 	await _finish_talk([0, 0])  # the floating fry, the City
-	_check("good answers: +20 Affection", Relationships.get_affection("rosie") == before + 20)
+	_check("good answers +20, and the date +10", Relationships.get_affection("rosie") == before + 30)
 
 
 func _girlfriend() -> void:
@@ -167,6 +168,40 @@ func _saving() -> void:
 	_check("saving keeps dates, girlfriend and Affection", Relationships.is_girlfriend("rosie")
 		and Relationships.dates_done.get("rosie", 0) == 3 and Relationships.get_affection("rosie") >= 80)
 
+
+## Phase 23 feedback: after all three dates you can keep asking her out (a random one each time),
+## flirting with her never fails, and her Affection shows in the talk window.
+func _after_all_dates() -> void:
+	_check("all her dates done", Relationships.all_dates_done("rosie"))
+	Buffs.clear()  # no Charisma at all
+	Relationships.change_affection("rosie", 50 - Relationships.get_affection("rosie"))
+	var girl: GirlType = _rosie.girl_type
+	var r := Relationships.flirt("rosie", girl, "flex")
+	_check("flirting can't fail now (flex, no Charisma)", r.success and Relationships.get_affection("rosie") == 60)
+	_player.global_position = _rosie.global_position + Vector3(0, 0.3, 1.5)
+	await _open_talk()
+	_check("talking to her: the pink Affection bar", _talk.love_shown() and is_equal_approx(_talk.love_value(), 60.0))
+	await _finish_talk([3])
+	var spots := []
+	for i in 6:
+		Clock.skip_stages(Clock.STAGE_COUNT - Clock.stage + Clock.Stage.MORNING)
+		Relationships.change_affection("rosie", 50 - Relationships.get_affection("rosie"))
+		if not Relationships.can_ask_out("rosie"):
+			_check("day %d: can ask her out again" % i, false)
+			break
+		Relationships.ask_out("rosie")
+		spots.append(Relationships.date_spot("rosie"))
+		Relationships.start_date("rosie")
+		Relationships.finish_date("rosie")
+	var repeats := 0
+	for i in range(1, spots.size()):
+		if spots[i] == spots[i - 1]:
+			repeats += 1
+	var kinds := {}
+	for s: String in spots:
+		kinds[s] = true
+	_check("six more dates, mixed up (%s)" % [spots], spots.size() == 6 and repeats == 0 and kinds.size() >= 2)
+	_check("  each one +10 Affection", Relationships.get_affection("rosie") == 60)
 
 # --- Helpers -------------------------------------------------------------------------------------
 

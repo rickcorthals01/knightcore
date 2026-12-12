@@ -248,10 +248,28 @@ Burgers stack like beer does. Each burger is a 10-minute buff, and your **burger
   - **Smitten** (after a date that went well): +15 max Mana and +1/s Mana regen for 10 minutes.
   - **Milestones:** 20 Affection, you can ask her out. **60: girlfriend**; she asks you at your next talk. From then on she leaves a **packed lunch** in your inventory every morning (food that heals). **80: the Tavern date fades to black**, and you wake up at her cottage the next morning, Smitten and with full Energy, with one goofy line from her.
   - Rosie gets a small **cottage** by the park.
+- **Changed after your playtest (2026-12-12):**
+  - **After all her dates** you can keep asking her out; the date is picked at random each time (never the same twice in a row). Flirting with her **can't fail** any more.
+  - **Every date gives +10 Affection**, on top of what its choices give.
+  - **Her Affection shows in the talk window:** a pink bar, filled as far as you've got (0–100), whenever you talk to a girl you can flirt with.
+  - **Flirting:** her answer waits for you before "Success" or "Rejected" shows.
+- **Girl types (your notes, 2026-12-12; for later milestones).** Each has her own likes, dates and fade to black.
+  - **Witch:** Goth. Doesn't like muscle guys; likes smokers. Weird dates:
+    - catching frogs in the City canal or a pond (a collect quest);
+    - beating up squatters in the shady district, or Templars in Smalltowne (fight quests);
+    - setting fire to a building with Fireball (a building you can't enter; it changes each time).
+    - Fade to black: skinny dipping in the lake or canal.
+  - **Cutie:** like Rosie (a copy of the Smalltowne girl): acts cute, likes compliments. Fade to black: back to her place.
+  - **Daring:** a bit more mature; likes muscles and smokes. Exciting dates: a car date (a burger at the drive-through), a Tavern night out, dancing at the Nightclub. Fade to black: back to her place.
+  - **Nerd:** likes magic and boring dates, but is a freak. Dates: the library, birdwatching, and third, a **dungeon**: she takes you there to do freaky things to her; up to you to accept.
+  - **In other towns:**
+    - **Beach girl:** likes flexing, Charisma, talk about the ocean, and gifts of cocktails and beach things. Dates: the beach, swimming in the ocean. Fade to black: "ever done it on the beach?"
+    - **Subarese girl:** kind of like the Cutie.
 - **Known datables so far:** Tessa, the tavern wenches, girls on the street, the Subarese (Subaruville), the mermaid (Mermaid Waterfalls), and dancers (through the orb).
 
 ## 10. Jobs
 
+- **Side quests that grow out of jobs (your note, 2026-12-12).** After a job, the Job Center clerk can point you to a side quest (blue marker). First one: after the goblin job she says "You're quite good at that. Some knights went south to clear out the goblin attacks, maybe you should help them," and a blue marker leads to a **knights' camp in the goblin zone**. Needs its own design interview, and reference photos for the camp.
 - You get jobs at the **Job Center** in Smalltowne. The first job is a **delivery**, which is part of the story.
 - Most jobs follow three templates, all data-driven:
   - **Kill:** go to a place and kill a number of a certain enemy.

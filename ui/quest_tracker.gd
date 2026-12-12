@@ -11,8 +11,14 @@ var _objective: Label
 var _job: Label
 var _date: Label
 var _lesson: Label
-var _marker: Control
-var _distance: Label
+## One diamond per marker (QuestManager.markers()), coloured by kind.
+var _markers: Array[Control] = []
+const MARKER_COLORS := {
+	"main": Color(1.0, 0.82, 0.25),   # yellow: story and class quests
+	"side": Color(0.35, 0.6, 1.0),    # blue: side quests
+	"job": Color(0.7, 0.7, 0.72),     # grey: jobs
+	"date": Color(0.95, 0.45, 0.7),   # pink: dates
+}
 
 
 func _ready() -> void:
@@ -36,15 +42,6 @@ func _ready() -> void:
 	_job = _line(box, 13, UIStyle.TEXT_DIM)
 	_lesson = _line(box, 13, UIStyle.GOLD)
 	_date = _line(box, 13, Color(0.95, 0.6, 0.75))
-	_marker = Control.new()
-	_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_marker.draw.connect(_draw_diamond)
-	_marker.size = Vector2(16, 16)
-	add_child(_marker)
-	_distance = UIStyle.label("", 12, UIStyle.TEXT)
-	_distance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_distance.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_marker.add_child(_distance)
 	QuestManager.changed.connect(_refresh)
 	Relationships.changed.connect(_refresh)
 	Training.changed.connect(_refresh)
@@ -91,16 +88,44 @@ func lesson_text() -> String:
 
 
 func marker_visible() -> bool:
-	return _marker.visible
+	return not _markers.is_empty() and _markers[0].visible
+
+
+## The kinds of the markers showing now, e.g. ["main", "date"].
+func marker_kinds() -> Array:
+	return _markers.filter(func(m: Control) -> bool: return m.visible).map(func(m: Control) -> String: return m.get_meta("kind"))
+
+
+func _new_marker() -> Control:
+	var m := Control.new()
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.size = Vector2(16, 16)
+	m.draw.connect(_draw_diamond.bind(m))
+	add_child(m)
+	var d := UIStyle.label("", 12, UIStyle.TEXT)
+	d.name = "Distance"
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.position = Vector2(-22, 16)
+	d.size = Vector2(60, 16)
+	m.add_child(d)
+	return m
 
 
 func _process(_delta: float) -> void:
-	var target: Variant = QuestManager.marker()
+	var list := QuestManager.markers()
 	var cam := get_viewport().get_camera_3d()
-	if target == null or cam == null:
-		_marker.visible = false
-		return
-	var at: Vector3 = target
+	if cam == null:
+		list = []
+	while _markers.size() < list.size():
+		_markers.append(_new_marker())
+	for i in _markers.size():
+		_markers[i].visible = i < list.size()
+		if i < list.size():
+			_place_marker(_markers[i], list[i].at, list[i].kind, cam)
+
+
+func _place_marker(m: Control, at: Vector3, kind: String, cam: Camera3D) -> void:
 	var screen := get_viewport_rect().size
 	var local := cam.global_transform.affine_inverse() * (at + Vector3.UP * 1.5)
 	var p: Vector2
@@ -112,19 +137,17 @@ func _process(_delta: float) -> void:
 		p = Vector2(screen.x * 0.5 + side * screen.x, screen.y - EDGE)
 	p.x = clampf(p.x, EDGE, screen.x - EDGE)
 	p.y = clampf(p.y, EDGE, screen.y - EDGE)
-	_marker.visible = true
-	_marker.position = p - _marker.size * 0.5
-	var d := cam.global_position.distance_to(at)
-	_distance.text = "%d m" % roundi(d)
-	_distance.position = Vector2(-22, 16)
-	_distance.size = Vector2(60, 16)
-	_marker.queue_redraw()
+	m.position = p - m.size * 0.5
+	(m.get_node("Distance") as Label).text = "%d m" % roundi(cam.global_position.distance_to(at))
+	if m.get_meta("kind", "") != kind:
+		m.set_meta("kind", kind)
+		m.queue_redraw()
 
 
-func _draw_diamond() -> void:
-	var c := _marker.size * 0.5
+func _draw_diamond(m: Control) -> void:
+	var c := m.size * 0.5
 	var r := 7.0
 	var pts := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])
-	_marker.draw_colored_polygon(pts, UIStyle.GOLD)
+	m.draw_colored_polygon(pts, MARKER_COLORS.get(m.get_meta("kind", "main"), UIStyle.GOLD))
 	pts.append(pts[0])
-	_marker.draw_polyline(pts, Color(0, 0, 0, 0.7), 1.5)
+	m.draw_polyline(pts, Color(0, 0, 0, 0.7), 1.5)

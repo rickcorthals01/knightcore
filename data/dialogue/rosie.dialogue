@@ -30,7 +30,14 @@ else
 		Rosie: Now? It's way past my bedtime for that. Ask me tomorrow!
 	else
 		do Relationships.ask_out("rosie")
-		if Relationships.next_date_index("rosie") == 0
+		if Relationships.all_dates_done("rosie")
+			if Relationships.next_date_index("rosie") == 0
+				Rosie: The park again? Our benches! This afternoon!
+			elif Relationships.next_date_index("rosie") == 1
+				Rosie: MagicBurger! Our terrace! This evening!
+			else
+				Rosie: The Tavern, tonight. Tell Greta to save our table.
+		elif Relationships.next_date_index("rosie") == 0
 			Rosie: A date? With me? YES. The park, this afternoon. By the benches. Don't be late!
 		elif Relationships.next_date_index("rosie") == 1
 			Rosie: Yes! MagicBurger, this evening. I'll save us a table on the terrace.

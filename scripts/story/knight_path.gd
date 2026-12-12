@@ -119,12 +119,15 @@ func _beat_joining() -> void:
 					return false
 				d._objective("Talk to EnergyKnight", "")
 				d._track(d.ek)
-				d._talk_when_close(d.ek, "kh_welcome", 4.0)
-				return GameState.get_flag("kh_joined")):
+				if not GameState.get_flag("kh_joined"):
+					d._talk_when_close(d.ek, "kh_welcome", 4.0)
+				return GameState.get_flag("kh_joined") and not _busy()):
 			return
 	_joined()
 	if not (GameState.get_flag("met_tessa") and GameState.get_flag("pym_introduced")):
 		if not await d._until(func() -> bool:
+				if _busy():
+					return false  # finish talking (or sparring) first
 				var met_t: bool = GameState.get_flag("met_tessa")
 				var met_p: bool = GameState.get_flag("pym_introduced")
 				if met_t and met_p:
@@ -135,6 +138,7 @@ func _beat_joining() -> void:
 					d._track(tessa if not met_t and (met_p or _nearer(tessa, pym)) else pym)
 				return false):
 			return
+	await d._step_pause()
 	if not GameState.get_flag("kh_block_given"):
 		if not await _lesson("block"):
 			return
@@ -171,6 +175,11 @@ func _joined() -> void:
 		director.player.get_node("HUD").notify("Got %s" % Database.get_item(hat).display_name)
 
 
+## Mid-conversation, or sparring with Pym: the story waits (no new objective, no lesson).
+func _busy() -> bool:
+	return director.player.get_node("TalkUI").is_talking() or (is_instance_valid(pym) and pym.sparring)
+
+
 func _nearer(a: Node3D, b: Node3D) -> bool:
 	var p := director.player.global_position
 	return p.distance_to(a.global_position) < p.distance_to(b.global_position)
@@ -194,7 +203,7 @@ func _lesson(kind: String) -> bool:
 				return false
 			d._objective("Lesson: %s" % _lesson_name(kind), "The courtyard")
 			d._track(d.ek)
-			return d.player.global_position.distance_to(d.ek.global_position) < 4.0 and not d.player.get_node("TalkUI").is_talking()):
+			return d.player.global_position.distance_to(d.ek.global_position) < 4.0 and not _busy()):
 		return false
 	in_lesson = true
 	ensure_people()
@@ -207,6 +216,7 @@ func _lesson(kind: String) -> bool:
 	if not await drill(kind):
 		in_lesson = false
 		return false
+	await d._step_pause()
 	await d._talk(d.ek, "lesson_done")
 	Training.complete("energyknight", kind)
 	in_lesson = false

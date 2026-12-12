@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-12: fixes from your playtest
+- **Pym's lines repeating:** at the Knight Hall the story no longer moves on while you're still talking to someone or sparring with Pym. The end of a lesson drill no longer replays his after-spar lines.
+- **A breather between steps:** 1.5 s after a finished beat or lesson drill, and 2.5 s after a fight's last enemy goes down, before the next objective or talk shows up.
+- **Dating:**
+  - After all her dates you can keep asking her out; a random one each time, never the same twice in a row. Rosie has new lines for asking her out again.
+  - Flirting with her can't fail any more once you've been on all her dates.
+  - Every date gives +10 Affection on top of its choices.
+  - A pink Affection bar shows in the talk window when you talk to a girl.
+  - A flirt: her answer now waits for you before "Success" or "Rejected".
+- **Markers, coloured by kind, all at once:** yellow for the story and class lessons, grey for jobs, pink for dates, blue for side quests (none yet).
+- **The car:**
+  - Brakes much harder: from top speed to a stop in under 2 s.
+  - The speed needle now goes left to right.
+  - The fuel needle pointed at F when empty. It now goes from E (left, with a red mark) to F (right).
+- Your girl types and the job side quests (the knights' camp) are written into the GDD and the plan for later.
+
 ## 2026-12-12: Phase 23, Knight 1 (the Knight Hall and EnergyKnight's lessons)
 - **Swords are Knight-only.** Anyone can block with their fists (50%, 10 Energy a hit); a Knight blocks with his sword (90%, 6 Energy).
 - **Knight moves** (learned from EnergyKnight):

@@ -294,6 +294,8 @@ Each phase starts with its own short design interview.
 
 
 ## Not in Milestone 1 (later)
+- The girl types and their dates (Witch, Cutie, Daring, Nerd, the Beach girl, the Subarese): see GDD §9 (your note, 2026-12-12)
+- Side quests that grow out of jobs, starting with the knights' camp in the goblin zone: see GDD §10. Needs reference photos first (your note, 2026-12-12)
 - A 2004-era MMO look for the UI: chunky framed panels, ornate borders and icon-based bars, in our own art (your note, 2026-12-12)
 - Jiggle physics for comedic effect (like Conan Exiles), on male and female characters: secondary-motion bones on the skeleton only, no explicit skins (your note, 2026-12-12)
 - The Black Forest darker and thicker, when its full area is designed (your note, 2026-12-11)

@@ -109,6 +109,10 @@ func _rosie_flirt() -> void:
 	_check("no smoke: smoke button disabled", (_talk._choices.get_child(2) as Button).disabled)
 	_pick(3)  # Talk about magic: she likes it, but you have Charisma 0 < 2.
 	await _until_waiting()
+	_check("her answer waits for you before the verdict", not _talk._text.text.contains("Rejected"))
+	_advance()
+	await _frames(2)
+	await _until_waiting()
 	_check("fail note shows what you learned", _talk._text.text.contains("Needs Charisma 2+"))
 	_advance()
 	await _until_choosing()
@@ -140,6 +144,9 @@ func _tessa() -> void:
 	await _until_choosing()
 	_check("flirt menu opens inside a conversation", _choice_texts().size() == 5)
 	_pick(1)  # Flex: she likes it, but you need Strength 3.
+	await _until_waiting()
+	_advance()  # Past her answer.
+	await _frames(2)
 	await _until_waiting()
 	_advance()  # Past the "(Rejected...)" note.
 	await _until_choosing()

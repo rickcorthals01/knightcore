@@ -33,6 +33,15 @@ func _ready() -> void:
 	car.place(Smalltowne_dir(315) * 20.0 + Vector3.UP * 0.3, atan2(Smalltowne_dir(315).x, Smalltowne_dir(315).z))
 	await _frames(30)
 	await _shot("car_03_driver_view")
+	# The dash up close: a quarter tank, about half speed (needles: left to right).
+	car.set_physics_process(false)
+	var fuel0 := car.fuel
+	car.fuel = 0.25
+	car._update_inside(15.0)
+	await _free_view("car_09_gauges", car.to_global(Vector3(0.25, 0.97, 0.12)), car.to_global(Vector3(0.25, 0.9, 0.325)))
+	car.fuel = fuel0
+	car.set_physics_process(true)
+	player.get_node("Head/Camera3D").make_current()
 	player.call("_rotate_view", Vector2(-70, 8))
 	await _frames(5)
 	await _shot("car_04_look_left")

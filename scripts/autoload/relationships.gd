@@ -42,6 +42,8 @@ const GIRLFRIEND_AT := 60
 ## From this much her last date can fade to black.
 const FADE_AT := 80
 const MISSED_DATE := -10
+## Going on a date: this much Affection on top of what the date's talk gives.
+const DATE_AFFECTION := 10
 ## Each girl's dates, in order. After the last one, dates stay at the last place.
 ## spot: the date spot the level knows; stage: when (Clock.Stage); cue: the scene in her dialogue.
 const DATES := {
@@ -77,11 +79,32 @@ func next_date(npc_id: String) -> Dictionary:
 	var list: Array = DATES.get(npc_id, [])
 	if list.is_empty():
 		return {}
-	return list[mini(int(dates_done.get(npc_id, 0)), list.size() - 1)]
+	return list[next_date_index(npc_id)]
 
 
+## Her dates in order; once you've been on them all, a random one each time (never the same twice
+## in a row). Worked out from how many you've done, so it needs no save of its own.
 func next_date_index(npc_id: String) -> int:
-	return mini(int(dates_done.get(npc_id, 0)), DATES.get(npc_id, []).size() - 1)
+	return _date_index(npc_id, int(dates_done.get(npc_id, 0)))
+
+
+func _date_index(npc_id: String, done: int) -> int:
+	var n: int = DATES.get(npc_id, []).size()
+	if n == 0:
+		return -1
+	if done < n:
+		return done
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s/%d" % [npc_id, done])
+	var i := rng.randi_range(0, n - 1)
+	if n > 1 and i == _date_index(npc_id, done - 1):
+		i = (i + 1) % n
+	return i
+
+
+## Been on every one of her dates: she's yours to flirt with (no more fails).
+func all_dates_done(npc_id: String) -> bool:
+	return DATES.has(npc_id) and int(dates_done.get(npc_id, 0)) >= DATES[npc_id].size()
 
 
 ## Whether "Ask her out" shows: enough Affection, no date set, not today again.
@@ -146,11 +169,12 @@ func finish_date(npc_id: String) -> void:
 	if not date.has(npc_id):
 		return
 	var gained := get_affection(npc_id) - int(_date_start.get(npc_id, get_affection(npc_id)))
+	change_affection(npc_id, DATE_AFFECTION)
 	date.erase(npc_id)
 	_date_start.erase(npc_id)
 	dates_done[npc_id] = int(dates_done.get(npc_id, 0)) + 1
 	no_ask_day[npc_id] = Clock.day
-	if gained > 0:
+	if gained + DATE_AFFECTION > 0:
 		Buffs.add("smitten")
 	changed.emit()
 
@@ -226,7 +250,7 @@ func flirt(npc_id: String, girl: GirlType, approach: String) -> Dictionary:
 		Inventory.remove("silk_road_smokes")  # She takes it either way.
 	var liked := approach in girl.likes
 	var unmet := unmet_needs(girl)
-	var success := liked and unmet.is_empty()
+	var success := (liked and unmet.is_empty()) or all_dates_done(npc_id)
 	var learned := ""
 	if success:
 		change_affection(npc_id, AFFECTION_PER_FLIRT)

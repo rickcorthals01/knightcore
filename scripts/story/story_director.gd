@@ -23,6 +23,11 @@ const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", 
 	"kh_day", "knight_hall_open", "kh_joined", "met_tessa", "tessa_got_smokes", "tessa_thanked", "met_pym", "pym_introduced",
 	"kh_block_given", "kh_after_block", "tessa_after_block", "pym_after_block", "kh_squire_said"]
 
+## A breather after you finish a step, before the next objective or talk pops up.
+static var step_pause: float = 1.5
+## After a fight's last enemy goes down: let them land first.
+static var fight_pause: float = 2.5
+
 ## Story spots in Smalltowne (world positions).
 const HILL_SPAWN := Vector3(0, 5.3, 106)
 const HILL_EK := Vector3(1.6, 5.3, 103.5)
@@ -115,6 +120,7 @@ func _run() -> void:
 		if not is_inside_tree() or beat() == b:
 			return  # the scene is going (debug jump) or the beat didn't finish
 		_autosave_point()
+		await _step_pause()
 
 
 ## The tracker's title for the beat you're on (a class path's beats only for that class).
@@ -655,6 +661,8 @@ func _street_fight() -> void:
 		player.knocked_out.disconnect(_street_setup)
 	player.knockout_only = false
 	_objective("Beat the Subaru Templars", "3/3")
+	if fight_pause > 0.0:
+		await _wait(fight_pause)
 	if is_instance_valid(ek):
 		_track(ek)  # he has something to say
 
@@ -1116,6 +1124,12 @@ func _until(cond: Callable) -> bool:
 	return is_inside_tree()
 
 
+## A breather between steps (see step_pause).
+func _step_pause() -> void:
+	if step_pause > 0.0:
+		await _wait(step_pause)
+
+
 func _wait(seconds: float) -> void:
 	if is_inside_tree():
 		await get_tree().create_timer(seconds, false).timeout
@@ -1162,7 +1176,9 @@ func _fight(enemies: Array, label: String) -> bool:
 					n.aggressive = true  # picks the fight up again after you respawn
 	_clear_track()
 	_objective(label, "%d/%d" % [total, total])
-	return true
+	if fight_pause > 0.0:
+		await _wait(fight_pause)
+	return is_inside_tree()
 
 
 func _spawn_templars(spots: Array, inside: bool) -> Array[NPC]:

@@ -15,7 +15,9 @@ const TANK_SECONDS := 600.0  # a full tank lasts about 10 minutes of full thrott
 const MAX_SPEED := 24.0  # m/s, about 86 km/h: the starter car is a heavy old box
 const REVERSE_SPEED := 7.0
 const ENGINE_FORCE := 3200.0  # per driven wheel (2 rear wheels)
-const BRAKE_FORCE := 9.0
+const BRAKE_FORCE := 30.0
+## Braking also slows the car by this much (m/s²) on top of the wheel brakes: a firm stop.
+const BRAKE_DECEL := 9.0
 const FULL_TANK_PRICE := 30  # silver
 const FULL_REPAIR_PRICE := 40  # silver
 const CRASH_THRESHOLD := 5.0  # m/s lost in one frame before it counts as a crash
@@ -262,7 +264,24 @@ func _build_inside() -> void:
 	_wheel_pivot.add_child(spoke)
 	# Gauges on the dash face: speed (behind the wheel) and fuel (to the right of it).
 	_speed_needle = _gauge(Vector3(0.38, 0.9, 0.325), "")
-	_fuel_needle = _gauge(Vector3(0.12, 0.9, 0.325), "E   F")
+	_fuel_needle = _gauge(Vector3(0.12, 0.9, 0.325), "Fuel")
+	# E and F at the needle's two ends (the driver faces +Z, so their left is +X), and a red bit by E.
+	for end: Array in [["E", 1.0, Color(0.75, 0.1, 0.05)], ["F", -1.0, Color(0.1, 0.1, 0.1)]]:
+		var l := Label3D.new()
+		l.text = end[0]
+		l.font_size = 26
+		l.pixel_size = 0.001
+		l.modulate = end[2]
+		l.position = Vector3(0.12 + end[1] * 0.045 * sin(1.2), 0.9 + 0.045 * cos(1.2) - 0.012, 0.318)
+		l.rotation.y = PI
+		add_child(l)
+	var red := MeshInstance3D.new()
+	var rb := BoxMesh.new()
+	rb.size = Vector3(0.012, 0.012, 0.002)
+	red.mesh = rb
+	red.material_override = _mat(Color(0.8, 0.1, 0.05))
+	red.position = Vector3(0.12 + 0.05 * sin(1.2), 0.9 + 0.05 * cos(1.2), 0.319)
+	add_child(red)
 	var light := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.018
@@ -552,18 +571,25 @@ func _physics_process(delta: float) -> void:
 	var can_go := fuel > 0.0 and not is_broken()
 	var force := 0.0
 	var braking := 1.5  # rolling along
+	var brake_in := 0.0
 	if throttle > 0.0:
 		if v < -0.5:
 			braking = BRAKE_FORCE * throttle
+			brake_in = throttle
 		elif v < MAX_SPEED and can_go:
 			force = ENGINE_FORCE * throttle
 	if back > 0.0:
 		if v > 0.5:
 			braking = BRAKE_FORCE * back
+			brake_in = back
 		elif v > -REVERSE_SPEED and can_go:
 			force = -ENGINE_FORCE * 0.6 * back
 	engine_force = force
 	brake = braking
+	if brake_in > 0.0:
+		var flat := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
+		if flat.length() > 0.3:
+			apply_central_force(-flat.normalized() * mass * BRAKE_DECEL * brake_in)
 	if force != 0.0:
 		fuel = maxf(0.0, fuel - absf(force) / ENGINE_FORCE * delta / TANK_SECONDS)
 		if fuel <= 0.0 and not _out_of_fuel_said:
@@ -611,9 +637,9 @@ func _update_inside(v: float) -> void:
 	if _wheel_pivot:
 		_wheel_pivot.rotation.y = -_steer * 4.0
 	if _speed_needle:
-		_speed_needle.rotation.z = lerpf(2.2, -2.2, clampf(absf(v) / 30.0, 0.0, 1.0))
+		_speed_needle.rotation.z = lerpf(-2.2, 2.2, clampf(absf(v) / 30.0, 0.0, 1.0))
 	if _fuel_needle:
-		_fuel_needle.rotation.z = lerpf(1.2, -1.2, fuel)
+		_fuel_needle.rotation.z = lerpf(-1.2, 1.2, fuel)  # E on the left, F on the right (as you see it)
 	var warn := health < 30.0 or fuel < 0.1
 	_warning.emission_enabled = warn
 	_warning.emission_energy_multiplier = 3.0 if warn else 0.0
