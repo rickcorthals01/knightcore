@@ -1,8 +1,9 @@
 class_name City
 extends GreyBoxLevel
-## The City (Phase 15), grey-boxed from reference/city_map_rough.jpg (GDD §15.1b): the Statue of
-## the King on the roundabout, the shopping block, the Hospital, the guild halls, the Nice and OK
-## neighbourhoods, and the shady district behind its wall. Mountain Drive comes in on the west
+## The City (Phase 15), grey-boxed from reference/city_map_rough.jpg (GDD §15.1b) and rebuilt after
+## medieval Bruges (§15.1b+): an oval wall and moat, canals, the market square with the King and the
+## belfry, cobbled streets lined with terraces of stepped gables. Also the shopping block, the
+## Hospital, the guild halls, the Nice and OK neighbourhoods, and the shady district behind its wall. Mountain Drive comes in on the west
 ## road. RegionStreamer builds it as you get close and frees it when you're far away.
 ##
 ## Everything is built in the City's own space: +X east, +Z south, the roundabout at the origin,
@@ -13,16 +14,48 @@ extends GreyBoxLevel
 ## The layout below is written at the map's first size (900 x 700 m); every position is squeezed
 ## by K, which leaves the buildings their size but brings them closer together.
 const K := 0.75
-const BOUNDS := Rect2(-352.5, -217.5, 705, 525)  # the first size's edges, times K
+const BOUNDS := Rect2(-352.5, -250, 767.5, 595)  # the City's edges: the wall, the moat and the fields round it
 const ENTRY := Vector3(-352.5, 0, 126)  # where Mountain Drive arrives
 const SKIRT := 110.0  # the plateau and trees reach this far past the edge (not on the west side)
 const ROAD_TOP := 0.02
 const WALK_TOP := 0.15
-const ISLAND_R := 18.0
-const RING_R := 32.0
+const ISLAND_R := 8.0  # the stone island under the King
+const RING_R := 32.0  # how far round the King people stroll and cars turn
+## The market square (the Markt), round the King.
+const SQUARE := Rect2(-45, -40, 90, 80)
+
+## The city wall: a rounded oval, |dx / a|^n + |dz / b|^n = 1 round WALL_C (City space, after K).
+const WALL_C := Vector2(30, 47)
+const WALL_AB := Vector2(360, 268)
+const WALL_N := 3.5
+const WALL_H := 9.0
+const WALL_THICK := 3.0
+## The moat runs MOAT_OFF outside the wall.
+const MOAT_OFF := 10.0
+const MOAT_W := 12.0
+## Canals: [name, centre line (City space, after K), width]. Ponds: [centre, radius].
+const CANALS := [
+	["Reie", [Vector2(-100, -229), Vector2(-100, -180), Vector2(-98, -140), Vector2(-94, -112), Vector2(-78, -82),
+		Vector2(-70, -50), Vector2(-60, -20), Vector2(-60, 15), Vector2(-57, 40), Vector2(-40, 56), Vector2(0, 58),
+		Vector2(45, 52), Vector2(100, 48), Vector2(140, 55), Vector2(152, 80), Vector2(153, 120), Vector2(155, 150),
+		Vector2(168, 200), Vector2(190, 250), Vector2(222, 318)], 10.0],
+	["ParkCanal", [Vector2(-98, -142), Vector2(-150, -150), Vector2(-200, -152), Vector2(-245, -140),
+		Vector2(-270, -118), Vector2(-305, -112), Vector2(-326, -110)], 8.0],
+]
+const PONDS := [[Vector2(-270, -118), 18.0], [Vector2(-280, -51), 18.0]]
+const WATER_Y := -0.35  # the water's surface
+const WATER_DEPTH := 1.4  # the bottom of a canal
+const BANK := 3.0  # the slope from the quay down to the bottom
+const CELL := 2.5  # the ground's grid
+## The street that runs round just inside the wall.
+const RAMPARTS := "Ramparts"
+const RAMPARTS_IN := 14.0
 
 const GRASS := Color(0.36, 0.5, 0.3)
 const ASPHALT := Color(0.24, 0.24, 0.27)
+const COBBLE := Color(0.47, 0.44, 0.4)
+const QUAY := Color(0.6, 0.58, 0.55)
+const WATER := Color(0.28, 0.45, 0.52)
 const PAVEMENT := Color(0.62, 0.6, 0.58)
 const DIRT := Color(0.5, 0.4, 0.28)
 const STONE := Color(0.72, 0.72, 0.76)
@@ -42,26 +75,27 @@ const FACE_W := -PI * 0.5
 
 ## The roads: [name, centre line (x, z, before K), width, colour]. Use roads() for the real ones.
 const ROADS := [
-	["West", [Vector2(-470, 168), Vector2(-360, 168), Vector2(-290, 128), Vector2(-200, 70), Vector2(-110, 25), Vector2(-30, 6)], 10.0, ASPHALT],
-	["South", [Vector2(0, 30), Vector2(0, 180), Vector2(0, 300), Vector2(-5, 410)], 10.0, ASPHALT],
-	["SouthWest", [Vector2(0, 300), Vector2(-200, 312), Vector2(-345, 330), Vector2(-362, 410)], 10.0, ASPHALT],
-	["Avenue", [Vector2(0, 180), Vector2(470, 180)], 10.0, ASPHALT],
-	["NorthWest", [Vector2(-22, -22), Vector2(-80, -110), Vector2(-110, -185)], 8.0, ASPHALT],
-	["NorthEast", [Vector2(22, -22), Vector2(100, -90), Vector2(185, -150)], 8.0, ASPHALT],
-	["Top", [Vector2(-110, -185), Vector2(0, -172), Vector2(120, -162), Vector2(185, -150)], 10.0, ASPHALT],
-	["Keep", [Vector2(185, -150), Vector2(200, -220), Vector2(205, -290)], 8.0, ASPHALT],
-	["East", [Vector2(185, -150), Vector2(232, -85), Vector2(260, -68), Vector2(470, -68)], 8.0, ASPHALT],
-	["Cross", [Vector2(232, -85), Vector2(230, 180)], 8.0, ASPHALT],
-	["WorkshopLane", [Vector2(-235, 92), Vector2(-235, -20)], 7.0, ASPHALT],
-	["KnightLane", [Vector2(-78, -108), Vector2(-152, -110)], 7.0, ASPHALT],
-	["LotLane", [Vector2(-75, 232), Vector2(0, 232)], 8.0, ASPHALT],
-	["NightclubLane", [Vector2(-30, -200), Vector2(-30, -177)], 8.0, ASPHALT],
+	["West", [Vector2(-470, 168), Vector2(-360, 168), Vector2(-290, 128), Vector2(-200, 70), Vector2(-110, 25), Vector2(-30, 6)], 10.0, COBBLE],
+	["South", [Vector2(0, 30), Vector2(0, 180), Vector2(0, 300), Vector2(-5, 455)], 10.0, COBBLE],
+	["SouthWest", [Vector2(0, 300), Vector2(-200, 312), Vector2(-345, 330), Vector2(-375, 452)], 10.0, COBBLE],
+	["Avenue", [Vector2(0, 180), Vector2(552, 180)], 10.0, COBBLE],
+	["NorthWest", [Vector2(-22, -22), Vector2(-80, -110), Vector2(-110, -185)], 8.0, COBBLE],
+	["NorthEast", [Vector2(22, -22), Vector2(100, -90), Vector2(185, -150)], 8.0, COBBLE],
+	["Top", [Vector2(-110, -185), Vector2(0, -172), Vector2(120, -162), Vector2(185, -150)], 10.0, COBBLE],
+	["Keep", [Vector2(185, -150), Vector2(200, -220), Vector2(207, -330)], 8.0, COBBLE],
+	["East", [Vector2(185, -150), Vector2(232, -85), Vector2(260, -68), Vector2(552, -68)], 8.0, COBBLE],
+	["Cross", [Vector2(232, -85), Vector2(230, 180)], 8.0, COBBLE],
+	["WorkshopLane", [Vector2(-235, 92), Vector2(-235, -20)], 7.0, COBBLE],
+	["KnightLane", [Vector2(-78, -108), Vector2(-152, -110)], 7.0, COBBLE],
+	["LotLane", [Vector2(-75, 232), Vector2(0, 232)], 8.0, COBBLE],
+	["NightclubLane", [Vector2(-30, -200), Vector2(-30, -177)], 8.0, COBBLE],
+	["Dyver", [Vector2(0, 330), Vector2(130, 338), Vector2(250, 332), Vector2(380, 330)], 7.0, COBBLE],
+	["BakersLane", [Vector2(300, 180), Vector2(305, 280), Vector2(300, 380)], 7.0, COBBLE],
+	["WeaversLane", [Vector2(-290, 128), Vector2(-282, 220), Vector2(-292, 323)], 7.0, COBBLE],
 	["ShadyGate", [Vector2(230, 60), Vector2(262, 60)], 8.0, DIRT],
 	["ShadyMain", [Vector2(262, 60), Vector2(462, 60)], 7.0, DIRT],
 	["ShadyAlley", [Vector2(330, -44), Vector2(330, 160)], 5.0, DIRT],
 ]
-## Roads with a dashed centre line.
-const DASHED := ["West", "South", "SouthWest", "Avenue", "Top"]
 ## Roads out of the City that are closed for now (all but the west road): [road, the end it leaves by].
 const CLOSED_EXITS := ["South", "SouthWest", "Avenue", "Keep", "East"]
 
@@ -115,6 +149,7 @@ var _strollers: Array = []
 var _stroll_timer := 0.0
 
 static var _road_cache: Array = []
+static var _water_cache: Array = []
 static var _frame: Transform3D
 static var _has_frame := false
 
@@ -130,15 +165,81 @@ static func at3(p: Vector3) -> Vector3:
 	return Vector3(p.x * K, p.y, p.z * K)
 
 
-## The roads, squeezed by K: [name, centre line, width, colour].
+## The roads, squeezed by K and gently curved (through every point of ROADS): [name, centre line,
+## width, colour].
 static func roads() -> Array:
 	if _road_cache.is_empty():
 		for r: Array in ROADS:
-			var pts: Array = []
+			var ctrl: Array = []
 			for p: Vector2 in r[1]:
-				pts.append(p * K)
-			_road_cache.append([r[0], pts, r[2], r[3]])
+				ctrl.append(p * K)
+			_road_cache.append([r[0], _curve(ctrl, 12.0), r[2], r[3]])
+		# The street along the inside of the wall.
+		_road_cache.append([RAMPARTS, wall_line(-RAMPARTS_IN, 64), 7.0, COBBLE])
 	return _road_cache
+
+
+## A smooth line through the points (Catmull-Rom), about `step` metres a piece.
+static func _curve(ctrl: Array, step: float) -> Array:
+	var out: Array = [ctrl[0]]
+	for k in ctrl.size() - 1:
+		var p0: Vector2 = ctrl[maxi(k - 1, 0)]
+		var p1: Vector2 = ctrl[k]
+		var p2: Vector2 = ctrl[k + 1]
+		var p3: Vector2 = ctrl[mini(k + 2, ctrl.size() - 1)]
+		var n := maxi(1, ceili(p1.distance_to(p2) / step))
+		for j in range(1, n + 1):
+			var t := float(j) / n
+			out.append(0.5 * ((2.0 * p1) + (p2 - p0) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t
+				+ (3.0 * p1 - p0 - 3.0 * p2 + p3) * t * t * t))
+	return out
+
+
+## How far out a point is on the wall's oval: below 1 inside, 1 on the wall. `grow` moves the oval out.
+static func wall_s(p: Vector2, grow: float = 0.0) -> float:
+	var d := (p - WALL_C).abs()
+	return pow(d.x / (WALL_AB.x + grow), WALL_N) + pow(d.y / (WALL_AB.y + grow), WALL_N)
+
+
+## Is a City point inside the wall, at least `margin` metres in?
+static func inside_wall(p: Vector2, margin: float = 0.0) -> bool:
+	return wall_s(p, -margin) < 1.0
+
+
+## Points round the wall's oval (grown by `grow`), closed (the last is the first).
+static func wall_line(grow: float = 0.0, count: int = 240) -> Array:
+	var out: Array = []
+	for i in count + 1:
+		var a := TAU * i / count
+		var c := cos(a)
+		var s := sin(a)
+		out.append(WALL_C + Vector2(signf(c) * pow(absf(c), 2.0 / WALL_N) * (WALL_AB.x + grow),
+			signf(s) * pow(absf(s), 2.0 / WALL_N) * (WALL_AB.y + grow)))
+	return out
+
+
+## All the water: [centre line, half width]. The moat, the canals, and the ponds (one point each).
+static func water() -> Array:
+	if _water_cache.is_empty():
+		_water_cache.append([wall_line(MOAT_OFF), MOAT_W * 0.5])
+		for c: Array in CANALS:
+			_water_cache.append([_curve(c[1], 8.0), float(c[2]) * 0.5])
+		for p: Array in PONDS:
+			_water_cache.append([[p[0]], float(p[1])])
+	return _water_cache
+
+
+## How far a City point is from the water's edge (the top of the bank): negative over the water.
+static func water_distance(p: Vector2) -> float:
+	var best := INF
+	for w: Array in water():
+		var pts: Array = w[0]
+		if pts.size() == 1:
+			best = minf(best, p.distance_to(pts[0]) - float(w[1]))
+			continue
+		for k in pts.size() - 1:
+			best = minf(best, Geometry2D.get_closest_point_to_segment(p, pts[k], pts[k + 1]).distance_to(p) - float(w[1]))
+	return best
 
 
 ## A point inside the Hospital (x, z across and into it, door at +z) in world space.
@@ -240,8 +341,12 @@ static func add_fixed(level: Node3D) -> void:
 func build(background: bool) -> void:
 	transform = frame()
 	_rng.seed = 1515
-	var steps: Array[Callable] = [_ground, _edges, _roads, _roundabout, _entry_gate, _west, _knights,
-		_shopping, _south, _east, _north, _shady, _open_spaces, _paths]
+	var steps: Array[Callable] = [_ground, _edges, _dig]
+	for cj in ceili(float(roundi(BOUNDS.size.y / CELL)) / CHUNK):
+		for ci in ceili(float(roundi(BOUNDS.size.x / CELL)) / CHUNK):
+			steps.append(_terrain_chunk.bind(ci, cj))
+	steps.append_array([_terrain_body, _water_surface, _roads, _market_square, _wall, _west, _knights,
+		_shopping, _south, _east, _north, _shady, _open_spaces, _paths, _fields])
 	for i in FILL_ROADS.size():
 		steps.append(_fill.bind(FILL_ROADS[i]))
 	steps.append_array([_trees, _lamps, _people])
@@ -259,6 +364,8 @@ func build(background: bool) -> void:
 func _physics_process(delta: float) -> void:
 	if not ready_to_use:
 		return
+	for s: Node3D in _sails:
+		s.rotation.z += delta * 0.35
 	_stroll_timer -= delta
 	if _stroll_timer > 0.0:
 		return
@@ -283,14 +390,188 @@ func _physics_process(delta: float) -> void:
 # --- Ground, edges and roads ----------------------------------------------------------------------
 
 func _ground() -> void:
-	# A plateau at road height: cliffs drop to the floor far below on three sides.
+	# A plateau at road height: cliffs drop to the floor far below on three sides. Inside the edges
+	# the top is the terrain (with the moat and canals dug into it); round it, flat grass.
 	var floor_y := RoadRegion.FLOOR_Y - frame().origin.y
 	var x0 := BOUNDS.position.x
 	var x1 := BOUNDS.end.x + SKIRT
 	var z0 := BOUNDS.position.y - SKIRT
 	var z1 := BOUNDS.end.y + SKIRT
-	var ground := _box(Vector3((x0 + x1) * 0.5, floor_y * 0.5, (z0 + z1) * 0.5), Vector3(x1 - x0, -floor_y, z1 - z0), GRASS)
+	var low := -WATER_DEPTH - 0.6
+	var ground := _box(Vector3((x0 + x1) * 0.5, (floor_y + low) * 0.5, (z0 + z1) * 0.5), Vector3(x1 - x0, low - floor_y, z1 - z0), GRASS)
 	ground.name = "Ground"
+	var b := BOUNDS
+	for skirt: Rect2 in [Rect2(x0, z0, x1 - x0, b.position.y - z0), Rect2(x0, b.end.y, x1 - x0, z1 - b.end.y),
+			Rect2(b.end.x, b.position.y, x1 - b.end.x, b.size.y)]:
+		_box(Vector3(skirt.get_center().x, low * 0.5, skirt.get_center().y), Vector3(skirt.size.x, -low, skirt.size.y), GRASS)
+
+
+# --- The terrain: flat ground with the water dug in ----------------------------------------------
+
+var _heights := PackedFloat32Array()
+var _edge := PackedFloat32Array()  # how far each grid point is from the water's edge
+var _nx := 0
+var _nz := 0
+const CHUNK := 48  # cells per side of one piece of terrain mesh
+
+
+## The heights on the grid (CELL apart, over BOUNDS): 0, except down the banks and in the water.
+func _dig() -> void:
+	_nx = roundi(BOUNDS.size.x / CELL) + 1
+	_nz = roundi(BOUNDS.size.y / CELL) + 1
+	_heights.resize(_nx * _nz)
+	_heights.fill(0.0)
+	_edge.resize(_nx * _nz)
+	_edge.fill(99.0)
+	for w: Array in water():
+		var pts: Array = w[0]
+		var half: float = w[1]
+		var reach := half + 3.0
+		for k in maxi(pts.size() - 1, 1):
+			var a: Vector2 = pts[k]
+			var c: Vector2 = pts[mini(k + 1, pts.size() - 1)]
+			var lo := (Vector2(minf(a.x, c.x), minf(a.y, c.y)) - Vector2(reach, reach) - BOUNDS.position) / CELL
+			var hi := (Vector2(maxf(a.x, c.x), maxf(a.y, c.y)) + Vector2(reach, reach) - BOUNDS.position) / CELL
+			for j in range(maxi(ceili(lo.y), 1), mini(floori(hi.y), _nz - 2) + 1):
+				for i in range(maxi(ceili(lo.x), 1), mini(floori(hi.x), _nx - 2) + 1):
+					var p := BOUNDS.position + Vector2(i, j) * CELL
+					var d := Geometry2D.get_closest_point_to_segment(p, a, c).distance_to(p) - half
+					var at := j * _nx + i
+					if d < _edge[at]:
+						_edge[at] = d
+						_heights[at] = minf(_heights[at], -WATER_DEPTH * clampf(-d / BANK, 0.0, 1.0))
+
+
+## One piece of the terrain mesh (chunk ci, cj). A piece with no water in it is one flat square.
+func _terrain_chunk(ci: int, cj: int) -> void:
+	var i0 := ci * CHUNK
+	var j0 := cj * CHUNK
+	var i1 := mini(i0 + CHUNK, _nx - 1)
+	var j1 := mini(j0 + CHUNK, _nz - 1)
+	if i0 >= i1 or j0 >= j1:
+		return
+	var flat := true
+	for j in range(j0, j1 + 1):
+		for i in range(i0, i1 + 1):
+			if _edge[j * _nx + i] < 1.6:
+				flat = false
+				break
+		if not flat:
+			break
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var step := (i1 - i0) if flat else 1
+	var stepz := (j1 - j0) if flat else 1
+	var cols := (i1 - i0) / step + 1
+	var rows := (j1 - j0) / stepz + 1
+	for r in rows:
+		for c in cols:
+			var i := i0 + c * step
+			var j := j0 + r * stepz
+			var h := _heights[j * _nx + i]
+			var hx := _heights[j * _nx + mini(i + 1, _nx - 1)] - _heights[j * _nx + maxi(i - 1, 0)]
+			var hz := _heights[mini(j + 1, _nz - 1) * _nx + i] - _heights[maxi(j - 1, 0) * _nx + i]
+			st.set_normal(Vector3(-hx, 2.0 * CELL, -hz).normalized())
+			st.set_color(QUAY if _edge[j * _nx + i] < 1.6 else GRASS)
+			st.add_vertex(Vector3(BOUNDS.position.x + i * CELL, h, BOUNDS.position.y + j * CELL))
+	for r in rows - 1:
+		for c in cols - 1:
+			var v := r * cols + c
+			st.add_index(v)
+			st.add_index(v + 1)
+			st.add_index(v + cols)
+			st.add_index(v + 1)
+			st.add_index(v + cols + 1)
+			st.add_index(v + cols)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Terrain_%d_%d" % [ci, cj]
+	mesh.mesh = st.commit()
+	if _terrain_material == null:
+		_terrain_material = _material(Color.WHITE).duplicate()
+		_terrain_material.vertex_color_use_as_albedo = true
+		_terrain_material.vertex_color_is_srgb = true
+		_terrain_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.material_override = _terrain_material
+	add_child(mesh)
+
+
+var _terrain_material: StandardMaterial3D
+
+
+## What you stand on: one height map over the whole grid (the rock box catches anything below).
+func _terrain_body() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Terrain"
+	add_child(body)
+	var shape := HeightMapShape3D.new()
+	shape.map_width = _nx
+	shape.map_depth = _nz
+	var data := PackedFloat32Array()
+	data.resize(_heights.size())
+	for k in _heights.size():
+		data[k] = _heights[k] / CELL  # the shape is scaled by CELL (evenly: heights too)
+	shape.map_data = data
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	col.scale = Vector3.ONE * CELL
+	col.position = Vector3(BOUNDS.position.x + (_nx - 1) * CELL * 0.5, 0, BOUNDS.position.y + (_nz - 1) * CELL * 0.5)
+	body.add_child(col)
+
+
+## The water's surface, and the Water areas that slow you down while you wade.
+func _water_surface() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var area := Water.new()
+	area.name = "Water"
+	add_child(area)
+	for w: Array in water():
+		var pts: Array = w[0]
+		var half: float = float(w[1]) - BANK * 0.15
+		for k in pts.size():
+			var p: Vector2 = pts[k]
+			_disc(st, p, half if pts.size() > 1 else float(w[1]) - BANK * 0.15)
+			if k + 1 < pts.size():
+				var q: Vector2 = pts[k + 1]
+				var d := (q - p).normalized()
+				var n := Vector2(-d.y, d.x) * half
+				for v: Vector2 in [p + n, q + n, q - n, p + n, q - n, p - n]:
+					st.add_vertex(Vector3(v.x, WATER_Y, v.y))
+				var col := CollisionShape3D.new()
+				var box := BoxShape3D.new()
+				box.size = Vector3(half * 2.0 - 1.0, 1.4, p.distance_to(q))
+				col.shape = box
+				col.position = Vector3((p.x + q.x) * 0.5, WATER_Y - 0.75, (p.y + q.y) * 0.5)
+				col.rotation.y = atan2(d.x, d.y)
+				area.add_child(col)
+		if pts.size() == 1:
+			var col := CollisionShape3D.new()
+			var cyl := CylinderShape3D.new()
+			cyl.radius = float(w[1]) - 2.0
+			cyl.height = 1.4
+			col.shape = cyl
+			col.position = Vector3(pts[0].x, WATER_Y - 0.75, pts[0].y)
+			area.add_child(col)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "WaterSurface"
+	mesh.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = WATER
+	mat.roughness = 0.1
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.material_override = mat
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mesh)
+
+
+func _disc(st: SurfaceTool, c: Vector2, r: float) -> void:
+	var n := 20 if r > 12.0 else 10
+	for i in n:
+		var a := TAU * i / n
+		var b := TAU * (i + 1) / n
+		for v: Vector2 in [c, c + Vector2(sin(a), cos(a)) * r, c + Vector2(sin(b), cos(b)) * r]:
+			st.add_vertex(Vector3(v.x, WATER_Y, v.y))
 
 
 ## Invisible walls at the City's edge, with a gap for the west road. Trees hide them.
@@ -324,28 +605,13 @@ func _roads() -> void:
 		var top := ROAD_TOP + i * 0.004
 		for k in pts.size() - 1:
 			_strip(pts[k], pts[k + 1], w, top, road[3])
+			_bridge(pts[k], pts[k + 1], w, top)
 		for k in pts.size():
 			var p: Vector2 = pts[k]
 			if BOUNDS.grow(-1.0).has_point(p):
 				_cyl(Vector3(p.x, top - 0.15, p.y), w * 0.5, w * 0.5, 0.3, road[3], null, true, 16)
-		if road[3] == ASPHALT and w >= 8.0:
-			_pavements(pts, w)
-		if road[0] in DASHED:
-			_dashes(pts, top)
 		if road[0] in CLOSED_EXITS:
 			_barrier(pts[pts.size() - 2], pts[pts.size() - 1], w)
-
-
-## Pavement along both sides of a road (just paint on the grass: no kerb to catch the car).
-func _pavements(pts: Array, w: float) -> void:
-	for k in pts.size() - 1:
-		var a: Vector2 = pts[k]
-		var b: Vector2 = pts[k + 1]
-		var d := b - a
-		var n := Vector2(-d.y, d.x).normalized() * (w * 0.5 + 1.6)
-		for side: float in [-1.0, 1.0]:
-			var mid := (a + b) * 0.5 + n * side
-			_deco(Vector3(mid.x, 0.012, mid.y), Vector3(3.2, 0.02, d.length() + 3.0), PAVEMENT, null).rotation.y = atan2(d.x, d.y)
 
 
 ## A straight piece of road from a to b (City x, z), its top at `top`.
@@ -355,23 +621,32 @@ func _strip(a: Vector2, b: Vector2, width: float, top: float, color: Color) -> v
 	_box(Vector3(mid.x, top - 0.15, mid.y), Vector3(width, 0.3, d.length()), color, null, atan2(d.x, d.y))
 
 
-func _dashes(pts: Array, top: float) -> void:
-	for k in pts.size() - 1:
-		var a: Vector2 = pts[k]
-		var b: Vector2 = pts[k + 1]
-		var d := b - a
-		var n := int(d.length() / 12.0)
-		for j in range(1, n):
-			var p := a + d * (float(j) / n)
-			if p.length() < RING_R + 4.0:
-				continue
-			_deco(Vector3(p.x, top + 0.006, p.y), Vector3(0.15, 0.01, 2.5), LINE, null, false).rotation.y = atan2(d.x, d.y)
+## Where the road a -> b crosses water, stone sides: a low wall to stop you (and cars) going over,
+## running down to the water so it reads as a bridge.
+func _bridge(a: Vector2, b: Vector2, width: float, top: float) -> void:
+	var d := b - a
+	var len := d.length()
+	var dir := d / len
+	var n := Vector2(-dir.y, dir.x)
+	var from := -1.0
+	var t := 0.0
+	while t <= len + 0.5:
+		var over := t <= len and water_distance(a + dir * t) < 0.0
+		if over and from < 0.0:
+			from = t
+		elif not over and from >= 0.0:
+			var mid := a + dir * ((from + t) * 0.5)
+			for side: float in [-1.0, 1.0]:
+				var p := mid + n * side * (width * 0.5 + 0.25)
+				_box(Vector3(p.x, (top + 0.9 - 0.8) * 0.5, p.y), Vector3(0.5, top + 0.9 + 0.8, t - from + 1.5), STONE.darkened(0.1), null, atan2(d.x, d.y))
+			from = -1.0
+		t += 1.0
 
 
 ## A "Road closed" barrier near the end b of the road a -> b, where it leaves the City.
 func _barrier(a: Vector2, b: Vector2, width: float) -> void:
 	var d := (b - a).normalized()
-	var at := b - d * 12.0
+	var at := b - d * 4.0
 	var n := Node3D.new()
 	n.name = "RoadClosed%d" % get_child_count()
 	n.position = Vector3(at.x, 0, at.y)
@@ -384,15 +659,12 @@ func _barrier(a: Vector2, b: Vector2, width: float) -> void:
 	l.rotation.y = PI
 
 
-## The ring road and the Statue of the King.
-func _roundabout() -> void:
-	_cyl(Vector3(0, ROAD_TOP + 0.08 - 0.15, 0), RING_R, RING_R, 0.3, ASPHALT, null, true, 40)
-	_cyl(Vector3(0, 0.2, 0), ISLAND_R + 0.4, ISLAND_R + 0.4, 0.4, STONE, null, true, 40)
-	_cyl(Vector3(0, 0.25, 0), ISLAND_R, ISLAND_R, 0.42, GRASS.lightened(0.05), null, false, 40)
-	for i in 32:
-		var a := i * TAU / 32.0
-		var p := Vector3(sin(a), 0, cos(a)) * 25.0
-		_deco(Vector3(p.x, ROAD_TOP + 0.1, p.z), Vector3(0.15, 0.01, 2.2), LINE, null, false).rotation.y = a + PI * 0.5
+## The market square (the Markt): cobbles, the Statue of the King in the middle (cars go round him),
+## market stalls, and the market hall with its belfry on the north side.
+func _market_square() -> void:
+	var sq := SQUARE
+	_box(Vector3(sq.get_center().x, ROAD_TOP + 0.06 - 0.15, sq.get_center().y), Vector3(sq.size.x, 0.3, sq.size.y), COBBLE.lightened(0.08))
+	_cyl(Vector3(0, 0.2, 0), ISLAND_R, ISLAND_R + 0.3, 0.4, STONE, null, true, 24)
 	# The King: a big stone figure on a plinth, crowned, sword point-down, facing south.
 	var k := Node3D.new()
 	k.name = "StatueOfTheKing"
@@ -407,23 +679,227 @@ func _roundabout() -> void:
 	_cyl(Vector3(0, 7.0, 1.3), 0.12, 0.12, 3.6, STONE.lightened(0.2), k)  # sword
 	_box(Vector3(0, 8.7, 1.3), Vector3(1.4, 0.25, 0.25), gold, k)  # hilt
 	_sign("The King", Vector3(0, 1.8, 3.02), k, 90)
-	for a: float in [0.0, PI * 0.5, PI, PI * 1.5]:  # banners on poles around the island
-		var p := Vector3(sin(a + PI * 0.25), 0, cos(a + PI * 0.25)) * 14.0
+	# Market stalls along the east side and the south corners (the roads come in west, south and north).
+	var awnings := [Color(0.8, 0.2, 0.15), Color(0.2, 0.45, 0.75), Color(0.85, 0.7, 0.2), Color(0.3, 0.6, 0.3), Color(0.85, 0.85, 0.8)]
+	var stalls := [[Vector2(36, -18), FACE_W], [Vector2(36, 0), FACE_W], [Vector2(36, 18), FACE_W], [Vector2(-28, 32), FACE_N], [Vector2(24, 32), FACE_N]]
+	for i in stalls.size():
+		var s := Node3D.new()
+		s.name = "Stall%d" % i
+		s.position = Vector3(stalls[i][0].x, ROAD_TOP + 0.06, stalls[i][0].y)
+		s.rotation.y = stalls[i][1]
+		add_child(s)
+		_box(Vector3(0, 0.5, 0), Vector3(4.0, 1.0, 1.4), WOOD, s)
+		for x: float in [-1.9, 1.9]:
+			_deco(Vector3(x, 1.4, -0.6), Vector3(0.15, 2.8, 0.15), WOOD.darkened(0.2), s)
+		_deco(Vector3(0, 2.6, 0.1), Vector3(4.6, 0.12, 2.6), awnings[i % awnings.size()], s, false).rotation.x = 0.25
+		_taken.append(_footprint(stalls[i][0], Vector2(5, 3), stalls[i][1], 1.0))
+	# The market hall (a front for now) and the belfry rising from its back.
+	var brick := Color(0.6, 0.42, 0.32)
+	var hall := _building("MarketHall", Vector3(0, 0, -52), Vector2(34, 18), 9.0, brick, ROOF, FACE_S, 0.0, 0.0)
+	_take(Vector2(0, -52), Vector2(34, 18), FACE_S, 2.0)
+	_deco(Vector3(0, 1.4, 9.04), Vector3(3.0, 2.8, 0.08), WOOD.darkened(0.25), hall)
+	for x: float in [-12.0, -6.0, 6.0, 12.0]:  # arches along the front
+		_deco(Vector3(x, 1.6, 9.03), Vector3(2.4, 3.2, 0.06), DARK_STONE.darkened(0.3), hall, false)
+	var belfry := Node3D.new()
+	belfry.name = "Belfry"
+	belfry.position = Vector3(0, 0, -63)
+	add_child(belfry)
+	_take(Vector2(0, -63), Vector2(14, 14), 0.0, 2.0)
+	_box(Vector3(0, 17, 0), Vector3(13, 34, 13), brick, belfry)
+	for c: Vector2 in [Vector2(-6, -6), Vector2(6, -6), Vector2(-6, 6), Vector2(6, 6)]:  # corner turrets
+		_cyl(Vector3(c.x, 36.0, c.y), 0.9, 0.9, 4.0, brick, belfry, false, 8)
+		_cyl(Vector3(c.x, 39.0, c.y), 0.0, 1.1, 2.0, SLATE, belfry, false, 8)
+	_cyl(Vector3(0, 41.0, 0), 5.0, 5.4, 14.0, brick.lightened(0.05), belfry, false, 8)  # the octagon
+	_cyl(Vector3(0, 48.4, 0), 5.6, 5.6, 0.8, STONE, belfry, false, 8)
+	_cyl(Vector3(0, 50.8, 0), 0.0, 4.0, 4.0, SLATE, belfry, false, 8)
+	for f: float in [0.0, PI * 0.5, PI, PI * 1.5]:  # clock faces
+		var face := _deco(Vector3(sin(f) * 6.53, 26.0, cos(f) * 6.53), Vector3(4.0, 4.0, 0.08), Color(0.92, 0.88, 0.75), belfry, false)
+		face.rotation.y = f
+		_deco(Vector3(sin(f) * 6.58, 26.6, cos(f) * 6.58), Vector3(0.25, 1.4, 0.06), Color(0.1, 0.1, 0.1), belfry, false).rotation.y = f
+	for side: float in [-1.0, 1.0]:  # banners on poles at the square's south corners
+		var p := Vector3(side * 40.0, 0, 36.0)
 		_cyl(p + Vector3(0, 4.0, 0), 0.1, 0.1, 8.0, WOOD, null, true)
-		_deco(p + Vector3(0, 6.2, 0) + Vector3(cos(a + PI * 0.25), 0, -sin(a + PI * 0.25)) * 0.9, Vector3(1.6, 2.6, 0.05), Color(0.6, 0.12, 0.15), null, false).rotation.y = a + PI * 0.25
+		_deco(p + Vector3(side * -0.9, 6.2, 0), Vector3(1.6, 2.6, 0.05), Color(0.6, 0.12, 0.15), null, false)
 
 
-## Stone towers either side of the west road where you arrive, with a banner across.
-func _entry_gate() -> void:
-	for side: float in [-1.0, 1.0]:
-		var at := Vector3(ENTRY.x + 14.0, 0, ENTRY.z + side * 9.0)
-		_box(at + Vector3(0, 6, 0), Vector3(5, 12, 5), DARK_STONE)
-		for c: Vector2 in [Vector2(-2, -2), Vector2(2, -2), Vector2(-2, 2), Vector2(2, 2)]:
-			_deco(at + Vector3(c.x, 12.5, c.y), Vector3(1, 1, 1), DARK_STONE)
-	_deco(Vector3(ENTRY.x + 14.0, 10.5, ENTRY.z), Vector3(1.0, 1.4, 13), Color(0.6, 0.12, 0.15), null, false)
-	var l := _sign("City", Vector3(ENTRY.x + 13.4, 10.5, ENTRY.z), null, 130, Color(1, 0.9, 0.6))
-	l.rotation.y = -PI * 0.5
+## The city wall round the oval, with round towers, crenellations and a gate wherever a road goes
+## through it (the road crosses the moat on a bridge). Over the canals it's an arch.
+func _wall() -> void:
+	var line := wall_line()
+	# Where roads and canals go through.
+	var gates: Array = []  # [point, along (the wall's way), half width, road name]
+	var arches: Array = []  # [point, half width]
+	for road: Array in roads():
+		var pts: Array = road[1]
+		for k in pts.size() - 1:
+			for m in line.size() - 1:
+				var x = Geometry2D.segment_intersects_segment(pts[k], pts[k + 1], line[m], line[m + 1])
+				if x != null:
+					gates.append([x, (line[m + 1] - line[m]).normalized(), float(road[2]) * 0.5 + 1.5, road[0]])
+	for w: Array in water():
+		var pts: Array = w[0]
+		if pts.size() < 2 or pts == water()[0][0]:
+			continue
+		for k in pts.size() - 1:
+			for m in line.size() - 1:
+				var x = Geometry2D.segment_intersects_segment(pts[k], pts[k + 1], line[m], line[m + 1])
+				if x != null:
+					arches.append([x, float(w[1]) + 0.5])
+	var wall := DARK_STONE.lightened(0.08)
+	var crenels: Array[Transform3D] = []
+	var walked := 0.0
+	for m in line.size() - 1:
+		var a: Vector2 = line[m]
+		var b: Vector2 = line[m + 1]
+		var len := a.distance_to(b)
+		var dir := (b - a) / len
+		# Cut the piece where gates and arches are: walk along it a metre at a time.
+		var runs: Array = []  # [from, to, kind] kind 0 wall, 1 arch, 2 gap
+		var t := 0.0
+		while t < len:
+			var p := a + dir * (t + 0.5)
+			var kind := 0
+			for g: Array in gates:
+				if p.distance_to(g[0]) < g[2] + 0.5:
+					kind = 2
+			for r: Array in arches:
+				if kind == 0 and p.distance_to(r[0]) < r[1]:
+					kind = 1
+			if runs.is_empty() or runs[-1][2] != kind:
+				runs.append([t, t, kind])
+			runs[-1][1] = minf(t + 1.0, len)
+			t += 1.0
+		for run: Array in runs:
+			if run[2] == 2:
+				continue
+			var mid: Vector2 = a + dir * ((run[0] + run[1]) * 0.5)
+			var size: float = run[1] - run[0] + 0.6
+			var y0 := 3.0 if run[2] == 1 else WATER_Y - 1.2
+			_box(Vector3(mid.x, (y0 + WALL_H) * 0.5, mid.y), Vector3(WALL_THICK, WALL_H - y0, size), wall, null, atan2(dir.x, dir.y))
+			var c: float = run[0] + 1.0
+			while c < run[1]:
+				var q := a + dir * c
+				var out := Vector2(dir.y, -dir.x) * (WALL_THICK * 0.5 - 0.3)
+				for side: float in [-1.0, 1.0]:
+					crenels.append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)), Vector3(q.x + out.x * side, WALL_H + 0.5, q.y + out.y * side)))
+				c += 2.6
+		# A round tower every 120 m or so, away from the gates.
+		walked += len
+		if walked > 120.0:
+			var near := false
+			for g: Array in gates:
+				if a.distance_to(g[0]) < 25.0:
+					near = true
+			for r: Array in arches:
+				if a.distance_to(r[0]) < 15.0:
+					near = true
+			if not near:
+				walked = 0.0
+				_cyl(Vector3(a.x, (WALL_H + 3.0) * 0.5 - 0.6, a.y), 4.5, 5.0, WALL_H + 4.2, wall, null, true, 12)
+				_cyl(Vector3(a.x, WALL_H + 5.2, a.y), 0.0, 5.4, 4.0, ROOF, null, false, 12)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var box := BoxMesh.new()
+	box.size = Vector3(0.6, 1.0, 1.2)
+	mm.mesh = box
+	mm.instance_count = crenels.size()
+	for i in crenels.size():
+		mm.set_instance_transform(i, crenels[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Crenels"
+	mmi.multimesh = mm
+	mmi.material_override = _material(wall)
+	add_child(mmi)
+	# The gates: a square tower each side of the road and an arch over it.
+	var done: Array = []
+	for g: Array in gates:
+		var seen := false
+		for p: Vector2 in done:
+			if p.distance_to(g[0]) < 6.0:
+				seen = true
+		if seen:
+			continue
+		done.append(g[0])
+		var gate := Node3D.new()
+		gate.name = "Gate" + String(g[3])
+		gate.position = Vector3(g[0].x, 0, g[0].y)
+		var along: Vector2 = g[1]
+		gate.rotation.y = atan2(along.x, along.y)
+		add_child(gate)
+		var half: float = g[2]
+		for side: float in [-1.0, 1.0]:
+			_box(Vector3(0, 7.5, side * (half + 3.0)), Vector3(7, 15, 6), wall, gate)
+			for c: Vector2 in [Vector2(-3, -2.5), Vector2(3, -2.5), Vector2(-3, 2.5), Vector2(3, 2.5)]:
+				_deco(Vector3(c.x, 15.5, side * (half + 3.0) + c.y), Vector3(1, 1, 1), wall, gate)
+		_deco(Vector3(0, 12.0, 0), Vector3(WALL_THICK + 1.0, 6.0, half * 2.0 + 0.2), wall, gate)
+		_deco(Vector3(0, 8.8, 0), Vector3(WALL_THICK + 1.1, 0.6, half * 2.0 + 0.3), DARK_STONE.darkened(0.3), gate)
+		if g[3] == "West":  # where you arrive: the City's banner over the gate, outside
+			_deco(Vector3(-WALL_THICK * 0.5 - 0.6, 12.0, 0), Vector3(0.1, 4.5, half * 2.0 - 1.0), Color(0.6, 0.12, 0.15), gate, false)
+			var l := _sign("City", Vector3(-WALL_THICK * 0.5 - 0.7, 12.0, 0), gate, 130, Color(1, 0.9, 0.6))
+			l.rotation.y = -PI * 0.5
 
+
+## Outside the walls: a patchwork of fields with trees along their edges, and windmills.
+func _fields() -> void:
+	var tints := [Color(0.78, 0.74, 0.45), Color(0.55, 0.68, 0.4), Color(0.72, 0.62, 0.55), Color(0.45, 0.6, 0.5), Color(0.62, 0.72, 0.45)]
+	var x := BOUNDS.position.x + 4.0
+	while x < BOUNDS.end.x - 20.0:
+		var z := BOUNDS.position.y + 4.0
+		while z < BOUNDS.end.y - 16.0:
+			var size := Vector2(_rng.randf_range(24, 40), _rng.randf_range(16, 28))
+			var r := Rect2(Vector2(x, z), size)
+			var clear := true
+			for c: Vector2 in [r.position, r.end, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y), r.get_center()]:
+				if wall_s(c, MOAT_OFF + MOAT_W * 0.5 + 4.0) < 1.0 or not BOUNDS.grow(-2.0).has_point(c):
+					clear = false
+			for road: Array in roads():
+				var pts: Array = road[1]
+				for k in pts.size() - 1:
+					if clear and Geometry2D.get_closest_point_to_segment(r.get_center(), pts[k], pts[k + 1]).distance_to(r.get_center()) < size.length() * 0.5 + 6.0:
+						clear = false
+			if clear:
+				_deco(Vector3(r.get_center().x, 0.015, r.get_center().y), Vector3(size.x - 1.5, 0.03, size.y - 1.5), tints[_rng.randi() % tints.size()], null)
+				if _rng.randf() < 0.5:
+					for i in int(size.x / 7.0):
+						_oaks.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * 0.8), Vector3(r.position.x + 3.0 + i * 7.0, 0, r.end.y)))
+			z += size.y
+		x += 32.0
+	# Windmills in the corners, just outside the moat.
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var dir := corner.normalized()
+		var p := WALL_C
+		while wall_s(p, MOAT_OFF + MOAT_W) < 1.0:
+			p += dir * 2.0
+		p += dir * 14.0
+		if BOUNDS.grow(-8.0).has_point(p):
+			_windmill(p, atan2(-dir.x, -dir.y))
+
+
+var _sails: Array[Node3D] = []
+
+
+## A post mill: a wooden body on a stone base, four sails that turn.
+func _windmill(at: Vector2, rot_y: float) -> void:
+	var m := Node3D.new()
+	m.name = "Windmill%d" % _sails.size()
+	m.position = Vector3(at.x, 0, at.y)
+	m.rotation.y = rot_y
+	add_child(m)
+	_cyl(Vector3(0, 1.5, 0), 3.0, 3.6, 3.0, STONE, m, true, 10)
+	_box(Vector3(0, 6.5, 0), Vector3(5, 7, 5), WOOD.lightened(0.1), m)
+	var roof := _deco(Vector3(0, 10.6, 0), Vector3(5.6, 1.4, 5.6), ROOF, m)
+	roof.rotation.x = 0.0
+	var hub := Node3D.new()
+	hub.position = Vector3(0, 8.0, 2.8)
+	m.add_child(hub)
+	for i in 4:
+		var arm := Node3D.new()
+		arm.rotation.z = i * PI * 0.5
+		hub.add_child(arm)
+		_deco(Vector3(0, 4.5, 0), Vector3(0.3, 9.0, 0.2), WOOD.darkened(0.2), arm)
+		_deco(Vector3(0.9, 5.2, 0.05), Vector3(1.6, 7.0, 0.05), Color(0.9, 0.88, 0.8), arm, false)
+	_sails.append(hub)
+	_take(at, Vector2(8, 8), 0.0, 3.0)
 
 # --- Buildings -----------------------------------------------------------------------------------------
 
@@ -506,7 +982,7 @@ func _venue_door(b: Node3D, venue: String, size: Vector2) -> void:
 
 
 ## A flat paved or tarmac area (x0..x1, z0..z1), just above the roads.
-func _lot(x0: float, x1: float, z0: float, z1: float, color: Color = ASPHALT, lines: bool = true) -> void:
+func _lot(x0: float, x1: float, z0: float, z1: float, color: Color = COBBLE, lines: bool = true) -> void:
 	x0 *= K
 	x1 *= K
 	z0 *= K
@@ -572,7 +1048,7 @@ func _west() -> void:
 	# The Workshop (the Car Workshop), at the top of its lane.
 	var ws := _shop("Workshop", "Workshop", Vector2(-235, -34), Vector2(28, 16), 6.0, Color(0.55, 0.55, 0.58), SLATE, FACE_S, false)
 	_deco(Vector3(-6, 2.0, 8.05), Vector3(8, 4, 0.1), Color(0.4, 0.42, 0.45), ws)  # the big garage door
-	_lot(-252, -218, -24, -10, ASPHALT, false)
+	_lot(-252, -218, -24, -10)
 
 
 ## North-west: Knight HQ (walk in), the sparring field and the Park with its two ponds.
@@ -609,15 +1085,12 @@ func _knights() -> void:
 	_deco(Vector3(c.x, 0.01, c.y), Vector3(46, 0.02, 36), DIRT, null, false)
 	for edge: Array in [[Vector3(0, 0, -18), 46.0, 0.0], [Vector3(0, 0, 18), 46.0, 0.0], [Vector3(-23, 0, 0), 36.0, PI * 0.5], [Vector3(23, 0, 6), 24.0, PI * 0.5]]:
 		_box(Vector3(c.x, 0.55, c.y) + edge[0], Vector3(edge[1], 0.12, 0.12), WOOD, null, edge[2])
-	# The Park: grass, two ponds, oaks and benches.
-	for pond: Vector3 in [at3(Vector3(-378, 0, -158)), at3(Vector3(-392, 0, -68))]:
-		_cyl(pond + Vector3(0, 0.03, 0), 22.0, 22.0, 0.06, Color(0.3, 0.5, 0.75), null, false, 28)
-		_cyl(pond + Vector3(0, 0.02, 0), 23.5, 23.5, 0.05, DIRT.lightened(0.2), null, false, 28)
+	# The Park: grass, oaks and benches round its two ponds (real water: see PONDS).
 	for i in 50:
 		var p := at(_rng.randf_range(-450, -305), _rng.randf_range(-200, -30))
-		if p.distance_to(at(-378, -158)) > 26.0 and p.distance_to(at(-392, -68)) > 26.0:
+		if water_distance(p) > 4.0 and inside_wall(p, 6.0):
 			_oaks.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.9, 1.4)), Vector3(p.x, 0, p.y)))
-	for b: Vector3 in [at3(Vector3(-350, 0, -158)), at3(Vector3(-365, 0, -68)), at3(Vector3(-395, 0, -113))]:
+	for b: Vector3 in [Vector3(-270, 0, -95), Vector3(-257, 0, -51), Vector3(-296, 0, -85)]:
 		_box(b + Vector3(0, 0.45, 0), Vector3(1.8, 0.1, 0.5), WOOD)
 
 
@@ -732,6 +1205,8 @@ func _north() -> void:
 	for i in 18:
 		var p := Vector2(_rng.randf_range(-60, 60), _rng.randf_range(-155, -55))
 		var clear := true
+		if absf(p.x * K) < 26.0 and p.y * K > -76.0:
+			clear = false  # the market hall and belfry
 		for s: Array in spots:
 			if p.distance_to(s[0]) < 15.0:
 				clear = false
@@ -842,7 +1317,8 @@ func _dancer(i: int) -> Dancer:
 # --- Filling the streets ------------------------------------------------------------------------------
 
 ## Roads lined with ordinary buildings (houses, small shops) wherever there's room.
-const FILL_ROADS := ["West", "South", "SouthWest", "Avenue", "NorthWest", "NorthEast", "Top", "Keep", "East", "Cross", "WorkshopLane", "LotLane"]
+const FILL_ROADS := ["West", "South", "SouthWest", "Avenue", "NorthWest", "NorthEast", "Top", "Keep", "East", "Cross", "WorkshopLane", "LotLane",
+	"Dyver", "BakersLane", "WeaversLane", RAMPARTS]
 const SMALL_SHOPS := ["Bakery", "Cobbler", "Candles", "Tailor", "Smithy", "Pawn Shop", "Butcher", "Books", "Herbs", "Pies", "Hats", "Lutes"]
 
 
@@ -855,12 +1331,12 @@ func _take(center: Vector2, size: Vector2, rot_y: float, margin: float) -> void:
 
 
 ## Places that stay open: the Park, the sparring field, the graveyard, the Nice Neighbourhood's
-## gardens, the roundabout, the City gate and the shady district (it has its own buildings).
+## gardens, the market square and the shady district (it has its own buildings).
 func _open_spaces() -> void:
 	for r: Rect2 in [Rect2(-460, -210, 170, 190), Rect2(-290, -175, 60, 50), Rect2(280, -200, 160, 76),
 			Rect2(-75, -165, 150, 120), Rect2(-470, 130, 60, 76)]:
 		_taken.append(Rect2(r.position * K, r.size * K))
-	_taken.append(Rect2(-RING_R - 8.0, -RING_R - 8.0, RING_R * 2.0 + 16.0, RING_R * 2.0 + 16.0))
+	_taken.append(SQUARE.grow(4.0))
 	_taken.append(SHADY.grow(6.0))
 
 
@@ -890,6 +1366,12 @@ func _paths() -> void:
 				best_d = dist
 		if best == Vector2.INF or best_d < 1.5:
 			continue
+		var wet := false
+		for s in int(best_d / 2.0) + 1:
+			if _wet(p.lerp(best, s * 2.0 / maxf(best_d, 0.01))) < 0.5:
+				wet = true
+		if wet:
+			continue
 		var mid := (p + best) * 0.5
 		var along := best - p
 		_deco(Vector3(mid.x, 0.01, mid.y), Vector3(2.4, 0.02, along.length() + 1.0), DIRT, null).rotation.y = atan2(along.x, along.y)
@@ -904,7 +1386,15 @@ func _fill(road_name: String) -> void:
 	for road: Array in roads():
 		if road[0] != road_name:
 			continue
-		var pts: Array = road[1]
+		# Along the straight pieces the road curves through (buildings that would stand on the curve
+		# are left out by _clear).
+		var pts: Array = []
+		for r: Array in ROADS:
+			if r[0] == road_name:
+				for p: Vector2 in r[1]:
+					pts.append(p * K)
+		if pts.is_empty():
+			pts = road[1]
 		var w: float = road[2]
 		var rows := 2 if w >= 8.0 else 1
 		for k in pts.size() - 1:
@@ -920,9 +1410,10 @@ func _fill(road_name: String) -> void:
 					var back := w * 0.5 + 3.4 + row * (ROW_DEPTH + LANE_W)
 					var lane_from := INF
 					var lane_to := -INF
-					var t := 6.0
-					while t < a.distance_to(b) - 6.0:
-						var size := Vector2(_rng.randf_range(8.0, 13.0), _rng.randf_range(9.0, ROW_DEPTH))
+					var ends := 0.5 if road_name == RAMPARTS else 6.0  # the ring has no ends
+					var t := ends
+					while t < a.distance_to(b) - ends:
+						var size := Vector2(_rng.randf_range(6.5, 10.0), _rng.randf_range(9.0, ROW_DEPTH))
 						var c := a + d * (t + size.x * 0.5) + n * (back + size.y * 0.5)
 						var rot := atan2(-n.x, -n.y)
 						# The second row needs its lane clear too.
@@ -934,7 +1425,7 @@ func _fill(road_name: String) -> void:
 							placed.append(_footprint(c, size, rot, 0.4))
 							lane_from = minf(lane_from, t)
 							lane_to = maxf(lane_to, t + size.x)
-						t += size.x + _rng.randf_range(0.3, 1.5)
+						t += size.x  # wall to wall: a terrace
 					if row == 1 and lane_to > lane_from:
 						var mid := a + d * (lane_from + lane_to) * 0.5 + n * (back - LANE_W * 0.5)
 						_deco(Vector3(mid.x, 0.011, mid.y), Vector3(LANE_W - 1.0, 0.02, lane_to - lane_from + 2.0), DIRT, null).rotation.y = atan2(d.x, d.y)
@@ -956,7 +1447,10 @@ func _footprint(center: Vector2, size: Vector2, rot_y: float, margin: float) -> 
 
 ## Is there room for a building here: inside the edges, off everything taken and clear of the roads?
 func _clear(foot: Rect2, center: Vector2, half_depth: float, own_road: String) -> bool:
-	if not BOUNDS.grow(-24.0).encloses(foot):
+	for c: Vector2 in [foot.position, foot.end, Vector2(foot.position.x, foot.end.y), Vector2(foot.end.x, foot.position.y)]:
+		if not inside_wall(c, 6.0):
+			return false
+	if _wet_rect(foot):
 		return false
 	for r: Rect2 in _taken:
 		if r.intersects(foot):
@@ -970,46 +1464,70 @@ func _clear(foot: Rect2, center: Vector2, half_depth: float, own_road: String) -
 	return true
 
 
-## A plain building facing local +Z: one solid block, a roof, a door and windows (the small
-## details aren't drawn from far away). Some are small shops with a sign.
+## How far a City point is from the water's edge, read off the grid (_dig): fast, and only good up
+## to about 3 m (further than that it says 99).
+func _wet(p: Vector2) -> float:
+	var g := ((p - BOUNDS.position) / CELL).round()
+	if g.x < 0 or g.y < 0 or g.x >= _nx or g.y >= _nz:
+		return 99.0
+	return _edge[int(g.y) * _nx + int(g.x)]
+
+
+## Does a rectangle touch the water or its quay (checked on a grid of points ~2 m apart)?
+func _wet_rect(r: Rect2) -> bool:
+	var nx := ceili(r.size.x / 2.0)
+	var nz := ceili(r.size.y / 2.0)
+	for i in nx + 1:
+		for j in nz + 1:
+			if _wet(r.position + Vector2(r.size.x * i / nx, r.size.y * j / nz)) < 1.2:
+				return true
+	return false
+
+
+## Bruges-style walls and roofs for the terraces.
+const BRICKS := [Color(0.62, 0.34, 0.25), Color(0.55, 0.29, 0.21), Color(0.68, 0.42, 0.31), Color(0.58, 0.36, 0.3),
+	Color(0.88, 0.84, 0.76), Color(0.82, 0.7, 0.48), Color(0.78, 0.76, 0.72)]
+const TILES := [Color(0.66, 0.27, 0.17), Color(0.58, 0.22, 0.14), Color(0.72, 0.34, 0.2), Color(0.62, 0.3, 0.2)]
+
+
+## A terrace house facing local +Z: a solid block under a steep red roof, its stepped gable to the
+## street; a door, windows and maybe a small shop sign (the small details aren't drawn from far away).
 func _block(center: Vector2, size: Vector2, rot_y: float, detailed: bool = true) -> void:
 	var n := Node3D.new()
 	n.name = "Building%d" % get_child_count()
 	n.position = Vector3(center.x, 0, center.y)
 	n.rotation.y = rot_y
 	add_child(n)
-	var floors := _rng.randi_range(1, 3)
-	var h := 3.2 * floors + 0.6
-	var stone := _rng.randf() < 0.35
-	var wall: Color = (STONE.darkened(_rng.randf_range(0.0, 0.3)) if stone else
-		[PLASTER, Color(0.82, 0.74, 0.6), Color(0.78, 0.7, 0.62), Color(0.88, 0.82, 0.7), Color(0.75, 0.72, 0.68)][_rng.randi() % 5])
+	var floors := _rng.randi_range(2, 3)
+	var h := 3.0 * floors + 0.4
+	var wall: Color = BRICKS[_rng.randi() % BRICKS.size()]
 	_box(Vector3(0, h * 0.5, 0), Vector3(size.x, h, size.y), wall, n)
 	var front := size.y * 0.5 + 0.04
 	var far := 180.0 if detailed else 90.0
-	if _rng.randf() < 0.6:  # a pitched roof
-		var rise := size.x * 0.28
-		var slope := atan2(rise, size.x * 0.5)
-		for s: float in [-1.0, 1.0]:
-			var slab := _deco(Vector3(s * size.x * 0.25, h + rise * 0.5, 0), Vector3(size.x * 0.5 / cos(slope) + 0.4, 0.25, size.y + 0.5), [ROOF, SLATE, ROOF.darkened(0.2)][_rng.randi() % 3], n)
-			slab.rotation.z = -s * slope
-	else:  # a flat roof with battlements
-		_deco(Vector3(0, h + 0.15, 0), Vector3(size.x + 0.3, 0.3, size.y + 0.3), wall.darkened(0.2), n)
-		var x := -size.x * 0.5 + 0.5
-		while x < size.x * 0.5:
-			_deco(Vector3(x, h + 0.65, front - 0.3), Vector3(0.8, 0.7, 0.5), wall.darkened(0.2), n).visibility_range_end = far
-			x += 1.8
-	var door := _deco(Vector3(_rng.randf_range(-size.x * 0.25, size.x * 0.25), 1.2, front), Vector3(1.3, 2.4, 0.08), WOOD.darkened(0.25), n)
+	# The roof: two steep slabs, the ridge running back from the street.
+	var rise := size.x * 0.62
+	var slope := atan2(rise, size.x * 0.5)
+	var tile: Color = TILES[_rng.randi() % TILES.size()] if _rng.randf() < 0.9 else SLATE
+	for s: float in [-1.0, 1.0]:
+		var slab := _deco(Vector3(s * size.x * 0.25, h + rise * 0.5, 0), Vector3(size.x * 0.5 / cos(slope) + 0.3, 0.25, size.y - 0.4), tile, n)
+		slab.rotation.z = -s * slope
+	# The gables: stepped at the front, plain at the back.
+	var steps := 4
+	for k in steps:
+		var w := size.x * (1.0 - float(k) / steps)
+		var y := h + (k + 0.5) * rise / steps
+		_deco(Vector3(0, y, size.y * 0.5 - 0.3), Vector3(w, rise / steps + 0.02, 0.6), wall, n).visibility_range_end = far * 2.0
+		if k < 2:
+			_deco(Vector3(0, h + (k + 0.5) * rise / 2.0, -size.y * 0.5 + 0.3), Vector3(size.x * (0.75 - k * 0.5), rise / 2.0, 0.6), wall, n).visibility_range_end = far
+	var door := _deco(Vector3(_rng.randf_range(-size.x * 0.2, size.x * 0.2), 1.2, front), Vector3(1.2, 2.4, 0.08), WOOD.darkened(0.25), n)
 	door.visibility_range_end = far
 	for f in floors:
-		for x: float in [-size.x * 0.33, size.x * 0.33]:
-			if f == 0 and absf(x - door.position.x) < 1.6:
+		for x: float in [-size.x * 0.28, size.x * 0.28]:
+			if f == 0 and absf(x - door.position.x) < 1.5:
 				continue
-			_deco(Vector3(x, 1.7 + f * 3.2, front), Vector3(1.1, 1.2, 0.06), Color(0.5, 0.62, 0.75), n, false).visibility_range_end = far
-	if not stone:
-		for x: float in [-size.x * 0.5 + 0.15, size.x * 0.5 - 0.15]:
-			_deco(Vector3(x, h * 0.5, front + 0.02), Vector3(0.3, h, 0.1), BEAM, n).visibility_range_end = far
-	if _rng.randf() < 0.3:
-		var l := _sign(SMALL_SHOPS[_rng.randi() % SMALL_SHOPS.size()], Vector3(0, 3.0, front + 0.06), n, 72)
+			_deco(Vector3(x, 1.6 + f * 3.0, front), Vector3(1.0, 1.4, 0.06), Color(0.45, 0.55, 0.65), n, false).visibility_range_end = far
+	if _rng.randf() < 0.25:
+		var l := _sign(SMALL_SHOPS[_rng.randi() % SMALL_SHOPS.size()], Vector3(0, 2.7, front + 0.06), n, 64)
 		l.visibility_range_end = far
 
 
@@ -1028,6 +1546,7 @@ func _trees() -> void:
 			z += 8.0
 		x += 8.0
 	_plant(_pines, true, Color(0, 0, 0, 0), false)  # outside the walls: no need to bump into them
+	_oaks.assign(_oaks.filter(func(t: Transform3D) -> bool: return _wet(Vector2(t.origin.x, t.origin.z)) > 3.0))
 	_plant(_oaks, false)
 
 
@@ -1035,7 +1554,7 @@ func _trees() -> void:
 func _lamps() -> void:
 	var n := 0
 	for road: Array in roads():
-		if road[3] != ASPHALT or float(road[2]) < 8.0:
+		if road[3] != COBBLE or float(road[2]) < 8.0:
 			continue
 		var pts: Array = road[1]
 		var flip := 1.0
@@ -1047,7 +1566,7 @@ func _lamps() -> void:
 			var t := 20.0
 			while t < a.distance_to(b) - 10.0:
 				var p := a + d * t + side * flip
-				if p.length() > RING_R + 6.0 and BOUNDS.grow(-6.0).has_point(p):
+				if p.length() > ISLAND_R + 4.0 and inside_wall(p, 3.0) and _wet(p) > 2.0:
 					var lamp := StreetLamp.new()
 					lamp.name = "Lamp%d" % n
 					lamp.position = Vector3(p.x, 0, p.y)
@@ -1078,11 +1597,11 @@ func _people() -> void:
 		ring.append(Vector2(sin(a), cos(a)) * (RING_R + 4.0))
 	ring.append(ring[0])
 	routes.append(ring)
-	routes.append(_beside("West", 7.5, 1.0))
-	routes.append(_beside("West", 7.5, -1.0))
-	routes.append(_beside("South", 7.5, 1.0))
-	routes.append(_beside("Avenue", 7.5, -1.0))
-	routes.append(_beside("Top", 7.5, 1.0))
+	routes.append(_beside("West", 3.6, 1.0))
+	routes.append(_beside("West", 3.6, -1.0))
+	routes.append(_beside("South", 3.6, 1.0))
+	routes.append(_beside("Avenue", 3.6, -1.0))
+	routes.append(_beside("Top", 3.6, 1.0))
 	routes.append([at(-160, 130), at(-80, 130), at(-80, 240), at(-160, 240), at(-160, 130)])  # the lot
 	# Behind the wall.
 	var shady_routes := [

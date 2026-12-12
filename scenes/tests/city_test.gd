@@ -57,7 +57,30 @@ func _loading() -> void:
 	_check("...and you stand on it", _player.is_on_floor() and absf(City.to_city(_player.global_position).y) < 1.0)
 	_check("the parked cars are free to move now", not car.freeze)
 	_check("the streets are lined with buildings (%d)" % _city().find_children("Building*", "", false, false).size(), _city().find_children("Building*", "", false, false).size() > 250)
-	_check("the Statue of the King is on the roundabout", _city().get_node_or_null("StatueOfTheKing") != null)
+	_check("the Statue of the King stands on the market square", _city().get_node_or_null("StatueOfTheKing") != null)
+	_check("...with the market hall and its belfry", _city().get_node_or_null("MarketHall") != null and _city().get_node_or_null("Belfry") != null)
+	var gates := _city().find_children("Gate*", "", false, false)
+	_check("the wall has a gate for every road out (%d)" % gates.size(), gates.size() == 6 and _city().get_node_or_null("GateWest") != null)
+	# Every landmark stands inside the wall and on dry ground, and so does every place you can go to.
+	var wet: Array = []
+	for b: Node in _city().find_children("*", "Node3D", true, false):
+		if not b.has_meta("size"):
+			continue
+		var size: Vector2 = b.get_meta("size")
+		for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1)]:
+			var p := City.to_city((b as Node3D).to_global(corner * Vector3(size.x, 0, size.y) * 0.5))
+			if not City.inside_wall(Vector2(p.x, p.z)) or City.water_distance(Vector2(p.x, p.z)) < 0.5:
+				wet.append(b.name)
+				break
+	for p: Array in City.PLACES + City.CARS:
+		var at := City.at3(p[1])
+		if not City.inside_wall(Vector2(at.x, at.z)) or City.water_distance(Vector2(at.x, at.z)) < 1.0:
+			wet.append(p[0])
+	for s: Vector3 in StoryDirector.STREET:
+		var at := City.at3(s)
+		if City.water_distance(Vector2(at.x, at.z)) < 1.0:
+			wet.append("a street-fight spot")
+	_check("every landmark and place is inside the wall and dry %s" % str(wet), wet.is_empty())
 
 
 func _buildings() -> void:
@@ -75,6 +98,21 @@ func _buildings() -> void:
 	_check("two gas stations with working pumps (%d pumps)" % pumps.size(), pumps.size() == 4)
 	for front: String in ["TownHall", "Nightclub", "GreedyGoblin", "CamelotCuts", "CityJobCenter", "PotionSeller", "ClothesShop", "ArmourShop", "Workshop", "StrangePotions", "IllegalJobs"]:
 		_check("front: " + front, c.get_node_or_null(front) != null)
+	# The canals: a road crosses on a bridge; fall in and you wade (slowly) and can walk out.
+	await _go(Vector3(0, 1.0, 58))
+	await _frames(30)
+	var on_bridge := City.to_city(_player.global_position)
+	_check("the South road crosses the Reie on a bridge (y %.2f)" % on_bridge.y, on_bridge.y > -0.1 and _player.wading == 0)
+	await _go(Vector3(-60, 0.5, -5))
+	await _frames(40)
+	var wet_at := City.to_city(_player.global_position)
+	_check("in the canal you're in the water (y %.2f), wading" % wet_at.y, wet_at.y < City.WATER_Y and _player.wading > 0)
+	_player.rotation.y = City.yaw() + atan2(-1.0, 0.0)
+	Input.action_press("move_forward")
+	await _seconds(5.0)
+	Input.action_release("move_forward")
+	var out := City.to_city(_player.global_position)
+	_check("...and you can walk out up the bank (y %.2f, %.1f m east)" % [out.y, out.x + 60.0], out.y > -0.05 and _player.wading == 0 and out.x > -52.0)
 	# Walk into every walk-in building through its door (the Club at night; Knight HQ while it's open).
 	Clock.set_stage(Clock.Stage.NIGHT)
 	for walk_in: String in ["Hospital", "Inn", "ArmsShop", "Burgers", "NightShop", "KnightHQ", "WizardHQ", "GentlemansClub", "ShadyInn", "ShadyNightShop"]:

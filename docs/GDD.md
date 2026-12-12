@@ -436,6 +436,18 @@ See the [rough City map](reference/city_map_rough.jpg). North is up. Like Smallt
 - **People:** townsfolk walking around, and shady types behind the wall. No Templars yet.
 - **Look:** medieval with modern bits: stone and timber buildings, towers and banners, plus street lamps, parking lots and gas stations.
 
+### 15.1b+ The City as medieval Bruges (decided 2026-12-12)
+You showed the 1572 map of Bruges (Braun & Hogenberg) and asked for the City to look more like it. Decisions:
+- **Scope:** a Bruges-style rebuild that keeps every landmark and district roughly where your map has them, so the story still works.
+- **Wall and moat:** an oval city wall with towers, with a moat outside it. A gate with towers stands wherever a road leaves, and the road crosses the moat on a bridge. The west gate is where you arrive. The closed exits stay closed past their gate.
+- **Outside the wall:** patchwork fields with rows of trees in the corners, and windmills.
+- **The centre:** the roundabout becomes a big cobbled **market square** (the Markt). The King's statue stands in the middle, and cars drive round it. A **market hall with a tall belfry** stands on the square's north side, with a few market stalls.
+- **Canals:** you can fall in and wade out (no boats yet); the water slows you down. Roads cross them on bridges with low walls.
+  - **The Reie** runs from the north moat past Knight HQ and the market square, between the Inn and the Hospital, past the Town Hall, and down to the south moat east of Wizard HQ.
+  - **The Park canal** runs from the Reie through the Park's north pond to the west moat. The Park's other pond is water too.
+- **Streets:** cobbled, curving gently, with no painted lines. Parking lots become cobbled yards. Cars stay, and the two gas stations stay (asphalt, a wink).
+- **Houses:** packed terraces with no gaps between them. Each has a steep red-tiled roof and a stepped gable facing the street, in brick and plaster colours. There are gardens behind.
+
 ### 15.1c Area sketches (2026-12-11, from your drawings) [For later: not built yet]
 Your sketches in `Developer Text Folder/`. Read as below; each area gets its own design interview before it's built.
 - **The Black Forest** (`Black Forst map.jpg`): a wide forest block with the main road along its east edge.

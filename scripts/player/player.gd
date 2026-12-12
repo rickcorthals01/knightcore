@@ -37,6 +37,9 @@ extends CharacterBody3D
 
 var is_sprinting: bool = false
 var is_crouching: bool = false
+## How many bodies of water you're standing in (Water); wading slows you down.
+var wading := 0
+const WADE_SPEED := 0.5
 
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 @onready var _head: Node3D = $Head
@@ -218,6 +221,8 @@ func _physics_process(delta: float) -> void:
 	# Debuffs like Full, Filled and Fat slow you down.
 	speed *= PlayerStats.move_speed_multiplier
 	speed *= combat.move_multiplier()  # Slower while blocking.
+	if wading > 0:
+		speed *= WADE_SPEED  # In the water (see Water).
 
 	var accel := ground_acceleration if on_floor else air_acceleration
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z).lerp(wish_dir * speed, clampf(accel * delta, 0.0, 1.0))

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-12: The City as medieval Bruges
+- **Wall and moat:** an oval city wall with round towers and crenellations, and a gate with towers wherever a road leaves (six in all). The City banner hangs over the west gate where you arrive. A moat runs outside; roads cross it on bridges. Closed exits are still closed, just past their bridge.
+- **Water:** the ground is now a height map, so water is real.
+  - The Reie canal runs from the north moat past Knight HQ and the market square, between the Inn and the Hospital, past the Town Hall and down to the south moat. The Park canal links the Park's north pond to it and to the moat, and both Park ponds are water.
+  - Fall in and you wade at half speed, and you can walk out up the bank anywhere.
+  - Roads cross on stone bridges with low walls.
+- **The market square:** the roundabout is now a cobbled square. The King stands in the middle on a small island that cars drive round. There are five market stalls, and the market hall with a 52 m belfry (clock faces, corner turrets) stands on the north side.
+- **Streets and houses:** streets are cobbled and gently curved, with no painted lines, and parking lots are cobbled yards. The gas stations keep their asphalt.
+  - Houses stand wall to wall in terraces. Each has a steep red-tiled roof and a stepped gable to the street, in brick and plaster colours.
+  - There's a ring street (the Ramparts) inside the wall, plus three new lanes (Dyver, Bakers Lane, Weavers Lane): about 430 houses instead of 290.
+- **Outside:** patchwork fields with tree rows in the corners, and four windmills with turning sails.
+- The City's edges grew (north, east and south) to fit the moat. The Park's north pond moved a little east to clear the wall.
+- Town people walk along the street edges (so they don't walk into canals).
+- city_test checks the square, belfry and gates; that every landmark, debug place, parked car and street-fight spot is inside the wall and dry; the bridge; and wading out of a canal. city_shots has a whole-City view from above and five new street-level views.
+- Windowed tests and picture runs now open on your second monitor (`--screen 1`).
+- Git: everything up to Phase 18 is committed and pushed to GitHub (main).
+
 ## 2026-12-12: The Arms Shop door
 - You couldn't get into the Arms Shop: its gun rack stood just inside the front wall, across the doorway. It's now on the wall behind the counter.
 - city_test now walks into every walk-in building (Hospital, Inn, Arms Shop, Burgers, both night shops, Knight HQ while it's open, Wizard HQ, the Gentleman's Club at night, the Shady Inn), not just the Hospital.
