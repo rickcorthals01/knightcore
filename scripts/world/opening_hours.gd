@@ -29,11 +29,11 @@ const HOURS := {
 	"nightclub": NIGHT_ONLY,
 	"gentlemans_club": NIGHT_ONLY,
 	"greedy_goblin": NIGHT_ONLY,
-	"knight_hq": ALWAYS,  # until the story shuts it (STORY_CLOSED)
+	"knight_hall": ALWAYS,  # until the story shuts it (STORY_CLOSED)
 	"witch_coven": [MIDNIGHT],
 }
 ## Venue id -> the story beat from which it's shut for good (for now). Knight Hall: "temporarily closed".
-const STORY_CLOSED := {"knight_hq": 10}
+const STORY_CLOSED := {"knight_hall": 10}
 ## Venue id -> days it stays shut all day. The Job Center isn't open yet on day 1 (story beat 2).
 const CLOSED_DAYS := {"job_center": [1]}
 
@@ -49,6 +49,9 @@ static func is_open(venue: String, day: int = -1, stage: int = -1) -> bool:
 		return true
 	if day in CLOSED_DAYS.get(venue, []):
 		return false
+	# The Knight Hall opens again for Knights on their joining morning (Phase 23).
+	if venue == "knight_hall" and GameState.get_flag("knight_hall_open") and GameState.player_class == GameState.PlayerClass.KNIGHT:
+		return true
 	if STORY_CLOSED.has(venue) and int(GameState.get_flag("beat", 1)) >= STORY_CLOSED[venue]:
 		return false
 	return stage in HOURS[venue]

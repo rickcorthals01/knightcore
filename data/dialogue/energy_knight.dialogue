@@ -109,3 +109,64 @@ EnergyKnight: HA! Templars! Always Templars! Who keeps inviting them?
 EnergyKnight: You know what, rookie, I'm getting us a room. Inn's right there. I'm paying.
 EnergyKnight: I think. Where's my wallet. Oh, there it is. Wait, that's yours.
 => END
+
+# --- The Knight Hall (Phase 23). Joining lines from Story Knight.txt; the lessons are PLACEHOLDERS: rewrite freely.
+
+~ kh_welcome
+EnergyKnight: Rookie! Welcome to the Knight Hall!
+EnergyKnight: Don't worry, I've taken care of all the paperwork. Mostly. You're a Knight now. Trainee Knight. Trainee.
+EnergyKnight: Here. Your helmet. Wear it with pride. Or at least wear it.
+EnergyKnight: You can come here every day for new training, quests and other stuff.
+EnergyKnight: Meet the other new trainees before we start the first training of the day.
+EnergyKnight: Tessa is sitting by the bar. Yes, we have a bar. Pym is already warming up outside in the courtyard. Go say hi.
+do GameState.set_flag("kh_joined")
+=> END
+
+~ kh_go_say_hi
+EnergyKnight: Go on, say hi to Tessa and Pym. Tessa's at the bar, Pym's in the courtyard.
+=> END
+
+~ kh_idle
+% EnergyKnight: Stay energized, rookie!
+% EnergyKnight: Come back tomorrow for your next lesson.
+% EnergyKnight: Hydrate. With energy drinks.
+=> END
+
+~ lesson_block
+EnergyKnight: Alright class, time for our first training. Today I will teach you how to block.
+EnergyKnight: First things first. A Knight blocks with his sword. Here, rookie. Don't lose it.
+EnergyKnight: Hold it up, take the hit. Every hit you block costs Energy. Out of Energy? Your guard breaks. Drink something.
+EnergyKnight: Pym! Swing at the rookie. Gently.
+=> END
+
+~ lesson_parry
+EnergyKnight: Morning, class! Today: parrying.
+EnergyKnight: Blocking is good. Parrying is better. Get your guard up right before the hit lands.
+EnergyKnight: Do it right and it costs you nothing, and the other guy stumbles like he's had six beers.
+EnergyKnight: Pym! You're up.
+=> END
+
+~ lesson_dodge
+EnergyKnight: Morning, class! Today: dodging.
+EnergyKnight: Can't get hit if you're not there. Left Alt and a direction. Hop!
+EnergyKnight: It takes Energy, so don't hop around like a rabbit. Unless you've got drinks.
+EnergyKnight: Pym! Swing away.
+=> END
+
+~ lesson_heavy
+EnergyKnight: Morning, class! Today: heavy blows. My favourite.
+EnergyKnight: Hold your swing, wind it up, and let it go. Twice the damage.
+EnergyKnight: Costs a lot of Energy. Worth it.
+EnergyKnight: Pym volunteered to be hit. Pym, you volunteered.
+=> END
+
+~ lesson_done
+EnergyKnight: Nice work, rookie!
+EnergyKnight: Ok class, make sure to come back tomorrow for your next lesson.
+=> END
+
+~ kh_squire
+EnergyKnight: That's all four! Block, parry, dodge, heavy blows. You're not a Trainee anymore, rookie.
+EnergyKnight: You're a Squire! Still a rookie, though. To me.
+EnergyKnight: Bossman Steve will have something for you soon. Not the boss. The bossman. You'll see.
+=> END

@@ -31,6 +31,41 @@ static func templar() -> NPC:
 	return n
 
 
+## Tessa, a Knight trainee (the Knight Hall bar). Tsundere; smokes.
+static func tessa() -> NPC:
+	var n := NPC.new()
+	n.npc_id = "tessa"
+	n.name = "Tessa"
+	n.display_name = "Tessa"
+	n.story_person = true
+	n.team = "allies"
+	n.resolve = NPC.Resolve.DEFENSIVE
+	n.body_color = Color(0.55, 0.15, 0.2)
+	n.look = Looks.from_choice(GreyBoxLevel.NAMED_LOOKS["tessa"])
+	n.dialogue = load("res://data/dialogue/tessa.dialogue")
+	n.girl_type = load("res://data/girl_types/tsundere.tres")
+	n.one_liners.assign(["Hmp."])
+	return n
+
+
+## Pym, a Knight trainee (the Knight Hall courtyard). Says "bro". Your sparring partner.
+static func pym() -> NPC:
+	var n := NPC.new()
+	n.npc_id = "pym"
+	n.name = "Pym"
+	n.display_name = "Pym"
+	n.story_person = true
+	n.team = "allies"
+	n.resolve = NPC.Resolve.DEFENSIVE
+	n.max_health = 120.0
+	n.attack_damage = 6.0
+	n.body_color = Color(0.75, 0.55, 0.15)
+	n.look = Looks.from_choice(GreyBoxLevel.NAMED_LOOKS["pym"])
+	n.dialogue = load("res://data/dialogue/pym.dialogue")
+	n.one_liners.assign(["Yo bro."])
+	return n
+
+
 ## Your ally in group fights. 200 Health, hits for 12, never dies.
 static func energy_knight() -> NPC:
 	var n := NPC.new()

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "knight_sword"
+display_name = "Knight Sword"
+description = "From EnergyKnight."
+slot = 7
+allowed_classes = Array[int]([1])
+modifiers = {"strength": 2.0}
+price = 0

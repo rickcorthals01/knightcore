@@ -1106,8 +1106,8 @@ func _west() -> void:
 func _knights() -> void:
 	var size := Vector2(36, 50)
 	var hq := _shop("KnightHall", "Knight Hall", Vector2(-180, -110), size, 10.0, DARK_STONE, SLATE, FACE_E, true, Color(0.9, 0.85, 0.75))
-	# Shut from beat 10 on ("temporarily closed"), with a sign on the door.
-	_venue_door(hq, "knight_hq", size)
+	# Shut from beat 10 on ("temporarily closed"), with a sign on the door; open again for Knights (Phase 23).
+	_venue_door(hq, "knight_hall", size)
 	var closed := Label3D.new()
 	closed.text = "CLOSED"
 	closed.font_size = 120
@@ -1122,13 +1122,8 @@ func _knights() -> void:
 		_cyl(Vector3(x, 15.2, size.y * 0.5), 0.0, 3.2, 2.4, SLATE, hq, false, 10)
 	for z: float in [-12.0, 0.0, 12.0]:  # banners inside
 		_deco(Vector3(-size.x * 0.5 + 0.4, 6.0, z), Vector3(0.05, 4.0, 2.0), Color(0.6, 0.12, 0.15), hq, false)
-	var dummies := 0
-	for p: Vector3 in [Vector3(-8, 0, -14), Vector3(0, 0, -14), Vector3(8, 0, -14)]:
-		var dummy: StaticBody3D = load("res://scripts/world/training_dummy.gd").new()
-		dummy.name = "TrainingDummy%d" % dummies
-		dummy.position = p + Vector3(0, WALK_TOP, 0)
-		hq.add_child(dummy)
-		dummies += 1
+	_knight_bar(hq, size)
+	_knight_courtyard(hq, size, 10.0)
 	for x: float in [-10.0, 10.0]:
 		_box(Vector3(x, WALK_TOP + 0.45, 14), Vector3(6, 0.9, 1.0), WOOD, hq)  # benches
 	# The sparring field: a fenced dirt square.
@@ -1144,6 +1139,56 @@ func _knights() -> void:
 	for b: Vector3 in [Vector3(-270, 0, -95), Vector3(-257, 0, -51), Vector3(-296, 0, -85)]:
 		_box(b + Vector3(0, 0.45, 0), Vector3(1.8, 0.1, 0.5), WOOD)
 
+
+## The Knight Hall's bar (Tessa's spot): a counter along the north wall with stools (building space).
+func _knight_bar(hq: Node3D, size: Vector2) -> void:
+	var x := -size.x * 0.5 + 3.0
+	_counter("res://data/shops/knight_bar.tres", Vector3(x, WALK_TOP, 4.0), WOOD.darkened(0.15), hq, PI * 0.5, false)
+	_box(Vector3(x, WALK_TOP + 0.55, -2.0), Vector3(0.8, 1.1, 9.6), WOOD.darkened(0.15), hq)  # the rest of the bar
+	_deco(Vector3(-size.x * 0.5 + 0.6, WALK_TOP + 1.8, 0.0), Vector3(0.5, 0.12, 12.0), WOOD, hq, false)  # a shelf of bottles
+	for z: float in [-5.0, -2.5, 0.0, 2.5, 5.0]:
+		_box(Vector3(x + 1.4, WALK_TOP + 0.35, z), Vector3(0.5, 0.7, 0.5), WOOD.darkened(0.3), hq)  # stools
+	_sign("Bar", Vector3(-size.x * 0.5 + 0.35, WALK_TOP + 3.2, 0.0), hq, 70, Color(0.95, 0.8, 0.5), PI * 0.5)
+
+
+## The walled courtyard behind the Knight Hall (Pym, EnergyKnight's lessons, the dummies), through a
+## doorway in the back wall. Building space: it lies past the back wall, at -z.
+const COURTYARD_SIZE := Vector2(30, 13)
+
+func _knight_courtyard(hq: Node3D, size: Vector2, height: float) -> void:
+	var back := -size.y * 0.5
+	# A doorway in the back wall: rebuild that wall in two pieces and a lintel.
+	for c in hq.get_children():
+		if c is StaticBody3D and absf(c.position.z - (back + 0.15)) < 0.05 and absf(c.position.x) < 0.05:
+			c.free()
+			break
+	var w := size.x
+	var gap := 2.4
+	var side := (w - gap) * 0.5
+	var wy := WALK_TOP + height * 0.5
+	for s: float in [-1.0, 1.0]:
+		_box(Vector3(s * (gap * 0.5 + side * 0.5), wy, back + 0.15), Vector3(side, height, 0.3), DARK_STONE, hq)
+	_box(Vector3(0, WALK_TOP + 2.6 + (height - 2.6) * 0.5, back + 0.15), Vector3(gap, height - 2.6, 0.3), DARK_STONE, hq)
+	# The yard: dirt, and a stone wall round it.
+	var cw := COURTYARD_SIZE.x
+	var cd := COURTYARD_SIZE.y
+	var mid := back - cd * 0.5
+	_box(Vector3(0, WALK_TOP - 0.2, mid), Vector3(cw, 0.4, cd), DIRT, hq)
+	var wall_h := 3.5
+	_box(Vector3(0, WALK_TOP + wall_h * 0.5, back - cd), Vector3(cw, wall_h, 0.4), DARK_STONE, hq)
+	for s: float in [-1.0, 1.0]:
+		_box(Vector3(s * cw * 0.5, WALK_TOP + wall_h * 0.5, mid), Vector3(0.4, wall_h, cd), DARK_STONE, hq)
+	var c2 := Vector2(hq.position.x, hq.position.z) - Vector2(sin(hq.rotation.y), cos(hq.rotation.y)) * (size.y * 0.5 + cd * 0.5)
+	_take(c2, COURTYARD_SIZE, hq.rotation.y, 2.0)
+	var dummies := 0
+	for x: float in [-9.0, 0.0, 9.0]:
+		var dummy: StaticBody3D = load("res://scripts/world/training_dummy.gd").new()
+		dummy.name = "TrainingDummy%d" % dummies
+		dummy.position = Vector3(x, WALK_TOP, back - cd + 2.0)
+		hq.add_child(dummy)
+		dummies += 1
+	for x: float in [-11.0, 11.0]:
+		_box(Vector3(x, WALK_TOP + 0.45, back - 1.6), Vector3(4, 0.9, 1.0), WOOD, hq)  # benches by the wall
 
 ## South-west: the shopping block round its big parking lot.
 func _shopping() -> void:

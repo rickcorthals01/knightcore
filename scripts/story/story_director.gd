@@ -11,13 +11,17 @@ extends Node
 static var force_on: bool = false
 
 const BEAT_TITLES := ["", "A new world", "Smalltowne", "A night at the Tavern", "Get a job, bum",
-	"The horse breeder", "The keys", "Special delivery", "Getting paid", "A night out", "Closed for business", "Magic bullets", "The Wizard's Guild", "Choose your path", "To be continued"]
+	"The horse breeder", "The keys", "Special delivery", "Getting paid", "A night out", "Closed for business", "Magic bullets", "The Wizard's Guild", "Choose your path", "The Knight Hall", "Squire", "To be continued"]
+## Beats from 14 on are your class's path; these classes have none yet (Phase 26 on).
+const PATH_BEATS_FROM := 14
 ## Every story flag, so the debug menu can wind the story back.
 const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", "b3_insulted",
 	"b3_done", "room_paid", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open",
 	"b5_hold", "b5_done", "horses_dead", "spell_fireball", "has_car_keys", "b7_potions", "b8_paid", "hospital_respawn", "b9_met", "b9_pitch", "b9_won", "b10_met", "b11_lesson", "b11_done", "spell_magic_bullets",
 	"b12_in", "b12_brew_given", "b12_range", "b12_fireball", "magic_lighter", "b12_smoked", "b12_orb_room", "b12_orb_looked", "b12_done",
-	"orb_read_archibald", "orb_read_energyknight", "orb_read_unknown", "orb_replied_archibald", "orb_replied_energyknight", "orb_replied_unknown", "witch_lead"]
+	"orb_read_archibald", "orb_read_energyknight", "orb_read_unknown", "orb_replied_archibald", "orb_replied_energyknight", "orb_replied_unknown", "witch_lead",
+	"kh_day", "knight_hall_open", "kh_joined", "met_tessa", "tessa_got_smokes", "tessa_thanked", "met_pym", "pym_introduced",
+	"kh_block_given", "kh_after_block", "tessa_after_block", "pym_after_block", "kh_squire_said"]
 
 ## Story spots in Smalltowne (world positions).
 const HILL_SPAWN := Vector3(0, 5.3, 106)
@@ -40,6 +44,8 @@ var witch: NPC
 var _car: Car
 var _job_things: Array[Node] = []
 var _active := false
+## The Knight's path (beats 14 on, for Knights): the Knight Hall, Tessa, Pym and the lessons.
+var knight: KnightPath
 
 
 static func is_story_running(level: Node) -> bool:
@@ -56,6 +62,10 @@ func _ready() -> void:
 	QuestManager.job_ended.connect(func(_j: JobData) -> void: _clear_job_things())
 	if QuestManager.job():
 		_on_job_started.call_deferred(QuestManager.job())
+	knight = KnightPath.new()
+	knight.name = "KnightPath"
+	knight.director = self
+	add_child(knight)
 	_active = is_story_running(town)
 	if not _active:
 		return
@@ -93,12 +103,25 @@ func _run() -> void:
 			11: await _beat_11()
 			12: await _beat_12()
 			13: await _beat_13()
+			14, 15:
+				if GameState.player_class == GameState.PlayerClass.KNIGHT:
+					await knight.run_beat(b)
+				else:
+					_objective("To be continued", "")
+					return
 			_:
 				_objective("To be continued", "")
 				return
 		if not is_inside_tree() or beat() == b:
 			return  # the scene is going (debug jump) or the beat didn't finish
 		_autosave_point()
+
+
+## The tracker's title for the beat you're on (a class path's beats only for that class).
+func beat_title() -> String:
+	if beat() >= PATH_BEATS_FROM and GameState.player_class != GameState.PlayerClass.KNIGHT:
+		return "To be continued"
+	return BEAT_TITLES[mini(beat(), BEAT_TITLES.size() - 1)]
 
 
 func _next_beat() -> void:
@@ -902,7 +925,8 @@ func _beat_13() -> void:
 				_objective("Reply to a message", "Tab, or find the Coven" if GameState.get_flag("witch_lead") else "Tab")
 				return GameState.player_class != GameState.PlayerClass.NONE):
 			return
-	player.get_node("HUD").show_banner("To be continued", 5.0)
+	if GameState.player_class != GameState.PlayerClass.KNIGHT:
+		player.get_node("HUD").show_banner("To be continued", 5.0)
 	_next_beat()
 
 
@@ -1024,10 +1048,10 @@ func _exit_tree() -> void:
 
 func _objective(text: String, detail: String) -> void:
 	var full := text if detail == "" else "%s\n%s" % [text, detail]
-	if QuestManager.story_objective != full or QuestManager.story_title != BEAT_TITLES[mini(beat(), BEAT_TITLES.size() - 1)]:
+	if QuestManager.story_objective != full or QuestManager.story_title != beat_title():
 		var keep := QuestManager.has_story_target
 		var at := QuestManager.story_target
-		QuestManager.set_story(BEAT_TITLES[mini(beat(), BEAT_TITLES.size() - 1)], full)
+		QuestManager.set_story(beat_title(), full)
 		if keep:
 			QuestManager.set_story_target(at)
 		# Every new quest step autosaves (not the countdowns and n/m counters ticking).
@@ -1240,6 +1264,10 @@ static func jump_to_beat(tree: SceneTree, n: int) -> void:
 		13: ["b1_talked", "b1_done", "b3_insulted", "b3_done", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open", "b5_hold", "b5_done", "horses_dead", "spell_fireball", "has_car_keys", "b7_potions", "b8_paid", "hospital_respawn", "b9_met", "b9_pitch", "b9_won", "b10_met", "b11_lesson", "b11_done", "spell_magic_bullets",
 			"b12_in", "b12_brew_given", "b12_range", "b12_fireball", "magic_lighter", "b12_smoked", "b12_orb_room", "b12_orb_looked", "b12_done"],
 	}
+	if n >= 14:
+		steps[n] = steps[13] + ["orb_read_energyknight", "orb_replied_energyknight"]
+	if n >= 15:
+		steps[n] += ["knight_hall_open", "kh_joined", "met_tessa", "met_pym", "pym_introduced", "kh_block_given", "kh_after_block"]
 	for f: String in steps.get(n, []):
 		GameState.set_flag(f)
 	Clock.day = 1 if n <= 3 else 2
@@ -1254,8 +1282,23 @@ static func jump_to_beat(tree: SceneTree, n: int) -> void:
 		Inventory.add("revolver")
 	if n <= 12 and Inventory.has("personal_orb"):
 		Inventory.remove("personal_orb", Inventory.count("personal_orb"))
-	if n == 13 and not Inventory.has("personal_orb"):
+	if n >= 13 and not Inventory.has("personal_orb"):
 		Inventory.add("personal_orb")
 	Training.reset()
-	GameState.set_player_class(GameState.PlayerClass.NONE)
+	for item: String in ["knight_helmet", "knight_sword"]:
+		Inventory.remove(item, Inventory.count(item))
+		for slot: int in Equipment.slots.keys():
+			if Equipment.slots[slot] == item:
+				Equipment.slots.erase(slot)
+	GameState.set_player_class(GameState.PlayerClass.KNIGHT if n >= 14 else GameState.PlayerClass.NONE)
+	if n >= 14:
+		Clock.day = 3
+		GameState.set_flag("kh_day", 3)
+	if n >= 15:
+		Training.open("energyknight")
+		Training.complete("energyknight", "block")
+		Training.last_day["energyknight"] = 2  # the block lesson was yesterday
+		Inventory.add("knight_helmet")
+		Inventory.add("knight_sword")
+		Equipment.equip("knight_sword")
 	tree.reload_current_scene()

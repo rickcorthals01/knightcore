@@ -1,5 +1,6 @@
 extends Node
-## Phase 21: save and load at the start of every beat (1-13), and for beats 8-13 in the City too.
+## Phase 21: save and load at the start of every beat (1-15), and for beats 8-15 in the City too
+## (14-15, the Knight's path, at the Knight Hall as well).
 ## After loading: the same beat, the same objective, a marker if it had one, and you're where you
 ## saved, standing. Saves go to user://test_saves/.
 ## Run: godot --headless --path . --fixed-fps 60 res://scenes/tests/save_beats_test.tscn
@@ -25,7 +26,7 @@ func _go() -> void:
 	GameState.set_flag("made_character", true)
 	get_tree().change_scene_to_file(TOWN)
 	await _until(_town_ready, 10.0)
-	for n in range(1, 14):
+	for n in range(1, 16):
 		await _beat(n)
 	for f: String in DirAccess.get_files_at(SaveSystem.save_dir):
 		DirAccess.remove_absolute(SaveSystem.save_dir + f)
@@ -48,6 +49,13 @@ func _beat(n: int) -> void:
 		await _until(func() -> bool: return streamer.city != null and streamer.city.ready_to_use, 30.0)
 		await _seconds(1.0)
 		await _save_and_load("beat %d, in the City" % n, n)
+	if n >= 14:
+		var p2 := _player()
+		p2.global_position = City.to_world(City.place("Knight Hall") + Vector3(0, 0.5, 0))
+		p2.velocity = Vector3.ZERO
+		(get_tree().current_scene.get_node("Regions") as RegionStreamer).update_now()
+		await _seconds(3.0)
+		await _save_and_load("beat %d, at the Knight Hall" % n, n)
 
 
 func _save_and_load(label: String, n: int) -> void:

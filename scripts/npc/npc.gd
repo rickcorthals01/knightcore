@@ -775,6 +775,22 @@ func _land_attack() -> void:
 	target.call("take_hit", hit)
 
 
+## Winding up a swing right now (a Knight can dodge it).
+func is_winding_up() -> bool:
+	return _windup > 0.0
+
+
+## A Knight parried you: knocked off balance for a moment.
+func stagger() -> void:
+	if state != State.FIGHT:
+		return
+	_windup = 0.0
+	_punch_time = 0.0
+	_attack_cooldown = maxf(_attack_cooldown, 1.2)
+	state = State.STUMBLE
+	_timer = 0.9
+
+
 ## The player started an attack nearby: sometimes put the guard up.
 ## How often fighters block a punch they see coming (tests set it to 0 so punches always land).
 static var block_chance: float = 0.3
@@ -844,6 +860,12 @@ func start_spar() -> void:
 	state = State.FIGHT
 	_attack_cooldown = 1.0
 	add_to_group("fighters")
+
+
+## Ends a spar now, nobody wins (a lesson drill is over).
+func stop_spar() -> void:
+	if sparring:
+		_end_spar(false)
 
 
 ## Called by the player when they drop to 20% while sparring.

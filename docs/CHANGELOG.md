@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-12: Phase 23, Knight 1 (the Knight Hall and EnergyKnight's lessons)
+- **Swords are Knight-only.** Anyone can block with their fists (50%, 10 Energy a hit); a Knight blocks with his sword (90%, 6 Energy).
+- **Knight moves** (learned from EnergyKnight):
+  - **Parry:** block just before a hit lands. No damage, no Energy, and the attacker staggers.
+  - **Dodge:** Left Alt (R1 on a pad) plus a direction. A quick hop; nothing hits you for a moment. 15 Energy.
+  - **Heavy blow:** hold left click and let go. Double damage, 20 Energy, and a hidden 20% chance to knock them down.
+- **The Knight Hall:**
+  - A bar inside (beer and energy drinks).
+  - A doorway in the back wall to a new walled courtyard, with the dummies moved out there.
+  - Shut from beat 10 as before; open again for Knights from their joining morning.
+- **Beat 14, "The Knight Hall":**
+  1. EnergyKnight texts back: see you tomorrow morning.
+  2. Next morning he welcomes you and gives you the Knight Helmet.
+  3. Meet Tessa (bar; cigarettes) and Pym (courtyard; a spar), in any order.
+  4. The first lesson, blocking: he gives you a Knight Sword, then you block 3 of Pym's swings while Tessa watches.
+  5. Afterwards Tessa and Pym have their after-class lines.
+- **Beat 15, "Squire":** parrying, dodging and heavy blows, one a day; each one you practise 3 times on Pym. All four make you a Squire. Then "To be continued".
+- Wizards and Witches see "To be continued" from beat 14, as before.
+- New script `scripts/story/knight_path.gd` (KnightPath). EnergyKnight's Knight Hall lines are placeholders for you to rewrite.
+- Debug menu: jump to beats 14 and 15.
+- Tests:
+  - combat_test: swords Knight-only, the fist and sword blocks, parry, dodge and heavy blow (including the hidden knockdown).
+  - story_test: beats 14 and 15, every drill against Pym.
+  - save_beats_test: saves and loads at beats 14 and 15 too, also at the Knight Hall.
+
 ## 2026-12-12: Phase 22, groundwork for the class paths
 - **Renames:** Knight HQ is now the **Knight Hall**, and Wizard HQ the **Wizard Guild** (signs, places, objectives, dialogue).
 - **Training** (new): mentors, lessons and ranks for each class.

@@ -28,9 +28,27 @@ const GUN_COOLDOWN := 0.3
 const GUN_PUSH := 1.5
 const BULLET_COLOR := Color(0.55, 0.75, 1.0)
 
-## Blocking stops this much of a hit from the front, and each blocked hit costs Energy.
-const BLOCK_REDUCTION := 0.8
+## Blocking stops this much of a hit from the front, and each blocked hit costs Energy. Anyone can
+## put their fists up (weak); a Knight blocks with his sword (Phase 23).
+const BLOCK_REDUCTION := 0.5
 const BLOCK_ENERGY_PER_HIT := 10.0
+const SWORD_BLOCK_REDUCTION := 0.9
+const SWORD_BLOCK_ENERGY_PER_HIT := 6.0
+## Parry (Knight, learned from EnergyKnight): block this soon before a hit lands. No damage, no
+## Energy, and the attacker staggers.
+const PARRY_WINDOW := 0.25
+## Dodge (Knight): Left Alt plus a direction. A quick hop, and nothing hits you for a moment.
+const DODGE_ENERGY := 15.0
+const DODGE_SPEED := 9.0
+const DODGE_TIME := 0.22
+const DODGE_SAFE_TIME := 0.35
+const DODGE_COOLDOWN := 0.6
+## Heavy blow (Knight): hold left click this long, let go: double damage. Sometimes knocks them
+## down (hidden from the player: no text anywhere says so).
+const HEAVY_HOLD := 0.45
+const HEAVY_ENERGY := 20.0
+const HEAVY_MULTIPLIER := 2.0
+static var heavy_knockdown_chance: float = 0.2
 ## Out of Energy while blocking: your guard breaks for this long.
 const GUARD_BREAK_TIME := 1.2
 ## You move slower while blocking.
@@ -56,6 +74,23 @@ var _guard_broken: float = 0.0
 var _left_next: bool = false
 ## The revolver's kick (radians, muzzle up) after a shot.
 var _kick: float = 0.0
+## When the guard went up (msec), for parries.
+var _block_started: int = -100000
+var _dodge_time: float = 0.0
+var _dodge_safe: float = 0.0
+var _dodge_cooldown: float = 0.0
+var _dodge_dir := Vector3.ZERO
+## Who you already dodged this hop (each counts once).
+var _dodged_from: Array = []
+## Holding left click (a heavy blow winds up while you hold it).
+var _charging: bool = false
+var _charge: float = 0.0
+
+## Lessons listen to these (EnergyKnight's drills against Pym).
+signal blocked(source: Node)
+signal parried(source: Node)
+signal dodged(attacker: Node)
+signal heavy_landed(target: Node)
 
 
 func setup(player: CharacterBody3D, camera: Camera3D, arms: FirstPersonArms) -> void:
@@ -67,7 +102,7 @@ func setup(player: CharacterBody3D, camera: Camera3D, arms: FirstPersonArms) -> 
 ## What you can fight with right now: fists always, the sword if you wear one, Fireball once learned.
 func available_weapons() -> Array[String]:
 	var out: Array[String] = ["fists"]
-	if Equipment.get_equipped(ItemData.Slot.WEAPON) != null:
+	if Equipment.get_equipped(ItemData.Slot.WEAPON) != null and GameState.player_class == GameState.PlayerClass.KNIGHT:
 		out.append("sword")
 	if GameState.get_flag("spell_fireball"):
 		out.append("fireball")
@@ -107,7 +142,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _can_fight():
 		return
 	if event.is_action_pressed("attack"):
-		attack()
+		if can_heavy():
+			_charging = true  # let go to swing; held long enough, it's a heavy blow
+			_charge = 0.0
+		else:
+			attack()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_released("attack") and _charging:
+		_charging = false
+		if _charge >= HEAVY_HOLD:
+			heavy_attack()
+		else:
+			attack()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("dodge"):
+		dodge()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("switch_weapon"):
 		switch_weapon()
@@ -119,8 +168,16 @@ func _process(delta: float) -> void:
 	_guard_broken = maxf(0.0, _guard_broken - delta)
 	if weapon != "fists" and not weapon in available_weapons():
 		set_weapon("fists")  # Took the sword off.
+	_dodge_time = maxf(0.0, _dodge_time - delta)
+	_dodge_safe = maxf(0.0, _dodge_safe - delta)
+	_dodge_cooldown = maxf(0.0, _dodge_cooldown - delta)
+	if _charging:
+		_charge += delta
+	var was_blocking := is_blocking
 	is_blocking = Input.is_action_pressed("block") and _can_fight() and not is_attacking \
 		and _guard_broken <= 0.0 and PlayerStats.energy > 0.0
+	if is_blocking and not was_blocking:
+		_block_started = Time.get_ticks_msec()
 	_pose_arms(delta)
 	# The revolver points where you look, wherever your hand is (plus its kick).
 	if weapon == "gun" and _held:
@@ -255,16 +312,18 @@ func _streak(from: Vector3, to: Vector3) -> void:
 
 
 ## Finds who you hit: straight ahead first, then anyone just around the crosshair.
-func _melee_hit(reach: float, base_damage: float, push: float, kind: String) -> void:
+func _melee_hit(reach: float, base_damage: float, push: float, kind: String, knockdown: bool = false) -> Node:
 	var target := find_melee_target(reach)
 	if target == null:
-		return
+		return null
 	var forward := -_camera.global_basis.z
 	forward.y = 0.0
 	var hit := Hit.make(base_damage * PlayerStats.melee_damage_multiplier, forward.normalized() * push + Vector3.UP * 0.5, _player, kind)
 	var sparring_partner := target is NPC and (target as NPC).sparring
 	hit.nonlethal = sparring_partner
+	hit.knockdown = knockdown
 	target.call("take_hit", hit)
+	return target
 
 
 func find_melee_target(reach: float) -> Node:
@@ -311,15 +370,27 @@ func _warn_fighters() -> void:
 
 # --- Blocking ----------------------------------------------------------------------------------
 
-## A hit landed on you. Returns the damage left after blocking.
+## A hit landed on you. Returns the damage left after dodging, parrying or blocking.
 func absorb(hit: Hit) -> float:
+	if _dodge_safe > 0.0 and hit.source != _player:
+		if not hit.source in _dodged_from:
+			_dodged_from.append(hit.source)
+			dodged.emit(hit.source)
+		return 0.0
 	if not is_blocking or not _in_front(hit.source):
 		return hit.damage
-	PlayerStats.use_energy(BLOCK_ENERGY_PER_HIT)
+	if knows("parry") and Time.get_ticks_msec() - _block_started <= int(PARRY_WINDOW * 1000.0):
+		if hit.source and hit.source.has_method("stagger"):
+			hit.source.call("stagger")
+		parried.emit(hit.source)
+		return 0.0
+	var sword := weapon == "sword"
+	PlayerStats.use_energy(SWORD_BLOCK_ENERGY_PER_HIT if sword else BLOCK_ENERGY_PER_HIT)
+	blocked.emit(hit.source)
 	if PlayerStats.energy <= 0.0:
 		_guard_broken = GUARD_BREAK_TIME
 		_player.get_node("HUD").notify("Guard broken")
-	return hit.damage * (1.0 - BLOCK_REDUCTION)
+	return hit.damage * (1.0 - (SWORD_BLOCK_REDUCTION if sword else BLOCK_REDUCTION))
 
 
 func _in_front(source: Node) -> bool:
@@ -409,3 +480,75 @@ func _make_hand_flame() -> Node3D:
 	light.omni_range = 0.8
 	flame.add_child(light)
 	return flame
+
+
+# --- Knight moves (EnergyKnight's lessons) -------------------------------------------------------
+
+## The move EnergyKnight is teaching you right now (you can use it in the drill before it counts as learned).
+var practising: String = ""
+
+
+## Has a Knight learned this from EnergyKnight? ("parry", "dodge", "heavy")
+func knows(lesson: String) -> bool:
+	return GameState.player_class == GameState.PlayerClass.KNIGHT and (practising == lesson or Training.has_done("energyknight", lesson))
+
+
+func can_heavy() -> bool:
+	return knows("heavy") and weapon in ["fists", "sword"]
+
+
+## Hold left click, let go: twice the damage, for 20 Energy.
+func heavy_attack() -> void:
+	if _cooldown > 0.0 or is_blocking or is_attacking:
+		return
+	if PlayerStats.energy < HEAVY_ENERGY:
+		_player.get_node("HUD").notify("No Energy")
+		return
+	PlayerStats.use_energy(HEAVY_ENERGY)
+	_cooldown = SWORD_COOLDOWN
+	_warn_fighters()
+	is_attacking = true
+	var sword := weapon == "sword"
+	await _arms.strike("slash" if sword else "jab_right", SLASH_WINDUP * 1.5, SLASH_RECOVER)
+	var target := _melee_hit(SWORD_REACH if sword else FIST_REACH, (SWORD_DAMAGE if sword else FIST_DAMAGE) * HEAVY_MULTIPLIER,
+		(SWORD_PUSH if sword else FIST_PUSH) * 1.5, weapon if sword else "fist", randf() < heavy_knockdown_chance)
+	if target:
+		heavy_landed.emit(target)
+	await get_tree().create_timer(SLASH_RECOVER, false).timeout
+	is_attacking = false
+
+
+## Left Alt plus a direction (none: back). Returns true if you dodged.
+func dodge() -> bool:
+	if not knows("dodge") or _dodge_cooldown > 0.0 or _dodge_time > 0.0 or not _player.is_on_floor():
+		return false
+	if PlayerStats.energy < DODGE_ENERGY:
+		_player.get_node("HUD").notify("No Energy")
+		return false
+	PlayerStats.use_energy(DODGE_ENERGY)
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if input == Vector2.ZERO:
+		input = Vector2(0, 1)
+	var dir := _player.global_basis * Vector3(input.x, 0, input.y)
+	dir.y = 0.0
+	_dodge_dir = dir.normalized()
+	_dodge_time = DODGE_TIME
+	_dodge_safe = DODGE_SAFE_TIME
+	_dodge_cooldown = DODGE_COOLDOWN
+	_dodged_from.clear()
+	# Anyone swinging at you right now: dodged.
+	for f in get_tree().get_nodes_in_group("fighters"):
+		if f is NPC and (f as NPC).target == _player and (f as NPC).is_winding_up() \
+				and (f as NPC).global_position.distance_to(_player.global_position) < 4.0:
+			_dodged_from.append(f)
+			dodged.emit(f)
+	return true
+
+
+func is_dodging() -> bool:
+	return _dodge_time > 0.0
+
+
+## The hop's speed while dodging (the player uses it instead of walking).
+func dodge_velocity() -> Vector3:
+	return _dodge_dir * DODGE_SPEED if _dodge_time > 0.0 else Vector3.ZERO

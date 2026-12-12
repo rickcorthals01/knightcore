@@ -124,8 +124,12 @@ func release_mouse() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Tests that run headless (no real mouse) set this so you can fight.
+static var pretend_captured: bool = false
+
+
 func is_mouse_captured() -> bool:
-	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return pretend_captured or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -232,6 +236,10 @@ func _physics_process(delta: float) -> void:
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z).lerp(wish_dir * speed, clampf(accel * delta, 0.0, 1.0))
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
+	var hop := combat.dodge_velocity()  # a Knight's dodge
+	if hop != Vector3.ZERO:
+		velocity.x = hop.x
+		velocity.z = hop.z
 
 	var stepped := false
 	if on_floor and horizontal.length() > 0.1:

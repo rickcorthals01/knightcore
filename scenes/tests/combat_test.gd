@@ -26,6 +26,7 @@ func _ready() -> void:
 	await _knockout_and_get_up()
 	await _sword_and_strength()
 	await _blocking()
+	await _knight_moves()
 	await _fireball()
 	await _templar_fight()
 	await _resolves()
@@ -94,6 +95,10 @@ func _knockout_and_get_up() -> void:
 
 func _sword_and_strength() -> void:
 	Inventory.add("debug_sword")
+	_check("swords are Knight-only: no class, no sword", not Equipment.equip("debug_sword"))
+	GameState.set_player_class(GameState.PlayerClass.WIZARD)
+	_check("  nor for a Wizard", not Equipment.equip("debug_sword"))
+	GameState.set_player_class(GameState.PlayerClass.KNIGHT)
 	Equipment.equip("debug_sword")  # +5 Strength
 	_check("sword equipped: sword available", "sword" in _combat.available_weapons())
 	_combat.switch_weapon()
@@ -113,6 +118,7 @@ func _sword_and_strength() -> void:
 	Equipment.unequip(ItemData.Slot.WEAPON)
 	await _frames(2)
 	_check("sword off: back to fists", _combat.weapon == "fists")
+	GameState.set_player_class(GameState.PlayerClass.NONE)
 
 
 # --- Blocking ------------------------------------------------------------------------------------
@@ -132,7 +138,7 @@ func _blocking() -> void:
 	var energy := PlayerStats.energy
 	_player.take_hit(h)
 	var taken := before - PlayerStats.health
-	_check("blocked: 80%% stopped (took %.1f of 10)" % taken, taken <= 2.0 + 0.01)
+	_check("fist block: 50%% stopped (took %.1f of 10)" % taken, taken <= 5.01 and taken > 4.0)
 	_check("a blocked hit costs 10 Energy", energy - PlayerStats.energy >= 9.9)
 	Input.action_release("block")
 	await _frames(3)
@@ -142,6 +148,116 @@ func _blocking() -> void:
 	t.queue_free()
 	PlayerStats.refill()
 	await _frames(2)
+
+
+# --- Knight moves (Phase 23) --------------------------------------------------------------------
+
+func _knight_moves() -> void:
+	GameState.set_player_class(GameState.PlayerClass.KNIGHT)
+	Training.reset()
+	Equipment.equip("debug_sword")
+	_combat.set_weapon("sword")
+	var t := People.templar()
+	_room.add_child(t)
+	t.aggressive = false
+	t.global_position = _player.global_position + -_player.global_basis.z * 1.3
+	await _frames(3)
+	PlayerStats.refill()
+	_check("not learned yet: no dodge, no heavy blow", not _combat.dodge() and not _combat.can_heavy())
+	# A Knight's sword block.
+	Input.action_press("block")
+	await _seconds(0.4)
+	var h := Hit.make(10.0, Vector3.ZERO, t, "enemy")
+	var before := PlayerStats.health
+	var energy := PlayerStats.energy
+	_player.take_hit(h)
+	_check("sword block: 90%% stopped (took %.2f of 10)" % (before - PlayerStats.health), before - PlayerStats.health <= 1.01)
+	_check("  for 6 Energy", is_equal_approx(energy - PlayerStats.energy, 6.0))
+	Input.action_release("block")
+	await _frames(3)
+	for l: String in ["parry", "dodge", "heavy"]:
+		Training.complete("energyknight", l)
+	# Parry: the guard goes up just before the hit.
+	t.target = _player
+	t.state = NPC.State.FIGHT
+	Input.action_press("block")
+	await _frames(2)
+	before = PlayerStats.health
+	energy = PlayerStats.energy
+	var parried := [0]
+	_combat.parried.connect(func(_s: Node) -> void: parried[0] += 1)
+	_player.take_hit(h)
+	_check("parry: no damage, no Energy", before == PlayerStats.health and energy == PlayerStats.energy and parried[0] == 1)
+	_check("  and he staggers", t.state == NPC.State.STUMBLE)
+	await _seconds(0.4)
+	_player.take_hit(h)
+	_check("too late for a parry: a normal block", parried[0] == 1 and before - PlayerStats.health > 0.0)
+	Input.action_release("block")
+	await _frames(3)
+	# Dodge.
+	t.state = NPC.State.FIGHT
+	t.target = _player
+	t._windup = 0.3
+	var dodged := [0]
+	_combat.dodged.connect(func(_s: Node) -> void: dodged[0] += 1)
+	var from := _player.global_position
+	energy = PlayerStats.energy
+	_check("dodge: Left Alt hops", _combat.dodge())
+	_check("  for 15 Energy", is_equal_approx(energy - PlayerStats.energy, 15.0))
+	_check("  his swing counts as dodged", dodged[0] == 1)
+	before = PlayerStats.health
+	_player.take_hit(h)
+	_check("  nothing hits you mid-hop", before == PlayerStats.health)
+	await _seconds(0.3)
+	_check("  you hopped (%.1f m)" % _player.global_position.distance_to(from), _player.global_position.distance_to(from) > 1.2)
+	_check("  not again straight away", not _combat.dodge())
+	t._windup = 0.0
+	# Heavy blow: hold left click, let go.
+	t.queue_free()
+	var dummy := People.templar()
+	_room.add_child(dummy)
+	dummy.aggressive = false
+	dummy.max_health = 1000.0
+	dummy.health = 1000.0
+	await _seconds(0.7)
+	await _face(dummy, 1.6)
+	PlayerStats.refill()
+	PlayerCombat.heavy_knockdown_chance = 0.0
+	energy = PlayerStats.energy
+	var press := InputEventAction.new()
+	press.action = "attack"
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _seconds(0.6)
+	var release := InputEventAction.new()
+	release.action = "attack"
+	release.pressed = false
+	Input.parse_input_event(release)
+	await _seconds(0.8)
+	_check("heavy blow: twice the sword (25 x 1.25 x 2 = 62.5, got %.1f)" % (1000.0 - dummy.health), is_equal_approx(dummy.health, 1000.0 - 62.5))
+	_check("  for 20 Energy", energy - PlayerStats.energy >= 19.9)
+	_check("  no knockdown this time", not dummy.is_down())
+	PlayerCombat.heavy_knockdown_chance = 1.0
+	dummy.health = 1000.0
+	dummy.state = NPC.State.IDLE
+	await _face(dummy, 1.6)
+	PlayerStats.refill()
+	_combat._cooldown = 0.0
+	await _combat.heavy_attack()
+	_check("  sometimes it knocks them down", dummy.is_down())
+	PlayerCombat.heavy_knockdown_chance = 0.2
+	var hits := 0
+	for i in 2000:
+		if randf() < PlayerCombat.heavy_knockdown_chance:
+			hits += 1
+	_check("  1 in 5 (%d of 2000)" % hits, hits > 320 and hits < 480)
+	dummy.queue_free()
+	Equipment.unequip(ItemData.Slot.WEAPON)
+	Inventory.remove("debug_sword", Inventory.count("debug_sword"))
+	Training.reset()
+	GameState.set_player_class(GameState.PlayerClass.NONE)
+	PlayerStats.refill()
+	await _frames(3)
 
 
 # --- Fireball ------------------------------------------------------------------------------------

@@ -323,6 +323,23 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
 - **Progression:** attacks learned through lessons. Block → energy specials → guns → lancing → katana (Subaruville questline) → harpoon (Mermaid Waterfalls).
 - **Ending:** you become a chivalrous knight of the king and rise through the ranks.
 
+**Decided for Phase 23 (2026-12-12), Knight 1:**
+- **Swords are Knight-only**, and a Knight blocks with his sword.
+  - **Blocking for everyone** is a weak fist block: 50%, 10 Energy per hit.
+  - **With a sword** (Knights): 90%, 6 Energy per hit.
+  - EnergyKnight hands you your first sword at the block lesson. Better swords come later.
+- **The Knight moves** (learned from EnergyKnight; Knight-only; any weapon or fists):
+  - **Parry:** start blocking just before a hit lands. No damage, no Energy, and the attacker staggers.
+  - **Dodge:** Left Alt plus a direction. A quick hop with a moment where nothing hits you. 15 Energy.
+  - **Heavy blow:** hold left click to wind up, release for double damage. 20 Energy. It has a 20% chance to knock them down; this is hidden: no UI, tooltip or dialogue tells the player.
+- **The Knight Hall:** a bar inside (Tessa), and a new walled courtyard at the back (Pym, EnergyKnight, the dummies). It opens for Knights from the joining day; for everyone else it stays closed.
+- **Joining:**
+  1. Reply to EnergyKnight and he answers: see you tomorrow morning at the Knight Hall.
+  2. Next morning he welcomes you and gives you the **Knight Helmet** (the joining gift).
+  3. Meet Tessa (bar) and Pym (courtyard) in any order.
+  4. Then the first lesson in the courtyard: blocking.
+- **Lessons:** EnergyKnight shows the move, then you practise against Pym (block 3 of his swings, parry 3, dodge 3, land 3 heavy blows). Tessa watches and comments. Parry, dodge and heavy blow are one a day, after the block lesson. Finishing all four makes you a Squire.
+
 ### 14.2 Wizard: the Wizard's Guild (City) and the Wizard Sanctum
 - **People:** the Wizard you met before (your mentor), an older wizard, the High Wizards, a travelling wizard; trainees Skeenus the Shady (Grey Wizard) and Roberto (a young, nerdy wizard).
 - **Mana joke:** mana is "stored in the balls". Flirting and dating boost Mana (§5.3). Whether going all the way should *lower* Mana is still open (Open Questions).

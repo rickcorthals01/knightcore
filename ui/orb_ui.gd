@@ -16,7 +16,7 @@ const THREADS := [
 		"I'm in. Make me a wizard.", ["Excellent. Wear something you don't mind setting on fire."], "wizard"],
 	["energyknight", "EnergyKnight", "b12_done",
 		["BRO", "guild reopens tmrw. knights. energy drinks. honour or whatever", "u in??"],
-		"I'm in. Make me a knight.", ["LETS GOOOO", "bring ur own energy drinks. jk. unless"], "knight"],
+		"I'm in. Make me a knight.", ["LETS GOOOO", "see u tmrw morning at the Knight Hall", "bring ur own energy drinks. jk. unless"], "knight"],
 	["unknown", "Unknown", "b12_done",
 		["What they are telling you is a lie. Destroy all these evil men, join us."],
 		"Who is this?", ["Take the Creepy Path. Find the Coven. Come alone."], "witch_lead"],

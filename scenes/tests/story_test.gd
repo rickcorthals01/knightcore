@@ -48,6 +48,8 @@ func _ready() -> void:
 	await _beat_11()
 	await _beat_12()
 	await _beat_13()
+	await _beat_14()
+	await _beat_15()
 	_watching = false
 	var seen := _no_marker.keys()
 	seen.sort()
@@ -397,7 +399,7 @@ func _beat_10() -> void:
 	await _frames(20)
 	var door := _story._city_building("KnightHall").get_node("Door") as VenueDoor
 	door.refresh()
-	_check("Knight Hall is closed", door.is_shut and not OpeningHours.is_open("knight_hq"))
+	_check("Knight Hall is closed", door.is_shut and not OpeningHours.is_open("knight_hall"))
 	_check("a wizard waits outside", is_instance_valid(_story.wizard) and _story.wizard.display_name == "Archibald")
 	_player.global_position = _story.wizard.global_position + Vector3(0, 0.3, 0) - _story.wizard.global_basis.z * 2.5
 	await _until(func() -> bool: return _talk.is_talking(), 3.0)
@@ -538,9 +540,122 @@ func _beat_13() -> void:
 	OrbUI.reply("energyknight")
 	_check("replying to EnergyKnight: you're a Knight", GameState.player_class == GameState.PlayerClass.KNIGHT)
 	_check("  for good", not OrbUI.can_reply("archibald"))
-	await _until(func() -> bool: return _hud.banner_text() == "To be continued", 3.0)
-	_check("to be continued (beat 14)", int(GameState.get_flag("beat")) == 14 and _hud.banner_text() == "To be continued")
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 14, 3.0)
+	_check("on to the Knight's path (beat 14)", int(GameState.get_flag("beat")) == 14 and _hud.banner_text() != "To be continued")
+	_check("  he texts: see you tomorrow at the Knight Hall", "see u tmrw morning at the Knight Hall" in OrbUI.THREADS[1][5])
 
+
+
+func _beat_14() -> void:
+	_player.capture_mouse()
+	Player.pretend_captured = true
+	PlayerCombat.heavy_knockdown_chance = 0.0  # Pym stays up for the drills
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Go to the Knight Hall"), 4.0)
+	_check("tracker: the Knight Hall, tomorrow morning", _tracker().objective_text() == "Go to the Knight Hall\nTomorrow morning")
+	_check("  still shut today", not OpeningHours.is_open("knight_hall"))
+	Clock.day += 1
+	Clock.set_stage(Clock.Stage.MORNING)
+	await _until(func() -> bool: return GameState.get_flag("knight_hall_open"), 3.0)
+	_check("next morning: open for you", OpeningHours.is_open("knight_hall"))
+	_player.global_position = City.to_world(City.place("Knight Hall") + Vector3(0, 0.4, 0))
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _until(func() -> bool: return _story.knight.hall() != null and is_instance_valid(_story.ek) and is_instance_valid(_story.knight.pym), 10.0)
+	var kp := _story.knight
+	var hall := kp.hall()
+	_check("EnergyKnight, Tessa and Pym are at the Hall", is_instance_valid(_story.ek) and is_instance_valid(kp.tessa) and is_instance_valid(kp.pym))
+	_check("  Tessa at the bar", kp.tessa.global_position.distance_to(kp.spot("tessa_bar")[0]) < 1.0)
+	_check("  Pym in the courtyard", kp.pym.global_position.distance_to(kp.spot("pym_yard")[0]) < 1.0)
+	# In through the front door and up to him.
+	_player.global_position = hall.to_global(Vector3(2, City.WALK_TOP + 0.3, 17.5))
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	_check("he welcomes you", _talk.is_talking())
+	await _finish_talk()
+	await _frames(5)
+	_check("you've joined: a Trainee", GameState.get_flag("kh_joined") and Training.rank() == "Trainee")
+	_check("  the helmet is your joining gift", Inventory.has("knight_helmet"))
+	_check("tracker: meet Tessa and Pym", _tracker().objective_text().begins_with("Meet Tessa and Pym"))
+	# Tessa at the bar.
+	_player.global_position = kp.tessa.global_position + kp.tessa.global_basis.z * 1.5 + Vector3(0, 0.3, 0)
+	_talk.talk_to(kp.tessa)
+	await _finish_talk([0, 2])
+	_check("met Tessa", GameState.get_flag("met_tessa"))
+	# Pym jumps you for a spar.
+	_player.global_position = kp.pym.global_position + kp.pym.global_basis.z * 1.5 + Vector3(0, 0.3, 0)
+	_talk.talk_to(kp.pym)
+	await _finish_talk()
+	await _until(func() -> bool: return kp.pym.sparring, 2.0)
+	_check("Pym: act quick (a spar)", kp.pym.sparring)
+	kp.pym.take_hit(Hit.make(500.0, Vector3.ZERO, _player, "fist"))
+	await _until(func() -> bool: return _talk.is_talking(), 3.0)
+	await _finish_talk([2])
+	_check("met Pym", GameState.get_flag("pym_introduced"))
+	# The first lesson: blocking.
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Lesson: Blocking"), 4.0)
+	_check("tracker: the blocking lesson", _tracker().objective_text().begins_with("Lesson: Blocking"))
+	await _until(func() -> bool: return _story.ek.global_position.distance_to(kp.spot("ek_yard")[0]) < 1.0, 20.0)
+	_check("  EnergyKnight's out in the courtyard", _story.ek.global_position.distance_to(kp.spot("ek_yard")[0]) < 1.0)
+	_player.global_position = _story.ek.global_position + _story.ek.global_basis.z * 2.0 + Vector3(0, 0.3, 0)
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	_check("he gives you a sword", "knight_sword" in Equipment.slots.values() and _player.combat.weapon == "sword")
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Block Pym's swings"), 3.0)
+	_check("tracker: block Pym's swings", _tracker().objective_text().begins_with("Block Pym's swings"))
+	_check("  Tessa watches from the courtyard", kp.in_lesson)
+	await _drill("block")
+	Input.action_release("block")
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 15, 3.0)
+	_check("lesson done: blocking learned, on to beat 15", Training.has_done("energyknight", "block") and int(GameState.get_flag("beat")) == 15)
+	_talk.talk_to(kp.tessa)
+	await _finish_talk([2])
+	_check("after class, Tessa: that was boring", GameState.get_flag("tessa_after_block"))
+
+
+func _beat_15() -> void:
+	var kp := _story.knight
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("EnergyKnight's lessons"), 4.0)
+	_check("tracker: 1/4, next one tomorrow", _tracker().objective_text() == "EnergyKnight's lessons\n1/4, next one tomorrow")
+	for kind: String in ["parry", "dodge", "heavy"]:
+		Clock.day += 1
+		await _until(func() -> bool: return _tracker().objective_text().begins_with("Lesson: "), 4.0)
+		_check("next day: lesson %s" % kind, _tracker().objective_text().begins_with("Lesson: ") and _tracker().lesson_text() == "Lesson: EnergyKnight, Knight Hall")
+		await _until(func() -> bool: return _story.ek.global_position.distance_to(kp.spot("ek_yard")[0]) < 1.0, 10.0)
+		_player.global_position = _story.ek.global_position + _story.ek.global_basis.z * 2.0 + Vector3(0, 0.3, 0)
+		await _until(func() -> bool: return _talk.is_talking(), 4.0)
+		await _finish_talk()
+		await _drill(kind)
+		Input.action_release("block")
+		await _until(func() -> bool: return _talk.is_talking(), 4.0)
+		await _finish_talk()
+		await _frames(5)
+		_check("  %s learned" % kind, Training.has_done("energyknight", kind))
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 16, 3.0)
+	_check("all four lessons: a Squire", Training.rank() == "Squire" and int(GameState.get_flag("beat")) == 16)
+	_check("  then: to be continued", QuestManager.story_title == "To be continued")
+	Player.pretend_captured = false
+	PlayerCombat.heavy_knockdown_chance = 0.2
+
+
+## Practises a drill against Pym: does `step` every frame, aiming at him, until the lesson's tracker
+## line goes away (or 40 s).
+func _drill(kind: String) -> void:
+	var kp := _story.knight
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 40000 and not _talk.is_talking():
+		PlayerStats.refill()
+		if is_instance_valid(kp.pym):
+			if kind != "heavy":
+				var to := kp.pym.global_position - _player.global_position
+				to.y = 0.0
+				if to.length() > 2.6:
+					_player.global_position = kp.pym.global_position - to.normalized() * 1.8 + Vector3(0, 0.3, 0)
+				_aim(kp.pym.global_position + Vector3(0, 1.2, 0))
+		_drill_step(kind)
+		await get_tree().physics_frame
+	_check("drill: %s x3 (%s)" % [kind, _tracker().objective_text().replace("\n", " ")], _talk.is_talking() and _tracker().objective_text().ends_with("3/3"))
 
 
 ## Notes every objective that stays on the tracker 3+ seconds with no marker (Phase 21 audit).
@@ -555,7 +670,8 @@ func _watch_markers() -> void:
 		await get_tree().create_timer(0.5, true, true).timeout
 		var obj := QuestManager.story_objective
 		# "Reply to a message" is done on the orb (Tab), so it has no place to point at.
-		if obj == "" or obj.begins_with("Reply to a message") or QuestManager.marker() != null or _talk.is_talking():
+		# A lesson that's tomorrow has nowhere to go yet either.
+		if obj == "" or obj.begins_with("Reply to a message") or obj.ends_with("next one tomorrow") or QuestManager.marker() != null or _talk.is_talking():
 			since = 0.0
 			continue
 		since = since + 0.5 if obj == last else 0.0
@@ -633,3 +749,28 @@ func _check(label: String, ok: bool) -> void:
 	print(("PASS  " if ok else "FAIL  ") + label)
 	if not ok:
 		_fails += 1
+
+
+## One frame of a drill: what you do against Pym.
+func _drill_step(kind: String) -> void:
+	var kp := _story.knight
+	var c := _player.combat
+	if not is_instance_valid(kp.pym):
+		return
+	match kind:
+		"block":
+			Input.action_press("block")
+		"parry":
+			if kp.pym._windup > 0.0 and kp.pym._windup < 0.12:
+				Input.action_press("block")
+			elif kp.pym._windup <= 0.0:
+				Input.action_release("block")
+		"dodge":
+			if kp.pym._windup > 0.0:
+				c.dodge()
+		"heavy":
+			c._cooldown = 0.0
+			if not c.is_attacking:
+				_player.global_position = kp.pym.global_position + kp.pym.global_basis.z * 1.4 + Vector3(0, 0.3, 0)
+				_aim(kp.pym.global_position + Vector3(0, 1.2, 0))
+				c.heavy_attack()

@@ -2,6 +2,10 @@
 # flirt() opens the flirt menu and continues here when it's done.
 
 ~ start
+if GameState.get_flag("kh_after_block") and not GameState.get_flag("tessa_after_block")
+	do GameState.set_flag("tessa_after_block")
+	Tessa: That was kind of boring, honestly. I already know how to block. Hopefully they teach me something useful next time.
+	=> menu
 if GameState.get_flag("met_tessa")
 	Tessa: What do YOU want?
 	=> menu

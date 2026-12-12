@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ShopData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shop_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "knight_bar"
+display_name = "Knight Hall Bar"
+venue = "knight_hall"
+stock = Array[String](["beer", "energy_drink"])
