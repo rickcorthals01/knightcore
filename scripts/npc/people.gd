@@ -235,14 +235,14 @@ static func wizard() -> NPC:
 
 ## The other wizards in the Sanctum (beat 12). PLACEHOLDER lines: rewrite freely.
 static func skeenus() -> NPC:
-	var n := named("skeenus", "Skeenus", {"body": 0, "hair": 1, "hair_color": 0, "beard": 2, "beard_color": 0, "face": 1}, Color(0.42, 0.42, 0.44), Color(0.3, 0.3, 0.32))
+	var n := named("skeenus", "Skeenus", {"body": 0, "hair": 1, "hair_color": 0, "beard": 2, "beard_color": 0, "face": 1}, Color(0.42, 0.42, 0.44), Color(0.3, 0.3, 0.32), "res://data/dialogue/skeenus.dialogue")
 	_wizard_hat(n, Color(0.38, 0.38, 0.4))
 	n.one_liners.assign(["Psst. Want a scroll? Fell off a cart.", "Grey's not a colour. It's a lifestyle.", "Don't tell Archibald I'm here. I'm always here."])
 	return n
 
 
 static func roberto() -> NPC:
-	var n := named("roberto", "Roberto", {"body": 0, "hair": 0, "hair_color": 2, "face": 0}, Color(0.2, 0.35, 0.7), Color(0.18, 0.25, 0.5))
+	var n := named("roberto", "Roberto", {"body": 0, "hair": 0, "hair_color": 2, "face": 0}, Color(0.2, 0.35, 0.7), Color(0.18, 0.25, 0.5), "res://data/dialogue/roberto.dialogue")
 	_wizard_hat(n, Color(0.2, 0.3, 0.65))
 	n.one_liners.assign(["Did you know Mana has a half-life? I did a paper on it.", "First night? Don't drink the brew too fast. Or do. For science.", "I'm a level two wizard. Basically level three."])
 	return n
@@ -316,4 +316,32 @@ static func rollo() -> NPC:
 	n.team = "allies"
 	n.resolve = NPC.Resolve.DEFENSIVE
 	n.one_liners.assign(["Vroom."])
+	return n
+
+
+## Bob, the Knight Hall's grumpy boss (a desk at the back of the Hall). Phase 25.
+static func bob() -> NPC:
+	var n := named("bob", "Bob", {"hair": 0, "hair_color": 1, "beard": 1, "beard_color": 1, "face": 2}, Color(0.45, 0.4, 0.35), Color(0.25, 0.22, 0.2), "res://data/dialogue/bob.dialogue")
+	n.team = "allies"
+	n.resolve = NPC.Resolve.DEFENSIVE
+	n.one_liners.assign(["Paperwork."])
+	return n
+
+
+## The King: old, pompous, forgetful (where the King's Keep will be). Phase 25.
+static func king() -> NPC:
+	var n := named("king", "The King", {"hair": 2, "hair_color": 5, "beard": 1, "beard_color": 5, "face": 0}, Color(0.6, 0.1, 0.15), Color(0.85, 0.7, 0.2), "res://data/dialogue/king.dialogue")
+	n.team = "allies"
+	n.resolve = NPC.Resolve.DEFENSIVE
+	n.size = 1.1
+	n.one_liners.assign(["Who are you again?"])
+	return n
+
+
+## One of the King's guards (they just stand there, looking stern).
+static func kings_guard() -> NPC:
+	var n := named("kings_guard", "King's Guard", {"hair": 1, "hair_color": 0, "beard": 0, "beard_color": 0, "face": randi() % 3}, Color(0.75, 0.75, 0.8), Color(0.3, 0.3, 0.35))
+	n.team = "allies"
+	n.resolve = NPC.Resolve.DEFENSIVE
+	n.one_liners.assign(["Move along.", "The King is very busy. Napping."])
 	return n

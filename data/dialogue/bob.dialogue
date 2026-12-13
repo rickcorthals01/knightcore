@@ -1,0 +1,26 @@
+# Bob, the Knight Hall's grumpy boss (a desk at the back of the Hall). Phase 25 drafts.
+
+~ start
+=> idle
+
+~ idle
+% Bob: Not now. Paperwork.
+% Bob: Do you know how many forms a Knight Hall needs? Neither do I. Lots.
+% Bob: If EnergyKnight asks, I'm in a meeting.
+=> END
+
+~ letter
+Bob: So. You're the Knight-in-Waiting everyone keeps going on about.
+Bob: I'm Bob. I'm the boss. Not the bossman. The boss. Steve has the sunglasses, I have the responsibility.
+Bob: EnergyKnight says you're good. Steve says you're good. Lance says you're "radiant", whatever that means.
+Bob: Fine. Here. A letter of recommendation, sealed. Take it to the King at his Keep, up the north-east road.
+Bob: Don't open it. Don't lose it. Don't let the King eat it. He did that once.
+=> END
+
+~ letter_wait
+Bob: The King. The Keep. North-east road. Go.
+=> END
+
+~ knighted
+Bob: Sir Knight. Huh. It suits you. Don't tell anyone I said that.
+=> END

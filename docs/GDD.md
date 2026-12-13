@@ -377,9 +377,20 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
 - **Rollo** (car guy), one lesson, the drive: he gives you a beaten-up **Knight Subaru** (an empty tank and damaged). Fill it up at the gas station, get it repaired at the Workshop (it gets a repair bay), and drive it back to the Hall. Then it's yours, and you're a **Knight-in-Waiting**.
 
 
+**Decided for Phase 25 (2026-12-13), Knight 3:**
+- **Bob**, the Hall's grumpy boss: a desk at the back of the Hall, buried in paperwork, secretly proud of you. He shows up once you're a Knight-in-Waiting.
+- **Bob's letter:** he gives you a sealed letter of recommendation. Take it up the north-east road to the King's Keep and kneel before the King. He knights you on the spot: rank **Knight**.
+- **The King:** old, pompous and forgetful. He keeps forgetting your name and why the Templars are bad. After knighting you he sends you to wipe out the Templars.
+- **The battle:** one huge brawl at a **Templar camp outside the City**: you and the Knights (EnergyKnight, Steve, Lance, Rollo, Tessa, Pym, Bob) against about 20 Templars at once. No waves, no boss.
+- **The ending:** a feast at the Keep with the King and all the Knights. You get the title **Templar-Bane** and a better sword. Then the world stays open: the Hall, Tessa, sparring with Pym.
+- **Places wait for your reference photos:** the King's Keep and the Templar camp. Until then the King and his guards stand where the Keep will be, and the Templars gather where the camp will be.
+
+
 ### 14.2 Wizard: the Wizard's Guild (City) and the Wizard Sanctum
 - **People:** the Wizard you met before (your mentor), an older wizard, the High Wizards, a travelling wizard; trainees Skeenus the Shady (Grey Wizard) and Roberto (a young, nerdy wizard).
-- **Mana joke:** mana is "stored in the balls". Flirting and dating boost Mana (§5.3). Whether going all the way should *lower* Mana is still open (Open Questions).
+- **Mana joke:** mana is "stored in the balls". Flirting and dating boost Mana (§5.3). **The Wizard rule (decided 2026-12-13):** a fade to black gives Drained, -10 max Mana for a day; a flirt that works gives a Wizard Sparked (+20 max Mana, +1/s regen, 10 min) and 25 Mana back.
+- **Spell book (B, everyone, decided 2026-12-13):** weapons and spells you know; you choose up to 4 for the Q cycle.
+- **Phase 26 spells:** Teleport (blue shot tags a loose thing, red shot sends it), Divination (stats, bag, a thought), Fire Stream (hold), Transfigure (apple to chicken).
 - **Five lessons, one a day:** 1 Mana, 2 Teleportation, 3 Divination, 4 Conjuration, 5 Transfiguration.
 - **Spells** come from lessons, scrolls and mentors:
   - Teleportation: 1. items, 2. yourself. Full version from the Tower of Bazel.

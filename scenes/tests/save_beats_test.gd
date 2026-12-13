@@ -1,6 +1,6 @@
 extends Node
-## Phase 21: save and load at the start of every beat (1-18), and for beats 8-18 in the City too
-## (14-18, the Knight's path, at the Knight Hall as well).
+## Phase 21: save and load at the start of every beat (1-22), and for beats 8-22 in the City too
+## (14-22, the Knight's path, at the Knight Hall as well; 14-16, the Wizard's path, at the Guild).
 ## After loading: the same beat, the same objective, a marker if it had one, and you're where you
 ## saved, standing. Saves go to user://test_saves/.
 ## Run: godot --headless --path . --fixed-fps 60 res://scenes/tests/save_beats_test.tscn
@@ -26,20 +26,23 @@ func _go() -> void:
 	GameState.set_flag("made_character", true)
 	get_tree().change_scene_to_file(TOWN)
 	await _until(_town_ready, 10.0)
-	for n in range(1, 19):
+	for n in range(1, 23):
 		await _beat(n)
+	for n in range(14, 17):
+		await _beat(n, GameState.PlayerClass.WIZARD)
 	for f: String in DirAccess.get_files_at(SaveSystem.save_dir):
 		DirAccess.remove_absolute(SaveSystem.save_dir + f)
 	print("ALL PASSED: 0 failure(s)" if _failures == 0 else "FAILED: %d failure(s)" % _failures)
 	get_tree().quit()
 
 
-func _beat(n: int) -> void:
-	StoryDirector.jump_to_beat(get_tree(), n)
+func _beat(n: int, path: int = GameState.PlayerClass.KNIGHT) -> void:
+	var wiz := path == GameState.PlayerClass.WIZARD
+	StoryDirector.jump_to_beat(get_tree(), n, path)
 	await _frames(5)
 	await _until(_town_ready, 10.0)
 	await _seconds(2.0)
-	await _save_and_load("beat %d" % n, n)
+	await _save_and_load(("wizard beat %d" if wiz else "beat %d") % n, n)
 	if n >= 8:
 		var p := _player()
 		p.global_position = City.to_world(City.place("City Hospital") + Vector3(0, 0.5, 0))
@@ -48,14 +51,14 @@ func _beat(n: int) -> void:
 		streamer.update_now()
 		await _until(func() -> bool: return streamer.city != null and streamer.city.ready_to_use, 30.0)
 		await _seconds(1.0)
-		await _save_and_load("beat %d, in the City" % n, n)
+		await _save_and_load(("wizard beat %d, in the City" if wiz else "beat %d, in the City") % n, n)
 	if n >= 14:
 		var p2 := _player()
-		p2.global_position = City.to_world(City.place("Knight Hall") + Vector3(0, 0.5, 0))
+		p2.global_position = City.to_world(City.place("Wizard Guild" if wiz else "Knight Hall") + Vector3(0, 0.5, 0))
 		p2.velocity = Vector3.ZERO
 		(get_tree().current_scene.get_node("Regions") as RegionStreamer).update_now()
 		await _seconds(3.0)
-		await _save_and_load("beat %d, at the Knight Hall" % n, n)
+		await _save_and_load(("wizard beat %d, at the Guild" if wiz else "beat %d, at the Knight Hall") % n, n)
 
 
 func _save_and_load(label: String, n: int) -> void:

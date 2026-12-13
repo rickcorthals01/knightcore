@@ -108,6 +108,9 @@ func _ready() -> void:
 	combat.name = "Combat"
 	add_child(combat)
 	combat.setup(self, _camera, fp_arms)
+	var book := SpellBook.new()
+	book.name = "SpellBook"
+	add_child(book)
 	PlayerStats.died.connect(_die)
 	_interact_ray.add_exception(self)
 	_last_ground_position = global_position

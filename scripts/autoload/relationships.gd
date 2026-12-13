@@ -9,6 +9,10 @@ const AFFECTION_PER_FLIRT := 10
 ## Court her (Knights, from Lance's lesson): never fails, but gives less (Phase 24).
 const AFFECTION_PER_COURT := 5
 signal courted(npc_id: String)
+## A flirt that worked (Archibald's Mana lesson listens).
+signal flirt_worked(npc_id: String)
+## Wizards: a successful flirt gives this much Mana back, plus the Sparked buff.
+const WIZARD_FLIRT_MANA := 25.0
 
 ## The ways you can flirt. Approach id -> what the button says.
 const APPROACHES := {
@@ -356,6 +360,11 @@ func flirt(npc_id: String, girl: GirlType, approach: String) -> Dictionary:
 	var learned := ""
 	if success:
 		change_affection(npc_id, AFFECTION_PER_FLIRT)
+		# Wizards (Phase 26): a girl who says yes charges your Mana.
+		if GameState.player_class == GameState.PlayerClass.WIZARD:
+			Buffs.add("wizard_spark")
+			PlayerStats.mana = minf(PlayerStats.mana + WIZARD_FLIRT_MANA, PlayerStats.max_mana)
+		flirt_worked.emit(npc_id)
 	else:
 		last_flirt_day[npc_id] = Clock.day  # a fail ends flirting with her for today; a success doesn't
 		Buffs.add("failed_flirt")

@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-13: Phase 26, the Wizard path
+- **Joining:** the morning after you text Archibald back, he waits at the Wizard Guild's door with your **Wizard Hat** (rank Apprentice). Then meet the other apprentices upstairs in the Sanctum: **Skeenus** the Shady and **Roberto** (their own lines now).
+- **Archibald's five lessons**, one a day, at the Sanctum's spell range:
+  1. **Mana** (stored in the balls). Homework: flirt with a girl, and it has to work.
+  2. **Teleportation:** he poofs a dusty book across the room; you learn **Teleport**.
+  3. **Divination:** read his mind; you learn **Divination**.
+  4. **Conjuration:** hold the **Fire Stream** on the dummy.
+  5. **Transfiguration:** turn an apple into a chicken; you learn **Transfigure**. All five: rank **Wizard**, then "The End".
+- **The spells:**
+  - **Teleport:** the blue shot tags a loose thing (dropped items, apples, chickens, the book), the red shot sends it where you aim. 10 Mana a shot.
+  - **Divination:** aim at someone: their health, strength, what's in their bag and what they're thinking. 20 Mana.
+  - **Fire Stream:** hold left click to pour fire, 15 Mana a second.
+  - **Transfigure:** apple to chicken (the chicken wanders off). 30 Mana.
+- **The spell book (B), for everyone:** everything you can fight with on the left, your Q cycle (up to 4) on the right. Click to add or take out. New spells go into the cycle if there's room; otherwise the tracker says to put it in with B.
+- **The Wizard Mana rule:** for Wizards, a flirt that works gives **Sparked** (+20 max Mana, +1/s Mana regen, 10 min) and 25 Mana back. A fade to black gives **Drained** (-10 max Mana for a day).
+- Debug menu: Wizard 14-16 jumps. New tests: wizard_test (the whole path); save_beats covers the Wizard beats.
+- The new lines (Archibald's lessons, Skeenus, Roberto) are drafts for you to approve.
+
+## 2026-12-13: Phase 25, Knight 3 (knighted, the Templars, the feast)
+- **Bob**, the Hall's grumpy boss, at a desk piled with paperwork at the back of the Hall. He shows up once you're a Knight-in-Waiting and gives you **Bob's Letter**.
+- **The King** (old, pompous, forgetful) and two guards, up the north-east road where the Keep will be. Kneel, and he knights you: rank **Knight**. Then he sends you after the Templars.
+- **The brawl:** at the Templar camp's spot outside the City by the west road, 20 Templars against you and 7 Knights (EnergyKnight, Steve, Lance, Rollo, Tessa, Pym, Bob). The Knights can't die. The tracker counts the Templars left.
+- **The feast:** back at the King, the Knights gather round. You get the title **Templar-Bane** (shown on the character screen) and the **King's Sword** (Knights only, +4 Strength). Then "The End" on the tracker; the world stays open.
+- **Waiting for your reference photos:** the King's Keep and the Templar camp. For now the King and the Templars stand on open ground.
+- The new lines (Bob, the King) are drafts for you to approve.
+
 ## 2026-12-12: Talking to girls, and Tessa's menu
 - **Talk gives a like away:** the first time you pick Talk with a girl, she lets slip one thing she likes ("New: Likes smokers"). Once per girl; her other like comes from a failed flirt. Works for Rosie, Tessa and the street girls.
 - **Tessa:** "Introduce yourself" is gone once you've used it (or after your first lesson). She has a Talk option now, with her own lines.

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b5auj66y7pcv4"
+path="res://.godot/imported/skeenus.dialogue-dbca1282197ad826fc0a4bf51b6d1a54.tres"
+
+[deps]
+
+source_file="res://data/dialogue/skeenus.dialogue"
+dest_files=["res://.godot/imported/skeenus.dialogue-dbca1282197ad826fc0a4bf51b6d1a54.tres"]
+
+[params]
+
+defaults=true

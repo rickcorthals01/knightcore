@@ -1,0 +1,22 @@
+# Skeenus the Shady (Grey Wizard), an apprentice who's always in the Sanctum. DRAFT lines, for approval.
+
+~ start
+if not wizard_joined()
+	% Skeenus: Psst. Want a scroll? Fell off a cart.
+	% Skeenus: Grey's not a colour. It's a lifestyle.
+	% Skeenus: Don't tell Archibald I'm here. I'm always here.
+	=> END
+if GameState.get_flag("met_skeenus")
+	% Skeenus: Psst. Scrolls. Cheap. No questions.
+	% Skeenus: Archibald doesn't know about my side business. Keep it that way.
+	% Skeenus: I've been an apprentice for eleven years. It's a choice.
+	=> END
+do GameState.set_flag("met_skeenus")
+Skeenus: Well, well. The new apprentice. I bet against you. Lost three silver.
+Skeenus: Skeenus. The Shady. Grey Wizard.
+- Why grey?
+	Skeenus: Can't be seen in a grey robe. Can't be caught if you can't be seen.
+- Shady how?
+	Skeenus: Shady like a tree. Nice and cool. Nothing illegal. Mostly.
+Skeenus: Need a scroll, a potion, a fake hat licence, you come to me. Not Archibald.
+=> END

@@ -92,3 +92,102 @@ do GameState.set_flag("b12_done")
 ~ sanctum_idle
 Archibald: Mingle! Skeenus doesn't bite. Much.
 => END
+
+# --- Phase 26: the Wizard's path (from Story Wizard.md). DRAFT lines, for approval. ---
+
+~ guild_welcome
+Archibald: There they are! Our newest apprentice. I told the others you'd come. Skeenus bet against you.
+Archibald: Welcome to the Wizard's Guild. Smaller than the Knight Hall. Better smelling.
+Archibald: Your hat. Every wizard needs a pointy hat. Nobody knows why. Don't ask.
+do GameState.set_flag("wg_joined")
+Archibald: Go up to the Sanctum and meet the other apprentices. Then come find me at the range. Lessons start today.
+=> END
+
+~ guild_go_meet
+Archibald: Skeenus and Roberto first. Upstairs. Go on, they're harmless. Mostly.
+=> END
+
+~ guild_idle
+% Archibald: One lesson a day. Magic is like wine. Or cheese. Something that sits about.
+% Archibald: Practise on the dummy. Not on Roberto. Again.
+% Archibald: Come back tomorrow. I'm busy thinking. It looks like napping. It isn't.
+=> END
+
+~ lesson_mana
+Archibald: Lesson one. Mana. Sit down, this is a delicate subject.
+Archibald: Mana is stored in the balls.
+- I'm sorry, what?
+	Archibald: The balls. Yours. That's where the magic lives.
+- That explains a lot.
+	Archibald: It explains everything.
+Archibald: Ever looked round the Guild and thought: jeez, what a sausage fest? This is why. Women can't be wizards. No balls. Tragic.
+Archibald: Now, the Wizard rule. Go all the way with a girl, and your Mana shrinks. For a whole day. So shield yourself from tavern wenches.
+Archibald: However. To make Mana, you must talk to women. Flirt. Date. It's complicated, I know.
+Archibald: Every time a girl says yes, your Mana fills up. Every time she says no... well. Also some Mana. Sad Mana.
+Archibald: Your homework: flirt with a girl. And it has to work. Then come back and tell me all about it.
+=> END
+
+~ mana_wait
+Archibald: Well? Did she say yes? No? Then why are you here? Go flirt.
+=> END
+
+~ done_mana
+Archibald: She said yes? Look at you, glowing. That's the Mana. Or embarrassment. Same thing.
+Archibald: If you're unlucky with girls, like most wizards, there are... modern solutions. We'll get to that.
+Archibald: Come back tomorrow. Next time, real spells.
+=> END
+
+~ lesson_teleportation
+Archibald: Lesson two. Spells. You learn them from teachers like me, or from old scrolls and books.
+Archibald: There are four modes of magic. The first is teleportation.
+Archibald: See that old dusty book there? Watch.
+=> END
+
+~ teleport_try
+Archibald: Poof! Now it's over there. I teleported it.
+Archibald: Your turn. First shot, the blue one, marks the book. Second shot, the red one, is where it goes.
+=> END
+
+~ done_teleportation
+Archibald: You did it! Not even a little bit on fire.
+Archibald: You can teleport many things. Yourself, even. For that, find the old scroll at the top of the Tower of Bazel. South of here.
+Archibald: Come back tomorrow for the next mode.
+=> END
+
+~ lesson_divination
+Archibald: Lesson three. Divination. Seeing through things.
+Archibald: Mostly, it's for seeing into another person's mind. Or, if you're one of THOSE wizards, for watching people with no clothes on.
+Archibald: Don't be one of those wizards. Try it on me. Peer into my mind.
+=> END
+
+~ done_divination
+Archibald: See? Their bag, their mind, their stats. Neato!
+Archibald: Whatever you saw in there, we never speak of it.
+Archibald: If you really want to be one of THOSE wizards, Nedward the Foul lives just outside the City walls. He'll show you people as they really are.
+Archibald: Come back tomorrow.
+=> END
+
+~ lesson_conjuration
+Archibald: Lesson four. Conjuration. Ah, the fun part.
+Archibald: You can already throw a Fireball. But can you hold the fire? Shoot it out of your hands like some deranged fire hose?
+Archibald: Hold the fire on that dummy. It insulted my mother. Again.
+=> END
+
+~ done_conjuration
+Archibald: Ha! Crispy. Crispier than last time.
+Archibald: Conjuration has lots of scrolls. Up on the mountain, the old Thunder Monks can teach you lightning.
+Archibald: Tomorrow, the final lesson.
+=> END
+
+~ lesson_transfiguration
+Archibald: Lesson five. Transfiguration. The most sought-after skill. Also the hardest.
+Archibald: Think about it. The wizard who can turn anything into gold? Rich!
+Archibald: We'll have to make do with apples into animals. See that apple on the floor? Turn it into a chicken.
+=> END
+
+~ done_transfiguration
+Archibald: A chicken! A real chicken! Mostly real. Don't eat it.
+Archibald: Depending on how great a wizard you are, you could turn people into animals. Water into wine. You name it.
+Archibald: That's the most dangerous, complicated mode of magic done. You are now officially a Wizard of the Wizard's Guild!
+Archibald: Your own spells, your own hat, your own Mana. Now go. Be a free spirit. Come back whenever.
+=> END

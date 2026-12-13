@@ -227,6 +227,8 @@ func _fill_stats() -> void:
 	_stat_row("Class", ["None", "Knight", "Wizard", "Witch"][GameState.player_class], UIStyle.TEXT, "")
 	if Training.rank() != "":
 		_stat_row("Rank", Training.rank(), UIStyle.GOLD)
+	if GameState.get_flag("templar_bane"):
+		_stat_row("Title", "Templar-Bane", UIStyle.GOLD)
 	for stat in PlayerStats.STAT_NAMES:
 		var base := float(PlayerStats.BASE_STATS[stat])
 		var value := PlayerStats.get_stat(stat)

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wizard_drained"
+display_name = "Drained"
+description = ""
+is_debuff = true
+duration = 4200.0
+modifiers = {"max_mana": -10.0}
+multipliers = {}
+max_effective_stacks = 0
+follow_up_id = ""
+icon_text = "Drn"
+icon_color = Color(0.45, 0.4, 0.55, 1)

@@ -20,6 +20,7 @@ const SPOTS := {
 	"tessa_yard": [Vector3(-5.0, 0, -28.5), PI],
 	"pym_yard": [Vector3(4.0, 0, -31.0), PI],
 	"steve_yard": [Vector3(13.0, 0, -30.0), -PI * 0.5],
+	"bob_desk": [Vector3(12.0, 0, -23.9), 0.0],
 }
 
 var director: StoryDirector
@@ -28,6 +29,13 @@ var pym: NPC
 var steve: NPC
 var lance: NPC
 var rollo: NPC
+var bob: NPC
+var king: NPC
+## The King's guards, the battle's Templars and Knights, and the feast guests (made by the beats).
+var _guards: Array[NPC] = []
+var _templars: Array[NPC] = []
+var _battle_knights: Array[NPC] = []
+var _guests: Array[NPC] = []
 ## A lesson is on (Tessa watches from the courtyard).
 var in_lesson := false
 var _timer := 0.0
@@ -107,6 +115,10 @@ func run_beat(b: int) -> void:
 		16: await _mentor_beat("steve")
 		17: await _mentor_beat("lance")
 		18: await _mentor_beat("rollo")
+		19: await _beat_knighted()
+		20: await _beat_battle()
+		21: await _beat_feast()
+		22: _beat_the_end()
 
 
 ## Beat 14: the morning after you text EnergyKnight back, join up at the Knight Hall.
@@ -295,6 +307,16 @@ func _ensure_mentors(city: Node) -> void:
 		city.add_child(rollo)
 		var at := rollo_spot()
 		rollo.place_at(at, _facing(at, City.to_world(City.at3(City.KNIGHT_CARS[1][1]))))
+	if Training.mentor_finished("rollo"):
+		if bob == null or not is_instance_valid(bob) or bob.get_parent() != city:
+			bob = People.bob()
+			city.add_child(bob)
+			bob.set_meta("spot", "")
+		_put(bob, "bob_desk")
+		if bob.dialogue_cue != "idle":
+			bob.dialogue_cue = "idle"
+	if int(GameState.get_flag("beat", 0)) >= 19:
+		_ensure_king(city)
 	for n: NPC in [steve, lance, rollo]:
 		if n.dialogue_cue != "idle":
 			n.dialogue_cue = "idle"
@@ -500,3 +522,209 @@ func _practise_drive() -> bool:
 			d._track(rollo)
 			return d.player.global_position.distance_to(rollo.global_position) < 4.0 and d.player.get("car") == null and not _busy()
 		return false)
+
+
+# --- Phase 25: knighted, the battle, the feast -------------------------------------------------------
+
+## Where the King's Keep will be (the King and his guards stand there until it's built from your
+## reference photos), and where the Templar camp will be. City space, before K.
+const KEEP_SPOT := Vector3(200, 0.3, -280)
+const CAMP_SPOT := Vector3(-525, 0.3, 215)  # outside the west gate, by the road in
+## How many Templars at the camp, and how close you have to be for the brawl to start (m).
+const CAMP_TEMPLARS := 20
+const CAMP_RANGE := 45.0
+
+
+static func keep_point() -> Vector3:
+	return City.to_world(City.at3(KEEP_SPOT))
+
+
+static func camp_point() -> Vector3:
+	return City.to_world(City.at3(CAMP_SPOT))
+
+
+## The King and two guards at the Keep's spot (made again when the City comes back).
+func _ensure_king(city: Node) -> void:
+	if king != null and is_instance_valid(king) and king.get_parent() == city:
+		return
+	king = People.king()
+	city.add_child(king)
+	var at := keep_point()
+	var face := _facing(at, City.to_world(City.at3(KEEP_SPOT + Vector3(0, 0, 30))))  # looking down the road
+	king.place_at(at, face)
+	king.dialogue_cue = "idle"
+	_guards.clear()
+	for s: float in [-1.0, 1.0]:
+		var g := People.kings_guard()
+		city.add_child(g)
+		g.place_at(at + Vector3(s * 2.5, 0, 0).rotated(Vector3.UP, face), face)
+		_guards.append(g)
+
+
+## Beat 19: Bob's letter, up to the King, and kneel: you're a Knight.
+func _beat_knighted() -> void:
+	var d := director
+	_joined()
+	if not GameState.get_flag("knighted"):
+		if not GameState.get_flag("kh_letter"):
+			if not await _go_talk(func() -> NPC: return bob, "Talk to Bob", "His desk, at the back of the Knight Hall"):
+				return
+			await d._talk(bob, "letter")
+			Inventory.add("bobs_letter")
+			GameState.set_flag("kh_letter")
+			d.player.get_node("HUD").notify("Got Bob's Letter")
+		if not await _go_talk(func() -> NPC: return king, "Take Bob's letter to the King", "The King's Keep, up the north-east road", keep_point()):
+			return
+		await d._talk(king, "knighting")
+		GameState.set_flag("knighted")  # in case the talk was cut short
+		Inventory.remove("bobs_letter")
+	d._next_beat()
+
+
+## Beat 20: the brawl at the Templar camp, you and all the Knights against the Templars.
+func _beat_battle() -> void:
+	var d := director
+	if not await d._until(func() -> bool:
+			d._objective("Beat the Templars at their camp", "Outside the City, by the west road")
+			d._track_point(camp_point())
+			return _flat(d.player.global_position, camp_point()) < CAMP_RANGE):
+		return
+	_start_battle()
+	var ok := await d._until(func() -> bool:
+		var left := _templars_left()
+		d._objective("Beat the Templars", "%d left" % left.size())
+		if not left.is_empty():
+			d._track(_nearest(left))
+		return left.is_empty())
+	if not ok:
+		return
+	if StoryDirector.fight_pause > 0.0:
+		await d._wait(StoryDirector.fight_pause)
+	for k: NPC in _battle_knights:
+		if is_instance_valid(k):
+			d._bark(k, ["Victory!", "Bro! BRO!", "Hmp. Too easy.", "Stay energized!", "Splendid!", "Vroom!", "Back to work."][_battle_knights.find(k) % 7])
+	GameState.set_flag("templars_beaten")
+	await d._step_pause()
+	_end_battle()
+	d._next_beat()
+
+
+## Beat 21: back to the King for the feast, the title and the sword.
+func _beat_feast() -> void:
+	var d := director
+	if not await _go_talk(func() -> NPC:
+			if is_instance_valid(king) and _guests.is_empty() and _flat(d.player.global_position, king.global_position) < 60.0:
+				_seat_guests()
+			return king, "Back to the King", "The King's Keep, for the feast", keep_point()):
+		return
+	await d._talk(king, "feast")
+	GameState.set_flag("templar_bane")
+	d.player.get_node("TalkUI").give_kings_sword()
+	d._next_beat()
+
+
+## Beat 22: the end of the Knight path. The world stays open.
+func _beat_the_end() -> void:
+	director._objective("The End", "The Knight path is done")
+	director._clear_track()
+
+
+## Goes up to someone (out of the car, not busy) for a talk. `who` is called each frame (people
+## come and go with the City). False if the scene went away.
+func _go_talk(who: Callable, title: String, hint: String, fallback: Vector3 = Vector3.INF) -> bool:
+	var d := director
+	return await d._until(func() -> bool:
+		var n: NPC = who.call()
+		d._objective(title, hint)
+		if n == null or not is_instance_valid(n) or not n.is_inside_tree():
+			if fallback != Vector3.INF:
+				d._track_point(fallback)
+			elif hall() == null:
+				d._track_point(City.to_world(City.place("Knight Hall")))
+			return false
+		d._track(n)
+		return d.player.global_position.distance_to(n.global_position) < 4.0 and d.player.get("car") == null and not _busy())
+
+
+func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func _nearest(list: Array[NPC]) -> NPC:
+	var best: NPC = list[0]
+	for n: NPC in list:
+		if director.player.global_position.distance_to(n.global_position) < director.player.global_position.distance_to(best.global_position):
+			best = n
+	return best
+
+
+func _templars_left() -> Array[NPC]:
+	var out: Array[NPC] = []
+	for t: NPC in _templars:
+		if is_instance_valid(t) and t.state != NPC.State.DEAD:
+			out.append(t)
+	return out
+
+
+## The Templars round the camp, and the Knights with you (all fight; the Knights can't die).
+func _start_battle() -> void:
+	var world := director.player.get_parent()
+	var c := camp_point()
+	_templars.clear()
+	for i in CAMP_TEMPLARS:
+		var t := People.templar()
+		world.add_child(t)
+		var a := TAU * float(i) / CAMP_TEMPLARS
+		t.global_position = c + Vector3(cos(a), 0, sin(a)) * (4.0 + float(i % 3) * 3.0) + Vector3.UP * 0.3
+		_templars.append(t)
+	_battle_knights.clear()
+	var p := director.player
+	var side := p.global_basis.x
+	for i in KNIGHTS.size():
+		var k: NPC = _make_knight(KNIGHTS[i])
+		k.name = "Battle" + String(k.name)
+		k.team = "allies"
+		k.aggressive = true
+		k.can_die = false
+		k.max_health = maxf(k.max_health, 200.0)
+		k.attack_damage = maxf(k.attack_damage, 10.0)
+		world.add_child(k)
+		k.global_position = p.global_position + side * (float(i) - 3.0) * 1.6 + Vector3.UP * 0.3
+		_battle_knights.append(k)
+
+
+func _end_battle() -> void:
+	for k: NPC in _battle_knights:
+		if is_instance_valid(k):
+			k.queue_free()
+	_battle_knights.clear()
+	_templars.clear()
+
+
+## The Knights stand round the King for the feast (no tables until the Keep is built).
+func _seat_guests() -> void:
+	var city := king.get_parent()
+	for i in KNIGHTS.size():
+		var g: NPC = _make_knight(KNIGHTS[i])
+		g.name = "Feast" + String(g.name)
+		g.aggressive = false
+		city.add_child(g)
+		var a := PI * (0.25 + 0.5 * float(i) / (KNIGHTS.size() - 1))
+		var at := king.global_position + Vector3(cos(a), 0, sin(a)).rotated(Vector3.UP, king.global_rotation.y) * 4.0
+		g.place_at(at, _facing(at, king.global_position))
+		_guests.append(g)
+
+
+## The Knights who come to the battle and the feast.
+const KNIGHTS := ["energyknight", "steve", "lance", "rollo", "tessa", "pym", "bob"]
+
+
+func _make_knight(id: String) -> NPC:
+	match id:
+		"energyknight": return People.energy_knight()
+		"steve": return People.steve()
+		"lance": return People.lance()
+		"rollo": return People.rollo()
+		"tessa": return People.tessa()
+		"pym": return People.pym()
+	return People.bob()

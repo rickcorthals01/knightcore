@@ -11,9 +11,12 @@ extends Node
 static var force_on: bool = false
 
 const BEAT_TITLES := ["", "A new world", "Smalltowne", "A night at the Tavern", "Get a job, bum",
-	"The horse breeder", "The keys", "Special delivery", "Getting paid", "A night out", "Closed for business", "Magic bullets", "The Wizard's Guild", "Choose your path", "The Knight Hall", "Squire", "Sergeant", "Knight-Errant", "Knight-in-Waiting", "To be continued"]
+	"The horse breeder", "The keys", "Special delivery", "Getting paid", "A night out", "Closed for business", "Magic bullets", "The Wizard's Guild", "Choose your path", "The Knight Hall", "Squire", "Sergeant", "Knight-Errant", "Knight-in-Waiting", "Knighted", "The Templars", "The feast", "The End"]
 ## Beats from 14 on are your class's path; these classes have none yet (Phase 26 on).
 const PATH_BEATS_FROM := 14
+## The Wizard's path (Phase 26): its beats' titles from beat 14, and its last beat.
+const WIZARD_TITLES := ["The Wizard Guild", "Apprentice", "The End"]
+const WIZARD_LAST_BEAT := 16
 ## Every story flag, so the debug menu can wind the story back.
 const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", "b3_insulted",
 	"b3_done", "room_paid", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open",
@@ -22,7 +25,10 @@ const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", 
 	"orb_read_archibald", "orb_read_energyknight", "orb_read_unknown", "orb_replied_archibald", "orb_replied_energyknight", "orb_replied_unknown", "witch_lead",
 	"kh_day", "knight_hall_open", "kh_joined", "met_tessa", "tessa_got_smokes", "tessa_thanked", "met_pym", "pym_introduced",
 	"kh_block_given", "kh_after_block", "tessa_after_block", "pym_after_block", "kh_squire_said",
-	"tessa_introduced", "kh_courting", "kh_subaru_keys", "kh_subaru_set", "kh_subaru_filled", "kh_subaru_fixed"]
+	"tessa_introduced", "kh_courting", "kh_subaru_keys", "kh_subaru_set", "kh_subaru_filled", "kh_subaru_fixed",
+	"kh_letter", "knighted", "templars_beaten", "templar_bane",
+	"wg_day", "wg_open", "wg_joined", "met_skeenus", "met_roberto", "wg_mana_homework", "wg_flirted",
+	"spell_teleport", "spell_divination", "spell_flames", "spell_transfigure", "loadout", "orb_read_archibald", "orb_replied_archibald"]
 
 ## A breather after you finish a step, before the next objective or talk pops up.
 static var step_pause: float = 1.5
@@ -52,6 +58,7 @@ var _job_things: Array[Node] = []
 var _active := false
 ## The Knight's path (beats 14 on, for Knights): the Knight Hall, Tessa, Pym and the lessons.
 var knight: KnightPath
+var wizard_path: WizardPath
 
 
 static func is_story_running(level: Node) -> bool:
@@ -72,6 +79,10 @@ func _ready() -> void:
 	knight.name = "KnightPath"
 	knight.director = self
 	add_child(knight)
+	wizard_path = WizardPath.new()
+	wizard_path.name = "WizardPath"
+	wizard_path.director = self
+	add_child(wizard_path)
 	_active = is_story_running(town)
 	if not _active:
 		return
@@ -109,9 +120,11 @@ func _run() -> void:
 			11: await _beat_11()
 			12: await _beat_12()
 			13: await _beat_13()
-			14, 15, 16, 17, 18:
+			14, 15, 16, 17, 18, 19, 20, 21, 22:
 				if GameState.player_class == GameState.PlayerClass.KNIGHT:
 					await knight.run_beat(b)
+				elif GameState.player_class == GameState.PlayerClass.WIZARD and b <= WIZARD_LAST_BEAT:
+					await wizard_path.run_beat(b)
 				else:
 					_objective("To be continued", "")
 					return
@@ -126,6 +139,8 @@ func _run() -> void:
 
 ## The tracker's title for the beat you're on (a class path's beats only for that class).
 func beat_title() -> String:
+	if beat() >= PATH_BEATS_FROM and GameState.player_class == GameState.PlayerClass.WIZARD:
+		return WIZARD_TITLES[mini(beat() - PATH_BEATS_FROM, WIZARD_TITLES.size() - 1)]
 	if beat() >= PATH_BEATS_FROM and GameState.player_class != GameState.PlayerClass.KNIGHT:
 		return "To be continued"
 	return BEAT_TITLES[mini(beat(), BEAT_TITLES.size() - 1)]
@@ -934,7 +949,7 @@ func _beat_13() -> void:
 				_objective("Reply to a message", "Tab, or find the Coven" if GameState.get_flag("witch_lead") else "Tab")
 				return GameState.player_class != GameState.PlayerClass.NONE):
 			return
-	if GameState.player_class != GameState.PlayerClass.KNIGHT:
+	if GameState.player_class == GameState.PlayerClass.WITCH:
 		player.get_node("HUD").show_banner("To be continued", 5.0)
 	_next_beat()
 
@@ -1261,7 +1276,13 @@ func _skip_to_evening() -> void:
 # --- Debug: jump to the start of a beat --------------------------------------------------------
 
 ## Sets the story up as it is at the start of beat n (1-13), then reloads the level.
-static func jump_to_beat(tree: SceneTree, n: int) -> void:
+static func jump_to_beat(tree: SceneTree, n: int, path: int = GameState.PlayerClass.KNIGHT) -> void:
+	setup_beat(n, path)
+	tree.reload_current_scene()
+
+
+## Sets the story up as it is at the start of beat n (on a class path from 14), without reloading.
+static func setup_beat(n: int, path: int = GameState.PlayerClass.KNIGHT) -> void:
 	for f: String in STORY_FLAGS:
 		GameState.flags.erase(f)
 	QuestManager.reset()
@@ -1281,9 +1302,15 @@ static func jump_to_beat(tree: SceneTree, n: int) -> void:
 		13: ["b1_talked", "b1_done", "b3_insulted", "b3_done", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open", "b5_hold", "b5_done", "horses_dead", "spell_fireball", "has_car_keys", "b7_potions", "b8_paid", "hospital_respawn", "b9_met", "b9_pitch", "b9_won", "b10_met", "b11_lesson", "b11_done", "spell_magic_bullets",
 			"b12_in", "b12_brew_given", "b12_range", "b12_fireball", "magic_lighter", "b12_smoked", "b12_orb_room", "b12_orb_looked", "b12_done"],
 	}
+	var wiz := path == GameState.PlayerClass.WIZARD
 	if n >= 14:
-		steps[n] = steps[13] + ["orb_read_energyknight", "orb_replied_energyknight"]
-	if n >= 15:
+		steps[n] = steps[13] + (["orb_read_archibald", "orb_replied_archibald"] if wiz else ["orb_read_energyknight", "orb_replied_energyknight"])
+	if wiz:
+		if n >= 15:
+			steps[n] += ["wg_open", "wg_joined", "met_skeenus", "met_roberto", "wg_mana_homework", "wg_flirted"]
+		if n >= 16:
+			steps[n] += ["spell_teleport", "spell_divination", "spell_flames", "spell_transfigure"]
+	elif n >= 15:
 		steps[n] += ["knight_hall_open", "kh_joined", "met_tessa", "met_pym", "pym_introduced", "kh_block_given", "kh_after_block"]
 	for f: String in steps.get(n, []):
 		GameState.set_flag(f)
@@ -1302,15 +1329,31 @@ static func jump_to_beat(tree: SceneTree, n: int) -> void:
 	if n >= 13 and not Inventory.has("personal_orb"):
 		Inventory.add("personal_orb")
 	Training.reset()
-	for item: String in ["knight_helmet", "knight_sword"]:
+	for item: String in ["knight_helmet", "knight_sword", "kings_sword", "bobs_letter"]:
 		Inventory.remove(item, Inventory.count(item))
 		for slot: int in Equipment.slots.keys():
 			if Equipment.slots[slot] == item:
 				Equipment.slots.erase(slot)
-	GameState.set_player_class(GameState.PlayerClass.KNIGHT if n >= 14 else GameState.PlayerClass.NONE)
+	for item: String in ["wizard_hat"]:
+		Inventory.remove(item, Inventory.count(item))
+		for slot: int in Equipment.slots.keys():
+			if Equipment.slots[slot] == item:
+				Equipment.slots.erase(slot)
+	GameState.set_player_class(path if n >= 14 else GameState.PlayerClass.NONE)
 	if n >= 14:
 		Clock.day = 3
-		GameState.set_flag("kh_day", 3)
+		GameState.set_flag("wg_day" if wiz else "kh_day", 3)
+	if wiz:
+		if n >= 15:
+			Training.open("archibald")
+			Training.complete("archibald", "mana")
+			Training.last_day["archibald"] = 2  # yesterday
+			Inventory.add("wizard_hat")
+		if n >= 16:
+			for l: String in ["teleportation", "divination", "conjuration", "transfiguration"]:
+				Training.complete("archibald", l)
+			Training.last_day["archibald"] = 2
+		return
 	if n >= 15:
 		Training.open("energyknight")
 		Training.complete("energyknight", "block")
@@ -1324,10 +1367,23 @@ static func jump_to_beat(tree: SceneTree, n: int) -> void:
 			Training.complete("energyknight", l)
 		Training.last_day["energyknight"] = 2
 	# Mentors before the one this beat is about: done, their last lesson yesterday.
+	if n >= 19:
+		Training.open("rollo")
+		Training.complete("rollo", "drive")
+		Training.last_day["rollo"] = 2
+		for f: String in ["kh_subaru_keys", "kh_subaru_set", "kh_subaru_filled", "kh_subaru_fixed"]:
+			GameState.set_flag(f)
+	if n >= 20:
+		GameState.set_flag("kh_letter")
+		GameState.set_flag("knighted")
+	if n >= 21:
+		GameState.set_flag("templars_beaten")
+	if n >= 22:
+		GameState.set_flag("templar_bane")
+		Inventory.add("kings_sword")
 	for pair: Array in [[17, "steve"], [18, "lance"]]:
 		if n >= pair[0]:
 			Training.open(pair[1])
 			for l: String in Training.mentor(pair[1]).lessons:
 				Training.complete(pair[1], l)
 			Training.last_day[pair[1]] = 2
-	tree.reload_current_scene()

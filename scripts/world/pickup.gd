@@ -35,6 +35,7 @@ static func make(item: String, color: Color, box_size: Vector3 = Vector3(0.25, 0
 
 
 func _ready() -> void:
+	add_to_group("teleportable")
 	var item := Database.get_item(item_id)
 	prompt = "Take " + (item.display_name if item else "it")
 	collision_layer = 1

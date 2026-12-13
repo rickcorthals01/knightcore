@@ -82,6 +82,8 @@ func _ready() -> void:
 		["42_subaru_front", Vector3(-112, 3, -152), Vector3(-136, 1, -140)],
 		["43_potion_stall", Vector3(62, 2.5, 198), Vector3(55, 1, 213)],
 		["44_workshop_bay", Vector3(-222, 3, -6), Vector3(-235, 1, -22)],
+		["45_keep_spot", Vector3(200, 5, -245), Vector3(200, 1, -280)],
+		["46_camp_spot", Vector3(-505, 6, 165), Vector3(-525, 1, 215)],
 	]
 	var streamer: RegionStreamer = _town.get_node("Regions")
 	var only := OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else ""

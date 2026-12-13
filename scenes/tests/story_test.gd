@@ -56,6 +56,9 @@ func _ready() -> void:
 	await _beat_16()
 	await _beat_17()
 	await _beat_18()
+	await _beat_19()
+	await _beat_20()
+	await _beat_21()
 	_watching = false
 	var seen := _no_marker.keys()
 	seen.sort()
@@ -934,9 +937,75 @@ func _beat_18() -> void:
 	await _back_to(kp.rollo)
 	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 19, 3.0)
 	_check("the drive: a Knight-in-Waiting", Training.has_done("rollo", "drive") and Training.rank() == "Knight-in-Waiting" and int(GameState.get_flag("beat")) == 19)
-	_check("  then: to be continued", QuestManager.story_title == "To be continued")
+	_check("  then: Knighted", QuestManager.story_title == "Knighted")
 	GameState.set_player_class(GameState.PlayerClass.WIZARD)
 	_check("only Knights can drive a Knight car", sub.can_interact(_player) and sub.prompt == "Knights only")
 	GameState.set_player_class(GameState.PlayerClass.KNIGHT)
+
+
+# --- Phase 25: knighted, the battle, the feast -------------------------------------------------------
+
+func _beat_19() -> void:
+	var kp := _story.knight
+	await _until(func() -> bool: return is_instance_valid(kp.bob), 4.0)
+	_check("beat 19: Bob is at his desk", is_instance_valid(kp.bob) and kp.bob.global_position.distance_to(kp.spot("bob_desk")[0]) < 1.5)
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Talk to Bob"), 4.0)
+	_check("  tracker: talk to Bob", _tracker().objective_text() == "Talk to Bob\nHis desk, at the back of the Knight Hall" and await _marker_shows())
+	_player.global_position = kp.bob.global_position + kp.bob.global_basis.z * 2.5 + Vector3(0, 0.3, 0)
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	await _frames(5)
+	_check("Bob gives you his letter", Inventory.has("bobs_letter"))
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Take Bob's letter"), 4.0)
+	_check("  tracker: to the King, with a marker", _tracker().objective_text() == "Take Bob's letter to the King\nThe King's Keep, up the north-east road" and await _marker_shows())
+	_player.global_position = KnightPath.keep_point() + Vector3(0, 0.6, 6)
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _until(func() -> bool: return is_instance_valid(kp.king) and kp.king.is_inside_tree(), 10.0)
+	_check("the King and two guards wait where the Keep will be", is_instance_valid(kp.king) and kp.king.global_position.distance_to(KnightPath.keep_point()) < 2.0 and kp._guards.size() == 2)
+	_player.global_position = kp.king.global_position + kp.king.global_basis.z * 2.5 + Vector3(0, 0.3, 0)
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 20, 3.0)
+	_check("knighted: rank Knight, the letter's gone", Training.rank() == "Knight" and not Inventory.has("bobs_letter") and int(GameState.get_flag("beat")) == 20)
+
+
+func _beat_20() -> void:
+	var kp := _story.knight
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Beat the Templars at"), 4.0)
+	_check("beat 20: to the Templar camp", _tracker().objective_text() == "Beat the Templars at their camp\nOutside the City, by the west road" and await _marker_shows())
+	_player.global_position = KnightPath.camp_point() + Vector3(0, 0.6, 30)
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _until(func() -> bool: return kp._templars.size() == KnightPath.CAMP_TEMPLARS, 5.0)
+	_check("the brawl: 20 Templars and 7 Knights", kp._templars.size() == 20 and kp._battle_knights.size() == 7)
+	await _frames(30)
+	_check("  the Knights fight (they go for the Templars)", kp._battle_knights.any(func(k: NPC) -> bool: return k.target != null and k.target in kp._templars))
+	_check("  tracker counts them down", _tracker().objective_text().begins_with("Beat the Templars\n") and _tracker().objective_text().ends_with("left"))
+	var start := Time.get_ticks_msec()
+	while not kp._templars_left().is_empty() and Time.get_ticks_msec() - start < 60000:
+		PlayerStats.refill()
+		var t: NPC = kp._templars_left()[0]
+		t.take_hit(Hit.make(999.0, Vector3(0, 1, 2), _player, "fist"))
+		await _frames(4)
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 21, 5.0)
+	_check("all Templars beaten: on to the feast", kp._templars_left().is_empty() and int(GameState.get_flag("beat")) == 21)
+	await _frames(5)
+	_check("  the battle's Knights go home", kp._battle_knights.is_empty())
+
+
+func _beat_21() -> void:
+	var kp := _story.knight
+	await _until(func() -> bool: return _tracker().objective_text().begins_with("Back to the King"), 4.0)
+	_check("beat 21: back to the King", _tracker().objective_text() == "Back to the King\nThe King's Keep, for the feast")
+	_player.global_position = KnightPath.keep_point() + Vector3(0, 0.6, 12)
+	_town.get_tree().get_first_node_in_group("region_streamer").update_now()
+	await _until(func() -> bool: return kp._guests.size() == 7, 10.0)
+	_check("the Knights gather round the King", kp._guests.size() == 7)
+	_player.global_position = kp.king.global_position + kp.king.global_basis.z * 2.5 + Vector3(0, 0.3, 0)
+	await _until(func() -> bool: return _talk.is_talking(), 4.0)
+	await _finish_talk()
+	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 22, 3.0)
+	_check("the feast: Templar-Bane and the King's Sword", GameState.get_flag("templar_bane") and "kings_sword" in Equipment.slots.values())
+	await _frames(5)
+	_check("The End", QuestManager.story_title == "The End" and _tracker().objective_text().begins_with("The End"))
 	Player.pretend_captured = false
 	PlayerCombat.heavy_knockdown_chance = 0.2

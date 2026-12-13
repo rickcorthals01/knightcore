@@ -119,6 +119,11 @@ func _ready() -> void:
 			UIManager.close_menu(self)
 			visible = false
 			StoryDirector.jump_to_beat(get_tree(), b))
+	for b in range(14, 17):
+		_button(grid, "Wizard %d" % b, func() -> void:
+			UIManager.close_menu(self)
+			visible = false
+			StoryDirector.jump_to_beat(get_tree(), b, GameState.PlayerClass.WIZARD))
 	_button(grid, "Finish job", func() -> void:
 		var j := QuestManager.job()
 		if j:

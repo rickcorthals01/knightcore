@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dwxd56imlorl"
+path="res://.godot/imported/king.dialogue-b28b5fc2ae31b86b3596be414a868ba1.tres"
+
+[deps]
+
+source_file="res://data/dialogue/king.dialogue"
+dest_files=["res://.godot/imported/king.dialogue-b28b5fc2ae31b86b3596be414a868ba1.tres"]
+
+[params]
+
+defaults=true

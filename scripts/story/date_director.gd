@@ -135,6 +135,8 @@ func _fade_to_black() -> void:
 	player.velocity = Vector3.ZERO
 	PlayerStats.energy = PlayerStats.max_energy
 	Buffs.add("smitten")
+	if GameState.player_class == GameState.PlayerClass.WIZARD:
+		Buffs.add("wizard_drained")  # the Wizard rule: it costs you Mana for a day
 	_morning_after = true
 	_target = "cottage"
 	girl.place_at(spots.cottage[0], spots.cottage[1])

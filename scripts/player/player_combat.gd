@@ -59,9 +59,16 @@ const PUNCH_RECOVER := 0.2
 const SLASH_WINDUP := 0.16
 const SLASH_RECOVER := 0.25
 
-const WEAPON_NAMES := {"fists": "Fists", "sword": "Sword", "fireball": "Fireball", "gun": "Revolver"}
+const WEAPON_NAMES := {"fists": "Fists", "sword": "Sword", "fireball": "Fireball", "gun": "Revolver",
+	"teleport": "Teleport", "divination": "Divination", "flames": "Fire Stream", "transfigure": "Transfigure"}
+## The Wizard's spells (Phase 26): the flag Archibald's lesson sets -> the spell.
+const SPELL_FLAGS := {"spell_teleport": "teleport", "spell_divination": "divination", "spell_flames": "flames", "spell_transfigure": "transfigure"}
+## The spell book's cycle (Q) holds this many.
+const CYCLE_SIZE := 4
 
 var weapon: String = "fists"
+## Wizard spells (Phase 26).
+var spells: WizardSpells
 var is_blocking: bool = false
 var is_attacking: bool = false
 
@@ -97,6 +104,10 @@ func setup(player: CharacterBody3D, camera: Camera3D, arms: FirstPersonArms) -> 
 	_player = player
 	_camera = camera
 	_arms = arms
+	spells = WizardSpells.new()
+	spells.name = "Spells"
+	spells.combat = self
+	add_child(spells)
 
 
 ## What you can fight with right now: fists always, the sword if you wear one, Fireball once learned.
@@ -108,11 +119,50 @@ func available_weapons() -> Array[String]:
 		out.append("fireball")
 	if Inventory.has("revolver") and GameState.get_flag("spell_magic_bullets"):
 		out.append("gun")
+	for f: String in SPELL_FLAGS:
+		if GameState.get_flag(f):
+			out.append(SPELL_FLAGS[f])
 	return out
 
 
+## The spell book's cycle: what Q goes through (up to 4). Until you've set it in the book, it's the
+## first 4 things you know.
+func cycle() -> Array[String]:
+	var known := available_weapons()
+	var out: Array[String] = []
+	if GameState.flags.has("loadout"):
+		for w: String in GameState.get_flag("loadout", []):
+			if w in known and not w in out:
+				out.append(w)
+	else:
+		out = known.slice(0, CYCLE_SIZE)
+	if out.is_empty():
+		out.append(known[0])
+	return out
+
+
+## Puts the cycle (from the spell book): up to 4, in order.
+func set_cycle(list: Array) -> void:
+	var out: Array = []
+	for w: String in list:
+		if w != "" and not w in out and out.size() < CYCLE_SIZE:
+			out.append(w)
+	GameState.set_flag("loadout", out)
+	if not weapon in cycle():
+		set_weapon(cycle()[0])
+
+
+## Something new learned (a spell): into the cycle if there's room.
+func learned(w: String) -> void:
+	if GameState.flags.has("loadout"):
+		var list: Array = GameState.get_flag("loadout", []).duplicate()
+		if not w in list and list.size() < CYCLE_SIZE:
+			list.append(w)
+			GameState.set_flag("loadout", list)
+
+
 func switch_weapon() -> void:
-	var list := available_weapons()
+	var list := cycle()
 	set_weapon(list[(list.find(weapon) + 1) % list.size()])
 	_player.get_node("HUD").notify(WEAPON_NAMES[weapon])
 
@@ -129,6 +179,8 @@ func set_weapon(w: String) -> void:
 			_held = _make_hand_flame()
 		"gun":
 			_held = _make_revolver()
+		"flames":
+			_held = _make_hand_flame()
 	if _held:
 		_arms.right_hand.add_child(_held)
 
@@ -142,11 +194,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _can_fight():
 		return
 	if event.is_action_pressed("attack"):
+		if weapon == "flames":
+			spells.start_flames()
+			get_viewport().set_input_as_handled()
+			return
 		if can_heavy():
 			_charging = true  # let go to swing; held long enough, it's a heavy blow
 			_charge = 0.0
 		else:
 			attack()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_released("attack") and weapon == "flames":
+		spells.stop_flames()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_released("attack") and _charging:
 		_charging = false
@@ -166,8 +225,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_guard_broken = maxf(0.0, _guard_broken - delta)
-	if weapon != "fists" and not weapon in available_weapons():
-		set_weapon("fists")  # Took the sword off.
+	if not weapon in cycle():
+		set_weapon(cycle()[0])  # Took the sword off, or it left the cycle.
 	_dodge_time = maxf(0.0, _dodge_time - delta)
 	_dodge_safe = maxf(0.0, _dodge_safe - delta)
 	_dodge_cooldown = maxf(0.0, _dodge_cooldown - delta)
@@ -216,6 +275,9 @@ func attack() -> void:
 				return
 			_cooldown = FIREBALL_COOLDOWN
 			await _cast_fireball()
+		"teleport", "divination", "transfigure":
+			_cooldown = 0.4
+			spells.cast(weapon)
 		"gun":
 			if not PlayerStats.use_mana(GUN_MANA):
 				_player.get_node("HUD").notify("No Mana")
@@ -285,9 +347,13 @@ func _shoot() -> void:
 
 ## The bullet's streak and a flash where it landed (a few frames).
 func _streak(from: Vector3, to: Vector3) -> void:
+	_streak_color(from, to, BULLET_COLOR)
+
+
+func _streak_color(from: Vector3, to: Vector3, color: Color) -> void:
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = BULLET_COLOR
+	glow.albedo_color = color
 	var line := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(0.025, 0.025, maxf(0.05, from.distance_to(to)))

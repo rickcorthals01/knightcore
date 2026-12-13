@@ -209,6 +209,20 @@ func flirt() -> void:
 	await _say(NARRATOR, note, true)
 
 
+## The King's reward at the feast (Phase 25): his second-best sword, worn straight away.
+## Dialogue: you're a Wizard who has joined the Guild (Phase 26).
+func wizard_joined() -> bool:
+	return GameState.player_class == GameState.PlayerClass.WIZARD and GameState.get_flag("wg_joined")
+
+
+func give_kings_sword() -> void:
+	if Inventory.has("kings_sword") or "kings_sword" in Equipment.slots.values():
+		return
+	Inventory.add("kings_sword")
+	Equipment.equip("kings_sword")
+	get_parent().get_node("HUD").notify("Got King's Sword")
+
+
 ## Conversations call this with "do give_silver(60)": a mentor hands you money.
 func give_silver(amount: int) -> void:
 	PlayerStats.earn(amount)

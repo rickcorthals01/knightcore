@@ -1,0 +1,37 @@
+# The King: old, pompous and forgetful (where the King's Keep will be). Phase 25 drafts.
+
+~ start
+=> idle
+
+~ idle
+% The King: Ah! You there! Yes, you. Whoever you are.
+% The King: In my day we fought Templars with spoons. Big spoons.
+% The King: Have you seen my crown? Oh. It's on my head. Carry on.
+=> END
+
+~ knighting
+The King: Who goes there? Speak up, I'm old!
+The King: A letter? From... Bob. Bob! Good old Bob. Who's Bob?
+The King: "Recommends... most highly... one {{GameState.player_name}}." Excellent. Kneel, Hubert.
+- It's {{GameState.player_name}}, Your Majesty.
+	The King: That's what I said. Kneel, Herbert.
+- Kneel
+	The King: Good, good. Knees still work. Mine don't.
+The King: By the power vested in me by... me... I dub thee Knight! Rise, Sir... Sir You.
+do GameState.set_flag("knighted")
+The King: Now, Sir Knight, your first quest. The Templars. They're bad. Very bad. Why are they bad again?
+The King: Never mind! They've got a camp outside the City. Take your friends and give them a good thrashing.
+=> END
+
+~ battle_wait
+The King: The Templars! The camp! Thrash them! Go, Sir... You!
+=> END
+
+~ feast
+The King: Our hero returns! The Templars are thrashed. I remembered why they're bad: they park on the pavement.
+The King: A feast! For Sir {{GameState.player_name}}! I got it right that time. Write that down, somebody.
+The King: From this day you shall be known as {{GameState.player_name}}, Templar-Bane.
+The King: And take this sword. It's my second-best one. The best one is stuck in a stone somewhere.
+do give_kings_sword()
+The King: Now eat! Drink! Somebody cut up my meat!
+=> END

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dgwwpkcl0jxu4"
+path="res://.godot/imported/bob.dialogue-871d2c70dc0ee9d0c301a94e873691da.tres"
+
+[deps]
+
+source_file="res://data/dialogue/bob.dialogue"
+dest_files=["res://.godot/imported/bob.dialogue-871d2c70dc0ee9d0c301a94e873691da.tres"]
+
+[params]
+
+defaults=true

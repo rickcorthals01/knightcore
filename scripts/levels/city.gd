@@ -1154,6 +1154,10 @@ func _knights() -> void:
 	_knight_courtyard(hq, size, 10.0)
 	for x: float in [-10.0, 10.0]:
 		_box(Vector3(x, WALK_TOP + 0.45, 14), Vector3(6, 0.9, 1.0), WOOD, hq)  # benches
+	# Bob's desk at the back (Phase 25), piled with paperwork.
+	_box(Vector3(12, WALK_TOP + 0.4, -22.6), Vector3(3.0, 0.8, 1.2), WOOD.darkened(0.2), hq)
+	for i in 4:
+		_box(Vector3(11.0 + i * 0.6, WALK_TOP + 0.85 + i * 0.05, -22.6), Vector3(0.4, 0.1 + i * 0.1, 0.5), Color(0.92, 0.9, 0.82), hq)
 	# The sparring field: a fenced dirt square.
 	var c := at(-262, -152)
 	_deco(Vector3(c.x, 0.01, c.y), Vector3(46, 0.02, 36), DIRT, null, false)

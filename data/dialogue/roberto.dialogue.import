@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://3a4l63e0yqbc"
+path="res://.godot/imported/roberto.dialogue-0ae81a900ace8ed88304e2857b8edd66.tres"
+
+[deps]
+
+source_file="res://data/dialogue/roberto.dialogue"
+dest_files=["res://.godot/imported/roberto.dialogue-0ae81a900ace8ed88304e2857b8edd66.tres"]
+
+[params]
+
+defaults=true
