@@ -722,6 +722,8 @@ func is_hostile_to(other: Node) -> bool:
 			return other_team == "player" or other_team == "allies"
 		"allies":
 			return other_team == "templars"
+		"hostile":  # Phase 27: the witch in a fight, the Hospital guards
+			return other_team == "player"
 	return false
 
 

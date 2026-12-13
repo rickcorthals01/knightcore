@@ -1,0 +1,81 @@
+# Mother Morwen, the cottage witch down the Creepy Path (Phase 27, from Story Witch.txt).
+# Soft-spoken, overly polite, deeply unsettling. DRAFT lines, for approval.
+# The flags here are read by WitchPath: wc_in (let in), wc_kicked (said no: knocked out),
+# wc_agreed (said yes to all three), wc_fight (refused the ritual: she attacks).
+
+~ door
+Mother Morwen: Greetings, friend. Do wipe your feet. The skulls track in mud.
+Mother Morwen: I see you've answered the call? That is what you're here for, isn't it? To join the coven?
+- I want to become a witch.
+	Mother Morwen: Splendid news. Do come in. Follow the stairs down, dear.
+	do GameState.set_flag("wc_in")
+- I made a mistake.
+	Mother Morwen: I see. What a shame. Mind your head.
+	do GameState.set_flag("wc_kicked")
+=> END
+
+~ basement
+Mother Morwen: There you are. Sit, sit. Not on the altar, dear.
+Mother Morwen: You must know. Men are not allowed to become witches. I cannot take you to the coven as long as you are male.
+Mother Morwen: Do not fret. We have a solution. We can turn you into a woman.
+- I want to become a woman.
+	Mother Morwen: Good. The ritual is brutal, but it will prove your trustworthiness to the coven at once.
+	Mother Morwen: You must take a newborn girl from the Hospital in the City and bring her here. Her life as a woman is forfeit, so yours can begin.
+	Mother Morwen: Are you willing to do this?
+	- Yes. Whatever it takes.
+		Mother Morwen: Lovely. Return to me here with the newborn. Night is best. Nurses blink less in the day.
+		do GameState.set_flag("wc_agreed")
+	- W-what?! Get me out of here!
+		Mother Morwen: I see. Disappointing. And now you know too much, dear.
+		Mother Morwen: I'm afraid I can't let you leave.
+		do GameState.set_flag("wc_fight")
+- What? I'm getting out of here.
+	Mother Morwen: I see. Disappointing! Mind your head.
+	do GameState.set_flag("wc_kicked")
+=> END
+
+~ fight_again
+Mother Morwen: Oh. It's you. The one who knows too much.
+Mother Morwen: Let's finish our little chat, shall we?
+=> END
+
+~ beaten
+Mother Morwen: Enough... Go, then. You'll never be one of us.
+=> END
+
+~ bundle_wait
+Mother Morwen: Yes? Ah. You. No bundle? Then why are you knocking, dear?
+=> END
+
+~ bundle_given
+Mother Morwen: Yes? Ah. You.
+Mother Morwen: You have the newborn? Good. I'll take that.
+Mother Morwen: Return here at midnight. Don't be late. The Lord hates waiting. So do I.
+=> END
+
+~ midnight_early
+Mother Morwen: Midnight, dear. Not a minute before.
+=> END
+
+~ midnight
+Mother Morwen: Come inside. Down the stairs. Everything is ready.
+=> END
+
+~ ritual
+Mother Morwen: Stand there. By the altar. Don't look at the statue, it gets shy.
+Mother Morwen: Lord of Darkness, accept this life, so a new one may begin...
+Mother Morwen: Close your eyes, dear. This part is not for watching.
+=> END
+
+~ awake
+Mother Morwen: You are awake. Very good.
+Mother Morwen: Let me look at you. Beautiful. As fresh as daisies.
+Mother Morwen: Your old clothes didn't survive the ritual. Nothing ever does.
+Mother Morwen: The coven will want to meet you now. Come to Dancing Hill at midnight. We will introduce you to our leader.
+do GameState.set_flag("wc_awake")
+=> END
+
+~ idle
+% Mother Morwen: Dancing Hill, dear. At midnight. Wear something black.
+% Mother Morwen: Tea? It's only mostly tea.
+=> END

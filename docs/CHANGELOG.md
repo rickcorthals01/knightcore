@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-13: Phase 27, Witch 1
+- **The Creepy Path is open:** the turn-off on the forest road leads down a dirt path (skulls on sticks) to the witch's **cottage**. A PLACEHOLDER until your reference photos: a door to knock on, a table and bed, and a trapdoor down to the basement with the altar, candles and the Lord of Darkness's statue.
+- **Mother Morwen** (soft-spoken, far too polite) answers the door once the unknown number has sent you. Her three questions:
+  - Say no at the door or to "become a woman": she knocks you out, you wake at the start of the path, and you can come back.
+  - Refuse the ritual: she fights you. **Beat her and the Witch path is closed for good.**
+  - Say yes to all three: you're on the Witch's path, and the Knight and Wizard replies are shut.
+- **Beat 14, The newborn:** at night a bundle lies in a crib in the Hospital's new **maternity ward**, and a nurse walks her rounds. If she sees you carrying it, three guards come running. Get 70 m away and they give up; go down and the bundle goes back. Take it to Morwen.
+- **Beat 15, Midnight:** back at midnight. The ritual happens off-screen (a fade). You wake in the character creator on the **female body** (her hair styles, her faces, no beard). Your old gear is gone. It's morning in the cottage, and Morwen sends you to Dancing Hill at midnight.
+- **Beat 16:** to be continued (Dancing Hill, Phase 28).
+- Debug menu: Witch 14-16 jumps. New tests: witch_test (every branch); save_beats covers the Witch beats.
+- Morwen's lines are drafts for you to approve.
+
 ## 2026-12-13: Phase 26, the Wizard path
 - **Joining:** the morning after you text Archibald back, he waits at the Wizard Guild's door with your **Wizard Hat** (rank Apprentice). Then meet the other apprentices upstairs in the Sanctum: **Skeenus** the Shady and **Roberto** (their own lines now).
 - **Archibald's five lessons**, one a day, at the Sanctum's spell range:

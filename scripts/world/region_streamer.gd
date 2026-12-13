@@ -20,6 +20,10 @@ var _specs: Array = []
 var regions: Dictionary = {}
 ## The City, while it's loaded or being built (null when you're far away).
 var city: City
+## The Coven's area off the Creepy Path (Phase 27), while you're near it.
+var coven: Coven
+const COVEN_LOAD := 300.0
+const COVEN_FREE := 500.0
 var _timer := 0.0
 
 
@@ -68,10 +72,13 @@ func update_now() -> void:
 			regions.erase(id)
 			region.queue_free()
 	_update_city(at, in_city)
+	_update_coven(at)
 	_hold_cars()
 	if in_city:
 		if city and city.ready_to_use and at.y < City.frame().origin.y - 10.0:
 			_rescue_in_city(player)
+	elif Coven.contains(at, 2.0):
+		pass  # its basement is deep underground on purpose
 	elif at.y < FALL_LIMIT or (not in_town and absf(here.y) < RoadPath.HALF_WIDTH and ground_ready_at(at) and at.y < RoadRegion.height_at(at) - 8.0):
 		_rescue(player)
 
@@ -101,6 +108,18 @@ func _update_city(at: Vector3, in_city: bool) -> void:
 		city = null
 
 
+func _update_coven(at: Vector3) -> void:
+	var gap := Coven.distance_to(at)
+	if coven == null and gap < COVEN_LOAD:
+		coven = Coven.new()
+		coven.name = "Coven"
+		get_parent().add_child(coven)
+		coven.build()
+	elif coven and gap > COVEN_FREE:
+		coven.queue_free()
+		coven = null
+
+
 func _new_city() -> City:
 	var c := City.new()
 	c.name = "City"
@@ -112,6 +131,8 @@ func _new_city() -> City:
 func ground_ready_at(p: Vector3) -> bool:
 	if RoadRegion.in_town(p):
 		return true
+	if Coven.contains(p, 1.0):
+		return coven != null and coven.ready_to_use
 	if City.contains(p, 2.0):
 		return city != null and city.ready_to_use
 	var l := RoadPath.local_of(p)

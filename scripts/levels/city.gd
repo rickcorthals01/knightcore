@@ -1275,6 +1275,12 @@ func _south() -> void:
 	for z: float in [-4.0, -10.0]:
 		for x: float in [-11.0, -6.0, 6.0, 11.0]:
 			_cot(Vector3(x, WALK_TOP, z), h)
+	# The maternity ward at the back (Phase 27): a partition with a doorway, and four cribs.
+	for run: Vector2 in [Vector2(-14, -1.3), Vector2(1.3, 14)]:
+		_box(Vector3((run.x + run.y) * 0.5, WALK_TOP + 1.75, -12.5), Vector3(run.y - run.x, 3.5, 0.25), Color(0.85, 0.88, 0.92), h)
+	_sign("Maternity", Vector3(0, WALK_TOP + 3.0, -12.3), h, 60, Color(0.4, 0.5, 0.7))
+	for x: float in [-8.0, -4.0, 4.0, 8.0]:
+		_box(Vector3(x, WALK_TOP + 0.45, -16.0), Vector3(1.0, 0.9, 0.7), Color(0.95, 0.92, 0.85), h)
 	_deco(Vector3(0, 6.6, size.y * 0.5 + 0.05), Vector3(1.0, 3.0, 0.1), Color(0.9, 0.2, 0.2), h, false)  # the red cross
 	_deco(Vector3(0, 6.6, size.y * 0.5 + 0.05), Vector3(3.0, 1.0, 0.1), Color(0.9, 0.2, 0.2), h, false)
 	_lot(5, 27, 100, 132)

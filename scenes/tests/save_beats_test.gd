@@ -30,6 +30,8 @@ func _go() -> void:
 		await _beat(n)
 	for n in range(14, 17):
 		await _beat(n, GameState.PlayerClass.WIZARD)
+	for n in range(14, 17):
+		await _beat(n, GameState.PlayerClass.WITCH)
 	for f: String in DirAccess.get_files_at(SaveSystem.save_dir):
 		DirAccess.remove_absolute(SaveSystem.save_dir + f)
 	print("ALL PASSED: 0 failure(s)" if _failures == 0 else "FAILED: %d failure(s)" % _failures)
@@ -38,11 +40,13 @@ func _go() -> void:
 
 func _beat(n: int, path: int = GameState.PlayerClass.KNIGHT) -> void:
 	var wiz := path == GameState.PlayerClass.WIZARD
+	var witch := path == GameState.PlayerClass.WITCH
+	var tag := "wizard beat %d" if wiz else ("witch beat %d" if witch else "beat %d")
 	StoryDirector.jump_to_beat(get_tree(), n, path)
 	await _frames(5)
 	await _until(_town_ready, 10.0)
 	await _seconds(2.0)
-	await _save_and_load(("wizard beat %d" if wiz else "beat %d") % n, n)
+	await _save_and_load(tag % n, n)
 	if n >= 8:
 		var p := _player()
 		p.global_position = City.to_world(City.place("City Hospital") + Vector3(0, 0.5, 0))
@@ -51,14 +55,14 @@ func _beat(n: int, path: int = GameState.PlayerClass.KNIGHT) -> void:
 		streamer.update_now()
 		await _until(func() -> bool: return streamer.city != null and streamer.city.ready_to_use, 30.0)
 		await _seconds(1.0)
-		await _save_and_load(("wizard beat %d, in the City" if wiz else "beat %d, in the City") % n, n)
+		await _save_and_load((tag + ", in the City") % n, n)
 	if n >= 14:
 		var p2 := _player()
-		p2.global_position = City.to_world(City.place("Wizard Guild" if wiz else "Knight Hall") + Vector3(0, 0.5, 0))
+		p2.global_position = Coven.door_step() + Vector3(0, 0.5, 0) if witch else City.to_world(City.place("Wizard Guild" if wiz else "Knight Hall") + Vector3(0, 0.5, 0))
 		p2.velocity = Vector3.ZERO
 		(get_tree().current_scene.get_node("Regions") as RegionStreamer).update_now()
 		await _seconds(3.0)
-		await _save_and_load(("wizard beat %d, at the Guild" if wiz else "beat %d, at the Knight Hall") % n, n)
+		await _save_and_load((tag + (", at the cottage" if witch else (", at the Guild" if wiz else ", at the Knight Hall"))) % n, n)
 
 
 func _save_and_load(label: String, n: int) -> void:

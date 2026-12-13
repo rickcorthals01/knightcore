@@ -89,12 +89,23 @@ static func height(s: float, u: float) -> float:
 	# The last stretch levels out to meet the City's plateau.
 	var road_len := RoadPath.length()
 	y = lerpf(y, road_y - 0.02, smoothstep(road_len - 260.0, road_len - 50.0, s))
+	# The Creepy Path (Phase 27): the land on the left lies flat for the path out to the Coven.
+	if u < 0.0:
+		y = lerpf(road_y - 0.02, y, smoothstep(5.0, 11.0, absf(s - _creepy_s())))
 	if a < ROAD_FLAT:
 		y = road_y - 0.02
 	return maxf(y, FLOOR_Y + 0.6)
 
 
 const ROAD_FLAT := 5.6
+
+static var _creepy_cache := -1.0
+
+
+static func _creepy_s() -> float:
+	if _creepy_cache < 0.0:
+		_creepy_cache = RoadPath.s_at(RoadPath.stretched(RoadPath.CREEPY_PATH_AT))
+	return _creepy_cache
 
 
 ## How far the land may reach on one side (side -1 left, +1 right) at s. On the inside of a
@@ -286,6 +297,8 @@ func _walls() -> void:
 	while s < s_to:
 		var s1 := minf(s + 24.0, s_to)
 		for side: float in [-1.0, 1.0]:
+			if side < 0.0 and s <= _creepy_s() + 6.0 and s1 >= _creepy_s() - 6.0:
+				continue  # the way out to the Coven (its own banks close the rest)
 			var u := minf(reach(s, side), reach(s1, side)) * side
 			var a := RoadPath.point(s, u)
 			var b := RoadPath.point(s1, u)
@@ -327,13 +340,30 @@ func _wall_piece(body: StaticBody3D, at: Vector3, length: float, along: Vector3)
 func _places() -> void:
 	var cp := RoadPath.s_at(RoadPath.stretched(RoadPath.CREEPY_PATH_AT))
 	if cp >= s_from and cp < s_to:
-		_closed_turnoff(cp, -1.0, "Creepy Path", 3.0, DIRT)
+		_creepy_path(cp)
 	var gs := RoadPath.s_at(RoadPath.stretched(RoadPath.GAS_STATION_AT))
 	if gs >= s_from and gs < s_to:
 		_gas_station(gs + 25.0)
 		_closed_turnoff(gs - 30.0, -1.0, "Beach", 8.0, ASPHALT)
 	if s_to >= RoadPath.length() - 0.01:
 		_city_end()
+
+
+## The Creepy Path (Phase 27): a dirt track from the road out to the Coven's area, open.
+func _creepy_path(s: float) -> void:
+	var r := -RoadPath.right(s)
+	var start := RoadPath.centre(s) + r * (RoadPath.ROAD_HALF - 0.5)
+	var length := RoadPath.HALF_WIDTH - RoadPath.ROAD_HALF + 1.0
+	var mid := start + r * length * 0.5
+	mid.y = RoadPath.centre(s).y + 0.03 - 0.15
+	var strip := _box(mid, Vector3(3.2, 0.3, length), Color(0.42, 0.33, 0.22))
+	strip.rotation.y = atan2(r.x, r.z)
+	var sign_at := start + r * 3.0 + RoadPath.forward(s) * 3.0 + Vector3(0, 2.2, 0)
+	sign_at.y = RoadPath.centre(s).y + 2.2
+	var label3d := _sign("Creepy Path", sign_at, null, 110)
+	label3d.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_keep.append([Vector2(mid.x, mid.z), length * 0.5 + 6.0])
+	_place_marker("Creepy Path", start + r * 8.0 + Vector3(0, 0.3, 0))
 
 
 ## A side road off to one side that ends in a barrier, with a sign.

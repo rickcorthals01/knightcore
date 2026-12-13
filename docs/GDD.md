@@ -408,6 +408,7 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
 - Refusing at the cottage leads to a fight. If you defeat the witch, the Witch path is permanently locked.
 - **Abilities:** Curse of Oil (makes a target slippery and flammable) and blood magic (Rivers of Blood questline).
 - **Ending:** you summon the Lord of Darkness, who betrays and kills you.
+- **Decided for Phase 27 (2026-12-13):** the cottage witch is **Mother Morwen** (creepy-polite). The cottage is a placeholder until reference photos. Saying no at the door or to the change: knocked out, wake at the path's start, can come back; only beating her in the fight locks the path. The newborn quest: sneak into the Hospital's maternity ward at night; a nurse on rounds calls three guards if she sees you with the bundle; get away (70 m) or lose it if you go down. After the ritual: the creator on the female body, and all your old gear is gone ("start fresh").
 
 ## 15. World
 

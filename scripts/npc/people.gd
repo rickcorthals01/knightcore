@@ -217,6 +217,26 @@ static func witch() -> NPC:
 	return n
 
 
+## Mother Morwen, the cottage witch who recruits you (Phase 27): old, soft-spoken, far too polite.
+static func morwen() -> NPC:
+	var n := named("morwen", "Mother Morwen", {"body": 1, "hair": 2, "hair_color": 4, "face": 0}, Color(0.15, 0.1, 0.18), Color(0.1, 0.07, 0.12), "res://data/dialogue/morwen.dialogue")
+	n.feet_color = Color(0.1, 0.08, 0.1)
+	_wizard_hat(n, Color(0.1, 0.08, 0.12))
+	n.max_health = 220.0
+	n.attack_damage = 14.0
+	n.one_liners.assign(["Mind the skulls, dear. They're decorative."])
+	return n
+
+
+## A Hospital guard (Phase 27): comes running if the ward nurse sees you with the bundle.
+static func hospital_guard() -> NPC:
+	var n := named("hospital_guard", "Hospital Guard", {"hair": 1, "hair_color": randi() % 3, "beard": randi() % 2, "beard_color": 0, "face": randi() % 3}, Color(0.3, 0.4, 0.6), Color(0.2, 0.22, 0.3))
+	n.max_health = 70.0
+	n.attack_damage = 9.0
+	n.can_die = false
+	return n
+
+
 static func breeder() -> NPC:
 	return named("breeder", "Horse Breeder", {"body": 0, "hair": 0, "beard": 1, "beard_color": 4, "face": 1}, Color(0.55, 0.45, 0.3), Color(0.3, 0.35, 0.5), "res://data/dialogue/breeder.dialogue")
 

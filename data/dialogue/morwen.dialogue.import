@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bod7kg7a4xkc"
+path="res://.godot/imported/morwen.dialogue-84fcb949fd8552204a1b49362ee5b1fa.tres"
+
+[deps]
+
+source_file="res://data/dialogue/morwen.dialogue"
+dest_files=["res://.godot/imported/morwen.dialogue-84fcb949fd8552204a1b49362ee5b1fa.tres"]
+
+[params]
+
+defaults=true

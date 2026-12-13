@@ -17,6 +17,9 @@ const PATH_BEATS_FROM := 14
 ## The Wizard's path (Phase 26): its beats' titles from beat 14, and its last beat.
 const WIZARD_TITLES := ["The Wizard Guild", "Apprentice", "The End"]
 const WIZARD_LAST_BEAT := 16
+## The Witch's path (Phase 27): its beats' titles from beat 14, and its last beat so far.
+const WITCH_TITLES := ["The newborn", "Midnight", "To be continued"]
+const WITCH_LAST_BEAT := 16
 ## Every story flag, so the debug menu can wind the story back.
 const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", "b3_insulted",
 	"b3_done", "room_paid", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open",
@@ -28,7 +31,8 @@ const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", 
 	"tessa_introduced", "kh_courting", "kh_subaru_keys", "kh_subaru_set", "kh_subaru_filled", "kh_subaru_fixed",
 	"kh_letter", "knighted", "templars_beaten", "templar_bane",
 	"wg_day", "wg_open", "wg_joined", "met_skeenus", "met_roberto", "wg_mana_homework", "wg_flirted",
-	"spell_teleport", "spell_divination", "spell_flames", "spell_transfigure", "loadout", "orb_read_archibald", "orb_replied_archibald"]
+	"spell_teleport", "spell_divination", "spell_flames", "spell_transfigure", "loadout", "orb_read_archibald", "orb_replied_archibald",
+	"witch_locked", "wc_in", "wc_kicked", "wc_agreed", "wc_fight", "wc_bundle", "wc_midnight", "wc_ritual_done", "wc_awake"]
 
 ## A breather after you finish a step, before the next objective or talk pops up.
 static var step_pause: float = 1.5
@@ -59,6 +63,7 @@ var _active := false
 ## The Knight's path (beats 14 on, for Knights): the Knight Hall, Tessa, Pym and the lessons.
 var knight: KnightPath
 var wizard_path: WizardPath
+var witch_path: WitchPath
 
 
 static func is_story_running(level: Node) -> bool:
@@ -83,6 +88,10 @@ func _ready() -> void:
 	wizard_path.name = "WizardPath"
 	wizard_path.director = self
 	add_child(wizard_path)
+	witch_path = WitchPath.new()
+	witch_path.name = "WitchPath"
+	witch_path.director = self
+	add_child(witch_path)
 	_active = is_story_running(town)
 	if not _active:
 		return
@@ -125,6 +134,8 @@ func _run() -> void:
 					await knight.run_beat(b)
 				elif GameState.player_class == GameState.PlayerClass.WIZARD and b <= WIZARD_LAST_BEAT:
 					await wizard_path.run_beat(b)
+				elif GameState.player_class == GameState.PlayerClass.WITCH and b <= WITCH_LAST_BEAT:
+					await witch_path.run_beat(b)
 				else:
 					_objective("To be continued", "")
 					return
@@ -139,6 +150,8 @@ func _run() -> void:
 
 ## The tracker's title for the beat you're on (a class path's beats only for that class).
 func beat_title() -> String:
+	if beat() >= PATH_BEATS_FROM and GameState.player_class == GameState.PlayerClass.WITCH:
+		return WITCH_TITLES[mini(beat() - PATH_BEATS_FROM, WITCH_TITLES.size() - 1)]
 	if beat() >= PATH_BEATS_FROM and GameState.player_class == GameState.PlayerClass.WIZARD:
 		return WIZARD_TITLES[mini(beat() - PATH_BEATS_FROM, WIZARD_TITLES.size() - 1)]
 	if beat() >= PATH_BEATS_FROM and GameState.player_class != GameState.PlayerClass.KNIGHT:
@@ -947,10 +960,10 @@ func _beat_13() -> void:
 			player.get_node("HUD").notify("New message")
 		if not await _until(func() -> bool:
 				_objective("Reply to a message", "Tab, or find the Coven" if GameState.get_flag("witch_lead") else "Tab")
+				if GameState.get_flag("witch_lead") and not GameState.get_flag("witch_locked"):
+					_track_point(Coven.door_step())
 				return GameState.player_class != GameState.PlayerClass.NONE):
 			return
-	if GameState.player_class == GameState.PlayerClass.WITCH:
-		player.get_node("HUD").show_banner("To be continued", 5.0)
 	_next_beat()
 
 
@@ -1303,9 +1316,17 @@ static func setup_beat(n: int, path: int = GameState.PlayerClass.KNIGHT) -> void
 			"b12_in", "b12_brew_given", "b12_range", "b12_fireball", "magic_lighter", "b12_smoked", "b12_orb_room", "b12_orb_looked", "b12_done"],
 	}
 	var wiz := path == GameState.PlayerClass.WIZARD
+	var witch := path == GameState.PlayerClass.WITCH
 	if n >= 14:
-		steps[n] = steps[13] + (["orb_read_archibald", "orb_replied_archibald"] if wiz else ["orb_read_energyknight", "orb_replied_energyknight"])
-	if wiz:
+		steps[n] = steps[13] + (["orb_read_archibald", "orb_replied_archibald"] if wiz
+			else (["orb_read_unknown", "orb_replied_unknown", "witch_lead", "wc_in", "wc_agreed"] if witch
+			else ["orb_read_energyknight", "orb_replied_energyknight"]))
+	if witch:
+		if n >= 15:
+			steps[n] += ["wc_bundle"]
+		if n >= 16:
+			steps[n] += ["wc_midnight", "wc_ritual_done", "wc_awake"]
+	elif wiz:
 		if n >= 15:
 			steps[n] += ["wg_open", "wg_joined", "met_skeenus", "met_roberto", "wg_mana_homework", "wg_flirted"]
 		if n >= 16:
@@ -1343,6 +1364,18 @@ static func setup_beat(n: int, path: int = GameState.PlayerClass.KNIGHT) -> void
 	if n >= 14:
 		Clock.day = 3
 		GameState.set_flag("wg_day" if wiz else "kh_day", 3)
+	var look := GameState.appearance.duplicate()
+	look["body"] = 1 if witch and n >= 16 else 0
+	if look["body"] == 1:
+		look["beard"] = 0
+	GameState.set_appearance(look)
+	Inventory.remove("swaddled_bundle", Inventory.count("swaddled_bundle"))
+	if Equipment.slots.is_empty() and not (witch and n >= 16):
+		Equipment.reset_to_starting_outfit()
+	if witch:
+		if n >= 16:
+			WitchPath.burn_gear()
+		return
 	if wiz:
 		if n >= 15:
 			Training.open("archibald")

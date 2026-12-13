@@ -15,6 +15,11 @@ const ROWS := [
 ]
 
 var choice: Dictionary = {}
+## The Witch's ritual (Phase 27) opens it on the female body: her hair styles, no beard.
+var female := false
+const FEMALE_HAIR := [1, 2, 4, 6]  # indexes into Looks.HAIR
+const BEARD_KEYS := ["beard", "beard_color"]
+var _lines: Dictionary = {}
 
 var _preview: CharacterPreview
 var _values: Dictionary = {}
@@ -62,6 +67,7 @@ func _ready() -> void:
 		var next := UIStyle.button(">")
 		next.pressed.connect(step.bind(key, 1))
 		line.add_child(next)
+		_lines[key] = line
 		left.add_child(line)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -77,13 +83,38 @@ func _ready() -> void:
 
 func open() -> void:
 	choice = GameState.appearance.duplicate()
+	female = int(choice.get("body", 0)) == 1
+	_show_rows()
 	visible = true
 	_update()
 	UIManager.open_menu(self, true)
 
 
+## Opens it on the female body (the ritual): her hair, her faces, no beard.
+func open_female() -> void:
+	open()
+	female = true
+	choice["body"] = 1
+	choice["beard"] = 0
+	if not int(choice.get("hair", 0)) in FEMALE_HAIR:
+		choice["hair"] = 2  # long
+	_show_rows()
+	_update()
+
+
+func _show_rows() -> void:
+	for k: String in BEARD_KEYS:
+		if _lines.has(k):
+			(_lines[k] as Control).visible = not female
+
+
 ## Next (+1) or previous (-1) option for one choice.
 func step(key: String, by: int) -> void:
+	if female and key == "hair":
+		var i := FEMALE_HAIR.find(int(choice.get("hair", 2)))
+		choice["hair"] = FEMALE_HAIR[posmod(maxi(i, 0) + by, FEMALE_HAIR.size())]
+		_update()
+		return
 	var count: int = 0
 	for row: Array in ROWS:
 		if row[2] == key:
@@ -104,7 +135,8 @@ func finish() -> void:
 func _update() -> void:
 	for row: Array in ROWS:
 		var key: String = row[2]
-		(_values[key] as Label).text = (row[1] as Array)[int(choice.get(key, 0))]
+		var names: Array = Looks.HAIR_NAMES if key == "hair" else row[1]
+		(_values[key] as Label).text = names[int(choice.get(key, 0)) % names.size()]
 	_preview.show_look(choice)
 	_preview.model.wear(Equipment.slots)
 

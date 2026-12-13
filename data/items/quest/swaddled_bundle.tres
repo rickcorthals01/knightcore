@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "swaddled_bundle"
+display_name = "Swaddled Bundle"
+description = "Wrapped in a blanket. For Mother Morwen."
+icon_text = "Bnd"
+icon_color = Color(0.7, 0.8, 0.95, 1)
