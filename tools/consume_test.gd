@@ -31,6 +31,8 @@ func _initialize() -> void:
 	_reset(); _test_vomit_sizes()
 	_reset(); _test_hangover_from_sleep()
 	_reset(); _test_overeating()
+	_reset(); _test_food_numbers()
+	_reset(); _test_smoking()
 
 	print("%d failure(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
@@ -83,13 +85,13 @@ func _test_drunk_levels() -> void:
 	_check("3 beers: level 2, +5/s Energy regen, +2/s per beer (26/s)", Con.drunk_level == 2 and is_equal_approx(S.energy_regen, 26.0) and is_equal_approx(S.mana_regen, 11.0))
 	_drink(2)
 	_check("5 beers: level 3, +5 Stamina", Con.drunk_level == 3 and is_equal_approx(S.get_stat("stamina"), 5.0))
-	_check("5 beers: +5 Charisma", is_equal_approx(S.get_stat("charisma"), 5.0))
+	_check("5 beers: +5 Strength, -5 Charisma", is_equal_approx(S.get_stat("strength"), 5.0) and is_equal_approx(S.get_stat("charisma"), -5.0))
 	_drink(2)
-	_check("7 beers: level 4, +5 Strength", Con.drunk_level == 4 and is_equal_approx(S.get_stat("strength"), 5.0))
-	_check("7 beers: Charisma still +5", is_equal_approx(S.get_stat("charisma"), 5.0))
+	_check("7 beers: level 4, +10 Strength (5 from the beer)", Con.drunk_level == 4 and is_equal_approx(S.get_stat("strength"), 10.0))
+	_check("7 beers: Charisma still -5", is_equal_approx(S.get_stat("charisma"), -5.0))
 	_drink(3)
 	_check("10 beers: level 5 (Wasted)", Con.drunk_level == 5 and B.has("drunk_5"))
-	_check("10 beers: +15 Strength", is_equal_approx(S.get_stat("strength"), 15.0))
+	_check("10 beers: +20 Strength", is_equal_approx(S.get_stat("strength"), 20.0))
 	# +10/s from the tier, +5 Stamina gives +5/s, beer +2/s each up to 5: 15 + 10 + 5 + 10 = 40.
 	_check("10 beers: 40/s Energy regen (tier, Stamina and 5 beers)", is_equal_approx(S.energy_regen, 40.0))
 	_check("only one drunk level shown at a time", B.count("drunk_1") + B.count("drunk_2") + B.count("drunk_3") + B.count("drunk_4") + B.count("drunk_5") == 1)
@@ -181,3 +183,52 @@ func _check(label: String, ok: bool) -> void:
 	print(("PASS  " if ok else "FAIL  ") + label)
 	if not ok:
 		_failures += 1
+
+
+## Smoking too much: Dizzy, Nic Sick, the warning, Cancer and its cure.
+func _test_smoking() -> void:
+	root.get_node("GameState").flags.erase("smokes_total")
+	var energy: float = S.max_energy
+	I.add("silk_road_smokes", 120)
+	Con.consume("silk_road_smokes")
+	_check("a smoke: +1 Charisma, -1 Stamina", is_equal_approx(S.get_stat("charisma"), 1.0) and is_equal_approx(S.get_stat("stamina"), -1.0))
+	_check("  less Energy and Health", S.max_energy < energy and S.max_health < 100.0)
+	Con.consume("silk_road_smokes")
+	Con.consume("silk_road_smokes")
+	_check("3 smokes: Dizzy", B.has("dizzy") and not B.has("nic_sick"))
+	Con.consume("silk_road_smokes")
+	Con.consume("silk_road_smokes")
+	_check("5 smokes: Nic Sick, slower", B.has("nic_sick") and not B.has("dizzy") and S.move_speed_multiplier < 1.0)
+	B.clear()
+	_check("worn off: fine again", Con.nic_level == 0 and not B.has("nic_sick"))
+	var said: Array = []
+	Con.health_warning.connect(func(t: String) -> void: said.append(t))
+	for i in 74:
+		Con.consume("silk_road_smokes")
+	_check("79 smokes: no warning yet", Con.smokes_smoked() == 79 and said.is_empty())
+	Con.consume("silk_road_smokes")
+	_check("80: the warning", said.size() == 1 and not B.has("cancer"))
+	for i in 20:
+		Con.consume("silk_road_smokes")
+	_check("100: Cancer", B.has("cancer") and said.size() == 2)
+	B.remove_all("silk_road_smokes")
+	_check("  -75%% Health and Energy (%.0f, %.0f)" % [S.max_health, S.max_energy], is_equal_approx(S.max_health, 25.0) and is_equal_approx(S.max_energy, energy * 0.25))
+	Con.vomit()
+	B.advance(100000.0)
+	_check("  nothing takes it away", B.has("cancer"))
+	S.money = 99
+	_check("  99 silver isn't enough", not Con.cure_cancer() and B.has("cancer"))
+	S.money = 150
+	_check("  the Hospital: one gold", Con.cure_cancer() and not B.has("cancer") and S.money == 50 and Con.smokes_smoked() == 0)
+
+
+func _test_food_numbers() -> void:
+	var health: float = S.max_health
+	var energy: float = S.max_energy
+	B.add("magic_burger")
+	_check("a burger: +1 Stamina, so more Health and Energy", is_equal_approx(S.get_stat("stamina"), 1.0) and is_equal_approx(S.max_health, health + 5.0) and is_equal_approx(S.max_energy, energy + 10.0))
+	B.clear()
+	var regen: float = S.energy_regen
+	B.add("energy_drink")
+	B.add("energy_drink")
+	_check("energy drinks: double speed and Energy regen, once", is_equal_approx(S.move_speed_multiplier, 2.0) and is_equal_approx(S.energy_regen, regen * 2.0))

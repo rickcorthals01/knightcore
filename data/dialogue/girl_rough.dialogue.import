@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://r0vcjesf0d50"
+path="res://.godot/imported/girl_rough.dialogue-55573c5876b58c948ae7b0cc9a0b5633.tres"
+
+[deps]
+
+source_file="res://data/dialogue/girl_rough.dialogue"
+dest_files=["res://.godot/imported/girl_rough.dialogue-55573c5876b58c948ae7b0cc9a0b5633.tres"]
+
+[params]
+
+defaults=true

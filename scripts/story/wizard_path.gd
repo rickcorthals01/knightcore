@@ -9,7 +9,7 @@ extends Node
 ## Facing PI looks towards the door side.
 const SPOTS := {
 	"arch_door": [Vector3(3.5, 0, 19.0), PI, false],
-	"arch_range": [Vector3(-3.5, 0, -6.0), -PI * 0.5, true],
+	"arch_range": [Vector3(-3.5, 0, -6.0), PI * 0.5, true],
 }
 ## The lesson props on the range (Sanctum floor, building space).
 const BOOK_FROM := Vector3(-6.0, 0.9, -12.5)
@@ -207,6 +207,8 @@ func _lesson(kind: String) -> bool:
 	in_lesson = true
 	await d._talk(d.wizard, "done_" + kind)
 	Training.complete("archibald", kind)
+	if WizardQuests.NAMES.has(kind):
+		d.player.get_node("HUD").notify("Side quest: %s" % WizardQuests.NAMES[kind])
 	in_lesson = false
 	return true
 
@@ -268,6 +270,16 @@ func _practise_mana() -> bool:
 	return await _to_archibald("Back to Archibald")
 
 
+## New spells live in the spell book: open it once.
+func _open_the_book() -> bool:
+	var d := director
+	GameState.set_flag("book_opened", false)  # also if you found it yourself earlier
+	return await d._until(func() -> bool:
+		d._objective("Open your spell book", "Press B. Known spells go in your Q cycle, 4 at most.")
+		d._clear_track()
+		return GameState.get_flag("book_opened"))
+
+
 ## Teleportation: Archibald poofs the book across, then you tag it and send it somewhere.
 func _practise_teleport() -> bool:
 	var d := director
@@ -283,6 +295,8 @@ func _practise_teleport() -> bool:
 	await d._wait(0.6)
 	await d._talk(d.wizard, "teleport_try")
 	learn("teleportation")
+	if not await _open_the_book():
+		return false
 	var done := [false]
 	var on_tp := func(thing: Node3D) -> void:
 		if thing == book:
@@ -331,9 +345,9 @@ func _practise_divination() -> bool:
 			done[0] = true
 	spells.divined.connect(on_div)
 	var ok := await d._until(func() -> bool:
-		d._objective("Read Archibald's mind", _hint("divination", "Divination, aimed at Archibald"))
+		d._objective("Read Archibald's mind", _hint("divination", "Hold left click on Archibald"))
 		if is_instance_valid(d.wizard):
-			d._track(d.wizard)
+			d._track(d.wizard, "")
 		return done[0] or guild() == null)
 	spells.divined.disconnect(on_div)
 	return ok and done[0]

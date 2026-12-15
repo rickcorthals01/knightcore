@@ -73,6 +73,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open() -> void:
 	visible = true
+	GameState.set_flag("book_opened")
 	refresh()
 	UIManager.open_menu(self, true)
 

@@ -54,6 +54,10 @@ func _physics_process(_delta: float) -> void:
 	QuestManager.has_date_target = spot != "" and spots.has(spot)
 	if QuestManager.has_date_target:
 		QuestManager.date_target = spots[spot][0]
+	for id: String in Relationships.date:
+		if Girls.LIST.has(id):  # a date in the City
+			QuestManager.has_date_target = true
+			QuestManager.date_target = City.to_world(Girls.spot(Relationships.date_spot(id), 1.0))
 	var there := _flat_distance(girl.global_position, spots[_target][0]) < 1.5
 	if _morning_after:
 		girl.dialogue_cue = "morning_after"
@@ -91,6 +95,8 @@ func _hud() -> Node:
 
 
 func _on_missed(npc_id: String) -> void:
+	if Girls.LIST.has(npc_id) and player:
+		_hud().notify("Missed your date with %s" % Relationships.name_of(npc_id))
 	if npc_id != GIRL:
 		return
 	GameState.set_flag("rosie_stood_up")
@@ -99,6 +105,8 @@ func _on_missed(npc_id: String) -> void:
 
 
 func _on_lunch(npc_id: String) -> void:
+	if Girls.LIST.has(npc_id) and player:
+		_hud().notify("%s left you a packed lunch" % Relationships.name_of(npc_id))
 	if npc_id == GIRL and player:
 		_hud().notify("Rosie left you a packed lunch")
 

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GirlType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/girl_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "goth"
+display_name = "Goth girl"
+likes = Array[String](["smoke", "magic"])
+needs = {"intelligence": 1}
+talk_hints = {
+"smoke": "Smoke is just a ghost you rent. I respect people who rent ghosts.",
+"magic": "I tried to summon something once. A pigeon came. Somebody who knows real magic would be nice."
+}
+reactions = {
+"no": "How... cheerful of you. No.",
+"flex_no": "Muscles. They rot too, you know.",
+"compliment_no": "I am not pretty. I am haunting. Learn the difference.",
+"smoke_no": "I will smoke this alone. In the rain.",
+"magic_no": "You read that on a cereal box.",
+"yes": "I feel something. Ugh. Gross.",
+"smoke_yes": "Breathe it out slowly. Like a dying dragon. ...Nice.",
+"magic_yes": "Tell me about the dark parts. Take your time.",
+"witch_yes": "You are a WITCH witch? Cancel my evening. Cancel all of them."
+}

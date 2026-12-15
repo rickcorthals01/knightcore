@@ -21,6 +21,7 @@ const APPROACHES := {
 	"smoke": "Offer her a smoke",
 	"magic": "Talk about magic",
 	"court": "Court her",
+	"witch": "I'm a witch. Want to see magic?",
 }
 ## How a like reads once you've learned it: "Likes ...".
 const LIKE_TEXT := {
@@ -95,9 +96,56 @@ func _ready() -> void:
 	Clock.day_started.connect(_on_day_started)
 
 
+## Her dates: her own, or her type's (the City's girls).
+func dates_of(npc_id: String) -> Array:
+	return DATES[npc_id] if DATES.has(npc_id) else Girls.dates_of(npc_id)
+
+
+func name_of(npc_id: String) -> String:
+	return Girls.LIST[npc_id][0] if Girls.LIST.has(npc_id) else NAMES.get(npc_id, npc_id.capitalize())
+
+
+# --- Witches (2026-12-15) ---------------------------------------------------------------------------
+
+## Girls who broke up with you when you became a woman: no more flirting with them.
+var exes: Array = []
+## A Witch's own flirt never fails; goths love it.
+const AFFECTION_WITCH := 5
+const AFFECTION_WITCH_GOTH := 15
+## Girls who aren't goths want this much more of every stat from a Witch.
+const WITCH_EXTRA_NEED := 2
+
+
+func is_witch() -> bool:
+	return GameState.player_class == GameState.PlayerClass.WITCH and GameState.get_flag("witch_maiden")
+
+
+func is_ex(npc_id: String) -> bool:
+	return npc_id in exes
+
+
+## You're a woman now. Every girl you were seeing breaks up with you, unless she's a goth (they're
+## bisexual). Returns what to tell you, one line each.
+func become_woman() -> Array[String]:
+	var out: Array[String] = []
+	for npc_id: String in affection.keys():
+		if Girls.is_goth(npc_id):
+			continue
+		if npc_id in girlfriends or int(dates_done.get(npc_id, 0)) > 0 or date.has(npc_id):
+			out.append("%s likes guys. She broke up with you." % name_of(npc_id))
+			exes.append(npc_id)
+		affection[npc_id] = 0
+		girlfriends.erase(npc_id)
+		date.erase(npc_id)
+		_date_start.erase(npc_id)
+	date_note = ""
+	changed.emit()
+	return out
+
+
 ## Her next date (or her last one, again).
 func next_date(npc_id: String) -> Dictionary:
-	var list: Array = DATES.get(npc_id, [])
+	var list: Array = dates_of(npc_id)
 	if list.is_empty():
 		return {}
 	return list[next_date_index(npc_id)]
@@ -110,7 +158,7 @@ func next_date_index(npc_id: String) -> int:
 
 
 func _date_index(npc_id: String, done: int) -> int:
-	var n: int = DATES.get(npc_id, []).size()
+	var n: int = dates_of(npc_id).size()
 	if n == 0:
 		return -1
 	if done < n:
@@ -125,12 +173,12 @@ func _date_index(npc_id: String, done: int) -> int:
 
 ## Been on every one of her dates: she's yours to flirt with (no more fails).
 func all_dates_done(npc_id: String) -> bool:
-	return DATES.has(npc_id) and int(dates_done.get(npc_id, 0)) >= DATES[npc_id].size()
+	return (not dates_of(npc_id).is_empty()) and int(dates_done.get(npc_id, 0)) >= dates_of(npc_id).size()
 
 
 ## Whether "Ask her out" shows: enough Affection, no date set, not today again.
 func can_ask_out(npc_id: String) -> bool:
-	return DATES.has(npc_id) and get_affection(npc_id) >= ASK_OUT_AT and not date.has(npc_id) \
+	return (not dates_of(npc_id).is_empty()) and get_affection(npc_id) >= ASK_OUT_AT and not date.has(npc_id) \
 		and int(no_ask_day.get(npc_id, -1)) != Clock.day
 
 
@@ -162,7 +210,7 @@ func _date_info(npc_id: String) -> Dictionary:
 	var d: Dictionary = date[npc_id]
 	if d.has("knight"):
 		return KNIGHT_DATES[int(d.knight)]
-	return DATES[npc_id][int(d.index)]
+	return dates_of(npc_id)[int(d.index)]
 
 
 ## The Knight date she's on ("joust", "ride", "duel") or "".
@@ -214,8 +262,8 @@ func date_text() -> String:
 	for npc_id: String in date:
 		var d := _date_info(npc_id)
 		if date_note != "":
-			return "Date: %s, %s" % [NAMES.get(npc_id, npc_id), date_note]
-		return "Date: %s, %s, %s" % [NAMES.get(npc_id, npc_id), d.where, Clock.stage_name(int(d.stage)).to_lower()]
+			return "Date: %s, %s" % [name_of(npc_id), date_note]
+		return "Date: %s, %s, %s" % [name_of(npc_id), d.where, Clock.stage_name(int(d.stage)).to_lower()]
 	return ""
 
 
@@ -352,10 +400,16 @@ func flirt(npc_id: String, girl: GirlType, approach: String) -> Dictionary:
 		change_affection(npc_id, AFFECTION_PER_COURT)
 		courted.emit(npc_id)
 		return {"success": true, "line": girl.reaction("court", true) if girl.reactions.has("court_yes") else "Oh! A real knight. How gallant.", "learned": ""}
+	if approach == "witch":
+		var goth := Girls.is_goth(npc_id)
+		change_affection(npc_id, AFFECTION_WITCH_GOTH if goth else AFFECTION_WITCH)
+		flirt_worked.emit(npc_id)
+		var line: String = girl.reactions.get("witch_yes", "...Okay. That was actually really cool.")
+		return {"success": true, "line": line, "learned": ""}
 	if approach == "smoke":
 		Inventory.remove("silk_road_smokes")  # She takes it either way.
 	var liked := approach in girl.likes
-	var unmet := unmet_needs(girl)
+	var unmet := unmet_needs(girl, npc_id)
 	var success := (liked and unmet.is_empty()) or all_dates_done(npc_id)
 	var learned := ""
 	if success:
@@ -386,10 +440,11 @@ func flirt(npc_id: String, girl: GirlType, approach: String) -> Dictionary:
 
 
 ## Her needs you don't meet right now (stat names).
-func unmet_needs(girl: GirlType) -> Array[String]:
+func unmet_needs(girl: GirlType, npc_id: String = "") -> Array[String]:
 	var out: Array[String] = []
+	var extra := WITCH_EXTRA_NEED if is_witch() and not Girls.is_goth(npc_id) else 0
 	for stat: String in girl.needs:
-		if PlayerStats.get_stat(stat) < float(girl.needs[stat]):
+		if PlayerStats.get_stat(stat) < float(girl.needs[stat]) + extra:
 			out.append(stat)
 	return out
 
@@ -417,7 +472,7 @@ func _known(npc_id: String) -> Dictionary:
 
 func to_save_data() -> Dictionary:
 	return {"affection": affection, "known": known, "last_flirt_day": last_flirt_day, "dates_done": dates_done,
-		"date": date, "no_ask_day": no_ask_day, "girlfriends": girlfriends, "knight_dates_done": knight_dates_done}
+		"date": date, "no_ask_day": no_ask_day, "girlfriends": girlfriends, "exes": exes, "knight_dates_done": knight_dates_done}
 
 
 func from_save_data(data: Dictionary) -> void:
@@ -450,6 +505,7 @@ func from_save_data(data: Dictionary) -> void:
 	for npc_id: String in saved_no:
 		no_ask_day[npc_id] = int(saved_no[npc_id])
 	girlfriends = Array(data.get("girlfriends", []))
+	exes = Array(data.get("exes", []))
 	knight_dates_done = int(data.get("knight_dates_done", 0))
 	date_note = ""
 	_date_start = {}

@@ -7,5 +7,5 @@ Go to them and turn their pumpkins into pumpkin men.
 2. Turn 5 pumpkins into pumpkin men and watch them attack the farmers.
 3. Return to the witch
 
-Reward: Spell : Transformation
-Learn how to transform certain objects into something to spread terror. 
+Reward: Spell : Summon pumpking man
+Learn how to summon a pumpkin man, who throws fireballs at the enemy. 

@@ -19,6 +19,9 @@ const BASE_HEALTH_REGEN := 0.0
 
 # What one stat point is worth. Approved starting values; tune in playtesting.
 const ENERGY_PER_STAMINA := 10.0
+const HEALTH_PER_STAMINA := 5.0
+## However many smokes you have, this much is left.
+const MIN_MAX_HEALTH := 10.0
 const ENERGY_REGEN_PER_STAMINA := 1.0
 const DAMAGE_REDUCTION_PER_STAMINA := 0.01  # 1% less damage taken per point...
 const MAX_DAMAGE_REDUCTION := 0.6  # ...up to 60%.
@@ -98,7 +101,7 @@ func recalculate() -> void:
 	var stamina := get_stat("stamina")
 	var intelligence := get_stat("intelligence")
 
-	max_health = maxf(1.0, get_stat("health"))
+	max_health = maxf(MIN_MAX_HEALTH, (get_stat("health") + stamina * HEALTH_PER_STAMINA) * m.call("max_health"))
 	max_energy = maxf(1.0, (BASE_MAX_ENERGY + stamina * ENERGY_PER_STAMINA + flat.call("max_energy")) * m.call("max_energy"))
 	max_mana = maxf(0.0, (BASE_MAX_MANA + intelligence * MANA_PER_INTELLIGENCE + flat.call("max_mana")) * m.call("max_mana"))
 	energy_regen = maxf(0.0, (BASE_ENERGY_REGEN + stamina * ENERGY_REGEN_PER_STAMINA + flat.call("energy_regen")) * m.call("energy_regen"))

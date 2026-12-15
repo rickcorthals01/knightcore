@@ -11,6 +11,7 @@ var _objective: Label
 var _job: Label
 var _date: Label
 var _lesson: Label
+var _side: Label
 ## One diamond per marker (QuestManager.markers()), coloured by kind.
 var _markers: Array[Control] = []
 const MARKER_COLORS := {
@@ -41,6 +42,7 @@ func _ready() -> void:
 	box.add_child(gap)
 	_job = _line(box, 13, UIStyle.TEXT_DIM)
 	_lesson = _line(box, 13, UIStyle.GOLD)
+	_side = _line(box, 13, Color(0.55, 0.75, 1.0))
 	_date = _line(box, 13, Color(0.95, 0.6, 0.75))
 	QuestManager.changed.connect(_refresh)
 	Relationships.changed.connect(_refresh)
@@ -67,6 +69,8 @@ func _refresh() -> void:
 	_job.visible = j != null
 	_lesson.text = Training.lesson_text()
 	_lesson.visible = _lesson.text != ""
+	_side.text = "\n".join(QuestManager.side_lines)
+	_side.visible = _side.text != ""
 	_date.text = Relationships.date_text()
 	_date.visible = _date.text != ""
 
@@ -81,6 +85,10 @@ func job_text() -> String:
 
 func date_text() -> String:
 	return _date.text
+
+
+func side_text() -> String:
+	return _side.text
 
 
 func lesson_text() -> String:

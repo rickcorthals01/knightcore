@@ -105,11 +105,11 @@ func add_walked(metres: float) -> void:
 		buffs_changed.emit()
 
 
-## Removes every buff except those that end by walking (Fat stays). Used by vomiting.
+## Removes every buff except those that end by walking (Fat) and permanent ones (Cancer). Used by vomiting.
 func clear_except_walk_off() -> void:
 	var kept: Array[Active] = []
 	for b in active:
-		if b.data.walk_distance > 0.0:
+		if b.data.walk_distance > 0.0 or b.data.permanent:
 			kept.append(b)
 		else:
 			buff_ended.emit(b.data.id)

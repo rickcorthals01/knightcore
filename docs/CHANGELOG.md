@@ -1,5 +1,56 @@
 # Changelog
 
+## 2026-12-15: quest icons, Loverboy and the Witch Club
+All new lines are drafts for you to approve.
+- **Icons above people's heads:** yellow `!` and `X` for the main quest, blue for side quests, a contract and a grey `X` for jobs, a heart outline and a filled heart for dates. See GDD §27.
+- **Loverboy** (Witch side quest): Sable offers it in the Coven after the Frenzy lesson. Club at night, two women, a bad boss, 1 gold and the **Blacked Out Shades**. See GDD §26.
+- **Mind Control** (50 Mana): ordinary people follow you, two at most. Cast it again to let them go.
+- **The Witch Club:** the Gentleman's Club once it's yours. Open day and night for you, four new dancers and the Dark Lord's statue.
+- **Story:** the Witch's side of the later arcs, up to the ending, is in the GDD (§24, §25). Not built yet.
+- Fixed: the game stopped after you handed the two women to Loverboy (the City still tried to walk them around). The same could happen when someone walking the City's streets was killed.
+- New tests: loverboy_test, icons_test.
+
+## 2026-12-15: your Milestone 3 playtest notes
+Every choice is in the GDD, §23. All new lines are drafts for you to approve.
+- **Cars:** steal one that's driving (look at it, E). Your first car can be repaired and brought to any workshop. Engine levels 4 and 5 at the City Workshop (240 and 300 silver). Globby's has a wide door and a ramp.
+- **Witch:** you take the free place in the circle and stay on it while you dance; gear off first, except head and weapon. Frenzy works on enemies and animals. Becoming a woman ends your relationships, except with goth girls. New flirt: "I'm a witch. Want to see magic?"
+- **City people:** 44 townsfolk (was 22), 14 shady types (was 8), 8 people with a short conversation, and 12 girls you can date: 3 good girls, 3 rough girls, 3 goth girls, 3 smart girls, with 2 dates per type.
+- **Smokes, beer, burgers, energy drinks** have new effects. Stamina is now your Energy and your Health. Too many smokes: Dizzy, then Nic Sick. A warning at 80 smokes in total, cancer at 100, cured at the Hospital for 1 gold.
+- **The Black Forest** has boars (they only fight back) and a few wolves (they attack, more at night).
+- **Wizard:** Archibald explains the spell book (B). Divination lasts while you hold attack. Three side quests with blue markers: the Tower of Bazel (**Blink**), Nedward the Foul (**See Through**) and the Thunder Monks (**Lightning**).
+- **Debug menu:** Knight beats up to 22.
+- People in the City who are far away are hidden and rest, so the bigger crowd costs no speed (about 3 ms a frame, as before).
+- New test: feedback_test. All 22 test sets pass.
+
+## 2026-12-15: Phase 30, the car workshop and traffic
+- **Upgrades and paint** at Globby's and at the City's Workshop: the blue stand next to the repair bay. Park your own car by it while they're open.
+- **Engine, Brakes, Tank, Armour:** 3 levels each, for 60, 120 and 180 silver. **Paint:** 10 colours, 20 silver. Each car keeps its own, and saves remember it.
+- **Traffic:** cars drive the road to the City and three loops through the City's streets. They keep right, stop for you, for people and for other cars, and there are fewer at night. You can steal one that's driving too (see above).
+- **Fixed:** a house stood in Weavers' Lane and a street lamp stood in the road by the market square.
+- New test: traffic_test (the workshop, the saves, the road, and that the City loops are clear).
+- **Checks (Phase 31):** all 21 test sets pass: all three paths played to the end, and a save and load at every beat. Frame time with traffic: about 1 ms on the road, 3 ms in the City, the same as without it.
+
+## 2026-12-15: Phase 29, Witch 3 (the end of the Witch path)
+- **Beat 19, Summoning:** the **Broodmother's Cave** north of the Coven. Giant spiders drop **Spider Fangs**; bring Esmerelda 5 and learn **Summon Spider** (60 Mana, 60 seconds, one at a time). It follows you and attacks whoever you attack, or enemies nearby.
+- **The Broodmother** at the back is optional and drops the **Broodmother's Veil** (+3 Intelligence, +5 Corruption).
+- **Beat 20:** another séance. **Beat 21, Corruption:** kill someone while they're frenzied and the blade is corrupted. Stab someone with it and their true form fights for you for a while: **slug** (spits acid), **demon** (hits hard), **Leadhead** (knocks people down) or, for women, **succubus** (turns enemies to stone). Then they're back to normal.
+- **Beat 22, The Lord's wish:** at midnight on Dancing Hill he asks for the King's head. Not yet, though. **Beat 23:** The End; the world stays open.
+- **Corrupted gear only:** a Witch can only wear Witch gear. The Coven gives you a robe, skirt and boots.
+- **Fixed:** people in a fight got stuck behind anyone standing in between. They step round them now.
+- Debug menu: Witch 14-23 jumps. witch_test plays the whole path; save_beats covers every Witch beat.
+- The new lines are drafts for you to approve. All shapes are plain until we design the models.
+
+## 2026-12-15: Phase 28, Witch 2
+- **Behind the cottage:** the path splits to the **Coven** (a longhouse, your new home with your own free bed) and **Dancing Hill** (a bonfire, petals in a star, the giant stone). Plain shapes for now.
+- **The witches:** Mother Agatha, Grandmother Hester, Esmerelda, Wren and Sable live at the Coven and go up the hill for gatherings.
+- **Beat 16, Dancing Hill:** at midnight Morwen introduces you, you dance, and the Lord of Darkness's shadow speaks on the stone. You're a full **Witch** and get the Witch Hat.
+- **The dance:** press the direction shown before its time runs out. Too few right and it starts again.
+- **Beat 17, Frenzy:** Esmerelda gives you the **Sacrificial Blade** (a weapon for your Q cycle; a kill charges it) and teaches **Frenzy** (uses the charge and 40 Mana: they attack whoever is nearest for 20 seconds). Story people and the girls you can date are immune.
+- **Beat 18, Séance:** evening to midnight, a shorter dance with candles. Beat 19: to be continued.
+- **Fixed:** people in the City (and the Coven) walked one way while facing another. The City is turned 70 degrees and their facing didn't count that. Also fixed: some Knight, Wizard and Witch people stood with their backs to you.
+- Debug menu: Witch 14-19 jumps. witch_test and save_beats cover the new beats.
+- The new lines (Esmerelda, Morwen, the witches, the Lord) are drafts for you to approve.
+
 ## 2026-12-13: Phase 27, Witch 1
 - **The Creepy Path is open:** the turn-off on the forest road leads down a dirt path (skulls on sticks) to the witch's **cottage**. A PLACEHOLDER until your reference photos: a door to knock on, a table and bed, and a trapdoor down to the basement with the altar, candles and the Lord of Darkness's statue.
 - **Mother Morwen** (soft-spoken, far too polite) answers the door once the unknown number has sent you. Her three questions:

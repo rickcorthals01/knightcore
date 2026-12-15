@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b17rjpnxx74p0"
+path="res://.godot/imported/abbot.dialogue-973414cf2922986b520a357a3838066e.tres"
+
+[deps]
+
+source_file="res://data/dialogue/abbot.dialogue"
+dest_files=["res://.godot/imported/abbot.dialogue-973414cf2922986b520a357a3838066e.tres"]
+
+[params]
+
+defaults=true

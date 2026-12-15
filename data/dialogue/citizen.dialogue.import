@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://2h85p7bn270o"
+path="res://.godot/imported/citizen.dialogue-cd3a101c1a056ce518b3d611ff2f397f.tres"
+
+[deps]
+
+source_file="res://data/dialogue/citizen.dialogue"
+dest_files=["res://.godot/imported/citizen.dialogue-cd3a101c1a056ce518b3d611ff2f397f.tres"]
+
+[params]
+
+defaults=true

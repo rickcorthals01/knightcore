@@ -358,3 +358,26 @@ func _pump(at: Vector3, parent: Node3D) -> void:
 	pump.position = at + Vector3(0, 0.2, 0)
 	_solid_box(pump, Vector3(0.6, 1.6, 1.0), Color(0.9, 0.9, 0.9))
 	parent.add_child(pump)
+
+
+## The Lord of Darkness: a tall black figure with horns, 2.9 m high.
+func _lord_statue(at: Vector3, parent: Node3D) -> Node3D:
+	var dark := Color(0.12, 0.1, 0.12)
+	var lord := Node3D.new()
+	lord.name = "LordStatue"
+	parent.add_child(lord)
+	lord.position = at
+	_cyl(Vector3(0, 1.1, 0), 0.35, 0.55, 2.2, dark, lord, true)
+	_cyl(Vector3(0, 2.45, 0), 0.3, 0.3, 0.5, dark, lord)
+	for side: float in [-1.0, 1.0]:
+		var horn := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 0.0
+		c.bottom_radius = 0.08
+		c.height = 0.55
+		horn.mesh = c
+		horn.material_override = _material(Color(0.3, 0.05, 0.05), false)
+		horn.position = Vector3(side * 0.22, 2.85, 0)
+		horn.rotation.z = side * -0.5
+		lord.add_child(horn)
+	return lord

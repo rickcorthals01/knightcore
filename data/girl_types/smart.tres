@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GirlType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/girl_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "smart"
+display_name = "Smart girl"
+likes = Array[String](["magic"])
+needs = {"intelligence": 2}
+talk_hints = {
+"magic": "Nobody here wants to discuss the four modes of magic. I made a chart and everything."
+}
+reactions = {
+"no": "Statistically, that was never going to work.",
+"flex_no": "That is a bicep. I know what a bicep is.",
+"smoke_no": "Do you want to see my chart about smoking? It goes down.",
+"compliment_no": "Thank you. Do you have any sources?",
+"magic_no": "That is not how Mana works. Good effort.",
+"yes": "Interesting. I would like to repeat this experiment.",
+"magic_yes": "Finally! Someone who knows things! Sit. Talk. Do not stop.",
+"witch_yes": "Remarkable. Do it again, slower. I need to write this down."
+}

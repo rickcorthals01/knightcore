@@ -39,6 +39,15 @@ const LANCE_SPEED := 5.0
 signal lance_hit(target: Node)
 var _lance_tip: Area3D
 
+## Workshop upgrades (Phase 30): what -> level, 0 to 3.
+const UPGRADES := {"engine": "Engine", "brakes": "Brakes", "tank": "Tank", "armour": "Armour"}
+const UPGRADE_MAX := 3
+## The City Workshop goes two engine levels further.
+const CITY_ENGINE_MAX := 5
+const UPGRADE_PRICE := 60  # silver, times the level you're buying
+const PAINT_PRICE := 20
+var upgrades: Dictionary = {}
+
 var fuel: float = 1.0
 var health: float = 100.0
 var driver: Node3D = null
@@ -146,7 +155,7 @@ func _build_body() -> void:
 		scene.name = "Model"
 		add_child(scene)
 		_fit_model(scene)
-		_tint_model(scene)
+		_tint_model(scene, paint)
 		# The model has its own wheels; hide the stand-in ones.
 		for w: VehicleWheel3D in find_children("*", "VehicleWheel3D", false, false):
 			for m: Node in w.get_children():
@@ -182,7 +191,7 @@ func _build_body() -> void:
 
 ## Scales and centres an imported model to the car's size, its length along Z, front to +Z.
 ## MODEL_YAW turns the model first (Meshy made this one lengthways along X).
-func _fit_model(scene: Node3D) -> void:
+static func _fit_model(scene: Node3D) -> void:
 	scene.rotation.y = MODEL_YAW
 	var box := AABB()
 	var first := true
@@ -207,8 +216,8 @@ func _fit_model(scene: Node3D) -> void:
 ## out through its windows (the cabin is built in Godot). Other cars are the same model in
 ## another colour: the texture is multiplied by paint / STOCK_PAINT, so the starter car keeps
 ## the texture's own grey-green.
-func _tint_model(scene: Node3D) -> void:
-	var tint := Color(paint.r / STOCK_PAINT.r, paint.g / STOCK_PAINT.g, paint.b / STOCK_PAINT.b)
+static func _tint_model(scene: Node3D, paint_color: Color) -> void:
+	var tint := Color(paint_color.r / STOCK_PAINT.r, paint_color.g / STOCK_PAINT.g, paint_color.b / STOCK_PAINT.b)
 	for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
@@ -414,6 +423,14 @@ func is_broken() -> bool:
 	return health <= 0.0
 
 
+## The car you got from the Templars, once it's yours (or null).
+static func yours(tree: SceneTree) -> Car:
+	for c: Car in tree.get_nodes_in_group("cars"):
+		if c.keys_flag == "has_car_keys" and GameState.get_flag("has_car_keys"):
+			return c
+	return null
+
+
 ## Your car: the starter car once you have the keys, or one you stole.
 func is_yours() -> bool:
 	if knight:
@@ -429,7 +446,7 @@ func speed() -> float:
 func take_damage(amount: float) -> void:
 	if amount <= 0.0 or is_broken():
 		return
-	health = maxf(0.0, health - amount)
+	health = maxf(0.0, health - amount * (1.0 - 0.2 * upgrade("armour")))
 	if is_broken():
 		broke_down.emit()
 		_tell("Broken down")
@@ -448,6 +465,32 @@ func refuel(amount: float) -> void:
 
 func repair() -> void:
 	health = 100.0
+
+
+func upgrade(what: String) -> int:
+	return int(upgrades.get(what, 0))
+
+
+func top_speed() -> float:
+	return MAX_SPEED * (1.0 + 0.12 * upgrade("engine"))
+
+
+## How far this can be upgraded at a workshop ("globbys" or "workshop", the City's).
+static func upgrade_max(what: String, venue: String) -> int:
+	return CITY_ENGINE_MAX if what == "engine" and venue == "workshop" else UPGRADE_MAX
+
+
+## What the next level costs, or 0 at the top.
+func upgrade_price(what: String, venue: String = "globbys") -> int:
+	return 0 if upgrade(what) >= upgrade_max(what, venue) else UPGRADE_PRICE * (upgrade(what) + 1)
+
+
+func repaint(color: Color) -> void:
+	paint = color
+	if _paint_mat:
+		_paint_mat.albedo_color = color
+	if has_node("Model"):
+		_tint_model(get_node("Model"), color)
 
 
 ## What a full refill costs now, in silver.
@@ -651,8 +694,8 @@ func _physics_process(delta: float) -> void:
 		if v < -0.5:
 			braking = BRAKE_FORCE * throttle
 			brake_in = throttle
-		elif v < MAX_SPEED and can_go:
-			force = ENGINE_FORCE * throttle
+		elif v < top_speed() and can_go:
+			force = ENGINE_FORCE * (1.0 + 0.15 * upgrade("engine")) * throttle
 	if back > 0.0:
 		if v > 0.5:
 			braking = BRAKE_FORCE * back
@@ -664,9 +707,9 @@ func _physics_process(delta: float) -> void:
 	if brake_in > 0.0:
 		var flat := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 		if flat.length() > 0.3:
-			apply_central_force(-flat.normalized() * mass * BRAKE_DECEL * brake_in)
+			apply_central_force(-flat.normalized() * mass * BRAKE_DECEL * (1.0 + 0.25 * upgrade("brakes")) * brake_in)
 	if force != 0.0:
-		fuel = maxf(0.0, fuel - absf(force) / ENGINE_FORCE * delta / TANK_SECONDS)
+		fuel = maxf(0.0, fuel - delta * maxf(throttle, 0.6 * back) / (TANK_SECONDS * (1.0 + 0.3 * upgrade("tank"))))
 		if fuel <= 0.0 and not _out_of_fuel_said:
 			_out_of_fuel_said = true
 			_tell("Out of fuel")

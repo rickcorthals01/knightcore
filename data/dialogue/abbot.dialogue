@@ -1,0 +1,24 @@
+# Abbot Boom of the Thunder Monks, up on Mountain Drive (2026-12-15). DRAFT lines: rewrite freely.
+
+~ stranger
+Abbot Boom: WELCOME! SORRY! I'VE BEEN STRUCK ELEVEN TIMES! I CAN'T HEAR HOW LOUD I AM!
+=> END
+
+~ start
+Abbot Boom: A WIZARD! DID ARCHIBALD SEND YOU? HOW IS HE? DOES HE STILL WHISPER?
+- He sent me to learn lightning
+	Abbot Boom: FRIGHTENING? YES! VERY!
+- You're very loud
+	Abbot Boom: THANK YOU! YOU'RE VERY PROUD TOO!
+Abbot Boom: THE THUNDER COMES TO THOSE WHO CALL IT! RING ALL THREE GONGS! FIFTEEN SECONDS! RUN!
+do GameState.set_flag("sq_monks_met")
+=> END
+
+~ waiting
+Abbot Boom: THREE GONGS! FIFTEEN SECONDS! WHY ARE YOU STILL HERE?
+=> END
+
+~ after
+% Abbot Boom: POINT IT AWAY FROM THE ROOF! WE JUST FIXED THE ROOF!
+% Abbot Boom: STRUCK AGAIN THIS MORNING! TWELVE! LOVELY!
+=> END

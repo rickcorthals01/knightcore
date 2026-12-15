@@ -1,0 +1,5 @@
+One of the witches in the coven has a fun little spell she wants to teach: drain life.
+
+All you need a charged ritual knife
+
+Once you have this, you can hold right click to make it suck the health out of your enemy and give it to yourself. Once you've fully drained the health, the knife is no longer charged, and will need to be charged again.

@@ -1,0 +1,89 @@
+# The rough girls of the City (2026-12-15): shared by all three. DRAFT lines: rewrite freely.
+# who() and her_name() come from the TalkUI. CityGirls sets the cue to date_1 or date_2 on a date.
+
+~ start
+if Relationships.is_ex(who())
+	{{her_name()}}: Nothing personal. I like guys. You've still got a good punch.
+	=> END
+if Relationships.wants_to_be_girlfriend(who())
+	=> girlfriend
+if Relationships.is_girlfriend(who())
+	{{her_name()}}: Oi. Come here. No, closer. Good.
+else
+	{{her_name()}}: What? You want something, or are you just decorating the street?
+=> menu
+
+~ menu
+- Talk
+	if talk_reveals()
+		do chat_like()
+		=> menu
+	% {{her_name()}}: I got thrown out of the Shady Inn. The SHADY Inn. I was so proud.
+	% {{her_name()}}: Somebody stole my boots once. I've got three pairs now. Think about it.
+	% {{her_name()}}: The Nightclub's bouncer is my cousin. Everybody's bouncer is my cousin.
+	=> menu
+- Flirt
+	do flirt()
+	=> menu
+- Ask her out [if Relationships.can_ask_out(who()) /]
+	if Relationships.too_late(who())
+		{{her_name()}}: Too late for that. I'm busy tonight. Doing crimes. Small ones.
+	else
+		do Relationships.ask_out(who())
+		if Relationships.next_date_index(who()) == 0
+			{{her_name()}}: Burgers, this evening. Bring your stomach.
+		else
+			{{her_name()}}: The Nightclub, tonight. Wear something that can get ruined.
+	=> END
+- Leave
+	=> END
+
+~ girlfriend
+{{her_name()}}: Listen. I don't do feelings. You and me, though. Official. Yes or no, quick, I'm sweating.
+- Yes
+	do Relationships.make_girlfriend(who())
+	{{her_name()}}: Good. If anyone looks at you funny, tell me. I've got three pairs of boots.
+- Not yet
+	{{her_name()}}: Fine. Whatever. I'm not upset. I'm going to go kick a bin.
+=> menu
+
+~ date_1
+do Relationships.start_date(who())
+{{her_name()}}: You're late. Doesn't matter. First to finish a burger wins. Ready?
+- Swallow it whole
+	do Relationships.change_affection(who(), 10)
+	{{her_name()}}: HA! Did you even chew? I think I'm in love. With that.
+- Let her win
+	do Relationships.change_affection(who(), 5)
+	{{her_name()}}: I saw that. Cute. Don't do it again.
+- Ask for a knife and fork
+	do Relationships.change_affection(who(), -5)
+	{{her_name()}}: A knife? For a burger? People are LOOKING at us.
+{{her_name()}}: Good burger. Good company. Same again some time.
+do Relationships.finish_date(who())
+=> END
+
+~ date_2
+do Relationships.start_date(who())
+{{her_name()}}: Loud, dark, sticky floor. My favourite place. Dance or fight?
+- Dance
+	do Relationships.change_affection(who(), 10)
+	{{her_name()}}: You move like a chicken on a hot roof. Don't stop.
+- Fight
+	do Relationships.change_affection(who(), 5)
+	{{her_name()}}: With ME? Haha! Alright. Arm wrestling, loser buys.
+- Go home early
+	do Relationships.change_affection(who(), -5)
+	{{her_name()}}: It's ten past! The band hasn't even fallen off the stage yet.
+if Relationships.can_fade(who())
+	{{her_name()}}: I live upstairs. The neighbours hate me. Coming?
+	- Go with her
+		do Relationships.finish_date(who())
+		do Relationships.fade_to_black(who())
+	- Call it a night
+		{{her_name()}}: Boring. But okay. Night.
+		do Relationships.finish_date(who())
+else
+	{{her_name()}}: I had a good time. Tell nobody.
+	do Relationships.finish_date(who())
+=> END

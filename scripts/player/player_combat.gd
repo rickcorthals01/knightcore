@@ -16,6 +16,12 @@ const SWORD_REACH := 2.4
 const SWORD_COOLDOWN := 0.65
 const SWORD_PUSH := 3.5
 
+## The Witch's sacrificial blade (Phase 28): killing someone with it charges it, for blood magic.
+const BLADE_DAMAGE := 30.0
+const BLADE_ENERGY := 8.0
+const BLADE_REACH := 2.0
+const BLADE_COOLDOWN := 0.5
+
 const FIREBALL_DAMAGE := 35.0
 const FIREBALL_MANA := 35.0
 const FIREBALL_COOLDOWN := 0.6
@@ -60,9 +66,12 @@ const SLASH_WINDUP := 0.16
 const SLASH_RECOVER := 0.25
 
 const WEAPON_NAMES := {"fists": "Fists", "sword": "Sword", "fireball": "Fireball", "gun": "Revolver",
-	"teleport": "Teleport", "divination": "Divination", "flames": "Fire Stream", "transfigure": "Transfigure"}
+	"teleport": "Teleport", "divination": "Divination", "flames": "Fire Stream", "transfigure": "Transfigure",
+	"blade": "Sacrificial Blade", "frenzy": "Frenzy", "summon": "Summon Spider",
+	"blink": "Blink", "lightning": "Lightning", "mind_control": "Mind Control"}
 ## The Wizard's spells (Phase 26): the flag Archibald's lesson sets -> the spell.
-const SPELL_FLAGS := {"spell_teleport": "teleport", "spell_divination": "divination", "spell_flames": "flames", "spell_transfigure": "transfigure"}
+const SPELL_FLAGS := {"spell_teleport": "teleport", "spell_divination": "divination", "spell_flames": "flames", "spell_transfigure": "transfigure", "spell_frenzy": "frenzy", "spell_summon": "summon",
+		"spell_blink": "blink", "spell_lightning": "lightning", "spell_mind_control": "mind_control"}
 ## The spell book's cycle (Q) holds this many.
 const CYCLE_SIZE := 4
 
@@ -98,6 +107,13 @@ signal blocked(source: Node)
 signal parried(source: Node)
 signal dodged(attacker: Node)
 signal heavy_landed(target: Node)
+## The sacrificial blade killed someone: it's charged.
+signal blade_charged(victim: NPC)
+## A corrupted blade turned someone into their true form.
+signal corrupted(victim: NPC)
+const CORRUPT_TIME := 30.0
+const CORRUPT_TIME_PER_POINT := 2.0
+const CORRUPT_TIME_MAX := 120.0
 
 
 func setup(player: CharacterBody3D, camera: Camera3D, arms: FirstPersonArms) -> void:
@@ -115,6 +131,8 @@ func available_weapons() -> Array[String]:
 	var out: Array[String] = ["fists"]
 	if Equipment.get_equipped(ItemData.Slot.WEAPON) != null and GameState.player_class == GameState.PlayerClass.KNIGHT:
 		out.append("sword")
+	if Inventory.has("sacrificial_blade") and GameState.player_class == GameState.PlayerClass.WITCH:
+		out.append("blade")
 	if GameState.get_flag("spell_fireball"):
 		out.append("fireball")
 	if Inventory.has("revolver") and GameState.get_flag("spell_magic_bullets"):
@@ -175,6 +193,8 @@ func set_weapon(w: String) -> void:
 	match weapon:
 		"sword":
 			_held = _make_sword()
+		"blade":
+			_held = _make_blade()
 		"fireball":
 			_held = _make_hand_flame()
 		"gun":
@@ -198,6 +218,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			spells.start_flames()
 			get_viewport().set_input_as_handled()
 			return
+		if weapon == "divination":
+			spells.start_divining()
+			get_viewport().set_input_as_handled()
+			return
 		if can_heavy():
 			_charging = true  # let go to swing; held long enough, it's a heavy blow
 			_charge = 0.0
@@ -206,6 +230,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_released("attack") and weapon == "flames":
 		spells.stop_flames()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_released("attack") and weapon == "divination":
+		spells.stop_divining()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_released("attack") and _charging:
 		_charging = false
@@ -269,13 +296,21 @@ func attack() -> void:
 			_cooldown = SWORD_COOLDOWN
 			_warn_fighters()
 			await _swing()
+		"blade":
+			if PlayerStats.energy < BLADE_ENERGY:
+				_player.get_node("HUD").notify("No Energy")
+				return
+			PlayerStats.use_energy(BLADE_ENERGY)
+			_cooldown = BLADE_COOLDOWN
+			_warn_fighters()
+			await _stab()
 		"fireball":
 			if not PlayerStats.use_mana(FIREBALL_MANA):
 				_player.get_node("HUD").notify("No Mana")
 				return
 			_cooldown = FIREBALL_COOLDOWN
 			await _cast_fireball()
-		"teleport", "divination", "transfigure":
+		"teleport", "divination", "transfigure", "frenzy", "summon", "blink", "lightning", "mind_control":
 			_cooldown = 0.4
 			spells.cast(weapon)
 		"gun":
@@ -301,6 +336,29 @@ func _swing() -> void:
 	is_attacking = true
 	await _arms.strike("slash", SLASH_WINDUP, SLASH_RECOVER)
 	_melee_hit(SWORD_REACH, SWORD_DAMAGE, SWORD_PUSH, "sword")
+	await get_tree().create_timer(SLASH_RECOVER * 0.9, false).timeout
+	is_attacking = false
+
+
+## The sacrificial blade. A kill charges it (once; a corpse doesn't count twice).
+func _stab() -> void:
+	is_attacking = true
+	await _arms.strike("slash", SLASH_WINDUP * 0.7, SLASH_RECOVER)
+	var victim := find_melee_target(BLADE_REACH) as NPC
+	var alive := victim != null and victim.state != NPC.State.DEAD and victim.can_be_sacrificed()
+	if alive and not victim.is_down() and GameState.get_flag("blade_corrupted"):
+		GameState.flags.erase("blade_corrupted")
+		victim.corrupt(minf(CORRUPT_TIME_MAX, CORRUPT_TIME + CORRUPT_TIME_PER_POINT * PlayerStats.get_stat("corruption")))
+		corrupted.emit(victim)
+		await get_tree().create_timer(SLASH_RECOVER * 0.9, false).timeout
+		is_attacking = false
+		return
+	var corrupt_blood: bool = alive and victim.frenzied_blood and GameState.get_flag("spell_corruption")
+	_melee_hit(BLADE_REACH, BLADE_DAMAGE, 1.5, "blade")
+	if alive and is_instance_valid(victim) and victim.state == NPC.State.DEAD:
+		GameState.set_flag("blade_corrupted" if corrupt_blood else "blade_charged")
+		_player.get_node("HUD").notify("Blade corrupted" if corrupt_blood else "Blade charged")
+		blade_charged.emit(victim)
 	await get_tree().create_timer(SLASH_RECOVER * 0.9, false).timeout
 	is_attacking = false
 
@@ -500,6 +558,12 @@ func _make_sword() -> Node3D:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		sword.add_child(m)
 	return sword
+
+
+func _make_blade() -> Node3D:
+	var blade := _make_sword()
+	blade.scale = Vector3(0.6, 0.28, 0.6)
+	return blade
 
 
 ## A beat-up revolver in the fist. Its barrel is -Z; _process keeps it pointing where you look.

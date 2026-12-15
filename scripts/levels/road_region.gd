@@ -94,10 +94,40 @@ static func height(s: float, u: float) -> float:
 		y = lerpf(road_y - 0.02, y, smoothstep(5.0, 11.0, absf(s - _creepy_s())))
 	if a < ROAD_FLAT:
 		y = road_y - 0.02
+	# The Thunder Monks (2026-12-15): a flat shelf cut into the mountainside, on the left.
+	if u < 0.0:
+		y = lerpf(road_y - 0.02, y, smoothstep(17.0, 27.0, absf(s - monks_s())))
 	return maxf(y, FLOOR_Y + 0.6)
 
 
 const ROAD_FLAT := 5.6
+
+## Where the Wizard's side quests are along the road.
+const TOWER_U := -25.0
+const MONKS_U := -26.0
+const NEDWARD_U := 20.0
+static var _monks_cache := -1.0
+
+
+static func tower_s() -> float:
+	return RoadPath.s_at(RoadPath.stretched(RoadPath.GAS_STATION_AT)) + 110.0
+
+
+static func monks_s() -> float:
+	if _monks_cache < 0.0:
+		_monks_cache = RoadPath.s_at(RoadPath.stretched(RoadPath.MONKS_AT))
+	return _monks_cache
+
+
+static func nedward_s() -> float:
+	return RoadPath.length() - 45.0
+
+
+## A frame at a spot by the road: local -Z along the road (to the City), +X to the right.
+static func spot_frame(s: float, u: float) -> Transform3D:
+	var f := RoadPath.forward(s)
+	return Transform3D(Basis(Vector3.UP, atan2(-f.x, -f.z)), RoadPath.point(s, u))
+
 
 static var _creepy_cache := -1.0
 
@@ -345,8 +375,13 @@ func _places() -> void:
 	if gs >= s_from and gs < s_to:
 		_gas_station(gs + 25.0)
 		_closed_turnoff(gs - 30.0, -1.0, "Beach", 8.0, ASPHALT)
+	if tower_s() >= s_from and tower_s() < s_to:
+		_tower()
+	if monks_s() >= s_from and monks_s() < s_to:
+		_monks()
 	if s_to >= RoadPath.length() - 0.01:
 		_city_end()
+		_nedwards_hut()
 
 
 ## The Creepy Path (Phase 27): a dirt track from the road out to the Coven's area, open.
@@ -432,3 +467,79 @@ func _place_marker(label: String, at: Vector3) -> void:
 	m.position = at
 	m.add_to_group("places")
 	add_child(m)
+
+
+# --- The Wizard's side quests (2026-12-15): plain shapes until the photos ----------------------------
+
+func _quest_site(site_name: String, s: float, u: float, label: String, clear: float) -> Node3D:
+	var n := Node3D.new()
+	n.name = site_name
+	n.transform = spot_frame(s, u)
+	add_child(n)
+	_keep.append([Vector2(n.position.x, n.position.z), clear])
+	_place_marker(label, n.to_global(Vector3(-signf(u) * 12.0, 0.3, 0)))
+	return n
+
+
+const TOWER_SIDE := 4.0  # half the tower's width
+const TOWER_LOOPS := 8  # ramps, 4 to a loop
+const TOWER_RISE := 3.0  # each
+
+
+static func tower_top() -> float:
+	return TOWER_LOOPS * TOWER_RISE
+
+
+## The Tower of Bazel: a square tower with ramps winding up the outside to the roof.
+func _tower() -> void:
+	var t := _quest_site("TowerOfBazel", tower_s(), TOWER_U, "Tower of Bazel", 17.0)
+	var top := tower_top()
+	_box(Vector3(0, top * 0.5 - 1.0, 0), Vector3(TOWER_SIDE * 2.0, top + 2.0, TOWER_SIDE * 2.0), Color(0.6, 0.56, 0.5), t)
+	var c := TOWER_SIDE + 1.25  # the middle of the ramps
+	var path := Color(0.5, 0.42, 0.32)
+	for i in TOWER_LOOPS:
+		var y := i * TOWER_RISE
+		# One ramp per side, then a landing on the corner.
+		var turn := Node3D.new()
+		turn.rotation.y = i * PI * 0.5
+		t.add_child(turn)
+		var run := TOWER_SIDE * 2.0
+		var slope := atan2(TOWER_RISE, run)
+		var ramp := _box(Vector3(c, y + TOWER_RISE * 0.5 - 0.15, 0), Vector3(2.5, 0.3, run / cos(slope) + 0.1), path, turn)
+		ramp.rotation.x = slope  # up towards -Z
+		var rail := _box(Vector3(c + 1.2, y + TOWER_RISE * 0.5 + 0.3, 0), Vector3(0.15, 0.6, run / cos(slope)), STONE, turn)
+		rail.rotation.x = slope
+		_box(Vector3(c, y + TOWER_RISE - 0.15, -c), Vector3(2.5, 0.3, 2.5), path, turn)
+		_box(Vector3(c + 1.2, y + TOWER_RISE + 0.3, -c), Vector3(0.15, 0.6, 2.5), STONE, turn)
+		_box(Vector3(c, y + TOWER_RISE + 0.3, -c - 1.2), Vector3(2.5, 0.6, 0.15), STONE, turn)
+	_box(Vector3(c, top - 0.15, TOWER_SIDE - 1.25), Vector3(2.5, 0.3, 2.5), path, t)  # from the last landing onto the roof
+	for x: float in [-3.6, 3.6]:
+		for z: float in [-3.6, 3.6]:
+			_box(Vector3(x, top + 0.8, z), Vector3(0.7, 1.6, 0.7), STONE, t)
+	_box(Vector3(0, top + 0.5, 0), Vector3(0.7, 1.0, 0.7), STONE, t)  # where the scroll lies
+	_sign("Tower of Bazel", Vector3(TOWER_SIDE + 0.05, 2.4, 0), t, 110, Color(1, 0.95, 0.8), PI * 0.5)
+
+
+## The Thunder Monks' courtyard on the mountain: a shrine and three gongs.
+const GONGS := [Vector3(-9, 0, -11), Vector3(-9, 0, 11), Vector3(9, 0, -11)]
+
+func _monks() -> void:
+	var m := _quest_site("ThunderMonks", monks_s(), MONKS_U, "Thunder Monks", 24.0)
+	_box(Vector3(0, -0.1, 0), Vector3(24, 0.4, 28), STONE, m)
+	for x: float in [-13.5, -6.5]:
+		for z: float in [-3.0, 3.0]:
+			_box(Vector3(x + 2.0, 2.1, z), Vector3(0.5, 4.0, 0.5), Color(0.6, 0.15, 0.12), m)
+	_box(Vector3(-8, 4.3, 0), Vector3(10, 0.5, 9), Color(0.25, 0.3, 0.4), m)
+	_box(Vector3(-8, 4.9, 0), Vector3(6, 0.7, 5), Color(0.25, 0.3, 0.4), m)
+	_sign("Thunder Monks", Vector3(-2.9, 4.3, 0), m, 110, Color(1, 0.95, 0.8), PI * 0.5)
+
+
+## Nedward the Foul's hut, just outside the City walls.
+func _nedwards_hut() -> void:
+	var h := _quest_site("NedwardsHut", nedward_s(), NEDWARD_U, "Nedward the Foul", 11.0)
+	var hut := _building("Hut", Vector3.ZERO, Vector2(5, 4.5), 2.9, Color(0.4, 0.33, 0.24), Color(0.3, 0.32, 0.18), 0.0, 0.0, 1.5)
+	remove_child(hut)
+	h.add_child(hut)
+	hut.position = Vector3(3, 0, 0)
+	hut.rotation.y = -PI * 0.5  # the door faces the road
+	_sign("Keep out (come in)", Vector3(0, 2.75, 2.32), hut, 50)

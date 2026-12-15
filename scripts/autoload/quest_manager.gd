@@ -22,8 +22,9 @@ var has_job_target: bool = false
 ## Where your date is (DateDirector sets it while you have one).
 var date_target: Vector3 = Vector3.ZERO
 var has_date_target: bool = false
-## Side quests (blue markers). None yet: the first comes with the goblin camp.
+## Side quests: their markers (blue) and tracker lines. The quest's own director sets them.
 var side_targets: Array[Vector3] = []
+var side_lines: Array[String] = []
 ## Job id -> times handed in.
 var jobs_done: Dictionary = {}
 
@@ -48,6 +49,13 @@ func clear_story_target() -> void:
 
 func clear_story() -> void:
 	set_story("", "")
+
+
+func set_side(lines: Array[String], at: Array[Vector3]) -> void:
+	side_targets = at
+	if lines != side_lines:
+		side_lines = lines
+		changed.emit()
 
 
 # --- Jobs --------------------------------------------------------------------------------------
@@ -176,6 +184,8 @@ func from_save_data(data: Dictionary) -> void:
 	job_progress = int(data.get("job_progress", 0))
 	jobs_done = data.get("jobs_done", {})
 	has_story_target = false
+	side_targets = []
+	side_lines = []
 	has_job_target = false
 	changed.emit()
 

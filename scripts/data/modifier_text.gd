@@ -11,6 +11,7 @@ const LABELS := {
 	"charisma": "Charisma",
 	"corruption": "Corruption",
 	"max_energy": "Max Energy",
+	"max_health": "Max Health",
 	"max_mana": "Max Mana",
 	"energy_regen": "Energy regen",
 	"mana_regen": "Mana regen",

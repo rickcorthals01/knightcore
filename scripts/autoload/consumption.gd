@@ -16,9 +16,22 @@ const HANGOVER_BEERS := 5
 const FULL_BURGERS := 3
 const FILLED_BURGERS := 5
 const BLACKOUT_STAGES := 2
+## This many smokes going at once: Dizzy, then Nic Sick.
+const DIZZY_SMOKES := 3
+const NIC_SICK_SMOKES := 5
+## Smokes in your whole life: a warning, then Cancer.
+const CANCER_WARNING := 80
+const CANCER_SMOKES := 100
+const CANCER_CURE := 100  # silver
+
+## The HUD shows these ("Coughing...").
+signal health_warning(text: String)
 
 ## 0 = sober, 1-5 = the drunk camera level. Read only.
 var drunk_level: int = 0
+
+## 0 fine, 1 Dizzy, 2 Nic Sick. Read only.
+var nic_level: int = 0
 
 var _updating := false
 var _hangover_on_wake := false
@@ -27,6 +40,7 @@ var _fat_on_wake := false
 
 func _ready() -> void:
 	Buffs.buffs_changed.connect(_update_drunk_level)
+	Buffs.buffs_changed.connect(_update_nic_level)
 	EventBus.going_to_sleep.connect(_on_going_to_sleep)
 	EventBus.woke_up.connect(_on_woke_up)
 
@@ -42,6 +56,8 @@ func consume(item_id: String) -> String:
 	Buffs.add(item.buff_id)
 	if item.buff_id == "magic_burger":
 		_check_overeating()
+	if item.buff_id == "silk_road_smokes":
+		_count_smoke()
 	return ""
 
 
@@ -51,7 +67,7 @@ func vomit() -> Dictionary:
 	_hangover_on_wake = Buffs.count("beer") >= HANGOVER_BEERS
 	var buffs := 0
 	for b: Buffs.Active in Buffs.active:
-		if not b.data.managed:
+		if not b.data.managed and not b.data.permanent:
 			buffs += 1
 	var effect: Dictionary
 	if buffs <= 1:
@@ -99,6 +115,46 @@ func _update_drunk_level() -> void:
 		Buffs.add(DRUNK_BUFFS[level])
 	drunk_level = level
 	_updating = false
+
+
+func smokes_smoked() -> int:
+	return int(GameState.get_flag("smokes_total", 0))
+
+
+func _count_smoke() -> void:
+	var n := smokes_smoked() + 1
+	GameState.set_flag("smokes_total", n)
+	if n == CANCER_WARNING:
+		health_warning.emit("%d smokes. At %d you get cancer." % [n, CANCER_SMOKES])
+	elif n >= CANCER_SMOKES and not Buffs.has("cancer"):
+		Buffs.add("cancer")
+		health_warning.emit("You have cancer. Go to the Hospital.")
+
+
+## The Hospital (one gold): gone, and the count starts again.
+func cure_cancer() -> bool:
+	if not Buffs.has("cancer") or not PlayerStats.spend(CANCER_CURE):
+		return false
+	Buffs.remove_all("cancer")
+	GameState.set_flag("smokes_total", 0)
+	return true
+
+
+var _updating_nic := false
+
+func _update_nic_level() -> void:
+	if _updating_nic:
+		return
+	_updating_nic = true
+	var n := Buffs.count("silk_road_smokes")
+	nic_level = 2 if n >= NIC_SICK_SMOKES else (1 if n >= DIZZY_SMOKES else 0)
+	var wanted: String = ["", "dizzy", "nic_sick"][nic_level]
+	for id: String in ["dizzy", "nic_sick"]:
+		if id != wanted and Buffs.has(id):
+			Buffs.remove_all(id)
+	if wanted != "" and not Buffs.has(wanted):
+		Buffs.add(wanted)
+	_updating_nic = false
 
 
 # Checked before time skips, so a beer or Filled that runs out while you sleep still counts.

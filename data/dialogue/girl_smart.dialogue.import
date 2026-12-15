@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b7is3ghr4yfn8"
+path="res://.godot/imported/girl_smart.dialogue-670c0c45fde322851cd911ea47bee6d3.tres"
+
+[deps]
+
+source_file="res://data/dialogue/girl_smart.dialogue"
+dest_files=["res://.godot/imported/girl_smart.dialogue-670c0c45fde322851cd911ea47bee6d3.tres"]
+
+[params]
+
+defaults=true

@@ -64,6 +64,10 @@ var _looked_at: Node = null
 var is_using_item: bool = false
 ## True from the moment you die until you wake up at the Tavern.
 var is_dead: bool = false
+## Held on the spot (a dance): you can look round but not walk.
+var rooted: bool = false
+## The place you stand on, if E does something there (a dance circle): has prompt, can_interact(), interact().
+var standing_on: Node = null
 var combat: PlayerCombat
 var _drunk_amount: float = 0.0
 var _drunk_time: float = 0.0
@@ -73,6 +77,7 @@ var _last_ground_position: Vector3
 ## How strong the drunk effects are at each level (0 = sober, 5 = Wasted).
 const DRUNK_STRENGTH: Array[float] = [0.0, 0.12, 0.25, 0.45, 0.7, 1.0]
 const BREWED_SWAY := 0.4
+const NIC_SWAY: Array[float] = [0.0, 0.35, 0.65]
 var creator: CharacterCreator
 var pause_menu: PauseMenu
 ## Your real arms in first person.
@@ -112,6 +117,7 @@ func _ready() -> void:
 	book.name = "SpellBook"
 	add_child(book)
 	PlayerStats.died.connect(_die)
+	Consumption.health_warning.connect(func(text: String) -> void: _hud.notify(text))
 	_interact_ray.add_exception(self)
 	_last_ground_position = global_position
 	capture_mouse()
@@ -211,10 +217,12 @@ func _physics_process(delta: float) -> void:
 
 	_update_crouch(delta)
 
-	if Input.is_action_just_pressed("jump") and on_floor and not is_crouching:
+	if Input.is_action_just_pressed("jump") and on_floor and not is_crouching and not rooted:
 		velocity.y = jump_velocity
 
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if rooted:
+		input = Vector2.ZERO
 	# Drunk: your legs wander off to the side.
 	if _drunk_amount > 0.35 and input != Vector2.ZERO:
 		input = input.rotated(sin(_drunk_time * 0.6) * deg_to_rad(30.0) * (_drunk_amount - 0.35))
@@ -389,6 +397,8 @@ func _update_interaction() -> void:
 		var distance := _camera.global_position.distance_to(_interact_ray.get_collision_point())
 		if distance <= candidate.reach and candidate.can_interact(self):
 			target = candidate
+	if target == null and is_instance_valid(standing_on) and standing_on.can_interact(self):
+		target = standing_on
 	_looked_at = target
 	_hud.set_prompt(target.prompt if target else "")
 
@@ -522,6 +532,7 @@ func _update_drunk(delta: float) -> void:
 	var target: float = DRUNK_STRENGTH[Consumption.drunk_level]
 	if Buffs.has("brewed"):
 		target = maxf(target, BREWED_SWAY)  # the Wizard Brew: a swirly head too
+	target = maxf(target, NIC_SWAY[Consumption.nic_level])  # too many smokes
 	_drunk_amount = move_toward(_drunk_amount, target, delta * 0.15)  # Eases in and out over a few seconds.
 	_drunk_time += delta
 	var a := _drunk_amount

@@ -244,7 +244,7 @@ func _world_data(player: Node3D) -> Dictionary:
 	var cars := []
 	for c: Car in get_tree().get_nodes_in_group("cars"):
 		cars.append({"name": c.name, "pos": _v(c.global_position), "yaw": c.global_rotation.y,
-			"fuel": c.fuel, "health": c.health, "stolen": c.stolen, "in_town": c.is_inside_tree()})
+			"fuel": c.fuel, "health": c.health, "stolen": c.stolen, "upgrades": c.upgrades.duplicate(), "paint": c.paint.to_html(false), "in_town": c.is_inside_tree()})
 	world["cars"] = cars
 	return world
 
@@ -298,11 +298,19 @@ func apply_world(level: Node) -> void:
 		cars_by_name[String(c.name)] = c
 	for entry: Dictionary in world.get("cars", []):
 		var c: Car = cars_by_name.get(String(entry.get("name", "")))
+		if c == null and String(entry.get("name", "")).begins_with("TakenCar"):
+			c = TrafficCar.make_taken(level, String(entry.name), Color(String(entry.get("paint", "888888"))))
+			cars_by_name[String(c.name)] = c
 		if c == null:
 			continue
 		c.fuel = float(entry.get("fuel", 1.0))
 		c.health = float(entry.get("health", 100.0))
 		c.stolen = bool(entry.get("stolen", false))
+		c.upgrades = {}
+		for what: String in entry.get("upgrades", {}):
+			c.upgrades[what] = int(entry.upgrades[what])
+		if entry.has("paint") and c.paint.to_html(false) != String(entry.paint):
+			c.repaint(Color(String(entry.paint)))
 		c.place(_vec(entry.get("pos"), c.global_position), float(entry.get("yaw", c.global_rotation.y)))
 	var player := level.get_node_or_null("Player") as Node3D
 	var p: Dictionary = world.get("player", {})

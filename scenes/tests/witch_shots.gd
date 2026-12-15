@@ -61,6 +61,41 @@ func _ready() -> void:
 	await _seconds(1.5)
 	_aim(City.hospital_point(Vector3(6.0, City.WALK_TOP + 0.8, -16.0)))
 	await _shot("6_ward")
+	# Phase 28: the Coven and Dancing Hill at midnight.
+	StoryDirector.setup_beat(16, GameState.PlayerClass.WITCH)
+	Clock.set_stage(Clock.Stage.MIDNIGHT)
+	_player.global_position = Coven.hill_point(Vector2(0, -12.0)) + Vector3(0, 0.3, 0)
+	streamer.update_now()
+	await _seconds(3.0)
+	_aim(Coven.hill_point(Vector2(0, 8.0)) + Vector3(0, 2.5, 0))
+	streamer.coven.shadow.visible = true
+	await _shot("7_hill")
+	Clock.set_stage(Clock.Stage.MORNING)
+	_player.global_position = Coven.house_point(Vector2(0, 5.4)) + Vector3(0, 0.3, 0)
+	await _seconds(2.0)
+	_aim(Coven.house_point(Vector2(0, -3.0)) + Vector3(0, 1.0, 0))
+	await _shot("8_coven")
+	# Phase 29: the cave, and the true forms side by side.
+	_player.global_position = Coven.cave_mouth() - Coven.frame().basis.z * 6.0 + Vector3(0, 0.3, 0)
+	await _seconds(1.5)
+	_aim(Coven.cave_mouth() + Vector3(0, 2.0, 0))
+	await _shot("9_cave_mouth")
+	PlayerStats.refill()
+	_player.global_position = Coven.cave_point(Vector2(0, -12)) + Vector3(0, 0.3, 0)
+	await _seconds(0.6)
+	_aim(Coven.cave_point(Vector2(0, 8)) + Vector3(0, 1.0, 0))
+	await _shot("10_cave")
+	_player.global_position = Coven.to_world(Vector3(0, 0.4, 30))
+	await _seconds(1.0)
+	var x := -4.0
+	for kind: String in ["spider", "slug", "demon", "leadhead", "succubus"]:
+		var f := Forms.make(kind)
+		streamer.coven.add_child(f)
+		f.position = Vector3(x, 0, 37)
+		x += 2.0
+	_aim(Coven.to_world(Vector3(0, 1.2, 37)))
+	await _seconds(0.3)
+	await _shot("11_forms")
 	print("saved witch shots")
 	get_tree().quit()
 

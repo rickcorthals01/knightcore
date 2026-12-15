@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="GirlType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/girl_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "good"
+display_name = "Good girl"
+likes = Array[String](["compliment"])
+needs = {"charisma": 2}
+talk_hints = {
+"compliment": "Someone told me my dress was nice today! I nearly cried. Good crying."
+}
+reactions = {
+"no": "Oh! Um. No thank you. But thank you for asking!",
+"flex_no": "That looks heavy. Your arm, I mean. Do you need to sit down?",
+"smoke_no": "Oh no, I promised my mum.",
+"compliment_no": "That is so sweet! Are you reading it off your hand?",
+"yes": "Hihi! You are so nice!",
+"compliment_yes": "Stooop. No, go on. One more.",
+"witch_yes": "Ooh, sparkles! Do it again!"
+}

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GirlType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/girl_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rough"
+display_name = "Rough girl"
+likes = Array[String](["flex", "smoke"])
+needs = {"strength": 2}
+talk_hints = {
+"flex": "Saw a guy lift a cart off his own foot yesterday. Best thing this city has ever done.",
+"smoke": "I am out of smokes. Again. Whoever fixes that is my hero for five minutes."
+}
+reactions = {
+"no": "Haha. No.",
+"compliment_no": "Pretty words. Can you lift anything?",
+"flex_no": "Is that it? My nan has bigger arms. She is dead.",
+"smoke_no": "Thanks for the smoke. Still no.",
+"yes": "Alright. You are fun.",
+"flex_yes": "Oh, hello. Now carry me somewhere.",
+"smoke_yes": "A smoke and a nice face? Keep talking.",
+"witch_yes": "You set that on FIRE? Okay. I like you."
+}

@@ -1,0 +1,95 @@
+# Esmerelda, the young witch from the horses (Phase 28, from Story Witch.txt). DRAFT lines, for approval.
+# wf_lesson and wf_done are read by WitchCoven.
+
+~ frenzy_lesson
+Esmerelda: You. I think we met before?
+Esmerelda: Ah yes. You helped me solve my horse problem. And I taught you Fireball.
+Esmerelda: You look different. New hair?
+Esmerelda: Anyway. Fireball is for children. Today you learn blood magic. It's called Frenzy.
+Esmerelda: Take this blade. Kill someone with it. That charges it.
+- Who?
+	Esmerelda: Whoever. Nobody important. You'll know. They have names like "Townsman".
+- Is this legal?
+	Esmerelda: You're adorable.
+Esmerelda: Then cast Frenzy on somebody else, and stand back. They'll attack everyone around them.
+Esmerelda: Come back when you've had your fun.
+do GameState.set_flag("wf_lesson")
+=> END
+
+~ frenzy_wait
+% Esmerelda: Less talking. More stabbing.
+% Esmerelda: The blade won't charge itself. I tried. It just sat there.
+=> END
+
+~ frenzy_done
+Esmerelda: Great! You did it! Hope you enjoyed the bloodshed.
+Esmerelda: Let's have a séance before dinner. This evening, Dancing Hill.
+Esmerelda: Come back to me tomorrow for more spells.
+do GameState.set_flag("wf_done")
+=> END
+
+~ seance
+Esmerelda: You made it. Grab a candle. Not that one, that one's Wren's.
+Esmerelda: No Lord tonight. Just us, the spirits, and some snacks for the spirits.
+Esmerelda: Do NOT eat the snacks.
+=> END
+
+~ seance_done
+Esmerelda: Great séancing! It's made me sleepy, though. Best to go to bed.
+=> END
+
+~ summon_lesson
+Esmerelda: Good morning, sunshine. Today: summoning.
+Esmerelda: North of here is the cave of the Broodmother. Go there and fetch me five spider fangs.
+- Giant spiders?
+	Esmerelda: No, small ones. Of course giant ones!
+- Who's the Broodmother?
+	Esmerelda: Their mum. You don't have to meet her. She's a lot.
+do GameState.set_flag("wm_lesson")
+=> END
+
+~ summon_wait
+% Esmerelda: Five fangs. They won't pull themselves.
+% Esmerelda: North. Cave. Spiders. Off you go.
+=> END
+
+~ summon_done
+Esmerelda: Fangs! Still drippy. Perfect.
+Esmerelda: To summon a creature, you need a bit of it. Want spiders? Fangs it is.
+Esmerelda: Now you can summon your very own. Costs a lot of Mana. It bites whoever you're biting.
+Esmerelda: Go on, try it. Not on the table.
+do GameState.set_flag("wm_done")
+=> END
+
+~ corrupt_lesson
+Esmerelda: Today is the good one. Corruption.
+Esmerelda: One day you'll commune with our Lord. Until then, I'll teach you the simplest form.
+Esmerelda: Charge your blade. Cast Frenzy on someone. Then murder them while they're still raving.
+Esmerelda: Their blood corrupts the blade. Stab someone else with it, and their darkest self comes out to play.
+- What's my darkest self?
+	Esmerelda: You took a baby to a basement. I think we've met her.
+- And afterwards?
+	Esmerelda: They turn back and remember nothing. It's basically a spa day.
+do GameState.set_flag("wr_lesson")
+=> END
+
+~ corrupt_wait
+% Esmerelda: Charge, Frenzy, murder, stab. It's like a recipe.
+=> END
+
+~ corrupt_done
+Esmerelda: You did it! I've nothing left to teach you. I'm so proud I could vomit.
+Esmerelda: Mother Morwen wants you on Dancing Hill at midnight. The Lord asked for you by name.
+Esmerelda: He got it wrong. But still.
+do GameState.set_flag("wr_done")
+=> END
+
+~ seance_again
+Esmerelda: Another night, another séance. Wren brought crisps for the spirits.
+Esmerelda: Let's dance.
+=> END
+
+~ start
+% Esmerelda: Shoo. Kidding. Sort of.
+% Esmerelda: I have a ranch, you know. Don't ask what's on it.
+=> END

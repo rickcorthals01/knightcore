@@ -75,6 +75,49 @@ Mother Morwen: The coven will want to meet you now. Come to Dancing Hill at midn
 do GameState.set_flag("wc_awake")
 => END
 
+~ hill_intro
+Mother Morwen: Sisters! Our coven welcomes a new maiden tonight.
+Mother Morwen: She is here because she has served the Lord of Darkness well.
+Mother Morwen: She has performed the ritual of Blood, and was born anew, as you see here before you.
+Sable: *gasp*
+Wren: *gasp*
+Grandmother Hester: What did she say?
+Mother Morwen: Bring out our Lord, so we can introduce you properly.
+Mother Agatha: Statue's in the fire. Mind your sleeves.
+Mother Morwen: Join us in our ceremony, new one, and become one with the dark.
+Mother Morwen: Take off your robe, dear. It's terribly flammable.
+=> END
+
+~ hill_lord
+Mother Morwen: HE IS HERE.
+Lord of Darkness: YOU HAVE PLEASED ME THUS FAR, YOUNG BLOOD.
+Lord of Darkness: CONTINUE IN YOUR JOURNEY OF BLOOD.
+Lord of Darkness: SPILL THE BLOOD OF MANY MORE INNOCENTS.
+Lord of Darkness: OUR SALVATION WILL COME.
+Mother Morwen: ...He liked you. He doesn't like anyone.
+=> END
+
+~ hill_done
+Mother Morwen: You are one of us now. Here, your hat, and something decent to wear.
+Mother Morwen: The Coven is your home. It's just down the hill. Choose the bed on the end, the others bite.
+=> END
+
+~ coven_idle
+% Mother Morwen: Speak to Esmerelda, dear. She teaches the messy things.
+% Mother Morwen: Tea? It's only mostly tea.
+=> END
+
+~ commune
+Mother Morwen: Come to the altar stone. He has been asking for you.
+Lord of Darkness: YOUNG BLOOD. YOU HAVE SPILLED MUCH.
+Lord of Darkness: BUT INNOCENTS ARE A SNACK. I HUNGER FOR A MEAL.
+Lord of Darkness: BRING ME THE HEAD OF THE KING.
+Grandmother Hester: On a plate?
+Lord of Darkness: ...ON A PLATE.
+Lord of Darkness: NOT YET. WAR IS COMING. WAIT UNTIL THEY ARE WEAK.
+Mother Morwen: You heard our Lord. Patience, dear. It's a lovely head. It will keep.
+=> END
+
 ~ idle
 % Mother Morwen: Dancing Hill, dear. At midnight. Wear something black.
 % Mother Morwen: Tea? It's only mostly tea.

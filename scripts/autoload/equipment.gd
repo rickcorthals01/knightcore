@@ -45,6 +45,8 @@ func why_cant_equip(item: ItemData) -> String:
 		return "Needs a class"
 	if not item.allowed_classes.is_empty() and not player_class in item.allowed_classes:
 		return "Only for: " + ", ".join(item.allowed_classes.map(_class_name))
+	if GameState.get_flag("witch_maiden") and item.allowed_classes.is_empty():
+		return "Corrupted gear only"
 	if item.slot in CLASS_LOCKED_SLOTS and item.allowed_classes.is_empty():
 		return "Head and hands gear must name a class (data error)."
 	return ""

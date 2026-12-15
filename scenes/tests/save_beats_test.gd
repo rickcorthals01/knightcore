@@ -30,7 +30,7 @@ func _go() -> void:
 		await _beat(n)
 	for n in range(14, 17):
 		await _beat(n, GameState.PlayerClass.WIZARD)
-	for n in range(14, 17):
+	for n in range(14, 24):
 		await _beat(n, GameState.PlayerClass.WITCH)
 	for f: String in DirAccess.get_files_at(SaveSystem.save_dir):
 		DirAccess.remove_absolute(SaveSystem.save_dir + f)

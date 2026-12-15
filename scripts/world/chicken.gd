@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 		_turn_timer = randf_range(1.0, 3.0)
 		_dir = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * (0.0 if randf() < 0.3 else 1.0)
 		if _dir != Vector3.ZERO:
-			rotation.y = atan2(_dir.x, _dir.z)
+			global_rotation.y = atan2(_dir.x, _dir.z)
 	velocity.x = _dir.x * SPEED
 	velocity.z = _dir.z * SPEED
 	if not is_on_floor():

@@ -18,8 +18,8 @@ const PATH_BEATS_FROM := 14
 const WIZARD_TITLES := ["The Wizard Guild", "Apprentice", "The End"]
 const WIZARD_LAST_BEAT := 16
 ## The Witch's path (Phase 27): its beats' titles from beat 14, and its last beat so far.
-const WITCH_TITLES := ["The newborn", "Midnight", "To be continued"]
-const WITCH_LAST_BEAT := 16
+const WITCH_TITLES := ["The newborn", "Midnight", "Dancing Hill", "Frenzy", "Séance", "Summoning", "Séance", "Corruption", "The Lord's wish", "The End"]
+const WITCH_LAST_BEAT := 23
 ## Every story flag, so the debug menu can wind the story back.
 const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", "b3_insulted",
 	"b3_done", "room_paid", "b4_told", "b4_thieves_beaten", "got_story_job", "jobs_open",
@@ -31,8 +31,12 @@ const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", 
 	"tessa_introduced", "kh_courting", "kh_subaru_keys", "kh_subaru_set", "kh_subaru_filled", "kh_subaru_fixed",
 	"kh_letter", "knighted", "templars_beaten", "templar_bane",
 	"wg_day", "wg_open", "wg_joined", "met_skeenus", "met_roberto", "wg_mana_homework", "wg_flirted",
-	"spell_teleport", "spell_divination", "spell_flames", "spell_transfigure", "loadout", "orb_read_archibald", "orb_replied_archibald",
-	"witch_locked", "wc_in", "wc_kicked", "wc_agreed", "wc_fight", "wc_bundle", "wc_midnight", "wc_ritual_done", "wc_awake"]
+	"spell_teleport", "spell_divination", "spell_flames", "spell_transfigure", "loadout", "book_opened",
+	"sq_tower_done", "sq_ned_met", "sq_ned_minds", "sq_ned_done", "sq_monks_met", "sq_monks_done", "spell_blink", "spell_see_through", "spell_lightning", "orb_read_archibald", "orb_replied_archibald",
+	"witch_locked", "wc_in", "wc_kicked", "wc_agreed", "wc_fight", "wc_bundle", "wc_midnight", "wc_ritual_done", "wc_awake",
+	"witch_maiden", "witch_full", "wd_danced", "wd_slept", "wf_lesson", "wf_charged", "wf_cast", "wf_done", "ws_done", "ws_slept", "blade_charged", "spell_frenzy",
+	"wm_lesson", "wm_done", "wm_cast", "spell_summon", "brood_dead", "wr_lesson", "wr_used", "wr_done", "spell_corruption", "blade_corrupted", "wl_done",
+	"lq_started", "spell_mind_control", "lq_met", "lq_paid_meeting", "lq_delivered", "lq_paid_women", "lq_day", "lq_women", "lq_checked", "lq_fight", "lq_beaten", "lq_looted", "lq_free", "lq_done"]
 
 ## A breather after you finish a step, before the next objective or talk pops up.
 static var step_pause: float = 1.5
@@ -64,6 +68,12 @@ var _active := false
 var knight: KnightPath
 var wizard_path: WizardPath
 var witch_path: WitchPath
+var wizard_quests: WizardQuests
+var loverboy_quest: LoverboyQuest
+var quest_icons: QuestIcons
+## Who the main quest needs you to talk to, and their icon: "new" (!), "done" (X) or "" (none).
+var marked: NPC
+var marked_icon := ""
 
 
 static func is_story_running(level: Node) -> bool:
@@ -88,6 +98,18 @@ func _ready() -> void:
 	wizard_path.name = "WizardPath"
 	wizard_path.director = self
 	add_child(wizard_path)
+	wizard_quests = WizardQuests.new()
+	wizard_quests.name = "WizardQuests"
+	wizard_quests.director = self
+	add_child(wizard_quests)
+	loverboy_quest = LoverboyQuest.new()
+	loverboy_quest.name = "LoverboyQuest"
+	loverboy_quest.director = self
+	add_child(loverboy_quest)
+	quest_icons = QuestIcons.new()
+	quest_icons.name = "QuestIcons"
+	quest_icons.director = self
+	add_child(quest_icons)
 	witch_path = WitchPath.new()
 	witch_path.name = "WitchPath"
 	witch_path.director = self
@@ -129,7 +151,7 @@ func _run() -> void:
 			11: await _beat_11()
 			12: await _beat_12()
 			13: await _beat_13()
-			14, 15, 16, 17, 18, 19, 20, 21, 22:
+			14, 15, 16, 17, 18, 19, 20, 21, 22, 23:
 				if GameState.player_class == GameState.PlayerClass.KNIGHT:
 					await knight.run_beat(b)
 				elif GameState.player_class == GameState.PlayerClass.WIZARD and b <= WIZARD_LAST_BEAT:
@@ -284,7 +306,7 @@ func _beat_3() -> void:
 		if greta:
 			greta.place_at(TAVERN_DOOR + Vector3(-2.5, 0.05, 1.2), PI * 0.5)
 		_objective("Talk to EnergyKnight", "")
-		_track(ek)
+		_track(ek, "done")
 		ek.dialogue_cue = "after_fight"
 		if not await _until(func() -> bool: return GameState.get_flag("b3_done") or _talk_when_close(ek, "after_fight", 4.0)):
 			return
@@ -411,7 +433,7 @@ func _beat_5() -> void:
 	GameState.set_flag("horses_dead")
 	await _wait(2.0)
 	_objective("Talk to the witch", "")
-	_track(witch)
+	_track(witch, "done")
 	witch.dialogue_cue = "after"
 	if not await _until(func() -> bool: return GameState.get_flag("b5_done") or _talk_when_close(witch, "after", 5.0)):
 		return
@@ -511,7 +533,9 @@ func _beat_8() -> void:
 	if not GameState.get_flag("b8_paid"):
 		_objective("Give the potions to the nurse", "Hospital reception")
 		_track_point(City.reception())
-		if not await _until(func() -> bool: return GameState.get_flag("b8_paid")):
+		if not await _until(func() -> bool:
+				_mark(get_tree().get_first_node_in_group("nurse") as NPC, "done")
+				return GameState.get_flag("b8_paid")):
 			return
 	_clear_track()
 	_next_beat()
@@ -644,7 +668,7 @@ func _into_club() -> void:
 	_put_player(club.to_global(Vector3(-3.0, City.WALK_TOP + 0.1, 1.6)), club.global_rotation.y)
 	_city_ek().place_at(club.to_global(Vector3(-1.4, City.WALK_TOP, 1.6)), club.global_rotation.y)
 	ek.dialogue_cue = "club_idle"
-	_track(ek)
+	_track(ek, "")
 	await _wait(0.4)
 	await hud.fade_in(1.0)
 
@@ -693,7 +717,7 @@ func _street_fight() -> void:
 	if fight_pause > 0.0:
 		await _wait(fight_pause)
 	if is_instance_valid(ek):
-		_track(ek)  # he has something to say
+		_track(ek, "done")  # he has something to say
 
 
 ## Puts everyone on their spots with three fresh Templars (the start, and after a knockout).
@@ -833,7 +857,7 @@ func _beat_11() -> void:
 			return
 		_objective("Knock down targets on the range", "%d/%d" % [RANGE_TARGETS, RANGE_TARGETS])
 		if _range_wizard():
-			_track(wizard)
+			_track(wizard, "done")
 			await _talk(wizard, "range_done")
 		if not await _until(func() -> bool: return GameState.get_flag("b11_done")):
 			return
@@ -895,7 +919,7 @@ func _beat_12() -> void:
 				if QuickSlots.slot_of("wizard_brew") < 0:
 					QuickSlots.assign(_free_quick_slot(), "wizard_brew")
 				_objective("Drink the brew", "Press %d" % (QuickSlots.slot_of("wizard_brew") + 1))
-				_track(wizard)
+				_track(wizard, "")
 				if not await _until(func() -> bool: return Buffs.has("brewed")):
 					return
 			await _talk(wizard, "fireball")
@@ -926,7 +950,7 @@ func _beat_12() -> void:
 			if QuickSlots.slot_of("silk_road_smokes") < 0:
 				QuickSlots.assign(_free_quick_slot(), "silk_road_smokes")
 			_objective("Light a smoke with magic", "Press %d" % (QuickSlots.slot_of("silk_road_smokes") + 1))
-			_track(wizard)
+			_track(wizard, "")
 			if not await _until(func() -> bool: return Buffs.count("silk_road_smokes") > smoked):
 				return
 			GameState.set_flag("b12_smoked")
@@ -1019,7 +1043,7 @@ func _into_sanctum() -> bool:
 		player.exit_car()
 	_put_player(hq.to_global(Vector3(-3.0, City.SANCTUM_FLOOR + 0.1, 12.5)), hq.global_rotation.y)
 	_sanctum_wizard(Vector3(1.5, 0, 8.0))
-	_track(wizard)
+	_track(wizard, "")
 	await _wait(0.4)
 	await hud.fade_in(1.0)
 	return true
@@ -1101,13 +1125,22 @@ var _last_step: String = ""
 var _tracked: Node3D
 
 
-func _track(n: Node3D) -> void:
+## Only the icon, not the marker.
+func _mark(n: NPC, icon: String = "new") -> void:
+	marked = n if n and n.story_person else null
+	marked_icon = icon
+
+
+## `icon`: what shows above them if it's someone to talk to: "new" (!), "done" (X) or "" (nothing).
+func _track(n: Node3D, icon: String = "new") -> void:
 	_tracked = n
+	_mark(n as NPC, icon)
 	QuestManager.set_story_target(n.global_position)
 
 
 func _track_point(at: Vector3) -> void:
 	_tracked = null
+	_mark(null)
 	QuestManager.set_story_target(at)
 
 
@@ -1124,6 +1157,7 @@ func _track_nearest(enemies: Array) -> void:
 
 func _clear_track() -> void:
 	_tracked = null
+	_mark(null)
 	QuestManager.clear_story_target()
 
 
@@ -1200,7 +1234,7 @@ func _fight(enemies: Array, label: String) -> bool:
 		if not is_inside_tree():
 			return false
 		if not player.is_dead:
-			for n: NPC in enemies:
+			for n: Variant in enemies:
 				if is_instance_valid(n) and not n.is_down() and not n.aggressive and n.state != NPC.State.WALK_HOME:
 					n.aggressive = true  # picks the fight up again after you respawn
 	_clear_track()
@@ -1325,7 +1359,17 @@ static func setup_beat(n: int, path: int = GameState.PlayerClass.KNIGHT) -> void
 		if n >= 15:
 			steps[n] += ["wc_bundle"]
 		if n >= 16:
-			steps[n] += ["wc_midnight", "wc_ritual_done", "wc_awake"]
+			steps[n] += ["wc_midnight", "wc_ritual_done", "wc_awake", "witch_maiden"]
+		if n >= 17:
+			steps[n] += ["witch_full", "wd_danced", "wd_slept"]
+		if n >= 18:
+			steps[n] += ["wf_lesson", "wf_charged", "wf_cast", "wf_done", "spell_frenzy"]
+		if n >= 20:
+			steps[n] += ["wm_lesson", "wm_done", "wm_cast", "spell_summon"]
+		if n >= 22:
+			steps[n] += ["wr_lesson", "wr_used", "wr_done", "spell_corruption"]
+		if n >= 23:
+			steps[n] += ["wl_done"]
 	elif wiz:
 		if n >= 15:
 			steps[n] += ["wg_open", "wg_joined", "met_skeenus", "met_roberto", "wg_mana_homework", "wg_flirted"]
@@ -1355,7 +1399,7 @@ static func setup_beat(n: int, path: int = GameState.PlayerClass.KNIGHT) -> void
 		for slot: int in Equipment.slots.keys():
 			if Equipment.slots[slot] == item:
 				Equipment.slots.erase(slot)
-	for item: String in ["wizard_hat"]:
+	for item: String in ["wizard_hat", "witch_hat", "sacrificial_blade", "coven_robe", "coven_skirt", "coven_boots", "broodmother_veil", "spider_fang", "blacked_out_shades"]:
 		Inventory.remove(item, Inventory.count(item))
 		for slot: int in Equipment.slots.keys():
 			if Equipment.slots[slot] == item:
@@ -1375,6 +1419,17 @@ static func setup_beat(n: int, path: int = GameState.PlayerClass.KNIGHT) -> void
 	if witch:
 		if n >= 16:
 			WitchPath.burn_gear()
+		if n >= 17:
+			Inventory.add("witch_hat")
+			WitchCoven.give_clothes()
+			Training.open("esmerelda")
+		if n >= 18:
+			Inventory.add("sacrificial_blade")
+			Training.complete("esmerelda", "frenzy")
+		if n >= 20:
+			Training.complete("esmerelda", "summoning")
+		if n >= 22:
+			Training.complete("esmerelda", "corruption")
 		return
 	if wiz:
 		if n >= 15:

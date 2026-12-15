@@ -53,9 +53,9 @@ func _flirting() -> void:
 	await _open_talk()
 	_check("no Ask her out at 0 Affection", not "Ask her out" in _choice_labels())
 	await _finish_talk([3])
-	# Needs Charisma 3: three beers.
+	# Needs Charisma 3: three smokes.
 	for i in 3:
-		Buffs.add("beer")
+		Buffs.add("silk_road_smokes")
 	await _open_talk()
 	await _finish_talk([1, 0, 2])  # Flirt, Compliment her looks, Leave
 	_check("a compliment with Charisma 3 works (+10)", Relationships.get_affection("rosie") == 10)

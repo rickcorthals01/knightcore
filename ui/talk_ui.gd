@@ -174,6 +174,9 @@ func flirt() -> void:
 	if _npc == null or _npc.girl_type == null:
 		return
 	var girl := _npc.girl_type
+	if Relationships.is_ex(_npc.npc_id):
+		await _say(_npc.display_name, "You're lovely. But I like guys. Sorry.", true)
+		return
 	if not Relationships.can_flirt_today(_npc.npc_id):
 		await _say(_npc.display_name, "Again? Give it a rest. Try me tomorrow.", true)
 		return
@@ -186,6 +189,8 @@ func flirt() -> void:
 	var disabled: Array[bool] = []
 	if not Relationships.can_court():
 		ids.erase("court")
+	if not Relationships.is_witch():
+		ids.erase("witch")
 	for id: String in ids:
 		labels.append(Relationships.APPROACHES[id])
 		disabled.append(Relationships.why_cant_use(id) != "")
@@ -209,12 +214,21 @@ func flirt() -> void:
 	await _say(NARRATOR, note, true)
 
 
-## The King's reward at the feast (Phase 25): his second-best sword, worn straight away.
+## Shared conversations (the City's girls, citizens) ask who is talking.
+func who() -> String:
+	return _npc.npc_id if _npc else ""
+
+
+func her_name() -> String:
+	return _npc.display_name if _npc else ""
+
+
 ## Dialogue: you're a Wizard who has joined the Guild (Phase 26).
 func wizard_joined() -> bool:
 	return GameState.player_class == GameState.PlayerClass.WIZARD and GameState.get_flag("wg_joined")
 
 
+## The King's reward at the feast (Phase 25): his second-best sword, worn straight away.
 func give_kings_sword() -> void:
 	if Inventory.has("kings_sword") or "kings_sword" in Equipment.slots.values():
 		return

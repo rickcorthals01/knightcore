@@ -1,0 +1,89 @@
+# The good girls of the City (2026-12-15): shared by all three. DRAFT lines: rewrite freely.
+# who() and her_name() come from the TalkUI. CityGirls sets the cue to date_1 or date_2 on a date.
+
+~ start
+if Relationships.is_ex(who())
+	{{her_name()}}: I hope you're doing well. I really do. But I like guys.
+	=> END
+if Relationships.wants_to_be_girlfriend(who())
+	=> girlfriend
+if Relationships.is_girlfriend(who())
+	{{her_name()}}: There you are! I saved you a biscuit. Half a biscuit.
+else
+	{{her_name()}}: Hello! Isn't it a lovely day for a walk?
+=> menu
+
+~ menu
+- Talk
+	if talk_reveals()
+		do chat_like()
+		=> menu
+	% {{her_name()}}: I feed the ducks in the canal. They know my name. I think.
+	% {{her_name()}}: I baked a pie for the Templars. They said it was 'illegal'.
+	% {{her_name()}}: If you ever feel sad, the fountain has fish now.
+	=> menu
+- Flirt
+	do flirt()
+	=> menu
+- Ask her out [if Relationships.can_ask_out(who()) /]
+	if Relationships.too_late(who())
+		{{her_name()}}: Now? My bedtime is in five minutes! Tomorrow?
+	else
+		do Relationships.ask_out(who())
+		if Relationships.next_date_index(who()) == 0
+			{{her_name()}}: A date! At the King's statue, this afternoon! I'll make sandwiches!
+		else
+			{{her_name()}}: The City Inn, this evening! I'll wear the dress with the pockets!
+	=> END
+- Leave
+	=> END
+
+~ girlfriend
+{{her_name()}}: I practised this in the mirror. Will you be mine? Please? The mirror said yes.
+- Yes
+	do Relationships.make_girlfriend(who())
+	{{her_name()}}: YES! I'm going to tell the ducks!
+- Not yet
+	{{her_name()}}: That's okay! I'll ask again. I have more mirrors.
+=> menu
+
+~ date_1
+do Relationships.start_date(who())
+{{her_name()}}: You came! I brought sandwiches. The King's statue looked hungry, so I brought three.
+- Give the statue a sandwich
+	do Relationships.change_affection(who(), 10)
+	{{her_name()}}: He looks so happy! You're the sweetest person in this whole city.
+- Eat all three
+	do Relationships.change_affection(who(), 5)
+	{{her_name()}}: Oh! You were hungry too. That's okay. That's why I made them.
+- Climb the statue
+	do Relationships.change_affection(who(), -5)
+	{{her_name()}}: Please come down. There's a guard. There are two guards.
+{{her_name()}}: That was lovely. I'm telling my mum about you.
+do Relationships.finish_date(who())
+=> END
+
+~ date_2
+do Relationships.start_date(who())
+{{her_name()}}: I've never had dinner in an inn before. Do we wave at the waiter, or is that rude?
+- Wave with both hands
+	do Relationships.change_affection(who(), 10)
+	{{her_name()}}: He waved back! Now he's our friend!
+- Order for both of you
+	do Relationships.change_affection(who(), 5)
+	{{her_name()}}: Soup! How did you know? It's all they have, but still!
+- Complain about the soup
+	do Relationships.change_affection(who(), -5)
+	{{her_name()}}: Shh! The cook looked sad. I'm going to hug him after this.
+if Relationships.can_fade(who())
+	{{her_name()}}: It's dark out, and the Inn has a spare room. With a very big blanket. Stay?
+	- Go with her
+		do Relationships.finish_date(who())
+		do Relationships.fade_to_black(who())
+	- Call it a night
+		{{her_name()}}: Okay! Sleep well! Dream of soup!
+		do Relationships.finish_date(who())
+else
+	{{her_name()}}: Thank you for dinner. I'm going to skip all the way home.
+	do Relationships.finish_date(who())
+=> END

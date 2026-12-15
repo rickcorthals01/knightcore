@@ -114,8 +114,8 @@ func _ready() -> void:
 		c.refuel(1.0)))
 	col.add_child(UIStyle.header("Story"))
 	grid = _grid(col)
-	for b in range(1, 16):
-		_button(grid, "Beat %d" % b, func() -> void:
+	for b in range(1, 23):
+		_button(grid, ("Beat %d" if b < 14 else "Knight %d") % b, func() -> void:
 			UIManager.close_menu(self)
 			visible = false
 			StoryDirector.jump_to_beat(get_tree(), b))
@@ -124,7 +124,7 @@ func _ready() -> void:
 			UIManager.close_menu(self)
 			visible = false
 			StoryDirector.jump_to_beat(get_tree(), b, GameState.PlayerClass.WIZARD))
-	for b in range(14, 17):
+	for b in range(14, 24):
 		_button(grid, "Witch %d" % b, func() -> void:
 			UIManager.close_menu(self)
 			visible = false

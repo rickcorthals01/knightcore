@@ -7,14 +7,28 @@ extends GreyBoxLevel
 ##
 ## Local space: +z runs out from the road (z 0 is the strip's edge), +x along it, y 0 the road's height.
 
-const AREA_X := 70.0  # half its width along the road
-const AREA_Z := 170.0  # how far out it goes
+const AREA_X := 85.0  # half its width along the road
+const AREA_Z := 300.0  # how far out it goes
 const PATH_W := 3.2
 const COTTAGE_Z := 120.0
 const COTTAGE := Vector2(10.0, 8.0)  # size (x, z)
 const COTTAGE_H := 3.4
 ## The basement: under the cottage, deep enough to be its own closed room.
 const BASEMENT_Y := -20.0
+## Phase 28, behind the cottage: the Coven (your home) and Dancing Hill. Plain shapes for now.
+const HOUSE := Vector3(-38.0, 0.0, 205.0)
+const HOUSE_SIZE := Vector2(20.0, 13.0)
+const HILL := Vector3(38.0, 0.0, 222.0)
+const HILL_H := 5.0
+const HILL_TOP := 16.0  # radius of its flat top
+const HILL_FOOT := 32.0
+const STONE_Z := 13.0  # the giant stone, behind the fire
+## The Broodmother's Cave (Phase 29), north of the Coven: its mouth up here, the cave deep below.
+const CAVE_MOUTH := Vector3(-66.0, 0.0, 250.0)
+const CAVE := Vector3(-48.0, BASEMENT_Y, 232.0)  # the front cave's middle
+const CAVE_SIZE := Vector2(26.0, 30.0)
+const DEN_SIZE := Vector2(20.0, 20.0)  # the Broodmother's, behind it
+const CAVE_H := 6.0
 
 const DIRT := Color(0.42, 0.33, 0.22)
 const MUD := Color(0.24, 0.3, 0.2)
@@ -26,6 +40,11 @@ var ready_to_use := false
 var door: CottageDoor
 var trapdoor: Interactable
 var ladder: Interactable
+## Dancing Hill: the bonfire, the séance candles and the shadow on the stone (off until needed).
+var fire: Node3D
+var candles: Node3D
+var shadow: Node3D
+var bed: Interactable
 
 
 ## The Creepy Path's distance along the road.
@@ -72,10 +91,29 @@ static func basement_point(local_xz: Vector2) -> Vector3:
 static func inside_point(local_xz: Vector2) -> Vector3:
 	return to_world(Vector3(local_xz.x, 0.15, COTTAGE_Z + local_xz.y))
 
+## On top of Dancing Hill (x, z from the fire), and inside the Coven (its building space: door at +z).
+static func hill_point(local_xz: Vector2) -> Vector3:
+	return to_world(HILL + Vector3(local_xz.x, HILL_H + 0.1, local_xz.y))
+
+static func house_point(local_xz: Vector2) -> Vector3:
+	return to_world(HOUSE + Vector3(-local_xz.x, 0.2, -local_xz.y))
+
+## Outside the cave's mouth, and inside it (x, z from the front cave's middle; +z is deeper).
+static func cave_mouth() -> Vector3:
+	return to_world(CAVE_MOUTH + Vector3(0, 0.2, -4.0))
+
+static func cave_point(local_xz: Vector2) -> Vector3:
+	return to_world(CAVE + Vector3(local_xz.x, 0.1, local_xz.y))
+
+## Is this (world) point down in the cave?
+static func in_cave(p: Vector3) -> bool:
+	var l := frame().affine_inverse() * p - CAVE
+	return absf(l.x) < CAVE_SIZE.x * 0.5 and l.y > -3.0 and l.y < CAVE_H and l.z > -CAVE_SIZE.y * 0.5 and l.z < CAVE_SIZE.y * 0.5 + DEN_SIZE.y
+
 ## Facing (world yaw) for someone in the cottage looking towards the door (-z, back to the road).
 static func to_door_yaw() -> float:
 	var f := frame().basis * Vector3(0, 0, -1)
-	return atan2(f.x, f.z)
+	return atan2(-f.x, -f.z)
 
 
 func _ready() -> void:
@@ -88,6 +126,9 @@ func build() -> void:
 	_path()
 	_cottage()
 	_basement()
+	_coven_house()
+	_dancing_hill()
+	_cave()
 	_trees()
 	ready_to_use = true
 
@@ -176,24 +217,7 @@ func _basement() -> void:
 	for side: float in [-1.0, 1.0]:
 		_box(Vector3(side * w * 0.5, y + 1.5, cz), Vector3(0.3, 3.0, d), stone)
 	_box(Vector3(0, y + 0.5, cz + 2.4), Vector3(2.4, 1.0, 1.1), Color(0.18, 0.12, 0.12)).name = "Altar"
-	# The Lord of Darkness: a tall black figure with horns.
-	var lord := Node3D.new()
-	lord.name = "LordStatue"
-	add_child(lord)
-	lord.position = Vector3(0, y, cz + 3.5)
-	_cyl(Vector3(0, 1.1, 0), 0.35, 0.55, 2.2, DARK, lord, true)
-	_cyl(Vector3(0, 2.45, 0), 0.3, 0.3, 0.5, DARK, lord)
-	for side: float in [-1.0, 1.0]:
-		var horn := MeshInstance3D.new()
-		var c := CylinderMesh.new()
-		c.top_radius = 0.0
-		c.bottom_radius = 0.08
-		c.height = 0.55
-		horn.mesh = c
-		horn.material_override = _material(Color(0.3, 0.05, 0.05), false)
-		horn.position = Vector3(side * 0.22, 2.85, 0)
-		horn.rotation.z = side * -0.5
-		lord.add_child(horn)
+	_lord_statue(Vector3(0, y, cz + 3.5), self)
 	for p: Vector2 in [Vector2(-1.6, 1.6), Vector2(1.6, 1.6), Vector2(-2.6, 0), Vector2(2.6, 0)]:
 		_cyl(Vector3(p.x, y + 0.25, cz + p.y), 0.06, 0.06, 0.5, Color(0.9, 0.88, 0.8))
 		var flame := OmniLight3D.new()
@@ -241,11 +265,171 @@ func _trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6660
 	var trees: Array[Transform3D] = []
-	for i in 260:
+	for i in 460:
 		var p := Vector3(rng.randf_range(-AREA_X + 3, AREA_X - 3), 0, rng.randf_range(6, AREA_Z - 3))
 		if absf(p.x) < PATH_W + 3.0 and p.z < COTTAGE_Z:
 			continue  # the path
 		if Vector2(p.x, p.z - COTTAGE_Z).length() < 14.0:
 			continue  # the cottage's clearing
+		var q := Vector2(p.x, p.z)
+		if q.distance_to(Vector2(HILL.x, HILL.z)) < HILL_FOOT + 2.0 or q.distance_to(Vector2(HOUSE.x, HOUSE.z)) < 17.0 or q.distance_to(Vector2(CAVE_MOUTH.x, CAVE_MOUTH.z)) < 9.0 or _on_back_path(q):
+			continue  # Dancing Hill, the Coven and the paths to them
 		trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.9, 1.5)), p))
 	_plant(trees, true, Color(0.12, 0.2, 0.14))
+
+
+# --- Phase 28: the Coven and Dancing Hill ------------------------------------------------------------
+
+## The two dirt paths round the cottage: to the Coven's door and to the hill's foot.
+static func _back_paths() -> Array:
+	var door := Vector2(HOUSE.x, HOUSE.z - HOUSE_SIZE.y * 0.5 - 1.0)
+	var foot := Vector2(HILL.x, HILL.z - HILL_FOOT)
+	return [[Vector2(-1.0, 111.0), Vector2(-9.0, 114.0)], [Vector2(-9.0, 114.0), Vector2(-9.0, 130.0)], [Vector2(-9.0, 130.0), door],
+		[Vector2(1.0, 111.0), Vector2(9.0, 114.0)], [Vector2(9.0, 114.0), Vector2(9.0, 130.0)], [Vector2(9.0, 130.0), foot],
+		[Vector2(-50.0, 196.0), Vector2(-58.0, 215.0)], [Vector2(-58.0, 215.0), Vector2(CAVE_MOUTH.x, CAVE_MOUTH.z - 4.0)]]
+
+
+static func _on_back_path(p: Vector2) -> bool:
+	for seg: Array in _back_paths():
+		if Geometry2D.get_closest_point_to_segment(p, seg[0], seg[1]).distance_to(p) < PATH_W + 1.5:
+			return true
+	return false
+
+
+## The longhouse the witches live in: a table, six beds (one's yours) and the cauldron.
+func _coven_house() -> void:
+	for seg: Array in _back_paths():
+		var d: Vector2 = seg[1] - seg[0]
+		var mid: Vector2 = (seg[0] + seg[1]) * 0.5
+		_deco(Vector3(mid.x, 0.02, mid.y), Vector3(PATH_W, 0.05, d.length() + 1.0), DIRT, self, false).rotation.y = atan2(d.x, d.y)
+	var b := _building("CovenHouse", HOUSE, HOUSE_SIZE, 4.0, Color(0.28, 0.24, 0.26), Color(0.2, 0.18, 0.2), PI, 0.0, 1.8, WOOD.darkened(0.2))
+	_sign("The Coven", Vector3(0, 3.5, HOUSE_SIZE.y * 0.5 + 0.1), b, 110)
+	_box(Vector3(0, 0.55, 0.5), Vector3(3.6, 0.8, 1.2), WOOD, b)
+	_cyl(Vector3(6.5, 0.6, 0.5), 0.7, 0.5, 0.9, DARK, b, true)
+	for x: float in [-8.0, -5.0, -2.0, 2.0, 5.0]:
+		_box(Vector3(x, 0.4, -4.8), Vector3(1.2, 0.5, 2.2), Color(0.3, 0.14, 0.2), b)
+	bed = _bed(Vector3(8.2, 0.15, -4.8), b)
+	bed.name = "CovenBed"
+	bed.set("price", 0)
+
+
+## A round hill with a flat top: the bonfire in a ring of petals, the giant stone behind it, the
+## séance candles, and the Lord's shadow on the stone.
+func _dancing_hill() -> void:
+	var hill := Node3D.new()
+	hill.name = "DancingHill"
+	add_child(hill)
+	hill.position = HILL
+	var mesh := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = HILL_TOP
+	cyl.bottom_radius = HILL_FOOT
+	cyl.height = HILL_H
+	cyl.radial_segments = 32
+	cyl.rings = 1
+	mesh.mesh = cyl
+	mesh.material_override = _material(MUD.lightened(0.06))
+	mesh.position.y = HILL_H * 0.5
+	hill.add_child(mesh)
+	var body := StaticBody3D.new()
+	var col := CollisionShape3D.new()
+	col.shape = cyl.create_convex_shape()
+	body.add_child(col)
+	body.position.y = HILL_H * 0.5
+	hill.add_child(body)
+	var top := Node3D.new()
+	top.position.y = HILL_H
+	hill.add_child(top)
+	# Petals: a ring and a five-pointed star.
+	var petal := Color(0.6, 0.08, 0.2)
+	for i in 40:
+		var a := TAU * i / 40.0
+		_deco(Vector3(cos(a) * 5.0, 0.02, sin(a) * 5.0), Vector3(0.3, 0.03, 0.2), petal, top, false)
+	for i in 5:
+		var p := Vector2.from_angle(TAU * i / 5.0 - PI * 0.5) * 5.0
+		var q := Vector2.from_angle(TAU * (i + 2) / 5.0 - PI * 0.5) * 5.0
+		for k in range(1, 14):
+			var m := p.lerp(q, k / 14.0)
+			_deco(Vector3(m.x, 0.02, m.y), Vector3(0.25, 0.03, 0.18), petal, top, false)
+	_box(Vector3(0, 4.5, STONE_Z), Vector3(8.0, 9.0, 1.6), Color(0.4, 0.4, 0.43), top).name = "GiantStone"
+	_cyl(Vector3(0, 0.15, 0), 0.9, 1.1, 0.3, WOOD.darkened(0.4), top)
+	fire = Node3D.new()
+	fire.name = "Bonfire"
+	top.add_child(fire)
+	var flame := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 0.8
+	cone.height = 2.4
+	flame.mesh = cone
+	flame.material_override = Fireball.fire_material()
+	flame.position.y = 1.4
+	fire.add_child(flame)
+	var glow := OmniLight3D.new()
+	glow.position.y = 2.5
+	glow.light_color = Color(1.0, 0.5, 0.2)
+	glow.light_energy = 4.0
+	glow.omni_range = 24.0
+	fire.add_child(glow)
+	candles = Node3D.new()
+	candles.name = "Candles"
+	top.add_child(candles)
+	for i in 8:
+		var a := TAU * i / 8.0
+		_cyl(Vector3(cos(a) * 3.2, 0.25, sin(a) * 3.2), 0.06, 0.06, 0.5, Color(0.9, 0.88, 0.8), candles)
+	_deco(Vector3(0, 0.45, -1.9), Vector3(1.2, 0.3, 0.8), WOOD, candles, false)  # offerings
+	var candle_glow := OmniLight3D.new()
+	candle_glow.position.y = 1.5
+	candle_glow.light_color = Color(1.0, 0.75, 0.4)
+	candle_glow.light_energy = 2.0
+	candle_glow.omni_range = 12.0
+	candles.add_child(candle_glow)
+	# The Lord of Darkness: a flat black horned shape on the stone's face.
+	shadow = Node3D.new()
+	shadow.name = "LordShadow"
+	top.add_child(shadow)
+	shadow.position = Vector3(0, 0, STONE_Z - 0.84)
+	var black := StandardMaterial3D.new()
+	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	black.albedo_color = Color(0.01, 0.0, 0.02)
+	for part: Array in [[Vector3(0, 2.6, 0), Vector3(3.0, 5.2, 0.04), 0.0], [Vector3(0, 6.0, 0), Vector3(1.3, 1.5, 0.04), 0.0],
+			[Vector3(-0.95, 7.2, 0), Vector3(0.35, 1.8, 0.04), 0.5], [Vector3(0.95, 7.2, 0), Vector3(0.35, 1.8, 0.04), -0.5],
+			[Vector3(-2.2, 4.2, 0), Vector3(0.5, 3.2, 0.04), 0.6], [Vector3(2.2, 4.2, 0), Vector3(0.5, 3.2, 0.04), -0.6]]:
+		var d := _deco(part[0], part[1], DARK, shadow, false)
+		d.material_override = black
+		d.rotation.z = part[2]
+	for n: Node3D in [fire, candles, shadow]:
+		n.visible = false
+
+
+## Phase 29: the cave's mouth (a heap of rocks with a dark hole) and the two caves below.
+func _cave() -> void:
+	var rock := Color(0.3, 0.29, 0.3)
+	var m := CAVE_MOUTH
+	for r: Array in [[Vector3(-3.0, 1.8, 1.0), Vector3(3.0, 3.6, 5.0)], [Vector3(3.0, 1.8, 1.0), Vector3(3.0, 3.6, 5.0)], [Vector3(0, 4.0, 1.0), Vector3(7.0, 1.4, 5.0)], [Vector3(0, 1.8, 3.0), Vector3(4.0, 3.6, 1.0)]]:
+		_box(m + r[0], r[1], rock)
+	_deco(m + Vector3(0, 1.65, 2.4), Vector3(3.0, 3.3, 0.1), Color(0.02, 0.02, 0.03), self, false)
+	_sign("Broodmother's Cave", m + Vector3(0, 5.2, -1.6), self, 110, Color(1, 0.95, 0.8), PI)
+	_hatch("Go in", m + Vector3(0, 0.12, 0.8), func(p: Node) -> void: _go(p, cave_point(Vector2(0, -CAVE_SIZE.y * 0.5 + 4.0)), true)).name = "CaveIn"
+	var y := CAVE.y
+	var front := CAVE_SIZE.y * 0.5
+	var mid := CAVE.z + front + DEN_SIZE.y * 0.5
+	var w := CAVE_SIZE.x
+	_box(Vector3(CAVE.x, y - 0.15, CAVE.z), Vector3(w, 0.3, CAVE_SIZE.y), rock.darkened(0.3))
+	_box(Vector3(CAVE.x, y - 0.15, mid), Vector3(w, 0.3, DEN_SIZE.y), rock.darkened(0.4))
+	_box(Vector3(CAVE.x, y + CAVE_H + 0.15, CAVE.z + DEN_SIZE.y * 0.5), Vector3(w, 0.3, CAVE_SIZE.y + DEN_SIZE.y), rock)
+	for side: float in [-1.0, 1.0]:
+		_box(Vector3(CAVE.x + side * w * 0.5, y + CAVE_H * 0.5, CAVE.z), Vector3(0.6, CAVE_H, CAVE_SIZE.y), rock)
+		_box(Vector3(CAVE.x + side * DEN_SIZE.x * 0.5, y + CAVE_H * 0.5, mid), Vector3(0.6, CAVE_H, DEN_SIZE.y), rock)
+		_box(Vector3(CAVE.x + side * (w * 0.25 + 1.5), y + CAVE_H * 0.5, CAVE.z + front), Vector3(w * 0.5 - 3.0, CAVE_H, 0.6), rock)  # the gap into the den
+	for z: float in [CAVE.z - front, CAVE.z + front + DEN_SIZE.y]:
+		_box(Vector3(CAVE.x, y + CAVE_H * 0.5, z), Vector3(w, CAVE_H, 0.6), rock)
+	for p: Vector2 in [Vector2(-8, -7), Vector2(8, 3), Vector2(-7, 10), Vector2(0, 26), Vector2(0, -12)]:
+		var glow := OmniLight3D.new()
+		glow.position = CAVE + Vector3(p.x, 3.0, p.y)
+		glow.light_color = Color(0.45, 0.9, 0.6)
+		glow.light_energy = 1.3
+		glow.omni_range = 13.0
+		add_child(glow)
+	var out := _hatch("Go out", CAVE + Vector3(0, 0.1, -front + 1.6), func(p: Node) -> void: _go(p, cave_mouth(), false))
+	out.name = "CaveOut"

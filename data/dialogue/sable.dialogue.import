@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://no5l3jqgh5q7"
+path="res://.godot/imported/sable.dialogue-7c8724391a8a3777346b80b2cb676380.tres"
+
+[deps]
+
+source_file="res://data/dialogue/sable.dialogue"
+dest_files=["res://.godot/imported/sable.dialogue-7c8724391a8a3777346b80b2cb676380.tres"]
+
+[params]
+
+defaults=true

@@ -13,6 +13,7 @@ var _streamer: RegionStreamer
 
 
 func _ready() -> void:
+	Traffic.enabled = false  # the autopilot only follows the road
 	GameState.set_flag("made_character", true)
 	GameState.set_flag("has_car_keys", true)
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
@@ -178,14 +179,19 @@ func _people() -> void:
 	var inside := shady.filter(func(n: NPC) -> bool:
 		var l := City.to_city(n.global_position)
 		return City.SHADY.has_point(Vector2(l.x, l.z)))
-	_check("8 shady types, all behind the wall", shady.size() == 8 and inside.size() == 8)
-	var before := npcs.map(func(n: NPC) -> Vector3: return n.global_position)
+	_check("%d shady types, all behind the wall" % shady.size(), shady.size() == City.SHADY_TYPES and inside.size() == shady.size())
+	# The walkers near you (far away they rest, hidden).
+	_player.global_position = City.to_world(City.place("City") + Vector3(0, 0.5, 0))
+	await _seconds(2.0)
+	_check("people far away rest", npcs.any(func(n: NPC) -> bool: return not n.visible))
+	var walkers: Array = _city()._strollers.map(func(s: Array) -> NPC: return s[0]).filter(func(n: Variant) -> bool: return is_instance_valid(n) and n.visible)
+	var before := walkers.map(func(n: NPC) -> Vector3: return n.global_position)
 	await _seconds(20.0)
 	var moved := 0
-	for i in npcs.size():
-		if is_instance_valid(npcs[i]) and (npcs[i] as NPC).global_position.distance_to(before[i]) > 4.0:
+	for i in walkers.size():
+		if is_instance_valid(walkers[i]) and (walkers[i] as NPC).global_position.distance_to(before[i]) > 4.0:
 			moved += 1
-	_check("they walk about (%d of %d moved)" % [moved, npcs.size()], moved >= npcs.size() / 2)
+	_check("they walk about (%d of %d moved)" % [moved, walkers.size()], walkers.size() >= 8 and moved >= walkers.size() / 2)
 
 
 func _rescue() -> void:

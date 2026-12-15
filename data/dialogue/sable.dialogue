@@ -1,0 +1,28 @@
+# Sable, one of the young witches: gives the Loverboy quest (2026-12-15, GDD §26). DRAFT lines: rewrite freely.
+
+~ offer
+Sable: Psst. New girl. Want to earn some silver?
+Sable: There's a man in the City who calls himself Loverboy. He runs the Gentleman's Club. He needs dancers.
+- Can't he just hire some?
+	Sable: He did. They met him. They left.
+- What's in it for us?
+	Sable: A building full of men with wallets. Use your imagination.
+Sable: You'll need Mind Control. Look at someone. Squeeze. Now they follow you like a duckling.
+Sable: He's only there at night. You'll know him. He wears sunglasses. Indoors. At night.
+do GameState.set_flag("lq_started")
+=> END
+
+~ waiting
+% Sable: Loverboy. The club. At night. Sunglasses.
+% Sable: If he winks at you, you're allowed to set him on fire. Just a little.
+=> END
+
+~ after
+% Sable: You got us a club. With a bar! Mother Agatha cried. Black tears, but still.
+% Sable: Do you dance? You do now. You own the stage.
+=> END
+
+~ start
+% Sable: I set a man on fire once. Twice, if you count his brother.
+% Sable: Do you dance? You will.
+=> END

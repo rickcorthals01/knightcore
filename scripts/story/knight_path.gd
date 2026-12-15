@@ -58,7 +58,7 @@ func hall() -> Node3D:
 func spot(id: String) -> Array:
 	var h := hall()
 	var s: Array = SPOTS[id]
-	return [h.to_global(s[0] + Vector3(0, City.WALK_TOP, 0)), h.global_rotation.y + float(s[1])]
+	return [h.to_global(s[0] + Vector3(0, City.WALK_TOP, 0)), h.global_rotation.y + PI + float(s[1])]  # the table is written as 0 = towards the front door
 
 
 ## EnergyKnight, Tessa and Pym in the Hall (made again when the City comes back).
@@ -269,7 +269,7 @@ func drill(kind: String) -> bool:
 		if not pym.sparring and pym.state == NPC.State.IDLE:
 			pym.start_spar()
 		d._objective(drill_info[0], "%s, %d/%d" % [drill_info[2], mini(count[0], need), need])
-		d._track(pym)
+		d._track(pym, "")
 		return count[0] >= need)
 	if sig.is_connected(count_it):
 		sig.disconnect(count_it)
@@ -328,7 +328,7 @@ static func rollo_spot() -> Vector3:
 
 func _facing(from: Vector3, to: Vector3) -> float:
 	var d := to - from
-	return atan2(d.x, d.z)
+	return atan2(-d.x, -d.z)  # people face -Z
 
 
 ## A car in the level by name (the Knight cars live in the level, not the City node).
@@ -427,7 +427,7 @@ func _practise_ammo() -> bool:
 			d._track_point(City.to_world(City.place("Potion Seller")))
 			return false
 		d._objective("Bring it to Bossman Steve", "The courtyard")
-		d._track(steve)
+		d._track(steve, "done")
 		return d.player.global_position.distance_to(steve.global_position) < 4.0 and d.player.get("car") == null and not _busy())
 	if ok:
 		Inventory.remove("mana_potion")
@@ -440,7 +440,7 @@ func _practise_lancing() -> bool:
 	var count := [0]
 	var on_knock := func() -> void: count[0] += 1
 	var dummies := get_tree().get_nodes_in_group("joust_dummies")
-	for jd: Node in dummies:
+	for jd: Variant in dummies:
 		jd.knocked.connect(on_knock)
 	var ok := await d._until(func() -> bool:
 		d._objective("Knock 3 dummies off their posts", "In Lance's Knight car, %d/3" % mini(count[0], 3))
@@ -448,12 +448,12 @@ func _practise_lancing() -> bool:
 		if d.player.get("car") == null and lc:
 			d._track(lc)
 		else:
-			for jd: Node in dummies:
+			for jd: Variant in dummies:
 				if is_instance_valid(jd) and not jd.down:
 					d._track(jd)
 					break
 		return count[0] >= 3)
-	for jd: Node in dummies:
+	for jd: Variant in dummies:
 		if is_instance_valid(jd) and jd.knocked.is_connected(on_knock):
 			jd.knocked.disconnect(on_knock)
 	if not ok:
@@ -463,7 +463,7 @@ func _practise_lancing() -> bool:
 		if not is_instance_valid(lance):
 			return false
 		d._objective("Back to Lance", "Out of the car")
-		d._track(lance)
+		d._track(lance, "done")
 		return d.player.global_position.distance_to(lance.global_position) < 4.0 and d.player.get("car") == null and not _busy())
 
 
@@ -477,7 +477,7 @@ func _practise_courting() -> bool:
 	var ok := await d._until(func() -> bool:
 		d._objective("Court a girl", "Flirt, then pick Court her")
 		if is_instance_valid(tessa):
-			d._track(tessa)
+			d._track(tessa, "")
 		return count[0] >= 1 and not _busy())
 	Relationships.courted.disconnect(on_court)
 	if ok:
@@ -485,7 +485,7 @@ func _practise_courting() -> bool:
 			if not is_instance_valid(lance):
 				return false
 			d._objective("Back to Lance", "The sparring field")
-			d._track(lance)
+			d._track(lance, "done")
 			return d.player.global_position.distance_to(lance.global_position) < 4.0 and d.player.get("car") == null and not _busy())
 	GameState.set_flag("kh_courting", false)
 	return ok
@@ -516,10 +516,10 @@ func _practise_drive() -> bool:
 			d._track_point(City.to_world(City.place("Workshop")))
 		elif not home:
 			d._objective("Drive it back to Rollo", "Out front of the Knight Hall")
-			d._track(rollo)
+			d._track(rollo, "done")
 		else:
 			d._objective("Talk to Rollo", "")
-			d._track(rollo)
+			d._track(rollo, "done")
 			return d.player.global_position.distance_to(rollo.global_position) < 4.0 and d.player.get("car") == null and not _busy()
 		return false)
 
@@ -600,7 +600,7 @@ func _beat_battle() -> void:
 		return
 	if StoryDirector.fight_pause > 0.0:
 		await d._wait(StoryDirector.fight_pause)
-	for k: NPC in _battle_knights:
+	for k: Variant in _battle_knights:
 		if is_instance_valid(k):
 			d._bark(k, ["Victory!", "Bro! BRO!", "Hmp. Too easy.", "Stay energized!", "Splendid!", "Vroom!", "Back to work."][_battle_knights.find(k) % 7])
 	GameState.set_flag("templars_beaten")
@@ -660,7 +660,7 @@ func _nearest(list: Array[NPC]) -> NPC:
 
 func _templars_left() -> Array[NPC]:
 	var out: Array[NPC] = []
-	for t: NPC in _templars:
+	for t: Variant in _templars:
 		if is_instance_valid(t) and t.state != NPC.State.DEAD:
 			out.append(t)
 	return out
@@ -694,7 +694,7 @@ func _start_battle() -> void:
 
 
 func _end_battle() -> void:
-	for k: NPC in _battle_knights:
+	for k: Variant in _battle_knights:
 		if is_instance_valid(k):
 			k.queue_free()
 	_battle_knights.clear()
@@ -710,7 +710,7 @@ func _seat_guests() -> void:
 		g.aggressive = false
 		city.add_child(g)
 		var a := PI * (0.25 + 0.5 * float(i) / (KNIGHTS.size() - 1))
-		var at := king.global_position + Vector3(cos(a), 0, sin(a)).rotated(Vector3.UP, king.global_rotation.y) * 4.0
+		var at := king.global_position + Vector3(cos(a), 0, sin(a)).rotated(Vector3.UP, king.global_rotation.y + PI) * 4.0
 		g.place_at(at, _facing(at, king.global_position))
 		_guests.append(g)
 

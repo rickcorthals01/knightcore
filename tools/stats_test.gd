@@ -63,7 +63,7 @@ func _test_class_locks() -> void:
 	G.set_player_class(1)  # Knight
 	_check("Knight: can wear a Knight helmet", E.equip("debug_knight_helmet"))
 	_check("helmet left the bag", not I.has("debug_knight_helmet"))
-	_eq("helmet +20 Health", S.max_health, 120.0)
+	_eq("helmet +20 Health, +15 from its 3 Stamina", S.max_health, 135.0)
 	_eq("helmet +3 Stamina -> max Energy 230", S.max_energy, 230.0)
 	_eq("+3 Stamina -> Energy regen 18/s", S.energy_regen, 18.0)
 	G.set_player_class(2)
@@ -80,14 +80,14 @@ func _test_class_locks() -> void:
 func _test_buff_stats() -> void:
 	B.add("silk_road_smokes")
 	_eq("smokes +1 Charisma", S.get_stat("charisma"), 1.0)
-	_eq("smokes -10 max Energy", S.max_energy, 190.0)
-	_eq("smokes -10 max Mana", S.max_mana, 140.0)
+	_eq("smokes -1 Stamina: -10 max Energy", S.max_energy, 190.0)
+	_eq("smokes leave max Mana alone", S.max_mana, 150.0)
 	_check("Energy is cut to the new max", S.energy <= S.max_energy)
 	B.clear()
 	for i in 7:
 		B.add("beer")
 	_eq("7 beers count as 7", B.count("beer"), 7)
-	_eq("beer Charisma tops out at +5", S.get_stat("charisma"), 5.0)
+	_eq("beer Strength tops out at +5 (and +5 for being this drunk)", S.get_stat("strength"), 10.0)
 	B.clear()
 	B.add("magic_burger")
 	B.add("magic_burger")
@@ -111,8 +111,8 @@ func _test_timers() -> void:
 	_eq("max Energy back to 200", S.max_energy, 200.0)
 
 	B.add("energy_drink")
-	_eq("energy drink +50 max Energy", S.max_energy, 250.0)
-	_eq("energy drink +10/s regen", S.energy_regen, 25.0)
+	_eq("energy drink leaves max Energy alone", S.max_energy, 200.0)
+	_eq("energy drink doubles Energy regen", S.energy_regen, 30.0)
 	B.advance(600.0)
 	_check("energy drink ends after 10 min", not B.has("energy_drink"))
 	_check("Sugar Crash starts", B.has("sugar_crash"))
@@ -185,8 +185,8 @@ func _test_save_load() -> void:
 	_check("helmet back on", E.get_equipped(1) != null and E.get_equipped(1).id == "debug_knight_helmet")
 	_eq("2 beers back", B.count("beer"), 2)
 	_check("timers kept (8:00 left)", is_equal_approx(B.active[0].remaining, 480.0))
-	_eq("max Energy with drink and helmet", S.max_energy, 280.0)
-	_eq("Energy bar restored full, not cut short", S.energy, 280.0)
+	_eq("max Energy with drink and helmet", S.max_energy, 230.0)
+	_eq("Energy bar restored full, not cut short", S.energy, 230.0)
 	_eq("silver restored", S.money, 250)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_system.quick_path()))
 

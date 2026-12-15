@@ -1,0 +1,89 @@
+# The smart girls of the City (2026-12-15): shared by all three. DRAFT lines: rewrite freely.
+# who() and her_name() come from the TalkUI. CityGirls sets the cue to date_1 or date_2 on a date.
+
+~ start
+if Relationships.is_ex(who())
+	{{her_name()}}: I've looked at the data. I like guys. I'm sorry. The chart is very clear.
+	=> END
+if Relationships.wants_to_be_girlfriend(who())
+	=> girlfriend
+if Relationships.is_girlfriend(who())
+	{{her_name()}}: My favourite variable! How was your day, on a scale of one to ten?
+else
+	{{her_name()}}: Hello. If you're lost, the Town Hall has nine maps. Seven are wrong.
+=> menu
+
+~ menu
+- Talk
+	if talk_reveals()
+		do chat_like()
+		=> menu
+	% {{her_name()}}: Did you know the King's reign is the longest in history? He's the only one who kept count.
+	% {{her_name()}}: I wrote to the Templars about their spelling. They've put me on a list.
+	% {{her_name()}}: The canals flow uphill near the bridge. Nobody will talk to me about it.
+	=> menu
+- Flirt
+	do flirt()
+	=> menu
+- Ask her out [if Relationships.can_ask_out(who()) /]
+	if Relationships.too_late(who())
+		{{her_name()}}: It's past the optimal time for that. Ask me tomorrow, before noon.
+	else
+		do Relationships.ask_out(who())
+		if Relationships.next_date_index(who()) == 0
+			{{her_name()}}: Accepted. The Town Hall, this afternoon. I'll bring questions.
+		else
+			{{her_name()}}: The Wizard Guild, this evening. There's a library. Try to stay calm.
+	=> END
+- Leave
+	=> END
+
+~ girlfriend
+{{her_name()}}: I've made a list of reasons we should be a couple. There are forty. May I begin, or do you just want to say yes?
+- Yes
+	do Relationships.make_girlfriend(who())
+	{{her_name()}}: Excellent. I'll skip to reason forty. It's a kiss.
+- Not yet
+	{{her_name()}}: Understood. I'll add ten more reasons and come back.
+=> menu
+
+~ date_1
+do Relationships.start_date(who())
+{{her_name()}}: You're four minutes early. I was five minutes early. I win. Did you know this building has 212 steps?
+- Count them with her
+	do Relationships.change_affection(who(), 10)
+	{{her_name()}}: 212! Confirmed! This is the best day of my career.
+- Ask how she knows
+	do Relationships.change_affection(who(), 5)
+	{{her_name()}}: I counted them. On my birthday. It was a good birthday.
+- Say there are 200
+	do Relationships.change_affection(who(), -5)
+	{{her_name()}}: There are not. There are NOT. We're going to have to count them now.
+{{her_name()}}: I've enjoyed this more than I predicted. I'll have to change the chart.
+do Relationships.finish_date(who())
+=> END
+
+~ date_2
+do Relationships.start_date(who())
+{{her_name()}}: They let me touch one scroll. ONE. Ask me what it said.
+- Ask what it said
+	do Relationships.change_affection(who(), 10)
+	{{her_name()}}: It said 'do not touch'. But in ELEVEN languages!
+- Steal her a scroll
+	do Relationships.change_affection(who(), 5)
+	{{her_name()}}: Put it back! ...After I've read it. Keep watch.
+- Yawn
+	do Relationships.change_affection(who(), -5)
+	{{her_name()}}: Am I boring you? I have a slide about that.
+if Relationships.can_fade(who())
+	{{her_name()}}: I have a telescope at home. It's a real telescope, I'm not being clever. Do you want to come and see it?
+	- Go with her
+		do Relationships.finish_date(who())
+		do Relationships.fade_to_black(who())
+	- Call it a night
+		{{her_name()}}: Sensible. Sleep is very important. Seven to nine hours.
+		do Relationships.finish_date(who())
+else
+	{{her_name()}}: Thank you. I'm giving this evening an 8.5. Nobody gets a 9.
+	do Relationships.finish_date(who())
+=> END

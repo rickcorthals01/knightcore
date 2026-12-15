@@ -1,0 +1,74 @@
+# City people you can have a short talk with (2026-12-15). DRAFT lines: rewrite freely.
+# One title per person (the NPC's dialogue_cue is their id).
+
+~ baker
+Bernard: Bread! Fresh bread! Well. Bread.
+- How's business?
+	Bernard: Terrible. People want burgers. You can't put a Magic Burger in a toaster. I've tried.
+- What's the news in the City?
+	Bernard: They say there are wolves in the Black Forest. Bigger at night. Or just more of them. I didn't stay to count.
+- Bye
+=> END
+
+~ fisherman
+Old Finn: Shh. You'll scare them.
+- Scare what?
+	Old Finn: The fish. There's one. I've been after him for nineteen years. I call him Kevin.
+- Is there anything else in the canal?
+	Old Finn: Boots. A Subaru. My wedding ring. My wife says hello.
+- Bye
+=> END
+
+~ priest
+Sister Agnes: Bless you, child. Have you come to confess?
+- Yes
+	Sister Agnes: No need to say it. I can smell it. One silver and it never happened. I'm joking. Two silver.
+- What do you think of witches?
+	Sister Agnes: They dance on hills at midnight with no shoes on. In that mud! Somebody should knit them something.
+- Bye
+=> END
+
+~ veteran
+Sergeant Holt: Stand up straight! No, straighter! That's too straight.
+- Any advice for a fight?
+	Sergeant Holt: A beer makes you stronger and less charming. Choose your evening.
+- Were you in the war?
+	Sergeant Holt: I was in front of it. Then behind it. It was a busy week.
+- Bye
+=> END
+
+~ mechanic
+Dolly: If it rattles, it runs. If it stops rattling, run.
+- Can I make my car faster?
+	Dolly: The Workshop here does five engine levels. Globby stops at three. He says two explosions is enough for one man.
+- I lost my car
+	Dolly: Every workshop can bring it over for you. Don't ask how. There's a goblin and a rope.
+- Bye
+=> END
+
+~ gambler
+Lucky Pete: Psst. Want to bet on something? Anything?
+- On what?
+	Lucky Pete: That pigeon. Left or right? ...It exploded. Nobody wins. Never seen that before.
+- How are you so lucky?
+	Lucky Pete: I'm not. I've lost a house, two wives and a horse. The horse was before they all died. Good timing, really.
+- Bye
+=> END
+
+~ doctor
+Dr. Moss: You look healthy. Don't worry, we'll find something.
+- Are smokes bad for me?
+	Dr. Moss: After three you get dizzy. After five you get sick. After a hundred you come and see me with one gold.
+- What should I eat?
+	Dr. Moss: One burger is medicine. Four burgers is a cry for help.
+- Bye
+=> END
+
+~ kid_at_heart
+Wobbly Wendy: I've had ONE beer. Today. In this hand.
+- Are you all right?
+	Wobbly Wendy: I'm brilliant! The street's a bit loose, but I'm brilliant.
+- Where's the party?
+	Wobbly Wendy: The Nightclub. Or my garden. My garden's closed, though. I fell on the gate.
+- Bye
+=> END

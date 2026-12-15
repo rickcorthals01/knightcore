@@ -27,3 +27,5 @@ extends Resource
 ## Added and removed by the game itself (the drunk levels follow your beer count).
 ## Doesn't count as a buff for vomiting.
 @export var managed: bool = false
+## Nothing takes it away but the game itself: not vomiting, not sleep (Cancer).
+@export var permanent: bool = false

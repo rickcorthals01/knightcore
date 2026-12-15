@@ -1,0 +1,85 @@
+# Loverboy and the two new dancers, Daisy and Fern (2026-12-15, GDD §26). DRAFT lines: rewrite freely.
+
+~ stranger
+Loverboy: Can't you see I'm busy? I'm leaning.
+=> END
+
+~ meet
+Loverboy: Heyyy. You must be the witch. They call me Loverboy.
+- Who does?
+	Loverboy: Me. Mostly me.
+- It's dark in here. Take those off.
+	Loverboy: Baby, it's always sunny when you're Loverboy. Also I just walked into a pole.
+Loverboy: Here's ten silver for showing up. That's how I treat people.
+Loverboy: I need two girls for the stage. My ads say "must be willing to work for me", and nobody writes back. Weird, right?
+Loverboy: So do your witchy thing. Bring me two. Thirty silver. Loverboy's word.
+do GameState.set_flag("lq_met")
+=> END
+
+~ waiting
+% Loverboy: Two girls, babe. I can count to two.
+% Loverboy: Don't rush me. I'm leaning.
+=> END
+
+~ deliver
+Loverboy: Two of them! And so quiet! I love them already.
+Loverboy: Thirty silver, like I said. Minus the costumes. Minus the glitter. Minus the glitter cleaning fee.
+Loverboy: Here's five.
+- Five?
+	Loverboy: Bruh.
+- You said thirty.
+	Loverboy: And I meant it, babe. At the time.
+Loverboy: Come see the show tomorrow night. You pay for your own drinks.
+do GameState.set_flag("lq_delivered")
+=> END
+
+~ tomorrow
+% Loverboy: Show's tomorrow night, babe. They're practising.
+=> END
+
+~ busy
+% Loverboy: Enjoy the show, babe. Don't talk to the dancers.
+=> END
+
+~ dancer_spell
+% Dancer: Must... dance...
+% Dancer: The... glitter... is in... my eyes...
+=> END
+
+~ dancer_check
+Daisy: Must... dance... Must... not... make him angry...
+- Is that a bruise?
+	Daisy: I was... too slow. He gets... loud. Then he hits.
+- Who makes you afraid?
+	Daisy: The man... with the glasses. He hits. Fern... too.
+Daisy: Please... don't tell him... I said it.
+do GameState.set_flag("lq_checked")
+=> END
+
+~ confront
+Loverboy: Hey, babe. I told you not to talk to the dancers.
+- You hit them.
+	Loverboy: It's called management.
+- Take off the glasses.
+	Loverboy: What? Why?
+Loverboy: Whoa, whoa. Nobody hits Loverboy! This is a three-silver haircut!
+do GameState.set_flag("lq_fight")
+=> END
+
+~ dancer_free
+Daisy: What... where am I? Why am I covered in glitter?
+Daisy: Wait. YOU did this. You and your duckling spell.
+- I did. I'm sorry.
+	Daisy: Hm. Good. Be sorry a bit longer.
+- I also punched him for you.
+	Daisy: I saw that part. That part was good.
+Daisy: The spell's gone. So you can't make us stay, you hear? We can walk out of that door.
+Fern: ...Who runs the place now?
+- Nobody. You're free to go.
+	Daisy: And leave a bar with nobody in charge of it? Are you mad?
+- Me, I suppose. I pay properly.
+	Daisy: How properly? ...Oh. That's more than the bakery.
+Daisy: Fern and I talked about it. We're staying. Our own hours, our own songs, and nobody hits anybody.
+Fern: Except customers. If they ask for it.
+do GameState.set_flag("lq_free")
+=> END

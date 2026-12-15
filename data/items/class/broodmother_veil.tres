@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "broodmother_veil"
+display_name = "Broodmother's Veil"
+description = "Still warm."
+slot = 1
+wear_color = Color(0, 0, 0, 0)
+allowed_classes = Array[int]([3])
+modifiers = {"intelligence": 3.0, "corruption": 5.0}
+price = 0

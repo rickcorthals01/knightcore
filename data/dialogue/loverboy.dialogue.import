@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bd37slkx8mfty"
+path="res://.godot/imported/loverboy.dialogue-5a74ad091511489d927e680536e7680d.tres"
+
+[deps]
+
+source_file="res://data/dialogue/loverboy.dialogue"
+dest_files=["res://.godot/imported/loverboy.dialogue-5a74ad091511489d927e680536e7680d.tres"]
+
+[params]
+
+defaults=true

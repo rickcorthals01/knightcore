@@ -402,6 +402,10 @@ func build(background: bool) -> void:
 	steps.append_array([_trees, _lamps, _people])
 	for i in TOWNSFOLK + SHADY_TYPES:
 		steps.append(_person.bind(i))
+	for id: String in Girls.LIST:
+		steps.append(_girl.bind(id))
+	for id: String in Girls.CITIZENS:
+		steps.append(_citizen.bind(id))
 	for step: Callable in steps:
 		step.call()
 		if background and is_inside_tree():
@@ -428,9 +432,12 @@ func _physics_process(delta: float) -> void:
 	if _stroll_timer > 0.0:
 		return
 	_stroll_timer = 0.5
+	_rest_far_people()
 	for s: Array in _strollers:
+		if not is_instance_valid(s[0]):
+			continue  # gone (killed, or Loverboy's now)
 		var npc: NPC = s[0]
-		if not is_instance_valid(npc) or npc.state != NPC.State.IDLE:
+		if npc.state != NPC.State.IDLE or npc.controlled:
 			continue
 		s[4] -= 0.5
 		if s[4] > 0.0:
@@ -787,10 +794,23 @@ func _market_square() -> void:
 		var count := maxi(1, roundi(a.distance_to(b) / 22.0))
 		for i in count:
 			var p := a.lerp(b, float(i) / count)
+			while _in_a_road(p):  # not in the way of the traffic
+				p = p.move_toward(b, 1.0)
 			var lamp := StreetLamp.new()
 			lamp.name = "SquareLamp%d_%d" % [c, i]
 			lamp.position = Vector3(p.x, ROAD_TOP, p.y)
 			add_child(lamp)
+
+
+## Is a City point (after K) on one of the roads?
+static func _in_a_road(p: Vector2) -> bool:
+	for r: Array in roads():
+		var line: Array = r[1]
+		for i in line.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1]).distance_to(p) < float(r[2]) * 0.5 + 0.6:
+				return true
+	return false
+
 
 ## The city wall round the oval, with round towers, crenellations and a gate wherever a road goes
 ## through it (the road crosses the moat on a bridge). Over the canals it's an arch.
@@ -1109,8 +1129,9 @@ func _west() -> void:
 	_box(Vector3(5.5, WALK_TOP + 1.5, -4.0), Vector3(0.2, 3.0, 8.0), PLASTER.darkened(0.1), inn)  # the room's wall
 	var bed := _bed(Vector3(8.5, WALK_TOP, -5.5), inn)
 	bed.name = "InnBed"
-	# The OK neighbourhood along the west road (south side) and round the Workshop.
-	for x: float in [-320.0, -296.0, -272.0, -248.0, -224.0, -200.0, -176.0]:
+	# The OK neighbourhood along the west road (south side) and round the Workshop
+	# (none at -296: Weavers' Lane runs there).
+	for x: float in [-320.0, -272.0, -248.0, -224.0, -200.0, -176.0]:
 		var z := (_road_z_at("West", x * K) + 20.0) / K  # 20 m off the road, once squeezed
 		_house(Vector2(x, z), Vector2(10, 8), 4.0, [PLASTER, Color(0.75, 0.7, 0.62), Color(0.7, 0.62, 0.55)][int(x) % 3], FACE_N)
 	for z: float in [12.0, 34.0, 56.0]:
@@ -1127,6 +1148,13 @@ func _west() -> void:
 	_solid_box(bay, Vector3(1.6, 1.1, 0.7), Color(0.85, 0.7, 0.2))
 	ws.add_child(bay)
 	_sign("Repairs", Vector3(3.0, 2.0, 9.5), ws, 60)
+	var bench := WorkshopBench.new()
+	bench.name = "WorkshopBench"
+	bench.venue = "workshop"
+	bench.position = Vector3(6.0, 0.0, 9.5)
+	_solid_box(bench, Vector3(1.6, 1.1, 0.7), Color(0.3, 0.5, 0.75))
+	ws.add_child(bench)
+	_sign("Workshop", Vector3(6.0, 2.0, 9.5), ws, 60)
 	_lot(-252, -218, -24, -10)
 
 
@@ -1377,7 +1405,7 @@ func _sanctum(w: Node3D) -> void:
 	corner.light_energy = 1.5
 	w.add_child(corner)
 	# Who hangs out up here.
-	for p: Array in [[People.skeenus(), Vector3(-11, 0, 4), PI * 0.5], [People.roberto(), Vector3(-1, 0, 11.4), 0.0], [People.old_wizard(), Vector3(-5, 0, 1.0), PI]]:
+	for p: Array in [[People.skeenus(), Vector3(-11, 0, 4), -PI * 0.5], [People.roberto(), Vector3(-1, 0, 11.4), 0.0], [People.old_wizard(), Vector3(-5, 0, 1.0), PI]]:
 		var n: NPC = p[0]
 		add_child(n)
 		n.add_to_group("sanctum")
@@ -1506,6 +1534,8 @@ func _shady() -> void:
 	pink.light_color = Color(1.0, 0.35, 0.65)
 	pink.omni_range = 12.0
 	club.add_child(pink)
+	if LoverboyQuest.owns_club():
+		dress_witch_club()
 
 
 ## The Club's dancers: [name, look, top, legs, lines when you tip]. PLACEHOLDER lines.
@@ -1521,8 +1551,49 @@ const DANCERS := [
 ]
 
 
-func _dancer(i: int) -> Dancer:
-	var spec: Array = DANCERS[i]
+## The Witch Club (GDD §26): the club once a Witch owns it. A new name, the two women you brought,
+## two witches who dance, and the Lord's statue.
+const WITCH_DANCERS := [
+	["Daisy", {"body": 1, "hair": 3, "hair_color": 1, "face": 0}, Color(0.9, 0.6, 0.3), Color(0.2, 0.18, 0.25),
+		["Payday! On time! Who are you and what did you do to showbiz?", "You're still a bit sorry, right? Good."]],
+	["Fern", {"body": 1, "hair": 4, "hair_color": 2, "face": 1}, Color(0.3, 0.6, 0.35), Color(0.2, 0.18, 0.25),
+		["I pick my own songs now. They're all about ducks.", "Thanks, boss."]],
+	["Ivy", {"body": 1, "hair": 6, "hair_color": 0, "face": 0}, Color(0.12, 0.3, 0.16), Color(0.08, 0.08, 0.1),
+		["I do this on Dancing Hill for free. Don't tell them.", "The statue watches me. He has good taste."]],
+	["Belladonna", {"body": 1, "hair": 2, "hair_color": 5, "face": 0}, Color(0.3, 0.1, 0.35), Color(0.08, 0.08, 0.1),
+		["Coins! For the cauldron fund.", "I cursed the last man who didn't tip. He's a lamp now."]],
+]
+const WITCH_DANCER_AT := [Vector3(-9, 0, -6), Vector3(9, 0, -6), Vector3(-1.3, 0.8, -6.2), Vector3(1.3, 0.8, -6.2)]
+
+
+func dress_witch_club() -> void:
+	var club := get_node("GentlemansClub") as Node3D
+	if club.has_node("LordStatue"):
+		return
+	for l: Node in club.find_children("*", "Label3D", true, false):
+		if (l as Label3D).text == "Gentleman's Club":
+			(l as Label3D).text = "Witch Club"
+			(l as Label3D).modulate = Color(0.75, 0.4, 1.0)
+	_lord_statue(Vector3(-11.5, WALK_TOP, -1.0), club).rotation.y = PI * 0.5
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(-9.6, WALK_TOP + 1.6, -1.0)
+	glow.light_color = Color(0.7, 0.3, 1.0)
+	glow.light_energy = 3.0
+	glow.omni_range = 5.0
+	club.add_child(glow)
+	for i in WITCH_DANCERS.size():
+		var d := _dancer(i, WITCH_DANCERS)
+		if i < LoverboyQuest.WOMEN:
+			People.wear_recruit_look(d, i, GameState.get_flag("lq_women", []))
+		else:
+			People._wizard_hat(d, Color(0.1, 0.08, 0.12))
+		add_child(d)
+		var at: Vector3 = WITCH_DANCER_AT[i]
+		d.place_at(club.to_global(at + Vector3(0, WALK_TOP + 0.05, 0)), club.global_rotation.y + PI)
+
+
+func _dancer(i: int, list: Array = DANCERS) -> Dancer:
+	var spec: Array = list[i]
 	var d := Dancer.new()
 	d.npc_id = "dancer_" + String(spec[0]).to_lower()
 	d.name = "Dancer" + String(spec[0])
@@ -1801,8 +1872,8 @@ func _lamps() -> void:
 
 
 ## How many people walk about: townsfolk on the main streets, shady types behind the wall.
-const TOWNSFOLK := 22
-const SHADY_TYPES := 8
+const TOWNSFOLK := 44
+const SHADY_TYPES := 14
 const SHADY_LINES := [
 	["Keep walking.", "You lost?", "Got anything for me? No? Then beat it."],
 	["Nice shoes. Shame if... nah. Or yes.", "The Templars don't come in here. Mostly.", "Want to buy a watch? It's got time on it."],
@@ -1833,6 +1904,50 @@ func _people() -> void:
 		[at(336, -20), at(336, 40), at(336, 100), at(336, 140)],
 	]
 	routes.append_array(shady_routes)
+
+
+## Past this, people on the street are hidden and stand still (there are a lot of them).
+const PEOPLE_SEEN := 110.0
+## Everyone who lives on the street: walkers, citizens and the girls.
+var _crowd: Array = []
+
+
+func _rest_far_people() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	_crowd = _crowd.filter(func(x: Variant) -> bool: return is_instance_valid(x))
+	for n: NPC in _crowd:
+		if n.controlled or not n.state in [NPC.State.IDLE, NPC.State.WALK_HOME]:
+			continue
+		var near := n.global_position.distance_to(cam.global_position) < PEOPLE_SEEN
+		if n.visible != near:
+			n.visible = near
+			n.process_mode = Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
+
+
+## The girls you can date, and the people with something to say.
+var girls: CityGirls
+
+
+func _girl(id: String) -> void:
+	if girls == null:
+		girls = CityGirls.new()
+		girls.name = "CityGirls"
+		girls.city = self
+		add_child(girls)
+	girls.add(id)
+	_crowd.append(girls.people[id])
+
+
+func _citizen(id: String) -> void:
+	var n := Girls.citizen(id)
+	add_child(n)
+	_crowd.append(n)
+	var place: String = Girls.CITIZENS[id][1]
+	var at := to_global(Girls.spot(place, -1.0) + Vector3(0, 0.1, 0))
+	var d := to_global(City.place(place)) - at
+	n.place_at(at + d.normalized() * -2.5, atan2(-d.x, -d.z))
 
 
 ## Person i: the first TOWNSFOLK are townsfolk, the rest shady types.
@@ -1879,6 +1994,7 @@ func _walker(n: NPC, route: Array) -> void:
 	var at: Vector2 = route[start]
 	n.position = Vector3(at.x + _rng.randf_range(-2, 2), 0.05, at.y + _rng.randf_range(-2, 2))
 	add_child(n)
+	_crowd.append(n)
 	var points: Array = []
 	for p: Vector2 in route:
 		points.append(to_global(Vector3(p.x, 0.05, p.y)))

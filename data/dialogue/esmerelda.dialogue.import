@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bc1v26m28gmi"
+path="res://.godot/imported/esmerelda.dialogue-83745039f4ea4f9ef994548f189d5a8c.tres"
+
+[deps]
+
+source_file="res://data/dialogue/esmerelda.dialogue"
+dest_files=["res://.godot/imported/esmerelda.dialogue-83745039f4ea4f9ef994548f189d5a8c.tres"]
+
+[params]
+
+defaults=true

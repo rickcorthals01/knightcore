@@ -1,12 +1,12 @@
 After becoming a Knight, Wizard, or Witch and completing all the class quests, it's time for the real work.
 Back at their guild halls, knights and wizards get told they should seek out their respective HQs in the world ,where more knowledge and adventure lies. And they could surely use their help, for an old enemy has shown up at the border: the Automans. 
 
-The witches are also aware of this, and for once decide to stop pestering the people of the land to go take care of the Automan problem first. THey're not getting their own hands dirty ofcourse, but instead need a giant ritual of mind control and beast summoning to help defeat them. 
+The witches are also aware of this, and for once decide to stop pestering the people of the land to go take care of the Automan problem first. THey're not getting their own hands dirty ofcourse, but instead need a giant ritual of mind control and beast summoning to help defeat them. They've also asked the player to infiltrate and help the city's orders to repell the attacks. witches will follow the same questline until they summon their dark lord.
 
 If that weren't bad enough, the templars see this as a perfect opportunity to strike the kingdom. So a war opens at two fronts. 
 
 Each HQ gets a lot of their class specific quests but a shared NPC, the kings emissary Ghoulie. 
-Ghoulie is a priestly type, who does all the kings bookkeeping for him, and advicing for him, and basically… ruling for him. He's the real king basically.
+Ghoulie is a priestly type, who does all the kings bookkeeping for him, and advicing for him, and basically… ruling for him. He's the real king basically. Witches instead meet Ghoulie at the gentlemans inn / Witches Club. If the witch player hasn't unlocked this hub yet, they will be prompted to deal with this problem first, so they can meet Ghoulie at their base there.
 
 Ghoulie will await the player in their new lodgings in their HQ, once theyve done the introductory quests there.
 He gives the following missions:

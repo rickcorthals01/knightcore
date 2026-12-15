@@ -287,20 +287,30 @@ Each phase starts with its own short design interview.
 4. **Phase 25: Knight 3** (built 2026-12-13; the Keep and the camp wait for your photos). Bob's quest to be knighted by the King (the King's Keep, up the north-west road), then the King's quest: the big battle against the Templars. Knight ending.
 5. **Phase 26: Wizard** (built 2026-12-13). The five lessons with Archibald: Mana, teleportation (items), divination (stats, bags, thoughts), conjuration (a fire stream at the dummy), transfiguration (apple into a chicken). Becoming a Wizard. The Wizard Mana rule.
 6. **Phase 27: Witch 1** (built 2026-12-13; the cottage is a placeholder until your photos). The Creepy Path and the cottage. The three choices, and the fight if you refuse (beating her locks the Witch path). The hospital quest; the midnight ritual, off-screen (only implied, a fade and the aftermath). Waking up female, with the creator's female presets.
-7. **Phase 28: Witch 2.** Dancing Hill at midnight: the coven, the dance minigame, the Lord of Darkness's shadow. Esmerelda's Frenzy lesson with the sacrificial blade; the séance; living at the coven.
-8. **Phase 29: Witch 3.** The Broodmother's cave and spider summoning. Corruption: the corrupted forms by Resolve (slugs, demons, Leadheads, succubi). Step 10: commune with the Lord at the altar. Witch ending point.
-9. **Phase 30: the car workshop and NPC traffic.** Globby's upgrades and customisation; cars driving the roads and City streets.
-10. **Phase 31: checks.** Every path played through by the tests, save/load on every path, then tag `m3`.
+7. **Phase 28: Witch 2** (built 2026-12-15; plain shapes). Dancing Hill at midnight: the coven, the dance minigame, the Lord of Darkness's shadow. Esmerelda's Frenzy lesson with the sacrificial blade; the séance; living at the coven.
+8. **Phase 29: Witch 3** (built 2026-12-15; plain shapes). The Broodmother's cave and spider summoning. Corruption: the corrupted forms by Resolve (slugs, demons, Leadheads, succubi). Step 10: commune with the Lord at the altar. Witch ending point.
+9. **Phase 30: the car workshop and NPC traffic** (built 2026-12-15). Globby's upgrades and customisation; cars driving the roads and City streets.
+10. **Phase 31: checks** (2026-12-15: all 21 test sets pass; the `m3` tag waits for your OK). Every path played through by the tests, save/load on every path, then tag `m3`.
+- **After your playtest (2026-12-15):** your notes are built, see GDD §23 and the changelog.
+- **Loverboy, the Witch Club and the quest icons** (built 2026-12-15): GDD §26 and §27.
 
 
 ## Not in Milestone 1 (later)
 - Your notes (2026-12-12), fixes and ideas for later:
   - The base body has shorts and a bra built in; it should be a smooth Ken-doll body (nothing explicit).
-  - NPCs in the open world walk one way while their walk animation plays another way.
+  - (Fixed 2026-12-15) NPCs in the open world walked one way while their walk animation played another way.
   - Hairstyles and beards still don't fit the heads right.
   - The City is hard to find your way round: a City map and street signs (and finish designing it).
   - More quests in Smalltowne before you're sent off to the City (you're writing them).
   - Animation reference videos are in "Developer Text Folder/Video Animation References" for when animations are made in Blender.
+- **Your side quests (2026-12-15), in `Developer Text Folder/Side Quests`:** after Milestone 3.
+  - **Granny Smallville:** ready to build. In Smalltowne ("Smallville" and "Smalltowne" are the same village). Waldo and Nancy's potion shop, three jobs (the thugs' supplies, the boar man, the delivery to a witch), illegal potions unlocked, Grandma's Knitted Sweater. Not for Witches.
+  - **Knights' Guild and Wizard Guild quest boards:** the files are still empty.
+  - **Witch side quests:** not finished yet, so not to be built for now (your note, 2026-12-15).
+    - **Loverboy** is finished and built (2026-12-15, GDD §26). The other Witch side quests still wait.
+- **The Automans arc** (your text, updated 2026-12-15 with the Witch side): see GDD §24. Needs its own design round and phases.
+- **The Witch side of the later arcs** (Witches rise, War with the Dark, the ending; your text, 2026-12-15): see GDD §25.
+- Models and textures stay plain until we design them all together (your note, 2026-12-15).
 - The girl types and their dates (Witch, Cutie, Daring, Nerd, the Beach girl, the Subarese): see GDD §9 (your note, 2026-12-12)
 - Side quests that grow out of jobs, starting with the knights' camp in the goblin zone: see GDD §10. Needs reference photos first (your note, 2026-12-12)
 - A 2004-era MMO look for the UI: chunky framed panels, ornate borders and icon-based bars, in our own art (your note, 2026-12-12)

@@ -41,6 +41,7 @@ const MOUNTAIN_START_END_AT := Vector3(-450.0, 0.0, -2510.0)
 ## Where things sit along the road.
 const CREEPY_PATH_AT := Vector3(-105.0, 0.0, -330.0)
 const GAS_STATION_AT := Vector3(-560.0, 0.0, -2200.0)
+const MONKS_AT := Vector3(410.0, 0.0, -3305.0)
 
 static var _curve: Curve3D
 

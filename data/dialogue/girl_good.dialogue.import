@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://h5qghrc406o2"
+path="res://.godot/imported/girl_good.dialogue-90f3d283664e2e85935e3ac37f40baef.tres"
+
+[deps]
+
+source_file="res://data/dialogue/girl_good.dialogue"
+dest_files=["res://.godot/imported/girl_good.dialogue-90f3d283664e2e85935e3ac37f40baef.tres"]
+
+[params]
+
+defaults=true

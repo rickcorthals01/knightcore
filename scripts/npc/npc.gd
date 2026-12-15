@@ -111,6 +111,8 @@ var state: State = State.IDLE
 var target: Node3D = null
 var is_blocking: bool = false
 var sparring: bool = false
+## Under a Witch's Mind Control: follows her, does nothing else.
+var controlled: bool = false
 
 var _next_line: int = 0
 ## The body (Meshy character). Set look before adding the NPC to the tree (see Looks).
@@ -152,13 +154,38 @@ var _stuck_time: float = 0.0
 var _detour_time: float = 0.0
 var _detour_side: float = 1.0
 var _last_pos: Vector3
+## Frenzy (Phase 28, a Witch's spell): seconds left of attacking whoever is nearest. They leave the
+## caster alone until she hits them.
+var _frenzy: float = 0.0
+var _frenzy_at_player: bool = false
+var _before_frenzy: Array = []  # [aggressive, attack_damage]
+var _frenzy_glow: OmniLight3D
+## Who scared them (a frenzied neighbour), to run from; null means you.
+var _scared_by: Node3D
+const FRENZY_DAMAGE := 14.0
+## Frenzied (or killed while frenzied): their blood corrupts the sacrificial blade.
+var frenzied_blood: bool = false
+## Born that way: "spider" or "broodmother" (see Forms). Set before adding it to the tree.
+var creature: String = ""
+## The body it wears instead of a person's ("" = a person).
+var form: String = ""
+var attack_range: float = ATTACK_RANGE
+## How far an aggressive one notices you.
+var sight: float = 25.0
+## Seconds left corrupted (fighting for the Witch), and turned to stone.
+var _corrupted: float = 0.0
+var _before_form: Dictionary = {}
+var _form_node: Node3D
+var _stone: float = 0.0
+## Who you last hit: your minions go for them.
+static var marked: NPC
 
 
 func _ready() -> void:
 	prompt = "Talk to " + display_name
 	health = max_health
 	_home = global_position
-	_home_rotation = rotation.y
+	_home_rotation = global_rotation.y
 	add_to_group("npcs")
 	if team != "town":
 		add_to_group("fighters")
@@ -179,6 +206,8 @@ func _ready() -> void:
 	model.set_region_color(CharacterModel.Region.CHEST, body_color)
 	model.set_region_color(CharacterModel.Region.LEGS, legs_color)
 	model.set_region_color(CharacterModel.Region.FEET, feet_color)
+	if creature != "":
+		set_form(creature)
 	if team == "town":
 		_resolve_label = Label3D.new()
 		_resolve_label.text = RESOLVE_NAMES[resolve] + (" (%s)" % trigger if trigger != "" else "")
@@ -194,7 +223,7 @@ func _ready() -> void:
 # --- Talking -----------------------------------------------------------------------------------
 
 func can_interact(_player: Node) -> bool:
-	return state == State.IDLE and not sparring and not _provoked
+	return state == State.IDLE and not controlled and not sparring and not _provoked and form == "" and _frenzy <= 0.0
 
 
 func interact(player: Node) -> void:
@@ -222,6 +251,12 @@ func take_hit(hit: Hit) -> void:
 	if story_person and not sparring and hit.source and hit.source.is_in_group("player"):
 		_shrug_off(hit)
 		return
+	if hit.source and hit.source.is_in_group("player"):
+		if team == "witch":
+			return  # your own minion
+		marked = self
+	if hit.kind == "blade" and can_be_sacrificed():
+		can_die = true  # the sacrificial blade kills anyone
 	if state == State.DOWN:
 		# Down, but not out: hits still hurt (and can finish off an enemy).
 		if _ragdoll:
@@ -261,6 +296,13 @@ func take_hit(hit: Hit) -> void:
 	if health <= 0.0 or hit.knockdown:
 		knock_down(hit.push)
 		return
+	if _frenzy > 0.0:
+		# Nothing stops them but being knocked down; they turn on whoever hit them.
+		if hit.source is Node3D:
+			target = hit.source
+			_frenzy_at_player = _frenzy_at_player or hit.source.is_in_group("player")
+		state = State.FIGHT
+		return
 	# Allies are tough: enemy hits don't stagger them, or a crowd would never let them swing.
 	if team == "allies" and hit.kind == "enemy":
 		return
@@ -281,6 +323,7 @@ func _react_to_hit(hit: Hit) -> void:
 	_flee_from = hit.source.global_position if hit.source is Node3D else global_position - hit.push
 	var now := Time.get_ticks_msec() / 1000.0
 	_after_stumble = "flee"
+	_scared_by = hit.source as Node3D if hit.source is NPC else null
 	if _gave_up and resolve == Resolve.COWARDLY:
 		bark("cowardly_hit")
 	elif _gave_up:
@@ -371,6 +414,9 @@ func bark(key: String) -> void:
 
 ## Ragdolls. Townsfolk and allies get up after a few seconds; enemies at 0 Health stay down.
 func knock_down(push: Vector3) -> void:
+	if form != "" and _form_down(push):
+		return
+	end_frenzy()
 	if health <= 0.0 and not _beaten:
 		_beaten = true
 		defeated.emit(self)
@@ -394,6 +440,7 @@ func knock_down(push: Vector3) -> void:
 
 
 func _get_up() -> void:
+	frenzied_blood = false
 	var lie := Mannequin.ragdoll_position(_ragdoll)
 	_ragdoll = null
 	model.stop_ragdoll()
@@ -446,8 +493,8 @@ func _player_farther_than(distance: float) -> bool:
 
 
 func _start_fleeing() -> void:
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	_flee_from = player.global_position if player else global_position
+	var scary := _scared_by if is_instance_valid(_scared_by) else get_tree().get_first_node_in_group("player") as Node3D
+	_flee_from = scary.global_position if scary else global_position
 	state = State.FLEE
 	_timer = FLEE_TIME
 	_flee_turn = 0.0
@@ -486,6 +533,22 @@ func _physics_process(delta: float) -> void:
 			return
 	if _hud_timer > 0.0:
 		_hud_timer -= delta
+	if _frenzy > 0.0:
+		_frenzy -= delta
+		if _frenzy <= 0.0:
+			end_frenzy()
+			frenzied_blood = false
+			state = State.WALK_HOME
+	if _corrupted > 0.0:
+		_corrupted -= delta
+		if _corrupted <= 0.0:
+			end_corruption()
+	if _stone > 0.0 and not is_down():
+		_stone -= delta
+		velocity = Vector3.ZERO
+		if _stone <= 0.0:
+			_set_stone(false)
+		return
 	match state:
 		State.DEAD:
 			_timer -= delta
@@ -548,6 +611,9 @@ func _physics_process(delta: float) -> void:
 				state = State.WALK_HOME
 			return
 		State.WALK_HOME:
+			if controlled:
+				state = State.IDLE
+				return
 			var to_home := _home - global_position
 			to_home.y = 0.0
 			if to_home.length() < 0.4:
@@ -558,8 +624,8 @@ func _physics_process(delta: float) -> void:
 				if _hurry:
 					_hurry = false
 					arrived.emit()
-				rotation.y = lerp_angle(rotation.y, _home_rotation, clampf(delta * 6.0, 0.0, 1.0))
-				if absf(angle_difference(rotation.y, _home_rotation)) < 0.05:
+				global_rotation.y = lerp_angle(global_rotation.y, _home_rotation, clampf(delta * 6.0, 0.0, 1.0))
+				if absf(angle_difference(global_rotation.y, _home_rotation)) < 0.05:
 					state = State.IDLE
 					health = max_health
 			else:
@@ -578,12 +644,17 @@ func _physics_process(delta: float) -> void:
 	# IDLE or FIGHT.
 	if _resolve_label:
 		_resolve_label.visible = show_resolve
-	if team != "town" or _provoked:
+	if controlled:
+		_follow(delta)
+		return
+	if team != "town" or _provoked or _frenzy > 0.0:
 		_think(delta)
 	elif resolve == Resolve.AGGRESSIVE and not _gave_up:
 		_look_for_trouble(delta)
 	if state == State.FIGHT:
 		_fight(delta)
+	elif team == "witch":
+		_follow(delta)
 	else:
 		_move(Vector3.ZERO, delta)
 
@@ -636,9 +707,9 @@ func _face(point: Vector3, delta: float) -> void:
 	to.y = 0.0
 	if to.length() < 0.01:
 		return
-	# The mannequin faces -Z, like the player.
+	# People face -Z, like the player. World yaw: the City and the Coven are turned areas.
 	var wanted := atan2(-to.x, -to.z)
-	rotation.y = lerp_angle(rotation.y, wanted, clampf(delta * 10.0, 0.0, 1.0))
+	global_rotation.y = lerp_angle(global_rotation.y, wanted, clampf(delta * 10.0, 0.0, 1.0))
 
 
 func _facing(other: Node) -> bool:
@@ -653,13 +724,15 @@ func _facing(other: Node) -> bool:
 
 ## Picks who to fight.
 func _think(_delta: float) -> void:
+	if team == "witch" and is_instance_valid(marked) and marked != target and not marked.is_down() and is_hostile_to(marked):
+		target = marked
 	if target and is_instance_valid(target) and not _is_out(target):
 		state = State.FIGHT
 		return
 	target = null
 	if _provoked:
 		calm_down()
-	if aggressive or sparring:
+	if aggressive or sparring or _frenzy > 0.0:
 		target = _nearest_enemy()
 	state = State.FIGHT if target else State.IDLE
 
@@ -699,8 +772,10 @@ func triggered_by_player() -> bool:
 
 func _nearest_enemy() -> Node3D:
 	var best: Node3D = null
-	var best_d := 25.0
+	var best_d := sight
 	var candidates: Array = get_tree().get_nodes_in_group("fighters") + get_tree().get_nodes_in_group("player")
+	if _frenzy > 0.0:
+		candidates = get_tree().get_nodes_in_group("npcs") + get_tree().get_nodes_in_group("player")
 	for c: Node3D in candidates:
 		if c == self or _is_out(c) or not is_hostile_to(c):
 			continue
@@ -712,18 +787,24 @@ func _nearest_enemy() -> Node3D:
 
 
 func is_hostile_to(other: Node) -> bool:
+	if _frenzy > 0.0:
+		return _frenzy_at_player if other.is_in_group("player") else (other is NPC and not (other as NPC).story_person)
 	var other_team: String = "player" if other.is_in_group("player") else str(other.get("team"))
 	if _provoked:
 		return other_team == "player"
 	if sparring:
 		return other_team == "player"
+	if team == "witch":
+		if not other is NPC or other_team == "witch" or (other as NPC).story_person:
+			return false
+		return other_team in ["hostile", "templars"] or other == marked or (other as NPC)._provoked
 	match team:
 		"templars":
-			return other_team == "player" or other_team == "allies"
+			return other_team == "player" or other_team == "allies" or other_team == "witch"
 		"allies":
 			return other_team == "templars"
 		"hostile":  # Phase 27: the witch in a fight, the Hospital guards
-			return other_team == "player"
+			return other_team == "player" or other_team == "witch"
 	return false
 
 
@@ -753,8 +834,12 @@ func _fight(delta: float) -> void:
 		if _windup <= 0.0:
 			_land_attack()
 		return
-	if dist > ATTACK_RANGE * 0.85:
-		_move(to.normalized() * run_speed * 0.8, delta)
+	if dist > attack_range * 0.85:
+		var way := to.normalized()
+		_check_stuck(delta)  # someone in the way: step round them
+		if _detour_time > 0.0:
+			way = (way + way.cross(Vector3.UP) * _detour_side * 1.5).normalized()
+		_move(way * run_speed * 0.8, delta)
 	else:
 		_move(Vector3.ZERO, delta)
 		_attack_cooldown -= delta
@@ -770,7 +855,10 @@ func _land_attack() -> void:
 		return
 	var to := target.global_position - global_position
 	to.y = 0.0
-	if to.length() > ATTACK_RANGE + 0.3 or not _facing(target):
+	if to.length() > attack_range + 0.3 or not _facing(target):
+		return
+	if form != "":
+		_form_attack(to)
 		return
 	var hit := Hit.make(attack_damage, to.normalized() * 2.5, self, "enemy")
 	hit.nonlethal = sparring
@@ -815,7 +903,7 @@ func walk_to(point: Vector3, facing: float = NAN) -> void:
 	var to := point - global_position
 	to.y = 0.0
 	_home = point
-	_home_rotation = facing if not is_nan(facing) else (atan2(-to.x, -to.z) if to.length() > 0.1 else rotation.y)
+	_home_rotation = facing if not is_nan(facing) else (atan2(-to.x, -to.z) if to.length() > 0.1 else global_rotation.y)
 	_hurry = true
 	if state != State.DOWN and state != State.DEAD and state != State.GETTING_UP:
 		state = State.WALK_HOME
@@ -828,7 +916,7 @@ func stroll_to(point: Vector3) -> void:
 	var to := point - global_position
 	to.y = 0.0
 	_home = point
-	_home_rotation = atan2(-to.x, -to.z) if to.length() > 0.1 else rotation.y
+	_home_rotation = atan2(-to.x, -to.z) if to.length() > 0.1 else global_rotation.y
 	_hurry = false
 	state = State.WALK_HOME
 
@@ -847,7 +935,7 @@ func leave(point: Vector3) -> void:
 ## Puts it on a spot right away (story set-up).
 func place_at(point: Vector3, facing: float = 0.0) -> void:
 	global_position = point
-	rotation.y = facing
+	global_rotation.y = facing
 	_home = point
 	_home_rotation = facing
 
@@ -933,3 +1021,243 @@ func _flash_hud_bar(hit: Hit) -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player and hit.source == player and player.has_node("HUD"):
 		player.get_node("HUD").flash_enemy(display_name, health, max_health)
+
+
+# --- The Witch's magic (Phase 28) ----------------------------------------------------------------
+
+## Can the sacrificial blade kill them, or Frenzy take them? Not story people, friends or girls you
+## can date.
+func can_be_sacrificed() -> bool:
+	return creature == "" and form == "" and not story_person and girl_type == null and not sparring and team != "allies"
+
+
+func is_woman() -> bool:
+	return creature == "" and String(look.get("body", "male")) == "female"
+
+
+## Can Mind Control take them? Ordinary people on the street.
+func can_be_controlled() -> bool:
+	return can_be_sacrificed() and team == "town" and not is_down()
+
+
+## Mind Control on or off: they follow you until you let them go.
+func control(on: bool) -> void:
+	if on:
+		calm_down()
+		state = State.IDLE
+		add_to_group("controlled")
+	else:
+		remove_from_group("controlled")
+	controlled = on
+
+
+## Can Frenzy take them? Anyone the blade can kill, and every enemy: spiders, goblins, animals.
+func can_be_frenzied() -> bool:
+	return can_be_sacrificed() or (creature != "" and team != "witch" and _corrupted <= 0.0)
+
+
+## Berserk for a while: attacks whoever is nearest.
+func frenzy(seconds: float) -> void:
+	if is_down() or not can_be_frenzied():
+		return
+	end_frenzy()
+	_before_frenzy = [aggressive, attack_damage]
+	calm_down()
+	_frenzy = seconds
+	frenzied_blood = true
+	_frenzy_at_player = false
+	attack_damage = maxf(FRENZY_DAMAGE, attack_damage)
+	state = State.FIGHT if _ragdoll == null else state
+	_frenzy_glow = OmniLight3D.new()
+	_frenzy_glow.light_color = Color(1.0, 0.1, 0.15)
+	_frenzy_glow.light_energy = 2.5
+	_frenzy_glow.omni_range = 3.0
+	_frenzy_glow.position.y = 1.6
+	add_child(_frenzy_glow)
+
+
+func is_frenzied() -> bool:
+	return _frenzy > 0.0
+
+
+func end_frenzy() -> void:
+	_frenzy = 0.0
+	if _before_frenzy.is_empty():
+		return
+	calm_down()
+	aggressive = _before_frenzy[0]
+	attack_damage = _before_frenzy[1]
+	_before_frenzy = []
+	if is_instance_valid(_frenzy_glow):
+		_frenzy_glow.queue_free()
+
+
+# --- Other bodies, Corruption and stone (Phase 29) -------------------------------------------------
+
+## Wears a body from Forms, with its strength and reach.
+func set_form(kind: String) -> void:
+	var s: Dictionary = Forms.STATS[kind]
+	form = kind
+	if is_instance_valid(_form_node):
+		_form_node.queue_free()
+	_form_node = Forms.make(kind)
+	add_child(_form_node)
+	_body.visible = false
+	max_health = s.health
+	health = max_health
+	attack_damage = s.damage
+	run_speed = s.speed
+	attack_range = s.reach
+
+
+## Corruption: their true form comes out and fights for you, for a while.
+func corrupt(seconds: float) -> void:
+	if is_down() or not can_be_sacrificed():
+		return
+	end_frenzy()
+	frenzied_blood = false
+	_before_form = {"team": team, "aggressive": aggressive, "attack_damage": attack_damage, "run_speed": run_speed,
+		"max_health": max_health, "can_die": can_die, "fighter": team != "town"}
+	calm_down()
+	var kind := Forms.true_form(self)
+	set_form(kind)
+	team = "witch"
+	aggressive = true
+	_corrupted = seconds
+	state = State.IDLE
+	if marked == self:
+		marked = null
+	add_to_group("fighters")
+
+
+## Back to normal, none the wiser.
+func end_corruption() -> void:
+	_corrupted = 0.0
+	if _before_form.is_empty():
+		return
+	var b := _before_form
+	_before_form = {}
+	calm_down()
+	form = ""
+	attack_range = ATTACK_RANGE
+	if is_instance_valid(_form_node):
+		_form_node.queue_free()
+	_body.visible = true
+	team = b.team
+	aggressive = b.aggressive
+	attack_damage = b.attack_damage
+	run_speed = b.run_speed
+	max_health = b.max_health
+	health = max_health
+	can_die = b.can_die
+	if not b.fighter:
+		remove_from_group("fighters")
+	if state != State.DEAD:
+		state = State.WALK_HOME if team == "town" else State.IDLE
+
+
+func is_corrupted() -> bool:
+	return _corrupted > 0.0
+
+
+## Another body goes down. True: handled here (no ragdoll). A corrupted person who's beaten turns
+## back and falls as themselves.
+func _form_down(push: Vector3) -> bool:
+	_set_stone(false)
+	if health > 0.0:
+		state = State.STUMBLE
+		_timer = 0.6
+		velocity += push
+		return true
+	if creature == "":
+		end_corruption()
+		return false
+	if state == State.DEAD:
+		return true
+	_beaten = true
+	state = State.DEAD
+	_timer = 6.0
+	target = null
+	remove_from_group("fighters")
+	_collision.set_deferred("disabled", true)
+	_form_node.rotation.z = PI
+	_form_node.position.y = 1.0 * _form_node.scale.y
+	defeated.emit(self)
+	return true
+
+
+## What each body does when it strikes.
+func _form_attack(to: Vector3) -> void:
+	var s: Dictionary = Forms.STATS[form]
+	var hit := Hit.make(attack_damage, to.normalized() * 2.5, self, "enemy")
+	hit.knockdown = form == "leadhead" and target is NPC
+	if s.has("bolt"):
+		_bolt(target.global_position + Vector3.UP, s.bolt)
+	else:
+		var lunge := create_tween()
+		lunge.tween_property(_form_node, "position:z", -0.5, 0.08)
+		lunge.tween_property(_form_node, "position:z", 0.0, 0.2)
+	var who := target
+	who.call("take_hit", hit)
+	if form == "succubus" and who is NPC and is_instance_valid(who):
+		(who as NPC).petrify(Forms.STONE_TIME)
+
+
+## A spit or a spell: a bright line for a moment.
+func _bolt(to: Vector3, color: Color) -> void:
+	var from := global_position + Vector3.UP * 1.0
+	var line := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.1, 0.1, maxf(0.1, from.distance_to(to)))
+	line.mesh = box
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	line.material_override = mat
+	get_parent().add_child(line)
+	line.global_position = (from + to) * 0.5
+	if from.distance_to(to) > 0.1:
+		line.look_at(to)
+	get_tree().create_timer(0.15, false).timeout.connect(line.queue_free)
+
+
+## Turned to stone: can't move or hit for a few seconds.
+func petrify(seconds: float) -> void:
+	if is_down():
+		return
+	_stone = seconds
+	_windup = 0.0
+	_set_stone(true)
+
+
+func is_stone() -> bool:
+	return _stone > 0.0
+
+
+func _set_stone(on: bool) -> void:
+	if not on:
+		_stone = 0.0
+	var grey: StandardMaterial3D = null
+	if on:
+		grey = StandardMaterial3D.new()
+		grey.albedo_color = Color(0.5, 0.5, 0.52, 0.9)
+		grey.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		m.material_overlay = grey
+	if model and model.anim:
+		model.anim.speed_scale = 0.0 if on else 1.0
+
+
+## A minion with nobody to fight stays near you.
+func _follow(delta: float) -> void:
+	var p := get_tree().get_first_node_in_group("player") as Node3D
+	if p == null:
+		_move(Vector3.ZERO, delta)
+		return
+	var to := p.global_position - global_position
+	if to.length() > 30.0 and p.get("car") == null:
+		global_position = p.global_position + p.global_basis.z * 2.5 + Vector3.UP * 0.3
+		velocity = Vector3.ZERO
+		return
+	to.y = 0.0
+	_move(to.normalized() * run_speed if to.length() > 4.0 else Vector3.ZERO, delta)

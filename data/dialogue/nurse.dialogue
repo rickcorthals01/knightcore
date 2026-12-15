@@ -2,6 +2,15 @@
 # Talking to her with Globby's potions pays you and makes the hospital your respawn point.
 
 ~ start
+if Buffs.has("cancer")
+	Nurse: That cough. How many smokes was it? Don't tell me. A hundred.
+	Nurse: You've got cancer. We can fix it. It's one gold.
+	- Pay one gold [if PlayerStats.can_afford(Consumption.CANCER_CURE) /]
+		do Consumption.cure_cancer()
+		Nurse: All gone. Wizard medicine. Stop smoking. You won't, but stop.
+	- Can't pay right now
+		Nurse: Then come back when you can. Slowly. Mind the stairs.
+	=> END
 if Inventory.has("strange_potions") and not GameState.get_flag("b8_paid")
 	Nurse: Reception. Name, problem, and how much are you bleeding?
 	- Delivery. Strange potions, from Globby.

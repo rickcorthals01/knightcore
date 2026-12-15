@@ -142,7 +142,7 @@ func notify(text: String) -> void:
 		_notice_tween.kill()
 	_notice.modulate.a = 1.0
 	_notice_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_notice_tween.tween_interval(1.5)
+	_notice_tween.tween_interval(maxf(1.5, text.length() * 0.06))
 	_notice_tween.tween_property(_notice, "modulate:a", 0.0, 0.6)
 
 

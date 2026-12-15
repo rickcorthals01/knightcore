@@ -1,0 +1,89 @@
+# The goth girls of the City (2026-12-15): shared by all three. DRAFT lines: rewrite freely.
+# who() and her_name() come from the TalkUI. CityGirls sets the cue to date_1 or date_2 on a date.
+
+~ start
+if Relationships.is_ex(who())
+	{{her_name()}}: ...
+	=> END
+if Relationships.wants_to_be_girlfriend(who())
+	=> girlfriend
+if Relationships.is_girlfriend(who())
+	{{her_name()}}: Oh. It's you. My heart just did a thing. Rude of it.
+else
+	{{her_name()}}: You're standing in my shadow. It's fine. There's room.
+=> menu
+
+~ menu
+- Talk
+	if talk_reveals()
+		do chat_like()
+		=> menu
+	% {{her_name()}}: I wrote a poem about the canal. It's called 'Wet'.
+	% {{her_name()}}: People ask why I wear black. It's because they don't sell anything darker.
+	% {{her_name()}}: I have a pet crow. Well. There's a crow. It looks at me.
+	=> menu
+- Flirt
+	do flirt()
+	=> menu
+- Ask her out [if Relationships.can_ask_out(who()) /]
+	if Relationships.too_late(who())
+		{{her_name()}}: It's too late. It's always too late. But tomorrow works.
+	else
+		do Relationships.ask_out(who())
+		if Relationships.next_date_index(who()) == 0
+			{{her_name()}}: The Potion Seller, this evening. Dress like somebody died.
+		else
+			{{her_name()}}: The shady district, at night. Don't bring flowers. Unless they're dead.
+	=> END
+- Leave
+	=> END
+
+~ girlfriend
+{{her_name()}}: I'd like to be buried next to you. One day. Until then, do you want to go out with me? For real?
+- Yes
+	do Relationships.make_girlfriend(who())
+	{{her_name()}}: Good. I'm smiling on the inside. It hurts.
+- Not yet
+	{{her_name()}}: Fine. I'll be in the rain if you need me. If there isn't rain, I'll wait.
+=> menu
+
+~ date_1
+do Relationships.start_date(who())
+{{her_name()}}: I come here for the labels. Read one. 'May cause sadness.' Beautiful.
+- Read one in a deep voice
+	do Relationships.change_affection(who(), 10)
+	{{her_name()}}: 'Do not swallow.' Oh, you made it sound like a love poem.
+- Buy her a black one
+	do Relationships.change_affection(who(), 5)
+	{{her_name()}}: It's the colour of my room. And my tea. Thank you.
+- Tell her to smile
+	do Relationships.change_affection(who(), -5)
+	{{her_name()}}: I'll smile when you leave.
+{{her_name()}}: I felt nearly fine today. I blame you.
+do Relationships.finish_date(who())
+=> END
+
+~ date_2
+do Relationships.start_date(who())
+{{her_name()}}: Listen. No birds. No laughing children. Just a man yelling about a goat. Perfect.
+- Sit in silence with her
+	do Relationships.change_affection(who(), 10)
+	{{her_name()}}: ...That was the best conversation I've had all year.
+- Tell a ghost story
+	do Relationships.change_affection(who(), 5)
+	{{her_name()}}: The ghost was the goat all along? I have chills.
+- Whistle a happy song
+	do Relationships.change_affection(who(), -5)
+	{{her_name()}}: Stop. The rats are dancing. I hate it.
+if Relationships.can_fade(who())
+	{{her_name()}}: The candles at my place are already lit. They're always lit. Come with me?
+	- Go with her
+		do Relationships.finish_date(who())
+		do Relationships.fade_to_black(who())
+	- Call it a night
+		{{her_name()}}: Then go. Walk away slowly. It looks better.
+		do Relationships.finish_date(who())
+else
+	{{her_name()}}: Walk me home. Don't say anything. Perfect.
+	do Relationships.finish_date(who())
+=> END

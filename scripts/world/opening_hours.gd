@@ -56,6 +56,9 @@ static func is_open(venue: String, day: int = -1, stage: int = -1) -> bool:
 		return true
 	if STORY_CLOSED.has(venue) and int(GameState.get_flag("beat", 1)) >= STORY_CLOSED[venue]:
 		return false
+	# Your own club is always open to you.
+	if venue == "gentlemans_club" and GameState.get_flag("lq_done"):
+		return true
 	return stage in HOURS[venue]
 
 

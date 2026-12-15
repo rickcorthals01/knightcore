@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "coven_robe"
+display_name = "Coven Robe"
+description = "Corrupted."
+slot = 3
+wear_color = Color(0.13, 0.08, 0.16, 1)
+allowed_classes = Array[int]([3])
+modifiers = {"corruption": 2.0}
+price = 0

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dtbnhvuop6uv6"
+path="res://.godot/imported/nedward.dialogue-42ff6c63c17886959f591300955a1279.tres"
+
+[deps]
+
+source_file="res://data/dialogue/nedward.dialogue"
+dest_files=["res://.godot/imported/nedward.dialogue-42ff6c63c17886959f591300955a1279.tres"]
+
+[params]
+
+defaults=true

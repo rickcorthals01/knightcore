@@ -90,6 +90,13 @@ func _world_beyond() -> void:
 	var streamer := RegionStreamer.new()
 	streamer.name = "Regions"
 	add_child(streamer)
+	var traffic := Traffic.new()
+	traffic.name = "Traffic"
+	traffic.streamer = streamer
+	add_child(traffic)
+	var wildlife := Wildlife.new()
+	wildlife.name = "Wildlife"
+	add_child(wildlife)
 	City.add_fixed(self)  # the City's teleport spots and parked cars (Phase 15)
 
 
@@ -592,7 +599,7 @@ func _nw_road_sites() -> void:
 	_place("Gas station", site.to_global(Vector3(-4, 0.15, 0)), 315.0 - 90.0)
 	# Globby's workshop: a yard and a garage with a wide door.
 	var size := Vector2(12, 10)
-	var g := _building("Globbys", Vector3.ZERO, size, 5.0, Color(0.45, 0.5, 0.4), Color(0.3, 0.32, 0.3), 0.0, 0.0, 3.5)
+	var g := _building("Globbys", Vector3.ZERO, size, 5.0, Color(0.45, 0.5, 0.4), Color(0.3, 0.32, 0.3), 0.0, 0.0, 6.4)
 	remove_child(g)
 	site.add_child(g)
 	g.position = Vector3(16, 0, 0)
@@ -600,18 +607,31 @@ func _nw_road_sites() -> void:
 	_box(Vector3(7.5, ROAD_TOP - 0.15, 0), Vector3(7, 0.3, 14), ASPHALT, site)
 	_keep_clear(g, size + Vector2(14, 6))
 	_sign("Globby's", Vector3(0, 3.8, 5.02), g, 130, Color(0.6, 1.0, 0.5))
-	_venue_door(g, "globbys", size, 0.0, 3.5)
+	_venue_door(g, "globbys", size, 0.0, 6.4)
+	var ramp := _box(Vector3(0, 0.0, 6.0), Vector3(8.0, 0.2, 2.2), ASPHALT, g)  # up over the doorstep
+	ramp.rotation.x = atan2(0.13, 2.0)
 	_box(Vector3(0, WALK_TOP + 0.5, -4.2), Vector3(6, 1.0, 1.0), WOOD, g)  # workbench
 	_box(Vector3(-5.2, WALK_TOP + 1.2, -1), Vector3(1.0, 2.4, 4), Color(0.4, 0.45, 0.5), g)  # potion shelf
 	for i in 5:
 		_cyl(Vector3(-4.6, WALK_TOP + 1.95, -2.6 + i * 0.8), 0.12, 0.12, 0.3, Color.from_hsv(i * 0.18, 0.7, 0.9), g)
-	_box(Vector3(3, WALK_TOP + 0.05, 0.5), Vector3(3, 0.1, 5), Color(0.7, 0.6, 0.2), g)  # car bay
+	_deco(Vector3(0, WALK_TOP + 0.01, 0.5), Vector3(3.4, 0.02, 6), Color(0.7, 0.6, 0.2), g, false)  # car bay
 	var bay := RepairBay.new()
 	bay.name = "RepairBay"
-	bay.position = Vector3(-3.5, WALK_TOP, 3.0)
+	bay.position = Vector3(5.2, WALK_TOP, 3.2)
+	bay.rotation.y = -PI * 0.5
 	_solid_box(bay, Vector3(1.6, 1.1, 0.7), Color(0.85, 0.7, 0.2))
 	g.add_child(bay)
-	_sign("Repairs", Vector3(-3.5, 2.2, 3.0), g, 60)
+	_sign("Repairs", Vector3(5.2, 2.0, 3.2), g, 60, Color.WHITE, -PI * 0.5)
+	var bench := WorkshopBench.new()
+	bench.name = "WorkshopBench"
+	bench.position = Vector3(5.2, WALK_TOP, 0.8)
+	bench.rotation.y = -PI * 0.5
+	bench.bring_spot = Vector3(-0.3, 0.3, 5.2)
+	bench.bring_yaw = PI * 0.5  # nose to the door
+	bench.bring_step = Vector3(6.5, 0, 0)  # out in the yard
+	_solid_box(bench, Vector3(1.6, 1.1, 0.7), Color(0.3, 0.5, 0.75))
+	g.add_child(bench)
+	_sign("Workshop", Vector3(5.2, 2.0, 0.8), g, 60, Color.WHITE, -PI * 0.5)
 	_place("Globby's", site.to_global(Vector3(5, 0.15, 0)), 315.0 + 90.0)
 
 
@@ -742,7 +762,7 @@ func _people() -> void:
 	# Girls on the street you can flirt with.
 	_npc("vex", "Vex", Vector3(-22.5, WALK_TOP, 3.0), Color(0.12, 0.1, 0.14),
 		["What are you looking at?", "Nice rags. Really.", "The nightshop is the only place open when it matters."],
-		"", "res://data/girl_types/tsundere.tres", NPC.Resolve.DEFENSIVE, -PI * 0.5)
+		"", "res://data/girl_types/goth.tres", NPC.Resolve.DEFENSIVE, -PI * 0.5)
 	_npc("daisy", "Daisy", Vector3(5.5, WALK_TOP, -18.2), Color(0.95, 0.8, 0.3),
 		["Hiii!", "The fries here are basically a food group.", "Do you think the wizard statue gets lonely?"],
 		"", "res://data/girl_types/sweetheart.tres", NPC.Resolve.COWARDLY, PI)
@@ -852,7 +872,7 @@ func _story_people() -> void:
 	var globby := People.globby()
 	var g: Node3D = get_node("NorthWestRoad/Globbys")
 	add_child(globby)
-	globby.place_at(g.to_global(Vector3(0, WALK_TOP, -3.2)), g.global_rotation.y + PI)
+	globby.place_at(g.to_global(Vector3(4.2, WALK_TOP, -2.8)), g.global_rotation.y + PI)
 
 
 ## Where Job Center jobs happen: a goblin camp in the east woods, mushrooms in the south woods,

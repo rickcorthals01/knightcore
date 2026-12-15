@@ -60,7 +60,7 @@ There are **no XP or levels**. You grow through lessons, spells, class attacks a
 |---|---|
 | **Health** | Maximum hit points |
 | **Strength** | Melee damage |
-| **Stamina** | Maximum Energy, Energy regeneration, damage reduction |
+| **Stamina** | Maximum Energy and Health (changed 2026-12-15, §23), Energy regeneration, damage reduction |
 | **Intelligence** | Maximum Mana, Mana regeneration, spell damage |
 | **Charisma** | Flirting and dialogue |
 | **Corruption** | Dark magic, and **manipulation**: a social interaction a bit like flirting, but sinister |
@@ -98,15 +98,15 @@ Consumables and actions give **timed modifiers**, each with a duration, to stats
 
 | Source | Price | Effect | Duration |
 |---|---|---|---|
-| **Silk Road Smokes** | 15 silver | +1 Charisma; −10 max Energy; −10 max Mana | 10 min |
-| **Magic Burger** | 10 silver | +3/s Health regeneration (changed 2026-12-11). Stacks per burger, but you can overeat (§5.5) | 10 min each |
+| **Silk Road Smokes** | 15 silver | +1 Charisma, −1 Stamina (changed 2026-12-15, §23). Too many: Dizzy, Nic Sick, Cancer | 10 min |
+| **Magic Burger** | 10 silver | +1 Stamina (added 2026-12-15) and +3/s Health regeneration (changed 2026-12-11). Stacks per burger, but you can overeat (§5.5) | 10 min each |
 | **Flirting (unsuccessful): "Rejected"** | Free | +15 max Mana; −1 Charisma, −1 Strength, −1 Intelligence | 10 min |
-| **Beer** | 5 silver | +1 Charisma and +2/s Energy and Mana regeneration per beer, up to 5 beers (max +5 and +10/s; changed 2026-12-11); counts toward drunkenness; tier bonuses in §5.4 | 10 min each |
-| **Energy drink** | EnergyKnight gives you 1 in the tutorial and 1 when he leaves for the City (that scene comes later); **6 silver** at MysticalEast, the night shop (changed 2026-12-11) | +50 max Energy; +10/s Energy regeneration. Afterwards: the **Sugar Crash** debuff | 10 min |
+| **Beer** | 5 silver | +1 Strength, -1 Charisma and +2/s Energy and Mana regeneration per beer, up to 5 beers (changed 2026-12-15, §23); counts toward drunkenness; tier bonuses in §5.4 | 10 min each |
+| **Energy drink** | EnergyKnight gives you 1 in the tutorial and 1 when he leaves for the City (that scene comes later); **6 silver** at MysticalEast, the night shop (changed 2026-12-11) | +100% movement speed and +100% Energy regeneration (changed 2026-12-15, §23). Afterwards: the **Sugar Crash** debuff | 10 min |
 | ↳ **Sugar Crash** (debuff) | | −50 max Energy; −5/s Energy regeneration | 5 min, starting when the energy drink ends |
 | Successful flirt / date | | Bigger Mana pool and regeneration boost | ? |
 
-- The general rule: food heals; energy drinks help Energy. Cigarettes trade a bit of Energy and Mana for Charisma. Beer gives Charisma, Energy and Mana regeneration and drunk bonuses at a risk. Flirting and dating boost Mana.
+- The general rule: food heals; energy drinks help Energy. Cigarettes trade Stamina for Charisma. Beer trades Charisma for Strength and gives Energy and Mana regeneration and drunk bonuses at a risk. Flirting and dating boost Mana.
 - **Buff durations are in real minutes.**
 - **Every consumable counts as its own buff.** Two burgers are 2 buffs, and every beer is a buff. This matters for vomiting (§5.4).
 - **Skipped time counts.** Sleeping (30 minutes) and blacking out (20 minutes) run every buff and debuff timer forward by the skipped time. Anything that would have run out in that time is gone when you wake; anything longer keeps going.
@@ -124,7 +124,7 @@ Consumables and actions give **timed modifiers**, each with a duration, to stats
 - Each beer is a 10-minute buff. Your **beer count** is the number of beer buffs currently active, so it **drops by 1 each time a beer's timer runs out**.
 - Drinking gets you stronger, but you can barely see or walk straight. The bonuses **stack** as you pass each tier:
 
-Each beer also gives +1 Charisma, up to 5 beers (so at most +5). Beers 6 to 10 add no more Charisma.
+Each beer also gives +1 Strength and -1 Charisma, up to 5 beers (changed 2026-12-15, §23).
 
 | Beer count | Drunk camera | Bonus (added to the earlier tiers) | Total bonus at this tier |
 |---|---|---|---|
@@ -287,14 +287,19 @@ Saints Row 3-style: not realistic, but fun and impactful.
 - **Controls:** the same keys as walking, so going from walking to driving feels seamless. Forward accelerates; back brakes, and reverses once you've stopped; left and right steer.
 - **View:** you sit inside the car. Inside view only for now, with no chase camera.
 - **Feel:** the starter car is **heavy**, so later, faster and lighter cars feel like a real upgrade.
-- **Car damage:** yes. The Car Workshop does **repairs only** for now.
-- **Traffic:** none for now.
+- **Car damage:** yes. Repairs, upgrades and paint at the workshops (Phase 30).
+- **Traffic:** since Phase 30, see below.
 - **Fuel:** the tank drains while you drive. Gas stations sell fuel, cigarettes, booze and snacks. Long roads and gas stations are where the next region loads in the background.
 - The car can't enter the City, so you park at the gates.
 - You unlock the starter car by looting its keys from the Subaru Templars (story beat 6). You can also steal other cars (§7).
 - **Later:** car customisation (paint, parts, performance), see §16.
 
 - **Built in Phase 10 (2026-12-11):** you start with your car parked by the Tavern, locked until you have the keys. A full tank lasts about 10 minutes. People you hit go flying; townsfolk survive. At full damage the car breaks down; Globby's repairs it until the City's Car Workshop exists. The starter car is a beat-up boxy 80s sedan.
+- **Decided for Phase 30 (2026-12-15, Claude's picks; overrule anything):**
+  - **Upgrades and paint** at Globby's and at the City's Workshop, on a stand next to the repair bay, while the workshop is open. Your own cars only (including stolen ones). Each car keeps its own.
+  - **Upgrades, 3 levels each (60, 120 and 180 silver):** Engine (12% more top speed and 15% more power a level), Brakes (25% firmer), Tank (30% further), Armour (20% less crash damage).
+  - **Paint:** 10 colours, 20 silver each. New body parts wait until we design the car models.
+  - **Traffic:** up to 6 cars on the road to the City and 8 on the City's streets near you, half as many at night. They drive on the right and stop for you, for people and for other cars. You can't steal a moving one, and Smalltowne's centre stays quiet.
 
 ## 12. UI
 
@@ -409,6 +414,22 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
 - **Abilities:** Curse of Oil (makes a target slippery and flammable) and blood magic (Rivers of Blood questline).
 - **Ending:** you summon the Lord of Darkness, who betrays and kills you.
 - **Decided for Phase 27 (2026-12-13):** the cottage witch is **Mother Morwen** (creepy-polite). The cottage is a placeholder until reference photos. Saying no at the door or to the change: knocked out, wake at the path's start, can come back; only beating her in the fight locks the path. The newborn quest: sneak into the Hospital's maternity ward at night; a nurse on rounds calls three guards if she sees you with the bundle; get away (70 m) or lose it if you go down. After the ritual: the creator on the female body, and all your old gear is gone ("start fresh").
+- **Decided for Phase 28 (2026-12-15, Claude's picks; overrule anything):**
+  - **Where:** behind the cottage the Creepy Path splits: the **Coven** (a plain longhouse, your new home, free bed) on the north side and **Dancing Hill** on the south side. Plain grey-box shapes; models and textures get designed later.
+  - **The witches:** Mother Morwen, **Mother Agatha**, **Grandmother Hester**, and the young witches **Esmerelda** (the one from the horses), **Wren** and **Sable**.
+  - **Dancing Hill, midnight (beat 16):** Morwen introduces you, the statue goes in the fire, you dance, and the Lord's shadow speaks on the giant stone. You become a full Witch and get the Witch Hat. Then sleep.
+  - **The dance:** press the direction shown (W, A, S or D) before its time runs out. 12 steps; get 7 right or start again. No other penalty.
+  - **Frenzy (beat 17):** Esmerelda gives you the **Sacrificial Blade**, a weapon for your Q cycle. Killing someone with it charges it (one charge). Frenzy uses that charge and 40 Mana: the target goes berserk for 20 seconds and attacks whoever is nearest. They leave you alone unless you hit them.
+  - **Who can die:** only the blade kills townsfolk, and only people without a name in the story. Story people and the girls you can date are immune to both the blade and Frenzy.
+  - **Séance (beat 18):** any time from evening to midnight at Dancing Hill, a shorter dance (8 steps, 5 right). Then sleep.
+  - Witch side quests wait until you've finished writing them. Loverboy is finished and built (§26).
+- **Decided for Phase 29 (2026-12-15, Claude's picks; overrule anything):**
+  - **The Broodmother's Cave:** its entrance is north of the Coven; plain shapes. Giant spiders inside; each drops a **Spider Fang**. The **Broodmother** at the back is optional and drops the **Broodmother's Veil** (Witch hat slot).
+  - **Summoning (beat 19):** bring Esmerelda 5 fangs, learn **Summon Spider**: 60 Mana, one spider at a time, 60 seconds. It follows you, attacks whoever you attack, or else enemies nearby. Then a séance and sleep (beat 20).
+  - **Corruption (beat 21):** cast Frenzy on someone and kill them with the blade while they're frenzied: the blade is charged with **Corruption**. Stab someone with it and they turn into their true form and fight for you: 30 seconds, plus 2 for each point of your Corruption stat (120 at most). Then they're normal again and remember nothing.
+  - **Forms:** Cowardly: **slug**, spits acid. Assertive and Defensive: **demon**, hits hard. Aggressive: **Leadhead**, knocks people down. Women: **succubus**, turns enemies to stone for a few seconds.
+  - **Commune (beat 22):** Dancing Hill at midnight. The Lord names the sacrifice he wants: the King's head. That links to your later story ("Witches rise"); you can't do it yet. Then The End on the tracker, and the world stays open.
+  - **Corrupted gear only:** a Witch can only wear Witch gear. Mother Morwen gives you the **Coven Robe, Skirt and Boots** with the hat, so you have something to wear.
 
 ## 15. World
 
@@ -666,3 +687,111 @@ You get the orb in beat 12. It works as the game's phone and menu: calls and tex
 The wanted system (Templars responding to crime), audio and music, the orb UI, girl types, car customisation, NPC traffic.
 
 **Out of scope:** multiplayer, voice acting, a procedural world, console ports.
+
+## 23. Changes after the Milestone 3 playtest (2026-12-15)
+
+Your notes are the first line of each point. "Claude's picks" fill the gaps; overrule anything. These replace older numbers elsewhere in this document.
+
+- **Cars on the road can be stolen.** Claude's picks: look at one and press E (they stop for you). The driver gets thrown out and reacts by their Resolve. The last two cars you took stay in the world and in your saves.
+- **Your first car** (from the Templars) is "Your car": you can always repair it and call it back at a mechanic. Claude's picks: the blue stand has "Bring my car" (free) and "Repair" (the normal price).
+- **Two more engine levels at the City Workshop.** Claude's picks: levels 4 and 5, for 240 and 300 silver. Globby still stops at 3.
+- **Globby's is easier to drive into:** a wider door, a ramp, and the stands moved aside.
+- **Dancing and séances:** you take the one free place in the circle, and you stay on it for the dance. All gear comes off, except head and weapon. Claude's picks: E at the place undresses you, E again starts; your clothes go back on afterwards. The shorts and top on the base body stay on.
+- **Frenzy works on enemies too** (spiders, goblins, orcs, Templars, animals). Corruption still needs a person.
+- **Becoming a woman ends your relationships:** "Rosie likes guys. She broke up with you." Claude's pick: goth girls stay, as they're bisexual.
+- **Witches and flirting:** they do better with goth girls. A special flirt, "I'm a witch. Want to see magic?" Claude's picks: it never fails, +5 Affection, +15 with a goth. Other girls need 2 more of each stat for normal flirts, and exes stay exes.
+- **Four girl types in the City:** good girl, rough girl, goth girl, smart girl. Claude's picks: 3 of each, all adults, all datable, with 2 dates per type at City places.
+- **More City people.** Claude's picks: about twice as many, and some have a real conversation.
+- **Stamina is your total Energy and Health.** Claude's pick: each point also gives +5 max Health.
+- **Smokes:** +1 Charisma, -1 Stamina each.
+- **Beer:** +1 Strength, -1 Charisma each, up to 5. Claude's pick: the small regeneration bonus and the drunk tiers stay.
+- **Burgers:** +1 Stamina each, and they still heal.
+- **Energy drinks:** +100% movement speed and +100% Energy regeneration. Claude's pick: two at once don't stack. Sugar Crash stays.
+- **Nic sick:** too many smokes after each other. Claude's picks: 3 active is Dizzy, 5 is Nic Sick (slower, less Energy).
+- **Cancer:** a warning at 80 smokes in total, cancer at 100. It's permanent: -75% Health and Energy, until the Hospital cures it for 1 gold. Claude's pick: the cure sets the count back to 0.
+- **Animals in the forest:** wolves (few, hostile) and boars. Claude's picks: boars only fight back; more wolves at night.
+- **The Wizard path explains the spell book (B)** in the Teleportation lesson.
+- **Divination lasts as long as you hold attack.** Claude's pick: 10 Mana a second.
+- **Wizard side quests**, given during Archibald's lessons (blue markers). Claude's picks for how they work; plain shapes until your photos:
+  - **The Tower of Bazel** (Mountain Start): climb it and take the scroll. Teaches **Blink**: teleport yourself where you aim.
+  - **Nedward the Foul** (a hut outside the City's west gate): read three people's minds for him. Teaches **See Through**: Divination works through walls and tells you what underwear they have on (text only).
+  - **The Thunder Monks** (Mountain Drive): ring three gongs within 15 seconds. Teaches **Lightning**, which jumps between enemies.
+
+## 24. The next story arc: the Automans [For later: not built yet]
+
+From your text in `Developer Text Folder/02. Story - Automans` (witch parts added 2026-12-15). The file has the 10 missions; this is how the three classes fit in.
+
+- **When:** after your class path is done. The Automans are at the border, and the Subaru Templars attack the kingdom at the same time.
+- **Knights and Wizards** are sent to their HQ out in the world. After its introductory quests, **Ghoulie**, the King's emissary (and really the one who rules), waits in your new lodgings there and gives the missions.
+- **Witches play the same missions, undercover.** The Coven wants the Automans gone too. While the witches prepare their big ritual (mind control and beast summoning), they ask you to infiltrate the City's orders and help push back the attacks.
+- **Where a Witch meets Ghoulie:** at the Gentleman's Club once it's the **Witch Club**, your hub in the City.
+- **No hub yet?** The story sends you to unlock it first. That's the **Loverboy** quest (built, §26), so for Witches it's a required step before Ghoulie's missions, not only a side quest.
+- **The three towns to recruit in** (mission 3): "Smallville" in your text is **Smalltowne**, the starter village we already have. Only Subaruville and Mountain Town are new.
+- **Until when:** the quest line is shared up to and including "Gift of the God(s)". From "Witches rise" on, a Witch has her own version (§25).
+- **Fits with what's built:** the Witch path ends with the Lord asking for the King's head (beat 22), and "Witches rise" is where that happens (§25).
+- **Open:** the Thunder Monks of "Gift of the God(s)" live in a monastery on the very top of the mountain, with old Asgrath. The small courtyard on Mountain Drive (§23) is a stand-in until that's built.
+
+## 25. The Witch's side of the later story [For later: not built yet]
+
+From your three Witch files (2026-12-15) in the folders 04, 05 and 06 of `Developer Text Folder`. Knights and Wizards keep the versions already there.
+
+**Witches rise**
+1. Back from the Thunder Monks with the religion bar. A Witch fills hers with **her own Lord**. After a séance he meets you at midnight and explains how to summon a great **helldog**. It needs a lot of blood.
+2. Two quests: steal **5 tons of blood** from the Hospital by car, and bring him **10 heads**.
+3. Meet the witches in the City square and summon the helldog. It has 10 heads.
+4. The Automans attack. Fight them off with the witches and the helldog.
+5. The helldog turns on you: **boss fight**.
+6. Retreat to the Witch Club. The Knight's Guild asks for an army. The price is the King's head, and Ghoulie agrees if it looks like an accident.
+7. Go and kill the King at home. An Automan assassin was faster: kill the assassin and take the head to the club.
+8. The witches knock out the guilds and tie them up. In the **Witch Club's basement** you do the hardest séance in the game.
+9. The Dark Lord comes into the world. The Automans, the guards and the knights become frenzied demons, and the guilds flee. You stay, and there's a feast.
+10. For the feast: gather food around the City, kill whoever is left and corrupt others.
+
+**War with the Dark:** summon **4 demon commanders** to defend the City. Each needs a special item: from the beach, the orc camp, Thunder Mountain, and the basement of the Wizards' academy. Then a séance for each in the City square.
+
+**The Light shines (the end):** the forces of light have killed your commanders. Flee to the King's Keep, set magical traps, and wait in the throne room. The Dark Lord betrays and kills you for your power. You play the last fight **as the Dark Lord**, with your own moves in a darker, stronger form.
+- **Win:** eternal darkness, and he sits on the throne.
+- **Lose:** they cut off his head, and morning light comes into the throne room.
+
+**How it fits**
+- It matches the other side: the 4 commanders you summon are the ones a Knight or Wizard hunts, and they meet the headless King at the same club.
+- The séance is the dance already in the game, made harder (§14.3). Heads, blood and corruption build on the sacrificial blade, the Hospital's maternity ward heist and Corruption.
+- The Witch Club gets a basement, so Loverboy (§24) is needed for this too.
+
+**Decided (2026-12-15)**
+- **After the ending** the Witch is dead and gets her special ending. After the credits she wakes up in the cottage basement at the end of the Creepy Path, where the ritual took place, and can keep playing. The game doesn't explain why.
+- **The Wizards' academy** is the Wizards' HQ out in the world, not the Guild in the City.
+- The jump from step 8 to 10 was a numbering slip; nothing is missing.
+- "The ottomans" in step 4 is read as the Automans.
+
+## 26. Loverboy, and the Witch Club (2026-12-15)
+
+Your quest from `Side Quests Witches/Loverboy.txt`, finished and built first because the later Witch story needs the club (§24, §25). Claude's picks are marked; overrule anything.
+
+1. **Sable** offers it in the Coven, once you've had Esmerelda's Frenzy lesson (pick). She teaches **Mind Control**.
+2. Meet **Loverboy** in the Gentleman's Club at night: 10 silver for coming.
+3. Bring him **2 women** under Mind Control. He promises 30 silver and pays 5.
+4. Come back **the next night** (pick) and talk to the dancers. He beats them.
+5. Beat Loverboy. He drops his wallet (1 gold) and the **Blacked Out Shades**: Witch head slot (pick), +10 Charisma, +100 Corruption.
+6. The spell on the two women breaks, and they decide for themselves to stay, now that he's gone (pick). The club is yours: the **Witch Club**.
+
+- **Mind Control** (pick): 50 Mana. Works on ordinary people in the street, not on story people, girls you can date or enemies. They follow you, two at most; cast it on them again to let them go. Only women count for the quest. In the car they catch up with you when you get out.
+- **The Witch Club:** new name on the front, open day and night for you (pick), the two women and two witches (**Ivy** and **Belladonna**) as new dancers, and a statue of the Dark Lord. The basement comes with "Witches rise".
+- **If you go down in the fight** you wake up in the Hospital and can confront him again.
+
+## 27. Quest icons above people's heads (your design, 2026-12-15)
+
+| | There's something for you | Ready to turn in |
+|---|---|---|
+| **Main quest** | yellow **!** | yellow **X** |
+| **Side quest** | blue **!** | blue **X** |
+| **Job** | a contract (a sheet of paper) | grey **X** |
+| **Date** | pink heart outline | filled pink heart |
+
+Claude's picks; overrule anything:
+- **Dates:** the outline means she'd say yes if you asked her out now. The filled heart shows when she's waiting for you at the date.
+- **Main quest:** the **!** also shows when someone has the next step for you, such as a lesson. Nobody shows one when the step isn't a talk with them.
+- **One icon per person.** If more apply: a date that's on now, then main, side, job, and asking out last.
+- They hide while you're talking, and beyond 60 m.
+- The Job Center clerk shows hers only while it's open.
+- The small diamonds that point the way stay as they are.

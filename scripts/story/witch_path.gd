@@ -4,7 +4,7 @@ extends Node
 ## Morwen's three questions (during beat 13, once the unknown number has sent you there), the fight
 ## if you refuse the ritual (beating her locks the Witch path), beat 14 taking a newborn from the
 ## Hospital's maternity ward at night, beat 15 the midnight ritual (off-screen: a fade) and waking
-## up as a woman, beat 16 to be continued (Dancing Hill, Phase 28).
+## up as a woman, from beat 16 see WitchCoven.
 ## A child of the StoryDirector, which runs these beats for Witches and lends its helpers.
 
 ## Morwen's spots: just inside the door, in the basement by the altar, by the bed upstairs.
@@ -28,10 +28,17 @@ var _door_hooked: CottageDoor
 ## Something's playing out (a talk, a fade): the checks wait.
 var _busy := false
 var _nurse_leg := 0
+## Part 2: the Coven and Dancing Hill (Phase 28).
+var part2: WitchCoven
 
 
 func _ready() -> void:
 	PlayerStats.died.connect(_on_died)
+	part2 = WitchCoven.new()
+	part2.name = "WitchCoven"
+	part2.director = director
+	part2.path = self
+	add_child(part2)
 
 
 func coven() -> Coven:
@@ -197,7 +204,7 @@ func _knocked_out() -> void:
 	await hud.fade_out(0.3)
 	for f: String in ["wc_in", "wc_kicked"]:
 		GameState.flags.erase(f)
-	director._put_player(Coven.path_start(), Coven.to_door_yaw())
+	director._put_player(Coven.path_start(), Coven.to_door_yaw() + PI)
 	_put_morwen("door")
 	if coven():
 		coven().door.set_open(false)
@@ -231,7 +238,7 @@ func run_beat(b: int) -> void:
 	match b:
 		14: await _beat_newborn()
 		15: await _beat_midnight()
-		16: _beat_continued()
+		_: await part2.run_beat(b)
 
 
 ## Beat 14: take a newborn from the Hospital's maternity ward (at night) to the cottage.
@@ -243,6 +250,8 @@ func _beat_newborn() -> void:
 			if Inventory.has("swaddled_bundle"):
 				d._objective("Take the bundle to Mother Morwen", "The cottage, down the Creepy Path")
 				d._track_point(Coven.door_step())
+				if is_instance_valid(morwen):
+					d._mark(morwen, "done")
 			else:
 				d._objective("Take a newborn from the Hospital", "Tonight, the maternity ward" if Clock.stage < Clock.Stage.NIGHT else "The maternity ward")
 				d._track_point(City.hospital_point(Vector3(CRIB.x, City.WALK_TOP + 0.6, CRIB.z)))
@@ -266,7 +275,7 @@ func _beat_midnight() -> void:
 			elif GameState.get_flag("wc_midnight"):
 				d._objective("Go down to the basement", "")
 				if is_instance_valid(morwen):
-					d._track(morwen)
+					d._track(morwen, "")
 			else:
 				d._objective("Back to the cottage at midnight", "Now" if Clock.stage == Clock.Stage.MIDNIGHT else "Midnight")
 				d._track_point(Coven.door_step())
@@ -274,12 +283,6 @@ func _beat_midnight() -> void:
 		return
 	await d._step_pause()
 	d._next_beat()
-
-
-## Beat 16: the coven waits at Dancing Hill (Phase 28).
-func _beat_continued() -> void:
-	director._clear_track()
-	director._objective("To be continued", "")
 
 
 ## The ritual: off-screen. A fade, the creator on the female body, and morning in the cottage.
@@ -295,10 +298,14 @@ func _ritual() -> void:
 	await creator.finished
 	Clock.skip_stages(Clock.STAGE_COUNT - Clock.stage + Clock.Stage.MORNING)
 	GameState.set_flag("wc_ritual_done")
+	GameState.set_flag("witch_maiden")
 	director._put_player(Coven.inside_point(Vector2(2.6, 2.0)), Coven.to_door_yaw())
 	_put_morwen("bed")
 	await director._wait(0.5)
 	await hud.fade_in(1.5)
+	for line: String in Relationships.become_woman():
+		hud.notify(line)
+		await director._wait(3.0)
 	_busy = false
 
 
@@ -351,8 +358,7 @@ func _walk_nurse(h: Node3D) -> void:
 	_nurse_leg = (_nurse_leg + 1) % NURSE_ROUTE.size()
 	var p: Vector3 = NURSE_ROUTE[_nurse_leg]
 	var to := h.to_global(p + Vector3(0, City.WALK_TOP, 0))
-	var from := ward_nurse.global_position
-	ward_nurse.walk_to(to, atan2(to.x - from.x, to.z - from.z))
+	ward_nurse.walk_to(to)
 
 
 ## She sees you: close, in front of her, nothing in between.
@@ -364,7 +370,7 @@ func nurse_sees_you() -> bool:
 	var to := you - eye
 	if to.length() > NURSE_SEES:
 		return false
-	var facing := ward_nurse.global_basis.z
+	var facing := -ward_nurse.global_basis.z
 	if Vector3(facing.x, 0, facing.z).normalized().dot(Vector3(to.x, 0, to.z).normalized()) < 0.4:
 		return false
 	var q := PhysicsRayQueryParameters3D.create(eye, you)
@@ -397,11 +403,11 @@ func _guards_check() -> void:
 		return
 	var h := _hospital()
 	var gone := h == null or _player().global_position.distance_to(h.global_position) > GET_AWAY
-	var all_down := _guards.all(func(g: NPC) -> bool: return not is_instance_valid(g) or g.is_down())
+	var all_down := _guards.all(func(g: Variant) -> bool: return not is_instance_valid(g) or g.is_down())
 	if gone or all_down:
 		if gone:
 			director.player.get_node("HUD").notify("Got away")
-		for g: NPC in _guards:
+		for g: Variant in _guards:
 			if is_instance_valid(g) and not g.is_down():
 				g.queue_free()
 		_guards.clear()
@@ -411,7 +417,7 @@ func _on_died() -> void:
 	# Caught: the bundle goes back to the ward.
 	if Inventory.has("swaddled_bundle") and int(GameState.get_flag("beat")) == 14:
 		Inventory.remove("swaddled_bundle")
-	for g: NPC in _guards:
+	for g: Variant in _guards:
 		if is_instance_valid(g):
 			g.queue_free()
 	_guards.clear()
@@ -425,8 +431,8 @@ func _on_died() -> void:
 
 
 func _clear_ward() -> void:
-	for n: Node in [bundle, ward_nurse]:
-		if n and is_instance_valid(n):
+	for n: Variant in [bundle, ward_nurse]:
+		if is_instance_valid(n):
 			n.queue_free()
 	bundle = null
 	ward_nurse = null

@@ -7,8 +7,13 @@ const TOWNSFOLK_LINES := [
 	["Lovely weather.", "Mind where you're walking."],
 	["Have you seen my goat?", "Not now, I'm busy."],
 	["The Job Center opens tomorrow, I heard.", "Morning."],
+	["The King waved at me once. Or at the dog.", "Busy today."],
+	["My cousin bought a horse. Bad timing.", "Hm?"],
+	["Is it me, or is the fountain louder?", "Good day to you."],
+	["Never trust a man with a clean sword.", "Off I go."],
+	["I only came out for milk. That was Tuesday.", "Hello again."],
 ]
-const TOWNSFOLK_NAMES := ["Townsman", "Farmer"]
+const TOWNSFOLK_NAMES := ["Townsman", "Farmer", "Merchant", "Clerk"]
 ## How common each Resolve is: Cowardly, Assertive, Defensive, Aggressive.
 const RESOLVE_WEIGHTS := [20, 35, 40, 5]
 const AGGRO_TRIGGERS := ["drunk", "corruption", "class_knight", "class_wizard", "class_witch", "rags"]
@@ -301,6 +306,50 @@ static func _wizard_hat(n: NPC, color: Color) -> void:
 	n.add_child(brim)
 
 
+## Owner of the Gentleman's Club, for now (the Loverboy quest, GDD §26).
+static func loverboy() -> NPC:
+	var n := named("loverboy", "Loverboy", {"body": 0, "hair": 2, "hair_color": 0, "beard": 2, "beard_color": 0, "face": 1}, Color(0.85, 0.8, 0.9), Color(0.1, 0.08, 0.12), "res://data/dialogue/loverboy.dialogue")
+	n.max_health = 130.0
+	n.attack_damage = 11.0
+	var shades := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.17, 0.045, 0.03)
+	shades.mesh = box
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.02, 0.02, 0.03)
+	shades.material_override = mat
+	shades.name = "Shades"
+	shades.position = Vector3(0, 1.64, -0.12)
+	n.add_child(shades)
+	return n
+
+
+## A woman you brought Loverboy: she keeps the looks she came with ([{look, color}]).
+static func club_recruit(i: int, shown: String, women: Array) -> NPC:
+	var n := named("recruit_%d" % i, shown, {"body": 1, "hair": 3 + i, "hair_color": 1 + i, "face": i}, Color(0.9, 0.6, 0.3), Color(0.2, 0.18, 0.25), "res://data/dialogue/loverboy.dialogue")
+	wear_recruit_look(n, i, women)
+	n.idle_clip = "flirt"
+	return n
+
+
+static func wear_recruit_look(n: NPC, i: int, women: Array) -> void:
+	if i < women.size():
+		n.look = str_to_var(women[i].look)
+		n.body_color = Color.html(women[i].color)
+
+
+static func nedward() -> NPC:
+	var n := named("nedward", "Nedward", {"body": 0, "hair": 2, "hair_color": 4, "beard": 1, "beard_color": 4, "face": 1}, Color(0.4, 0.42, 0.2), Color(0.3, 0.27, 0.18), "res://data/dialogue/nedward.dialogue")
+	_wizard_hat(n, Color(0.35, 0.38, 0.16))
+	return n
+
+
+static func thunder_monk(id: String, shown: String) -> NPC:
+	var n := named(id, shown, {"body": 0, "hair": 0, "beard": 1 if id == "abbot" else 0, "beard_color": 5, "face": randi() % 3}, Color(0.85, 0.6, 0.15), Color(0.6, 0.3, 0.1), "res://data/dialogue/abbot.dialogue")
+	n.one_liners.assign(["WHAT?", "PARDON?"])
+	return n
+
+
 static func nurse() -> NPC:
 	return named("nurse", "Nurse", {"body": 1, "hair": 3, "hair_color": 1, "face": 0}, Color(0.92, 0.94, 0.96), Color(0.55, 0.7, 0.85), "res://data/dialogue/nurse.dialogue")
 
@@ -364,4 +413,46 @@ static func kings_guard() -> NPC:
 	n.team = "allies"
 	n.resolve = NPC.Resolve.DEFENSIVE
 	n.one_liners.assign(["Move along.", "The King is very busy. Napping."])
+	return n
+
+
+## The Coven (Phase 28): Esmerelda (the witch from the horses), Mother Agatha, Grandmother Hester,
+## Wren and Sable.
+static func coven_witch(id: String) -> NPC:
+	var looks := {
+		"esmerelda": ["Esmerelda", 6, 0, Color(0.25, 0.1, 0.35), ["Shoo. Kidding. Sort of."]],
+		"agatha": ["Mother Agatha", 4, 4, Color(0.2, 0.12, 0.12), ["Morwen does the talking. I do the cooking. Don't ask.", "Wipe your feet."]],
+		"hester": ["Grandmother Hester", 2, 4, Color(0.16, 0.16, 0.18), ["I'm four hundred. I feel three hundred.", "In my day we sacrificed uphill. Both ways."]],
+		"wren": ["Wren", 4, 1, Color(0.12, 0.18, 0.16), ["New robe? Oh. No. That's just you.", "I hate everyone. Nothing personal."]],
+		"sable": ["Sable", 6, 1, Color(0.22, 0.08, 0.14), ["I set a man on fire once. Twice, if you count his brother.", "Do you dance? You will."]],
+	}
+	var l: Array = looks[id]
+	var n := named(id, l[0], {"body": 1, "hair": l[1], "hair_color": l[2], "face": 0}, l[3], Color(0.1, 0.07, 0.12),
+		"res://data/dialogue/%s.dialogue" % id if id in ["esmerelda", "sable"] else "")
+	n.feet_color = Color(0.1, 0.08, 0.1)
+	_wizard_hat(n, Color(0.1, 0.08, 0.12))
+	n.one_liners.assign(l[4])
+	return n
+
+
+## A giant spider, or the Broodmother (Phase 29).
+## A forest animal: wolves come for you, boars only fight back.
+static func animal(kind: String) -> NPC:
+	var n := spider(kind)
+	if kind == "boar":
+		n.team = "animals"
+		n.aggressive = false
+	n.sight = 18.0
+	return n
+
+
+static func spider(kind: String = "spider") -> NPC:
+	var n := NPC.new()
+	n.creature = kind
+	n.npc_id = kind
+	n.name = kind.capitalize()
+	n.display_name = Forms.STATS[kind].name
+	n.team = "hostile"
+	n.can_die = true
+	n.aggressive = true
 	return n

@@ -1,0 +1,36 @@
+# Nedward the Foul, in his hut outside the City walls (2026-12-15). DRAFT lines: rewrite freely.
+
+~ stranger
+Nedward: Go away! Unless you're a wizard. Are you a wizard? No. Go away!
+=> END
+
+~ start
+Nedward: Who's there? A wizard? One of Archibald's? Ha! Did he tell you I'm foul?
+Nedward: It's not what I do, you know. It's the smell. I've lived next to this sewer for forty years.
+- He said you can see through things
+	Nedward: Walls, coats, doors. Useful! I haven't lost my keys since I was twenty.
+- He said don't be one of THOSE wizards
+	Nedward: One of those? I caught a cold from one of those. Nobody wants to see what I've seen.
+Nedward: I'll teach you. But first, warm up. Read three people's minds. Anybody's. Then come and tell me the gossip.
+do GameState.set_flag("sq_ned_met")
+=> END
+
+~ waiting
+Nedward: Three minds! Not mine. Mine's full.
+=> END
+
+~ done
+Nedward: Well? What were they thinking?
+- Mostly about ovens
+	Nedward: It's always ovens.
+- Mostly about pigeons
+	Nedward: The pigeons are thinking about us too. Don't look up.
+Nedward: A deal's a deal. Hold still. Look at that wall. Now look at what's BEHIND that wall.
+Nedward: There! From now on, walls are more of a suggestion. You'll also see everybody's underwear. Sorry. There's no way to turn that off.
+do GameState.set_flag("sq_ned_done")
+=> END
+
+~ after
+% Nedward: Blue ones today, is it? Sorry. Habit.
+% Nedward: You can see it too now, can't you? The sewer. Isn't she beautiful?
+=> END

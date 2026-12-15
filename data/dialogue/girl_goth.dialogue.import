@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bpr724km7ggeu"
+path="res://.godot/imported/girl_goth.dialogue-4fc33a2129c5d551a18db70a7d9c1587.tres"
+
+[deps]
+
+source_file="res://data/dialogue/girl_goth.dialogue"
+dest_files=["res://.godot/imported/girl_goth.dialogue-4fc33a2129c5d551a18db70a7d9c1587.tres"]
+
+[params]
+
+defaults=true
