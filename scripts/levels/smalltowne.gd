@@ -454,19 +454,14 @@ func _roads() -> void:
 
 
 func _magicburger() -> void:
-	var size := Vector2(14, 10)
-	var b := _building("MagicBurger", Vector3(0, 0, -30), size, 4.5, Color(0.85, 0.75, 0.35), Color(0.75, 0.2, 0.12))
-	_keep_clear(b, size + Vector2(10, 12))
-	_sign("MagicBurger", Vector3(0, 3.7, 5.24), b, 150, Color(1.0, 0.85, 0.3))
-	_counter("res://data/shops/magicburger.tres", Vector3(0, WALK_TOP, -2.5), Color(0.75, 0.3, 0.15), b)
-	_table(Vector3(-4.5, WALK_TOP, 1.5), b, Color(0.8, 0.25, 0.2))
-	_table(Vector3(4.5, WALK_TOP, 1.5), b, Color(0.8, 0.25, 0.2))
+	var b := BurgerBar.build(self, Vector3(0, 0, -30))
+	_keep_clear(b, BurgerBar.SIZE + Vector2(10, 12))
+	var counter := _counter("res://data/shops/magicburger.tres", Vector3(0, WALK_TOP, -2.5), BurgerBar.RED, b, 0.0, false)
+	(counter.get_child(1) as MeshInstance3D).material_override = BurgerBar.paint(BurgerBar.RED)
 	# Terrace with tables and chairs, between the shop and the roundabout.
 	_flat(-8.5, 8.5, -25, -17, WALK_TOP, PAVEMENT)
 	for x: float in [-5.5, 0.0, 5.5]:
-		_table(Vector3(x, WALK_TOP, -21), null, Color(0.85, 0.85, 0.85))
-		_cyl(Vector3(x, WALK_TOP + 2.2, -21), 0.0, 1.6, 0.6, Color(0.9, 0.3, 0.2))  # parasol
-		_cyl(Vector3(x, WALK_TOP + 1.2, -21), 0.04, 0.04, 1.6, Color(0.9, 0.9, 0.9))
+		BurgerBar.terrace_table(self, Vector3(x, WALK_TOP, -21))
 	# Drive-through: a lane around the back, in from the north-west road, out onto the north-east road.
 	_draw(_box(Vector3(-10.25, ROAD_TOP - 0.15, -27.5), Vector3(3.5, 0.3, 27), ASPHALT), Vector2(-10.25, -15), Vector2(-10.25, -39.25), 3.5)
 	_draw(_box(Vector3(10.25, ROAD_TOP - 0.15, -27.5), Vector3(3.5, 0.3, 27), ASPHALT), Vector2(10.25, -15), Vector2(10.25, -39.25), 3.5)
@@ -474,10 +469,9 @@ func _magicburger() -> void:
 	# Arrows: in from the north-east road, round the back, past the window (driver's side), out north-west.
 	for arrow: Array in [[Vector3(10.25, 0, -20), PI], [Vector3(10.25, 0, -33), PI], [Vector3(4, 0, -39.25), -PI * 0.5], [Vector3(-4, 0, -39.25), -PI * 0.5], [Vector3(-10.25, 0, -35), 0.0], [Vector3(-10.25, 0, -20), 0.0]]:
 		_lane_arrow(arrow[0], arrow[1])
-	# The window on the west wall.
-	_deco(Vector3(-7.05, 1.6, -30), Vector3(0.1, 1.2, 1.8), Color(0.55, 0.75, 0.9), null, false)
-	_box(Vector3(-7.4, 1.0, -30), Vector3(0.5, 0.1, 1.8), Color(0.75, 0.3, 0.15))
-	_sign("Drive-through", Vector3(-7.2, 2.6, -30), null, 64, Color(1.0, 0.85, 0.3), -PI * 0.5)
+	# The hatch is in the west wall; the lit menu stands where you drive in.
+	BurgerBar.letters(self, "Drive-through", Vector3(-7.04, 2.98, -30), 96, BurgerBar.YELLOW, -PI * 0.5)
+	BurgerBar.lane_menu(self, Vector3(13.2, 0, -31), -PI * 0.5 + 0.35)
 	var window := Marker3D.new()
 	window.name = "DriveThroughWindow"
 	window.position = Vector3(-10.25, 1.2, -30)
@@ -488,14 +482,10 @@ func _magicburger() -> void:
 
 
 func _mysticaleast() -> void:
-	var size := Vector2(10, 8)
-	var b := _building("MysticalEast", Vector3(-30, 0, 0), size, 3.8, Color(0.35, 0.25, 0.5), Color(0.2, 0.15, 0.3), PI * 0.5)
-	_keep_clear(b, size + Vector2(4, 4))
-	_sign("MysticalEast", Vector3(0, 3.3, 4.24), b, 110, Color(0.75, 0.6, 1.0))
-	_sign("24/7", Vector3(3.5, 2.2, 4.24), b, 90, Color(0.4, 1.0, 0.6))
-	_counter("res://data/shops/mysticaleast.tres", Vector3(0, WALK_TOP, -1.2), Color(0.35, 0.2, 0.55), b)
-	for x: float in [-3.8, 3.8]:  # shelves
-		_box(Vector3(x, WALK_TOP + 0.9, 0), Vector3(1.0, 1.8, 5.0), Color(0.5, 0.4, 0.3), b)
+	var b := NightShop.build(self, Vector3(-30, 0, 0), PI * 0.5)
+	_keep_clear(b, NightShop.SIZE + Vector2(4, 4))
+	var counter := _counter("res://data/shops/mysticaleast.tres", Vector3(0, WALK_TOP, -2.3), NightShop.PURPLE, b, 0.0, false)
+	(counter.get_child(1) as MeshInstance3D).material_override = NightShop.clean(NightShop.PURPLE)
 	_flat(-26, -17, -4, 4, WALK_TOP, PAVEMENT)
 	_place("MysticalEast", Vector3(-21, WALK_TOP + 0.1, 0), 270.0)
 

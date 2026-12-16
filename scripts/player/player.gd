@@ -424,12 +424,15 @@ func use_quick_slot(slot: int) -> void:
 ## Your left hand brings the item to your mouth (the drink clip, stretched to the use time).
 func _play_use_motion(item: ItemData) -> void:
 	var held := _make_held_item(item)
+	_arms.visible = true  # (hidden while you drive)
 	fp_arms.left_hand.add_child(held)
 	fp_arms.act("drink", item.use_time)
 	if item.use_style == ItemData.UseStyle.SMOKE and GameState.get_flag("magic_lighter"):
 		_fingertip_flame(held)
 	await get_tree().create_timer(item.use_time, false).timeout
 	held.queue_free()
+	if car:
+		_arms.visible = false
 
 
 ## Beat 12 on: a little flame from your fingertip lights the smoke (cosmetic). It sits at the
@@ -460,6 +463,12 @@ func _fingertip_flame(smoke: Node3D) -> void:
 ## A placeholder shape for the item in your hand: bottle or can, burger, or cigarette. It sits in
 ## the palm (see FirstPersonArms._grip), across the hand like a held bottle.
 func _make_held_item(item: ItemData) -> Node3D:
+	if item.model:
+		var made: Node3D = item.model.instantiate()
+		made.rotation_degrees = item.model_turn
+		for part in made.find_children("*", "MeshInstance3D", true, false):
+			(part as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return made
 	var root := Node3D.new()
 	var mesh := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
@@ -499,6 +508,10 @@ func _vomit_and_black_out() -> void:
 	# Blackout: same spot, 2 stages later.
 	get_tree().paused = true
 	await _hud.fade_out(1.0)
+	if car:  # it rolled to a stop while you were out
+		car.linear_velocity = Vector3.ZERO
+		car.angular_velocity = Vector3.ZERO
+		car._prev_velocity = Vector3.ZERO
 	Consumption.black_out()
 	await get_tree().create_timer(1.2, true).timeout
 	get_tree().paused = false
@@ -678,7 +691,7 @@ func enter_car(c: Car) -> void:
 	_head.rotation.x = 0.0
 	rotation = Vector3(0, PI, 0)  # you look down your -Z; the car's front is its +Z
 	position = Vector3(0, -_head.position.y, 0)
-	_arms.visible = false
+	_arms.visible = is_using_item  # finish your beer first
 	c.set_driver(self)
 
 

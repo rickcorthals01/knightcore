@@ -10,6 +10,10 @@ var _shown: Dictionary = {}
 var _timer := 0.0
 
 
+func _ready() -> void:
+	add_to_group("quest_icons")
+
+
 func _physics_process(delta: float) -> void:
 	_timer -= delta
 	if _timer > 0.0:
@@ -32,6 +36,16 @@ func refresh() -> void:
 			_shown[n] = icon
 		if _shown[n].kind != want[n]:
 			_shown[n].show_kind(want[n])
+
+
+## For the maps: [where (world), icon] of everyone with a quest, side quest or date for you now (not jobs).
+func on_map() -> Array:
+	var out: Array = []
+	var want := wanted()
+	for n: NPC in want:
+		if not String(want[n]).begins_with("job"):
+			out.append([n.global_position, want[n]])
+	return out
 
 
 ## The icon above someone now, or "".

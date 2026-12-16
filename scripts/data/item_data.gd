@@ -33,6 +33,10 @@ enum UseStyle { NONE, DRINK, EAT, SMOKE }
 @export var use_style: UseStyle = UseStyle.NONE
 ## The buff using it gives (see data/buffs/).
 @export var buff_id: String = ""
+## What you hold while using it. Empty = a plain shape in icon_color.
+@export var model: PackedScene
+## How the model is turned in your hand, in degrees.
+@export var model_turn: Vector3
 ## Seconds the drinking/eating/smoking motion takes.
 @export var use_time: float = 1.5
 ## Placeholder icon (quick-slot bar) and the colour of the placeholder in your hand.

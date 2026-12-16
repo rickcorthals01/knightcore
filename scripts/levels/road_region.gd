@@ -93,6 +93,7 @@ static func height(s: float, u: float) -> float:
 	# The Creepy Path (Phase 27): the land on the left lies flat for the path out to the Coven.
 	if u < 0.0:
 		y = lerpf(road_y - 0.02, y, smoothstep(5.0, 11.0, absf(s - _creepy_s())))
+		y = lerpf(road_y - 0.02, y, smoothstep(5.0, 11.0, absf(s - _deep_s())))  # and for the Deep Black Forest
 	for p: Dictionary in spots():  # level ground round the pretty places, and the beds of their ponds
 		if absf(s - p.s) < 34.0 and u * p.side > 0.0:
 			var d := Vector2(s - p.s, u - p.u).length()
@@ -163,6 +164,15 @@ static func nedward_s() -> float:
 static func spot_frame(s: float, u: float) -> Transform3D:
 	var f := RoadPath.forward(s)
 	return Transform3D(Basis(Vector3.UP, atan2(-f.x, -f.z)), RoadPath.point(s, u))
+
+
+static var _deep_cache := -1.0
+
+
+static func _deep_s() -> float:
+	if _deep_cache < 0.0:
+		_deep_cache = DeepForest.entry_s()
+	return _deep_cache
 
 
 static var _creepy_cache := -1.0
@@ -499,16 +509,25 @@ func _extras(s0: float, s1: float, i: int) -> void:
 			_look.boulder(p, size, _rng.randf() * TAU, _rng.randi_range(0, 2))
 
 
+const WAY_OUT := 6.5  # half as wide as the gap for a track
+
+
 ## Invisible walls along both edges of the strip, and across its ends where they're open.
 func _walls() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Edges"
+	# The ways out on the left, to the Coven and the Deep Black Forest: gaps just as wide as their tracks.
+	var gaps := [_creepy_s(), _deep_s()]
 	var s := s_from
 	while s < s_to:
 		var s1 := minf(s + 24.0, s_to)
+		for g: float in gaps:
+			for cut: float in [g - WAY_OUT, g + WAY_OUT]:
+				if cut > s + 0.01 and cut < s1:
+					s1 = cut
 		for side: float in [-1.0, 1.0]:
-			if side < 0.0 and s <= _creepy_s() + 6.0 and s1 >= _creepy_s() - 6.0:
-				continue  # the way out to the Coven (its own banks close the rest)
+			if side < 0.0 and gaps.any(func(g: float) -> bool: return absf((s + s1) * 0.5 - g) < WAY_OUT):
+				continue
 			var u := minf(reach(s, side), reach(s1, side)) * side
 			var a := RoadPath.point(s, u)
 			var b := RoadPath.point(s1, u)
@@ -560,7 +579,9 @@ func _places() -> void:
 			_pretty_place(p)
 	var cp := RoadPath.s_at(RoadPath.stretched(RoadPath.CREEPY_PATH_AT))
 	if cp >= s_from and cp < s_to:
-		_creepy_path(cp)
+		_turn_off(cp, "Creepy Path")
+	if _deep_s() >= s_from and _deep_s() < s_to:
+		_turn_off(_deep_s(), "Deep Black Forest")
 	var gs := RoadPath.s_at(RoadPath.stretched(RoadPath.GAS_STATION_AT))
 	if gs >= s_from and gs < s_to:
 		_gas_station(gs + 25.0)
@@ -574,8 +595,9 @@ func _places() -> void:
 		_nedwards_hut()
 
 
-## The Creepy Path (Phase 27): a dirt track from the road out to the Coven's area, open.
-func _creepy_path(s: float) -> void:
+## An open track off the road's left side, with a lantern: the Creepy Path out to the Coven's area
+## (Phase 27), and the one into the Deep Black Forest.
+func _turn_off(s: float, label: String) -> void:
 	var r := -RoadPath.right(s)
 	var start := RoadPath.centre(s) + r * (RoadPath.ROAD_HALF - 0.5)
 	var length := RoadPath.HALF_WIDTH - RoadPath.ROAD_HALF + 1.0
@@ -592,10 +614,10 @@ func _creepy_path(s: float) -> void:
 	add_child(lamp)
 	var sign_at := start + r * 3.0 + RoadPath.forward(s) * 3.0 + Vector3(0, 2.2, 0)
 	sign_at.y = RoadPath.centre(s).y + 2.2
-	var label3d := _sign("Creepy Path", sign_at, null, 110)
+	var label3d := _sign(label, sign_at, null, 110)
 	label3d.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_keep.append([Vector2(mid.x, mid.z), 10.0])
-	_place_marker("Creepy Path", start + r * 8.0 + Vector3(0, 0.3, 0))
+	_place_marker(label, start + r * 8.0 + Vector3(0, 0.3, 0))
 
 
 ## A side road off to one side that ends in a barrier, with a sign.

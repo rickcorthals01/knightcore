@@ -22,6 +22,7 @@ func _ready() -> void:
 	await _smalltowne()
 	await _road()
 	await _coven()
+	await _deep()
 	await _city()
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
@@ -163,7 +164,7 @@ func _road() -> void:
 					at += 2.0
 				probes.append(["s %d, %s" % [s, "left" if side < 0.0 else "right"], p, not stopped])
 			s += STEP
-		_report(zone[0], probes, func(p: Vector3) -> bool: return absf(RoadPath.local_of(p).x - Coven.path_s()) < 24.0 and RoadPath.local_of(p).y < 0.0)
+		_report(zone[0], probes, func(p: Vector3) -> bool: return RoadPath.local_of(p).y < 0.0 and minf(absf(RoadPath.local_of(p).x - Coven.path_s()), absf(RoadPath.local_of(p).x - DeepForest.entry_s())) < 8.0)
 		right.reverse()
 		_dump[zone[0]] = left + right
 
@@ -175,6 +176,27 @@ func _coven() -> void:
 	_report("The Creepy Path and the Coven", _rect_probes(r, flat), func(p: Vector3) -> bool: return p.distance_to(Coven.to_world(Vector3.ZERO)) < 8.0)
 	_dump["coven"] = _corners(r, flat)
 	_dump["coven_places"] = {"Witch cottage": _xz(Coven.door_step()), "Coven": _xz(Coven.to_world(Coven.HOUSE)), "Dancing Hill": _xz(Coven.to_world(Coven.HILL)), "Cave": _xz(Coven.cave_mouth())}
+
+
+func _deep() -> void:
+	await _go(DeepForest.spot(Vector2(0, 30), 1.0))
+	var r := DeepForest.BOUNDS
+	var flat := func(p: Vector2) -> Vector3: return DeepForest.frame() * Vector3(p.x, DeepForest.RIDGE, p.y)
+	var probes: Array = []
+	for q: Array in _rect_probes(r, flat):
+		var l := DeepForest.to_local_xz(q[1])
+		var n := (l - l.clamp(r.position + Vector2.ONE, r.end - Vector2.ONE)).normalized()
+		var shut := true
+		for up: float in [2.0, 14.0]:  # over the hilltops, and well above a jump
+			var a: Vector3 = flat.call(l - n * 3.0) + Vector3.UP * up
+			var b: Vector3 = flat.call(l + n * 3.0) + Vector3.UP * up
+			shut = shut and _walled(a, b)
+		probes.append([q[0], q[1], not shut])
+	_report("The Deep Black Forest", probes, func(p: Vector3) -> bool: return DeepForest.to_local_xz(p).length() < 8.0)
+	_dump["deep"] = _corners(r, flat)
+	_dump["deep_gate"] = _xz(DeepForest.spot(Vector2.ZERO))
+	_dump["deep_track"] = (DeepForest.TRACKS[0] as Array).slice(1).map(func(q: Vector2) -> Variant: return _xz(DeepForest.spot(q)))
+	_dump["deep_places"] = {"Great Oak": _xz(DeepForest.spot(DeepForest.OAK)), "Glowing Pond": _xz(DeepForest.spot(DeepForest.POND)), "Wolf den": _xz(DeepForest.spot(DeepForest.DEN)), "Druid Rave": _xz(DeepForest.spot(DeepForest.RAVE)), "Goblin Camp": _xz(DeepForest.spot(DeepForest.GOBLINS))}
 
 
 func _city() -> void:

@@ -117,7 +117,7 @@ Consumables and actions give **timed modifiers**, each with a duration, to stats
 
 ### 5.3a Using consumables
 
-- **Quick slots 1–4.** Each number key holds a consumable (for example 1 = beer). Press it and your first-person hand drinks, eats or smokes it straight away. You choose what goes in each slot from the bag on the character screen.
+- **Quick slots 1–4.** Each number key holds a consumable (for example 1 = beer). Press it and your first-person hand drinks, eats or smokes it straight away, also while you drive (your request, 2026-12-16). You choose what goes in each slot from the bag on the character screen.
 - A small quick-slot bar sits bottom right: each slot's item and how many you have. New consumables go into the first empty slot automatically.
 
 ### 5.4 Getting drunk
@@ -560,7 +560,7 @@ You showed the 1572 map of Bruges (Braun & Hogenberg) and asked for the City to 
 
 ### 15.1c Area sketches (2026-12-11, from your drawings) [For later: not built yet]
 Your sketches in `Developer Text Folder/`. Read as below; each area gets its own design interview before it's built.
-- **The Black Forest** (`Black Forst map.jpg`): a wide forest block with the main road along its east edge.
+- **The Black Forest** (`Black Forst map.jpg`) **[Built 2026-12-16, see §30.2]**: a wide forest block with the main road along its east edge.
   - A fenced-in clearing (fence with gaps) in the west half holds the **Great Oak Tree**, a **Glowing Pond** just north of it and the **Pack of Wolves** just south of it.
   - East of the clearing: the **Druid Rave** in a ring with one opening, a path running south from it to a track along the clearing's south side, out to the road. (This places the Druid Rave.)
   - South-west corner: **skulls** and **dead bodies on sticks**, by the start of the **Creepy Path**, which leaves from the south-west corner.
@@ -806,6 +806,7 @@ So you can find your way in Smalltowne and the City. Claude's picks; overrule an
 - **Signposts** stand at the road junctions: a wooden post with arrow boards. Each arrow points the way you have to go **along the streets**, worked out from the real roads. Up to 6 arrows, the nearest places each way. In the City there's always one to the Market Square.
 - **Map boards** (E: "Look at map") open a map of that town: streets, water, the places by name, **you** as an arrow, and your quest markers in their own colours.
 - **Where the boards are:** Smalltowne: by the roundabout. The City: inside the west gate, the market square, by the Wizard Guild, and the north-east junction.
+- **Quests on the map** (your request, 2026-12-16): everyone in that town with a main quest, a side quest or a date for you now shows with the same icon as above their head (§27). Jobs don't.
 - The map only opens at a board, not with a key. The world map can come later, with the orb.
 - The club shows as "Witch Club" on the map once it's yours.
 - **It changes along with the towns** (your note, 2026-12-16): nothing is drawn or pointed by hand. Junctions, arrows and the map are worked out from the roads and buildings each time a town is built, so a moved street or shop shows up right by itself.
@@ -857,7 +858,7 @@ Seven pictures from you. What they have in common:
 - **Trees:** big leafy ones; the park's are in pink blossom.
 - **Light:** wooden lantern posts and a lantern by each door. Nights are clear blue with stars, not foggy purple.
 - The layout didn't change.
-- **Later (your note):** MagicBurger and the nightshop get their own design together with the City, since they return there. They have the standard house style for now.
+- **Their own design (your note):** MagicBurger and the nightshop don't use the standard house style. Both are built in Smalltowne (§30.4).
 - Any place can use this style: `WorldLook` has the shared pieces, `TownLook` is Smalltowne's version.
 
 **Pixel size (your note, 2026-12-16):** 360 rows on the screen, the same as the old retro look, without a dot pattern. 270 rows was too coarse.
@@ -875,6 +876,52 @@ Seven pictures from you. What they have in common:
 - New textures: redwood, moss, forest_path, canopy, fern, pond, rings, boulder.
 - **[Open]** Nothing to do at these places yet; they could hold quests, loot or dates later.
 
+### 30.2 The Deep Black Forest (your sketch `Black Forst map.jpg`; built 2026-12-16)
+
+Join 3 on the world map (§31): a track off the left side of the forest road, about halfway. The area is about 440 m deep and 340 m wide. Layout from your sketch, with **Claude's picks; overrule anything**:
+
+- **The main track** runs from the road, past everything, to the far south-west corner. A signpost stands where it splits.
+- **The Great Oak:** a giant tree (trunk about 11 m thick, 50 m tall) in a big clearing with an old fence full of gaps. A path goes round it.
+- **The Glowing Pond**, beside the oak: it glows blue-green, with glowing mushrooms round it. You can wade through.
+- **The Pack of Wolves**, on the other side of the oak: a den of rocks and bones. 4 wolves, 6 at night. They only come for you if you get close, so you can reach the oak without a fight. (Pick: this is where the werewolf quests start later.)
+- **The Druid Rave:** a ring of standing stones north of the track. From Evening to Midnight the stones and beams of light change colour and the druids dance; by day a couple of them are left. They're friendly. You come in by the south side, and a second gap leads to the oak's clearing.
+- **The Goblin Camp**, south of the track: tents, crates and a campfire inside sharp stakes. 5 goblins, who attack if you come close.
+- **Skulls, and bodies on sticks:** along the end of the main track. On your sketch they mark the start of the Creepy Path; that starts further south in the game, so here they mark the edge of the forest. (Pick: the track ends there for now.)
+- **[Open]** Music for the rave, quests and loot for each place, and whether a path should go on to the Creepy Path.
+
+### 30.3 The City: your three pictures (2026-12-16) [Built: textures and feel; redesigns later]
+
+What's in them, and what the City takes from each:
+- **The river and the castle:** a purple evening sky; a big dark castle with thin pointed towers on the hill above everything; a huge stone bridge over the river with a small arched one behind it; crooked houses stepping up the slope; a heavy wooden lantern post on a stone foot; low stone walls with posts along a cobbled road.
+- **The round tower house:** grey stone blocks; a round tower with a wide pointed roof of green mossy shingles; deep arched windows with warm light; ivy round the door, worn stone steps; a small stream with little falls beside a winding cobbled path; violet clouds and stars.
+- **The village street:** tall timber houses that lean over the street on a stone ground floor; torch-like lamps on poles; a round stone tower at the end of the street; mossy cobbles with grass between them; steps up to the doors; chickens; a deep blue night.
+
+**In short:** darker, taller and older than Smalltowne. Stone below, timber above, pointed green-grey roofs, warm windows and lanterns against a purple-blue sky, and a castle you can see from everywhere.
+
+**Built (2026-12-16):** you asked for "just the textures and feel", so every street, shop and door stays where it was. `CityLook` says what things look like; `City` still says where they are. Claude's picks; overrule anything:
+- **Terrace houses:** 24 different ones. Most have a stone ground floor with timber floors leaning over the street; some are all stone, with a round tower on the corner.
+- **Shops and halls:** steep slate roofs with small gables, arched windows in stone walls, ivy, a wooden name board and a lantern by the door.
+- **Streets:** cobbles with moss and grass growing in from the sides; dirt lanes; low stone bridges with posts; stone quays along the canals.
+- **Lamps:** iron posts with a glowing cup.
+- **The castle:** stands on a hill north of the wall. Only to look at: you can't get there yet. It's a stand-in until we design King's Keep.
+- **The mood:** violet evenings and clear purple-blue nights full of stars, with less fog than elsewhere so the castle stands out.
+
+**Later:** MagicBurger and the night shop get their own design; a huge bridge, streets that climb, little waterfalls and chickens are redesigns.
+
+### 30.4 The burger and the shops: your pictures (2026-12-16)
+
+The pictures are in `reference/art` (only on your computer, they're other people's work). No real brands: every name, logo and poster is our own.
+
+- **The burger [Built]:** eight-sided buns with sesame, lettuce, tomato, cheese with hanging corners and a patty, painted in big pixels. Made in Blender by `tools/make_burger.py`. You hold it when you eat a Magic Burger or a Car Burger.
+- **Gas station [Planned]:** a low wooden shop with a shingle roof, a lit blue sign and a red door. A tall post with two lamps and visible light beams, two pumps on a concrete island, fallen leaves, a pumpkin and cans on the ground. Orange and purple evening sky, pine trees behind it.
+- **Night shop, MysticalEast [Built in Smalltowne]** (`NightShop`):
+  - **Outside:** a bright light in the dark. A glowing purple band with the name round the building, under a dark roof with turned-up corners. Big windows, a pink neon 24/7, one lit drink machine (just for looks), one bin that looks at you, posters, and a tall sign with an eye by the street.
+  - **Inside:** narrow aisles between full shelves, strip lights on the ceiling (one of them flickers), cold green light. Behind the counter is what's really for sale: smokes, beer and energy drinks. The 32 products and the posters are made up and painted by `tools/make_shop_pictures.gd`.
+  - **One machine, one bin (your rule):** every MysticalEast gets one drink machine and one bin, never two. Smalltowne has the **purple** one, left of the door. The **blue** one (right of the door) is ready for other MysticalEasts.
+  - **The City's night shops [Planned]:** the same look, with the City redesigns. Parking spaces in front belong there too.
+- **MagicBurger [Built in Smalltowne]:** very bright and cheerful, by day and by night (`BurgerBar`). A wide red roof with a strip of light under its edge, green window frames, brown brick below, and big windows with a giant turning burger, drinks and fries. Our own sign: purple with yellow letters and stars, and a giant burger in a wizard's hat on the roof. Inside: red and cream floor tiles, red seats, a long counter, a kitchen and lit menu boards with only what they really sell. Outside: red and yellow parasols on the terrace, and a lit menu where you drive in. The place, the counter, the terrace and the drive-through lane are where they were.
+  - **The City's MagicBurger [Planned]:** the same look, with the City redesigns.
+
 ## 31. The whole world: what connects and what's walled off (your map, 2026-12-16)
 
 The map: [world_map.png](world_map.png). What's built is drawn from the game's real shapes. The dashed zones are where **you drew them** on 2026-12-16; this replaces the region layout in §15.0 where they differ. Redraw it with `borders_test` (saves the shapes) and `node tools/draw_world_map.js`.
@@ -891,13 +938,15 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 - **Past Subaruville:** Subaru Mountain, and the desert with the **Automan Outpost**. Go in by the road, or sneak in through the **Secret Tunnels**.
 - **King's Keep, Goblin Forest, Orc Camps and Mud Swamps** stay where they were.
 - **The Gnome Wizard** lives on the east side of the Black Forest road. A path runs from there to the **Gnomes**, in the middle of the wild forest. From the Gnomes, one path goes north to the Tower of Bazel and one south-east to the elves.
+- **Lake Sally, the Grand Lake** (your fourth map, 2026-12-16): a big lake (about 1,150 by 830 m) against the west side of Wizard Town, between Mountain Drive, South Farms and the Mana Well. The old wizard town stands under the water (side quest "Sally"); people who want to find it wait on the planks by the shore. It replaces the "steep drop" there.
+- **Mob zones** (your fourth map): 14 places off the roads where mobs keep coming back, so you can **farm** them. Mostly animals, or mobs that belong to that area. **Which mobs goes where: you decide later.**
 - **The cool location** could be about **elves** (your idea, not final).
 
 | # | Join | Now | Plan |
 |---|---|---|---|
 | 1 | Smalltowne - Black Forest | Open | Stays |
 | 2 | Black Forest - Creepy Path, Coven, Dancing Hill | Open | Stays |
-| 3 | Black Forest - Deep Black Forest (Great Oak, pond, wolves, druids, goblin camp) | Nothing there | Forest track off the road |
+| 3 | Black Forest - Deep Black Forest (Great Oak, pond, wolves, druids, goblin camp) | Open (§30.2) | Stays |
 | 4 | Mountain Start - Beach, then Mermaid Waterfalls | Barrier | Beach Drive, then a path up the coast |
 | 5 | Mountain Drive - City west gate | Open | Stays |
 | 6 | Smalltowne south-west - Goblin Forest | Barrier | Opens with the goblins |
@@ -923,7 +972,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 
 **The gates still hold:** the gnome paths reach the Tower, the Mana Well and the elves, but every way into Wizard Town and the Dragonfields still goes through 17 to 20.
 
-**[Open]** Whether the cool location becomes elves, who the Gnome Wizard is and what they and the Gnomes want, what the two small places on the road east are, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
+**[Open]** Whether the cool location becomes elves, who the Gnome Wizard is and what they and the Gnomes want, which mobs live in the 14 mob zones and what they drop, what the two small places on the road east are, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
 
 **Walled off, for good:** everything else. [Proposed] You never see an invisible wall: each edge gets something that looks like a reason. Thick trees and rocks in the forests, cliffs along Beach Drive, rock on one side and a drop on the other along Mountain Drive, deep swamp and sea in the south and west. Where a road will open later, there's a gate or a barrier.
 

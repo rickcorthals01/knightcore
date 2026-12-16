@@ -83,6 +83,9 @@ func _ready() -> void:
 		["43_potion_stall", Vector3(62, 2.5, 198), Vector3(55, 1, 213)],
 		["44_workshop_bay", Vector3(-222, 3, -6), Vector3(-235, 1, -22)],
 		["45_keep_spot", Vector3(200, 5, -245), Vector3(200, 1, -280)],
+		["47_castle", Vector3(30, 2.5, 52), Vector3(90, 60, -300)],
+		["48_castle_street", Vector3(60, 2.5, -60), Vector3(126, 60, -460)],
+		["49_gate", Vector3(-395, 2.5, 168), Vector3(-470, 5, 168)],
 		["46_camp_spot", Vector3(-505, 6, 165), Vector3(-525, 1, 215)],
 	]
 	var streamer: RegionStreamer = _town.get_node("Regions")

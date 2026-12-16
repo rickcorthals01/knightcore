@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/burger/burger.glb" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -10,6 +11,8 @@ description = "+3/s Health regen, 10 min"
 price = 10
 use_style = 2
 buff_id = "magic_burger"
+model = ExtResource("2")
+model_turn = Vector3(-21, -97, 80)
 use_time = 1.8
 icon_text = "Brg"
 icon_color = Color(0.8, 0.5, 0.15, 1)

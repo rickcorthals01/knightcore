@@ -245,7 +245,7 @@ func fallen(a: Vector3, b: Vector3, radius: float) -> void:
 
 
 ## The water of a pond (its bed is part of the land).
-func pond(at: Vector3, radius: float) -> void:
+func pond(at: Vector3, radius: float, water: Material = null) -> void:
 	if _pond_material == null:
 		_pond_material = ShaderMaterial.new()
 		_pond_material.shader = POND
@@ -258,12 +258,12 @@ func pond(at: Vector3, radius: float) -> void:
 			st.set_uv(Vector2(0, 0.0 if k < 0.0 else 1.0))
 			st.set_normal(Vector3.UP)
 			st.add_vertex(Vector3.ZERO if k < 0.0 else Vector3(cos(a), 0, sin(a)) * radius)
-	var mi := WorldLook.mesh(self, st.commit(), at, _pond_material)
+	var mi := WorldLook.mesh(self, st.commit(), at, water if water else _pond_material)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## A slanting beam of light through the leaves.
-func shaft(at: Vector3, width: float, tall: float = 13.0) -> void:
+func shaft(at: Vector3, width: float, tall: float = 13.0, light: Material = null) -> MeshInstance3D:
 	if _shaft_material == null:
 		_shaft_material = ShaderMaterial.new()
 		_shaft_material.shader = preload("res://assets/shaders/light_beam.gdshader")
@@ -273,19 +273,16 @@ func shaft(at: Vector3, width: float, tall: float = 13.0) -> void:
 	for k in 3:
 		var w := Vector3.RIGHT.rotated(Vector3.UP, PI * k / 3.0) * width
 		st.set_normal(w.cross(slant + Vector3(0, tall, 0)).normalized())
-		# Two halves, so it fades out to both sides; and it fades in at the leaves and out at the ground.
-		for half: float in [-1.0, 1.0]:
-			for part: Array in [[1.0, 0.0, 0.7, 0.22], [0.7, 0.22, 0.0, 0.0]]:  # height and strength, from and to
-				var mid0: Vector3 = (slant + Vector3(0, tall, 0)) * part[0]
-				var mid1: Vector3 = (slant + Vector3(0, tall, 0)) * part[2]
-				var side0: Vector3 = mid0 + w * half * (1.0 - 0.4 * part[0])
-				var side1: Vector3 = mid1 + w * half * (1.0 - 0.4 * part[2])
-				for c: Array in [[mid0, part[1]], [side0, 0.0], [side1, 0.0], [mid0, part[1]], [side1, 0.0], [mid1, part[3]]]:
-					st.set_color(Color(1, 1, 1, c[1]))
-					st.add_vertex(c[0])
-	var mi := WorldLook.mesh(self, st.commit(), at, _shaft_material)
+		for i in 5:  # (in pieces, because it gets narrower towards the top; the shader fades the edges)
+			var lo := i / 5.0
+			var hi := (i + 1) / 5.0
+			for c: Vector2 in [Vector2(-1, hi), Vector2(1, hi), Vector2(1, lo), Vector2(-1, hi), Vector2(1, lo), Vector2(-1, lo)]:
+				st.set_uv(c)
+				st.add_vertex((slant + Vector3(0, tall, 0)) * c.y + w * c.x * (1.0 - 0.4 * c.y))
+	var mi := WorldLook.mesh(self, st.commit(), at, light if light else _shaft_material)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 130.0
+	return mi
 
 
 ## Ferns, bushes and grass: each list holds Transform3Ds.
@@ -392,6 +389,7 @@ func _process(_delta: float) -> void:
 	var at := cam.global_position
 	var l := RoadPath.local_of(at)
 	var here := RoadRegion.mix(l.x).x * smoothstep(70.0, 210.0, l.x) * (1.0 - smoothstep(RoadPath.HALF_WIDTH, RoadPath.HALF_WIDTH + 25.0, absf(l.y)))
+	here = maxf(here, DeepForest.depth(at))
 	if at.y < RoadPath.centre(l.x).y - 12.0:
 		here = 0.0  # under the ground (the cottage's basement)
 	DayNight.forest = here * (1.0 - DayNight.gloom)

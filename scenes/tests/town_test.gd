@@ -75,6 +75,17 @@ func _buildings() -> void:
 	var l := tavern.to_local(respawn.global_position)
 	_check("you respawn in the Tavern room", absf(l.x) < 8.0 and absf(l.z) < 7.0 and respawn.global_position.y > 3.4)
 	_check("MagicBurger has a drive-through window", _town.get_node_or_null("DriveThroughWindow") != null)
+	# The new MagicBurger (GDD §30.4): glass and the hatch stop you, the giant burgers are there.
+	var mb: Node3D = _town.get_node("MagicBurger")
+	for w: Array in [["front window", Vector3(4, 2.4, 8), Vector3(4, 2.4, 3)], ["side window", Vector3(9, 2.4, 1), Vector3(5, 2.4, 1)], ["drive-through hatch", Vector3(-9, 1.8, 0), Vector3(-5, 1.8, 0)]]:
+		_check("  you can't go through the %s" % w[0], not _ray(mb.to_global(w[1]), mb.to_global(w[2])).is_empty())
+	_check("  giant burgers: 2 in the windows, 1 on the roof", mb.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is BurgerBar.Turntable).size() == 3)
+	# The new MysticalEast.
+	var ns: Node3D = _town.get_node("MysticalEast")
+	for w: Array in [["left window", Vector3(-2.5, 1.8, 7), Vector3(-2.5, 1.8, 2)], ["right window", Vector3(2.2, 1.8, 7), Vector3(2.2, 1.8, 3.5)], ["shelves", Vector3(0, 1.0, 1), Vector3(2, 1.0, 1)]]:
+		_check("  you can't go through the night shop's %s" % w[0], not _ray(ns.to_global(w[1]), ns.to_global(w[2])).is_empty())
+	for x: float in [-2.9, 2.9]:
+		_check("  you can walk down the side aisle", _ray(ns.to_global(Vector3(x, 1.0, 3.3)), ns.to_global(Vector3(x, 1.0, -1.5))).is_empty())
 	_check("the wizard statue stands in the roundabout", (_town.get_node("WizardStatue") as Node3D).global_position.length() < 8.0)
 
 

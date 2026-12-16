@@ -58,6 +58,9 @@ static var night := 0.0
 static var safe := 0.0
 ## How deep you are in the Black Forest (0 to 1): hazy green days. ForestLook sets it.
 static var forest := 0.0
+## How far into the City you are (0 to 1): clear purple-blue nights with the castle against the sky. CityLook sets it.
+static var city := 0.0
+const CITY_NIGHT := Color(0.3, 0.2, 0.58)
 const FOREST_FOG := Color(0.17, 0.3, 0.27)
 const SAFE_NIGHT := Color(0.1, 0.19, 0.29)
 static var gloom_moon := Vector3.FORWARD
@@ -116,13 +119,15 @@ func apply(position: float) -> void:
 		_place_moon(to_sun)
 		sun.global_basis = Basis.looking_at(-to_sun, Vector3.UP)
 		sun.light_color = (a.light as Color).lerp(b.light, t)
-		sun.light_energy = lerpf(a.energy, b.energy, t) * lerpf(1.0, lerpf(0.6, 3.4, night), gloom) * lerpf(1.0, lerpf(0.85, 1.5, night), forest)
+		sun.light_energy = lerpf(a.energy, b.energy, t) * lerpf(1.0, lerpf(0.6, 3.4, night), gloom) * lerpf(1.0, lerpf(0.85, 1.5, night), forest) * lerpf(1.0, 2.4, city * night)
 
 	if world_environment and world_environment.environment:
 		var env := world_environment.environment
 		var horizon := (a.horizon as Color).lerp(b.horizon, t).lerp(GLOOM_FOG, dark * 0.85).lerp(SAFE_NIGHT, safe * night * 0.8)
 		var haze := forest * (1.0 - night)
 		horizon = horizon.lerp(FOREST_FOG, haze * 0.8).lerp(GLOOM_FOG, forest * night * 0.7)
+		var dusk := (1.0 - t if i == Clock.Stage.EVENING else 0.0) + (t if i + 1 == Clock.Stage.EVENING else 0.0)
+		horizon = horizon.lerp(CITY_NIGHT, city * (night * 0.85 + dusk * 0.5))
 		var sky_mat := env.sky.sky_material as ProceduralSkyMaterial if env.sky else null
 		if sky_mat:
 			sky_mat.sky_top_color = (a.sky_top as Color).lerp(b.sky_top, t)
@@ -131,10 +136,14 @@ func apply(position: float) -> void:
 			sky_mat.ground_bottom_color = (a.ground as Color).lerp(b.ground, t)
 			sky_mat.sky_cover = CLOUDS
 			sky_mat.sky_cover_modulate = Color(0.55, 0.55, 0.55).lerp(Color(0.2, 0.15, 0.62), night)
-		env.ambient_light_energy = lerpf(a.ambient, b.ambient, t) * lerpf(1.0, 1.9, gloom * night) * lerpf(1.0, 3.2, safe * night)
+		env.ambient_light_energy = lerpf(a.ambient, b.ambient, t) * lerpf(1.0, 1.9, gloom * night) * lerpf(1.0, 3.2, safe * night) * lerpf(1.0, 2.4, city * night)
+		# In the City the shade is greyer than the sky, so stone looks like stone.
+		env.ambient_light_color = Color(0.62, 0.6, 0.56).lerp(Color(0.42, 0.4, 0.62), night)
+		env.ambient_light_sky_contribution = lerpf(1.0, 0.4, city)
 		env.fog_light_color = horizon
 		env.fog_density = lerpf(a.fog, b.fog, t) + 0.016 * dark
 		env.fog_density *= lerpf(1.0, 0.5, safe * night)
+		env.fog_density = lerpf(env.fog_density, 0.0009, city)
 		env.fog_density += 0.009 * haze + 0.002 * forest
 
 

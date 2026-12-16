@@ -275,6 +275,7 @@ func _car_burger() -> void:
 		went.append(_car.speed())
 	_check("  you feel it on the road (%.1f -> %.1f m/s)" % [went[0], went[1]], went[1] > went[0] * 1.2)
 	Buffs.remove_all("car_burger")
+	await _in_the_seat()
 
 
 func ui_shop() -> ShopData:
@@ -333,3 +334,35 @@ func _check(label: String, ok: bool) -> void:
 	print(("PASS  " if ok else "FAIL  ") + label)
 	if not ok:
 		_fails += 1
+
+
+## Beer, a burger and a smoke at the wheel: you see your hand, and it's gone again after.
+func _in_the_seat() -> void:
+	var arms: Node3D = _player._arms
+	_check("  your hands are on the wheel (out of sight)", _player.car != null and not arms.visible)
+	for id: String in ["beer", "magic_burger", "silk_road_smokes"]:
+		Inventory.add(id)
+		var had := Inventory.count(id)
+		QuickSlots.slots[1] = id
+		_player.use_quick_slot(1)
+		await _seconds(0.5)
+		var seen := arms.visible
+		await _seconds(Database.get_item(id).use_time + 0.3)
+		_check("  %s in the car" % id, seen and not arms.visible and Inventory.count(id) == had - 1 and Buffs.has(Database.get_item(id).buff_id))
+	# The 11th beer at full speed: you black out, and the car has stopped.
+	while Buffs.count("beer") < Consumption.VOMIT_BEER - 1:
+		Buffs.add("beer")
+	Inventory.add("beer")
+	QuickSlots.slots[1] = "beer"
+	_car.place(_road(225, 20.0), _yaw(225))
+	await _hold(["move_forward"], 2.0)
+	var fast := _car.speed()
+	_player.use_quick_slot(1)
+	for i in 1200:
+		await _frames(1)
+		if not _player.is_using_item:
+			break
+	_check("  the 11th beer at %.0f m/s: blacked out, the car stopped (%.1f), still in it" % [fast, _car.speed()], fast > 5.0 and absf(_car.speed()) < 1.0 and _player.car == _car and not _player.is_using_item)
+	Buffs.remove_all("hangover")
+	_stage(Clock.Stage.MIDDAY)
+	await _frames(5)

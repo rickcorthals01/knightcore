@@ -24,6 +24,10 @@ var city: City
 var coven: Coven
 const COVEN_LOAD := 300.0
 const COVEN_FREE := 500.0
+## The Deep Black Forest (GDD §30.2), while you're near it.
+var deep: DeepForest
+const DEEP_LOAD := 260.0
+const DEEP_FREE := 420.0
 var _timer := 0.0
 
 
@@ -73,12 +77,16 @@ func update_now() -> void:
 			region.queue_free()
 	_update_city(at, in_city)
 	_update_coven(at)
+	_update_deep(at)
 	_hold_cars()
 	if in_city:
 		if city and city.ready_to_use and at.y < City.frame().origin.y - 10.0:
 			_rescue_in_city(player)
 	elif Coven.contains(at, 2.0):
 		pass  # its basement is deep underground on purpose
+	elif DeepForest.contains(at):
+		if deep and deep.ready_to_use and at.y < DeepForest.frame().origin.y - 12.0:
+			_rescue(player)
 	elif at.y < FALL_LIMIT or (not in_town and absf(here.y) < RoadPath.HALF_WIDTH and ground_ready_at(at) and at.y < RoadRegion.height_at(at) - 8.0):
 		_rescue(player)
 
@@ -120,6 +128,29 @@ func _update_coven(at: Vector3) -> void:
 		coven = null
 
 
+func _update_deep(at: Vector3) -> void:
+	var gap := DeepForest.distance_to(at)
+	var inside := DeepForest.contains(at, 1.0)
+	if inside and (deep == null or not deep.ready_to_use):
+		if deep:
+			deep.queue_free()
+		deep = _new_deep()
+		await deep.build(false)
+	elif deep == null and gap < DEEP_LOAD:
+		deep = _new_deep()
+		deep.build(true)
+	elif deep and gap > DEEP_FREE:
+		deep.queue_free()
+		deep = null
+
+
+func _new_deep() -> DeepForest:
+	var d := DeepForest.new()
+	d.name = "DeepForest"
+	get_parent().add_child(d)
+	return d
+
+
 func _new_city() -> City:
 	var c := City.new()
 	c.name = "City"
@@ -133,6 +164,8 @@ func ground_ready_at(p: Vector3) -> bool:
 		return true
 	if Coven.contains(p, 1.0):
 		return coven != null and coven.ready_to_use
+	if DeepForest.contains(p, 1.0):
+		return deep != null and deep.ready_to_use
 	if City.contains(p, 2.0):
 		return city != null and city.ready_to_use
 	var l := RoadPath.local_of(p)

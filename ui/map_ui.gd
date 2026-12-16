@@ -43,7 +43,7 @@ func _init() -> void:
 	_title = UIStyle.label("", 22, UIStyle.TEXT)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_title)
-	row.add_child(UIStyle.label("Red arrow: you    [E] Close", 12, UIStyle.TEXT_DIM))
+	row.add_child(UIStyle.label("Red arrow: you    !: quest    [E] Close", 12, UIStyle.TEXT_DIM))
 	view = MapView.new()
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.clip_contents = true

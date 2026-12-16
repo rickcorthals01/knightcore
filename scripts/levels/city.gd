@@ -65,6 +65,9 @@ const WOOD := Color(0.45, 0.3, 0.18)
 const BEAM := Color(0.3, 0.2, 0.12)
 const ROOF := Color(0.42, 0.2, 0.16)
 const SLATE := Color(0.3, 0.32, 0.38)
+const STATUE := Color(0.66, 0.68, 0.72)
+const BELFRY := Color(0.6, 0.42, 0.32)
+const FLOOR := Color(0.5, 0.45, 0.4)  # _building's floors
 const LINE := Color(0.9, 0.9, 0.85)
 
 ## Which way a building's front faces (its rot_y).
@@ -142,38 +145,16 @@ const KNIGHT_CARS := [
 	["CityKnightSubaru", Vector3(-136, 0.6, -140), PI, Color(0.15, 0.25, 0.6), "Knight Subaru", "kh_subaru_keys"],
 ]
 
-## How many windows light up at night.
-const LIT_WINDOWS := 0.4
 ## Lamps along the streets every this many metres (alternating sides).
 const LAMP_EVERY := 32.0
-
-## The lit windows' shared material: it glows while the street lamps are on.
-static var _window_lit: StandardMaterial3D
-
-
-static func window_lit() -> StandardMaterial3D:
-	if _window_lit == null:
-		_window_lit = StandardMaterial3D.new()
-		_window_lit.albedo_color = Color(0.45, 0.55, 0.65)
-		_window_lit.emission = Color(1.0, 0.72, 0.4)
-		_window_lit.emission_enabled = true
-		_window_lit.set_meta("merge_shared", true)
-		Clock.stage_changed.connect(func(_s: int) -> void: _light_windows())
-		_light_windows()
-	return _window_lit
-
-
-static func _light_windows() -> void:
-	var on := int(Clock.stage) in StreetLamp.ON_STAGES
-	_window_lit.emission_energy_multiplier = 1.4 if on else 0.0
-	_window_lit.albedo_color = Color(0.85, 0.7, 0.45) if on else Color(0.45, 0.55, 0.65)
-
 
 ## Static meshes are merged per patch this many metres across (MeshMerge).
 const MERGE_CELL := 40.0
 
 ## True once everything is built.
 var ready_to_use := false
+## What it looks like (GDD §30.3).
+var look: CityLook
 
 var _rng := RandomNumberGenerator.new()
 var _oaks: Array[Transform3D] = []
@@ -391,15 +372,26 @@ static func add_fixed(level: Node3D) -> void:
 func build(background: bool) -> void:
 	transform = frame()
 	_rng.seed = 1515
-	var steps: Array[Callable] = [_ground, _edges, _dig]
+	look = CityLook.new()
+	look.name = "Look"
+	add_child(look)
+	var steps: Array[Callable] = []
+	for i in CityLook.house_count():
+		steps.append(CityLook.prepare.bind(i))
+	steps.append_array([_ground, _edges, _dig])
 	for cj in ceili(float(roundi(BOUNDS.size.y / CELL)) / CHUNK):
 		for ci in ceili(float(roundi(BOUNDS.size.x / CELL)) / CHUNK):
 			steps.append(_terrain_chunk.bind(ci, cj))
-	steps.append_array([_terrain_body, _water_surface, _roads, _market_square, _wall, _west, _knights,
+	steps.append_array([_terrain_body, _water_surface])
+	for i in roads().size():
+		steps.append(_road.bind(i))
+	steps.append_array([_market_square, _wall, _west, _knights,
 		_shopping, _south, _east, _north, _shady, _open_spaces, _paths, _fields])
 	for i in FILL_ROADS.size():
 		steps.append(_fill.bind(FILL_ROADS[i]))
-	steps.append_array([_trees, _lamps, _people])
+	steps.append_array([_mark_streets, _gardens, _trees, _lamps, _castle, _people])
+	for i in roads().size():
+		steps.append(_verge.bind(i))
 	for i in TOWNSFOLK + SHADY_TYPES:
 		steps.append(_person.bind(i))
 	for id: String in Girls.LIST:
@@ -412,6 +404,9 @@ func build(background: bool) -> void:
 			await get_tree().process_frame
 		if not is_inside_tree():
 			return
+	await look.finish(background)
+	if not is_inside_tree():
+		return
 	await _signs(background)
 	if not is_inside_tree():
 		return
@@ -523,10 +518,15 @@ func _ground() -> void:
 	var low := -WATER_DEPTH - 0.6
 	var ground := _box(Vector3((x0 + x1) * 0.5, (floor_y + low) * 0.5, (z0 + z1) * 0.5), Vector3(x1 - x0, low - floor_y, z1 - z0), GRASS)
 	ground.name = "Ground"
+	_grassy(ground)
 	var b := BOUNDS
 	for skirt: Rect2 in [Rect2(x0, z0, x1 - x0, b.position.y - z0), Rect2(x0, b.end.y, x1 - x0, z1 - b.end.y),
 			Rect2(b.end.x, b.position.y, x1 - b.end.x, b.size.y)]:
-		_box(Vector3(skirt.get_center().x, low * 0.5, skirt.get_center().y), Vector3(skirt.size.x, -low, skirt.size.y), GRASS)
+		_grassy(_box(Vector3(skirt.get_center().x, low * 0.5, skirt.get_center().y), Vector3(skirt.size.x, -low, skirt.size.y), GRASS))
+
+
+func _grassy(body: Node) -> void:
+	(body.get_child(0) as MeshInstance3D).material_override = CityLook.ground_material()
 
 
 # --- The terrain: flat ground with the water dug in ----------------------------------------------
@@ -595,7 +595,7 @@ func _terrain_chunk(ci: int, cj: int) -> void:
 			var hx := _heights[j * _nx + mini(i + 1, _nx - 1)] - _heights[j * _nx + maxi(i - 1, 0)]
 			var hz := _heights[mini(j + 1, _nz - 1) * _nx + i] - _heights[maxi(j - 1, 0) * _nx + i]
 			st.set_normal(Vector3(-hx, 2.0 * CELL, -hz).normalized())
-			st.set_color(QUAY if _edge[j * _nx + i] < 1.6 else GRASS)
+			st.set_color(Color(0.0 if _edge[j * _nx + i] < 1.6 else 1.0, 0, 0))
 			st.add_vertex(Vector3(BOUNDS.position.x + i * CELL, h, BOUNDS.position.y + j * CELL))
 	for r in rows - 1:
 		for c in cols - 1:
@@ -609,16 +609,8 @@ func _terrain_chunk(ci: int, cj: int) -> void:
 	var mesh := MeshInstance3D.new()
 	mesh.name = "Terrain_%d_%d" % [ci, cj]
 	mesh.mesh = st.commit()
-	if _terrain_material == null:
-		_terrain_material = _material(Color.WHITE).duplicate()
-		_terrain_material.vertex_color_use_as_albedo = true
-		_terrain_material.vertex_color_is_srgb = true
-		_terrain_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh.material_override = _terrain_material
+	mesh.material_override = CityLook.ground_material()
 	add_child(mesh)
-
-
-var _terrain_material: StandardMaterial3D
 
 
 ## What you stand on: one height map over the whole grid (the rock box catches anything below).
@@ -679,11 +671,7 @@ func _water_surface() -> void:
 	var mesh := MeshInstance3D.new()
 	mesh.name = "WaterSurface"
 	mesh.mesh = st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = WATER
-	mat.roughness = 0.1
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh.material_override = mat
+	mesh.material_override = CityLook.water_material()
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh)
 
@@ -720,28 +708,51 @@ func _edges() -> void:
 		body.add_child(col)
 
 
-func _roads() -> void:
-	for i in roads().size():
-		var road: Array = roads()[i]
-		var pts: Array = road[1]
-		var w: float = road[2]
-		var top := ROAD_TOP + i * 0.004
-		for k in pts.size() - 1:
-			_strip(pts[k], pts[k + 1], w, top, road[3])
-			_bridge(pts[k], pts[k + 1], w, top)
-		for k in pts.size():
-			var p: Vector2 = pts[k]
-			if BOUNDS.grow(-1.0).has_point(p):
-				_cyl(Vector3(p.x, top - 0.15, p.y), w * 0.5, w * 0.5, 0.3, road[3], null, true, 16)
-		if road[0] in CLOSED_EXITS:
-			_barrier(pts[pts.size() - 2], pts[pts.size() - 1], w)
+func _road(i: int) -> void:
+	var road: Array = roads()[i]
+	var pts: Array = road[1]
+	var w: float = road[2]
+	var top := ROAD_TOP + i * 0.004
+	for k in pts.size() - 1:
+		_strip(pts[k], pts[k + 1], w, top, road[3])
+		_bridge(pts[k], pts[k + 1], w, top)
+	for k in pts.size():
+		var p: Vector2 = pts[k]
+		if BOUNDS.grow(-1.0).has_point(p):
+			var shape := CylinderShape3D.new()  # fills the corner where two pieces meet
+			shape.radius = w * 0.5
+			shape.height = 0.3
+			_unseen(Vector3(p.x, top - 0.15, p.y), shape)
+	look.street(pts, w, top + 0.012, road[3] == DIRT)
+	if road[0] in CLOSED_EXITS:
+		_barrier(pts[pts.size() - 2], pts[pts.size() - 1], w)
 
 
 ## A straight piece of road from a to b (City x, z), its top at `top`.
 func _strip(a: Vector2, b: Vector2, width: float, top: float, color: Color) -> void:
 	var d := b - a
 	var mid := (a + b) * 0.5
-	_box(Vector3(mid.x, top - 0.15, mid.y), Vector3(width, 0.3, d.length()), color, null, atan2(d.x, d.y))
+	var at := Vector3(mid.x, top - 0.15, mid.y)
+	var size := Vector3(width, 0.3, d.length())
+	# You see CityLook's street; the box itself only on a bridge.
+	for i in 5:
+		if water_distance(a.lerp(b, i / 4.0)) < 1.0:
+			_box(at, size, color, null, atan2(d.x, d.y))
+			return
+	var shape := BoxShape3D.new()
+	shape.size = size
+	_unseen(at, shape).rotation.y = atan2(d.x, d.y)
+
+
+## Something to stand on that you don't see.
+func _unseen(at: Vector3, shape: Shape3D) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	body.add_child(col)
+	body.position = at
+	add_child(body)
+	return body
 
 
 ## Where the road a -> b crosses water, stone sides: a low wall to stop you (and cars) going over,
@@ -761,7 +772,12 @@ func _bridge(a: Vector2, b: Vector2, width: float, top: float) -> void:
 			var mid := a + dir * ((from + t) * 0.5)
 			for side: float in [-1.0, 1.0]:
 				var p := mid + n * side * (width * 0.5 + 0.25)
-				_box(Vector3(p.x, (top + 0.9 - 0.8) * 0.5, p.y), Vector3(0.5, top + 0.9 + 0.8, t - from + 1.5), STONE.darkened(0.1), null, atan2(d.x, d.y))
+				_box(Vector3(p.x, (top + 0.9 - 0.8) * 0.5, p.y), Vector3(0.5, top + 0.9 + 0.8, t - from + 1.5), STONE, null, atan2(d.x, d.y))
+				_deco(Vector3(p.x, top + 0.95, p.y), Vector3(0.75, 0.16, t - from + 1.7), PAVEMENT, null).rotation.y = atan2(d.x, d.y)
+				for e: float in [-1.0, 1.0]:  # a post at each end
+					var q := p + dir * e * ((t - from) * 0.5 + 0.9)
+					_deco(Vector3(q.x, 0.6, q.y), Vector3(0.9, 1.5, 0.9), STONE, null).rotation.y = atan2(d.x, d.y)
+					_deco(Vector3(q.x, 1.42, q.y), Vector3(1.1, 0.18, 1.1), PAVEMENT, null).rotation.y = atan2(d.x, d.y)
 			from = -1.0
 		t += 1.0
 
@@ -786,7 +802,9 @@ func _barrier(a: Vector2, b: Vector2, width: float) -> void:
 ## market stalls, and the market hall with its belfry on the north side.
 func _market_square() -> void:
 	var sq := SQUARE
-	_box(Vector3(sq.get_center().x, ROAD_TOP + 0.06 - 0.15, sq.get_center().y), Vector3(sq.size.x, 0.3, sq.size.y), COBBLE.lightened(0.08))
+	_box(Vector3(sq.get_center().x, ROAD_TOP + 0.06 - 0.15, sq.get_center().y), Vector3(sq.size.x, 0.3, sq.size.y), COBBLE).get_child(0).free()
+	var middle := sq.get_center().x
+	look.street([Vector2(middle, sq.position.y), Vector2(middle, sq.end.y)], sq.size.x, ROAD_TOP + 0.07, false)
 	_cyl(Vector3(0, 0.2, 0), ISLAND_R, ISLAND_R + 0.3, 0.4, STONE, null, true, 24)
 	# The King: a big stone figure on a plinth, crowned, sword point-down, facing south.
 	var k := Node3D.new()
@@ -795,11 +813,11 @@ func _market_square() -> void:
 	_box(Vector3(0, 1.5, 0), Vector3(6, 2.6, 6), DARK_STONE, k)
 	_box(Vector3(0, 3.0, 0), Vector3(4.5, 0.4, 4.5), STONE, k)
 	var gold := Color(0.85, 0.7, 0.25)
-	_cyl(Vector3(0, 5.4, 0), 0.9, 1.8, 4.4, STONE, k)  # robe
-	_cyl(Vector3(0, 8.4, 0), 1.0, 1.0, 1.6, STONE, k)  # chest
-	_cyl(Vector3(0, 9.8, 0), 0.6, 0.65, 1.2, STONE, k)  # head
+	_cyl(Vector3(0, 5.4, 0), 0.9, 1.8, 4.4, STATUE, k)  # robe
+	_cyl(Vector3(0, 8.4, 0), 1.0, 1.0, 1.6, STATUE, k)  # chest
+	_cyl(Vector3(0, 9.8, 0), 0.6, 0.65, 1.2, STATUE, k)  # head
 	_cyl(Vector3(0, 10.6, 0), 0.75, 0.7, 0.5, gold, k, false, 10)  # crown
-	_cyl(Vector3(0, 7.0, 1.3), 0.12, 0.12, 3.6, STONE.lightened(0.2), k)  # sword
+	_cyl(Vector3(0, 7.0, 1.3), 0.12, 0.12, 3.6, STATUE, k)  # sword
 	_box(Vector3(0, 8.7, 1.3), Vector3(1.4, 0.25, 0.25), gold, k)  # hilt
 	_sign("The King", Vector3(0, 1.8, 3.02), k, 90)
 	# Market stalls along the east side and the south corners (the roads come in west, south and north).
@@ -817,12 +835,13 @@ func _market_square() -> void:
 		_deco(Vector3(0, 2.6, 0.1), Vector3(4.6, 0.12, 2.6), awnings[i % awnings.size()], s, false).rotation.x = 0.25
 		_taken.append(_footprint(stalls[i][0], Vector2(5, 3), stalls[i][1], 1.0))
 	# The market hall (a front for now) and the belfry rising from its back.
-	var brick := Color(0.6, 0.42, 0.32)
+	var brick := BELFRY
 	var hall := _building("MarketHall", Vector3(0, 0, -52), Vector2(34, 18), 9.0, brick, ROOF, FACE_S, 0.0, 0.0)
+	CityLook.dress(hall, Vector2(34, 18), 9.0, 0.0, brick, ROOF, true)
 	_take(Vector2(0, -52), Vector2(34, 18), FACE_S, 2.0)
-	_deco(Vector3(0, 1.4, 9.04), Vector3(3.0, 2.8, 0.08), WOOD.darkened(0.25), hall)
 	for x: float in [-12.0, -6.0, 6.0, 12.0]:  # arches along the front
-		_deco(Vector3(x, 1.6, 9.03), Vector3(2.4, 3.2, 0.06), DARK_STONE.darkened(0.3), hall, false)
+		_deco(Vector3(x, 1.6, 9.03), Vector3(2.4, 3.2, 0.06), WOOD.darkened(0.25), hall)
+		_deco(Vector3(x, 3.3, 9.06), Vector3(3.0, 0.3, 0.2), PAVEMENT, hall)
 	var belfry := Node3D.new()
 	belfry.name = "Belfry"
 	belfry.position = Vector3(0, 0, -63)
@@ -832,7 +851,7 @@ func _market_square() -> void:
 	for c: Vector2 in [Vector2(-6, -6), Vector2(6, -6), Vector2(-6, 6), Vector2(6, 6)]:  # corner turrets
 		_cyl(Vector3(c.x, 36.0, c.y), 0.9, 0.9, 4.0, brick, belfry, false, 8)
 		_cyl(Vector3(c.x, 39.0, c.y), 0.0, 1.1, 2.0, SLATE, belfry, false, 8)
-	_cyl(Vector3(0, 41.0, 0), 5.0, 5.4, 14.0, brick.lightened(0.05), belfry, false, 8)  # the octagon
+	_cyl(Vector3(0, 41.0, 0), 5.0, 5.4, 14.0, brick, belfry, false, 8)  # the octagon
 	_cyl(Vector3(0, 48.4, 0), 5.6, 5.6, 0.8, STONE, belfry, false, 8)
 	_cyl(Vector3(0, 50.8, 0), 0.0, 4.0, 4.0, SLATE, belfry, false, 8)
 	for f: float in [0.0, PI * 0.5, PI, PI * 1.5]:  # clock faces
@@ -856,6 +875,7 @@ func _market_square() -> void:
 				p = p.move_toward(b, 1.0)
 			var lamp := StreetLamp.new()
 			lamp.name = "SquareLamp%d_%d" % [c, i]
+			lamp.style = StreetLamp.Style.TORCH
 			lamp.position = Vector3(p.x, ROAD_TOP, p.y)
 			add_child(lamp)
 
@@ -893,7 +913,7 @@ func _wall() -> void:
 				var x = Geometry2D.segment_intersects_segment(pts[k], pts[k + 1], line[m], line[m + 1])
 				if x != null:
 					arches.append([x, float(w[1]) + 0.5])
-	var wall := DARK_STONE.lightened(0.08)
+	var wall := DARK_STONE
 	var crenels: Array[Transform3D] = []
 	var walked := 0.0
 	for m in line.size() - 1:
@@ -1006,7 +1026,7 @@ func _fields() -> void:
 					if clear and Geometry2D.get_closest_point_to_segment(r.get_center(), pts[k], pts[k + 1]).distance_to(r.get_center()) < size.length() * 0.5 + 6.0:
 						clear = false
 			if clear:
-				_deco(Vector3(r.get_center().x, 0.015, r.get_center().y), Vector3(size.x - 1.5, 0.03, size.y - 1.5), tints[_rng.randi() % tints.size()], null)
+				_deco(Vector3(r.get_center().x, 0.015, r.get_center().y), Vector3(size.x - 1.5, 0.03, size.y - 1.5), tints[_rng.randi() % tints.size()], null).material_override = WorldLook.material(["dirt", "grass", "hedge"][_rng.randi() % 3], 4.0, Color(1.5, 1.5, 1.2))
 				if _rng.randf() < 0.5:
 					for i in int(size.x / 7.0):
 						_oaks.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * 0.8), Vector3(r.position.x + 3.0 + i * 7.0, 0, r.end.y)))
@@ -1066,9 +1086,10 @@ func _shop(node_name: String, label: String, center: Vector2, size: Vector2, hei
 	var front := size.y * 0.5
 	if label != "":
 		b.set_meta("map_name", label)
-		_sign(label, Vector3(0, minf(height - 0.6, 3.6), front + 0.02), b, 110 if size.x > 12.0 else 80, sign_color)
-	if not walk_in:
-		_deco(Vector3(0, 1.3, front + 0.04), Vector3(1.8, 2.6, 0.08), WOOD.darkened(0.25), b)
+		var font := 110 if size.x > 12.0 else 80
+		_sign(label, Vector3(0, minf(height - 0.6, 3.6), front + 0.3), b, font, sign_color)
+		CityLook.sign_board(b, Vector3(0, minf(height - 0.6, 3.6), front + 0.2), label.length(), font)
+	CityLook.dress(b, size, height, 2.4 if walk_in else 0.0, wall, roof, node_name == "Workshop")
 	if wall == PLASTER or wall == PLASTER.darkened(0.15):
 		for x: float in [-size.x * 0.5 + 0.2, size.x * 0.5 - 0.2]:
 			_deco(Vector3(x, height * 0.5, front + 0.06), Vector3(0.4, height, 0.12), BEAM, b)
@@ -1084,14 +1105,7 @@ func _house(center: Vector2, size: Vector2, height: float, wall: Color, rot_y: f
 	_doors.append([center + Vector2(sin(rot_y), cos(rot_y)) * (size.y * 0.5), Vector2(sin(rot_y), cos(rot_y))])
 	var b := _building("House%d" % get_child_count(), Vector3(center.x, 0, center.y), size, height, wall, ROOF, rot_y, 0.0, 0.0)
 	_take(center, size, rot_y, 3.0)
-	_deco(Vector3(0, 1.3, size.y * 0.5 + 0.04), Vector3(1.4, 2.6, 0.08), WOOD.darkened(0.25), b)
-	for x: float in [-size.x * 0.25, size.x * 0.25]:
-		_deco(Vector3(x, height * 0.6, size.y * 0.5 + 0.04), Vector3(1.2, 1.2, 0.06), Color(0.55, 0.7, 0.85), b, false)
-	var rise := size.x * 0.3
-	var slope := atan2(rise, size.x * 0.5)
-	for side: float in [-1.0, 1.0]:
-		var slab := _deco(Vector3(side * size.x * 0.25, height + 0.3 + rise * 0.5, 0), Vector3(size.x * 0.5 / cos(slope) + 0.4, 0.25, size.y + 0.6), ROOF, b)
-		slab.rotation.z = -side * slope
+	CityLook.dress(b, size, height, 0.0, wall, ROOF)
 	return b
 
 
@@ -1140,7 +1154,8 @@ func _lot(x0: float, x1: float, z0: float, z1: float, color: Color = COBBLE, lin
 	_lots.append(Rect2(x0, z0, x1 - x0, z1 - z0))
 	_taken.append(Rect2(x0 - 3.0, z0 - 3.0, x1 - x0 + 6.0, z1 - z0 + 6.0))
 	var top := ROAD_TOP + 0.08
-	_box(Vector3((x0 + x1) * 0.5, top - 0.15, (z0 + z1) * 0.5), Vector3(x1 - x0, 0.3, z1 - z0), color)
+	_box(Vector3((x0 + x1) * 0.5, top - 0.15, (z0 + z1) * 0.5), Vector3(x1 - x0, 0.3, z1 - z0), color).get_child(0).free()
+	look.street([Vector2((x0 + x1) * 0.5, z0), Vector2((x0 + x1) * 0.5, z1)], x1 - x0, top, false)
 	if lines and color == ASPHALT:
 		var x := x0 + 4.0
 		while x < x1 - 2.0:
@@ -1170,7 +1185,9 @@ func _gas_station(center: Vector2, rot_y: float) -> void:
 	remove_child(shop)
 	gas.add_child(shop)
 	shop.position = Vector3(0, 0, -16)
-	_sign("Shop", Vector3(0, 2.6, 3.52), shop, 90)
+	CityLook.dress(shop, Vector2(10, 7), 3.5, 1.8, Color(0.85, 0.85, 0.8), ROOF)
+	_sign("Shop", Vector3(0, 3.3, 3.8), shop, 80)
+	CityLook.sign_board(shop, Vector3(0, 3.3, 3.7), 4, 80)
 	_counter("res://data/shops/gas_station.tres", Vector3(0, WALK_TOP, -1.8), Color(0.85, 0.25, 0.2), shop)
 
 
@@ -1247,7 +1264,7 @@ func _knights() -> void:
 		_box(Vector3(11.0 + i * 0.6, WALK_TOP + 0.85 + i * 0.05, -22.6), Vector3(0.4, 0.1 + i * 0.1, 0.5), Color(0.92, 0.9, 0.82), hq)
 	# The sparring field: a fenced dirt square.
 	var c := at(-262, -152)
-	_deco(Vector3(c.x, 0.01, c.y), Vector3(46, 0.02, 36), DIRT, null, false)
+	_deco(Vector3(c.x, 0.01, c.y), Vector3(46, 0.02, 36), DIRT, null, false).material_override = WorldLook.material("dirt", 3.8, Color(0.5, 0.56, 0.56), true)
 	for edge: Array in [[Vector3(0, 0, -18), 46.0, 0.0], [Vector3(0, 0, 18), 46.0, 0.0], [Vector3(-23, 0, 0), 36.0, PI * 0.5], [Vector3(23, 0, 6), 24.0, PI * 0.5]]:
 		_box(Vector3(c.x, 0.55, c.y) + edge[0], Vector3(edge[1], 0.12, 0.12), WOOD, null, edge[2])
 	# The jousting lane (Phase 24): three dummies down the middle, west to east, for Knight cars.
@@ -1479,8 +1496,8 @@ func _east() -> void:
 		_cyl(Vector3(x, 5.0, 24.0), 0.8, 0.9, 10.0, STONE.lightened(0.1), th, true)
 	_box(Vector3(0, 10.4, 24.0), Vector3(42, 0.8, 3.0), STONE, th)
 	_box(Vector3(0, 0.15, 25.5), Vector3(44, 0.3, 4.0), STONE.darkened(0.1), th)  # the steps
-	_cyl(Vector3(0, 16.0, 0), 4.0, 4.0, 8.0, STONE, th, false, 12)  # clock tower
-	_cyl(Vector3(0, 21.5, 0), 0.0, 4.8, 3.0, SLATE, th, false, 12)
+	_cyl(Vector3(0, 23.0, 0), 4.0, 4.4, 22.0, STONE, th, false, 12)  # clock tower
+	_cyl(Vector3(0, 36.0, 0), 0.0, 4.8, 4.5, SLATE, th, false, 12)
 	_shop("GreedyGoblin", "Greedy Goblin", Vector2(165, -80), Vector2(22, 16), 5.5, Color(0.4, 0.55, 0.3), ROOF, FACE_W, false, Color(0.6, 1.0, 0.4))
 	_shop("NightShopEast", "MysticalEast", Vector2(325, -98), Vector2(14, 10), 3.8, Color(0.35, 0.25, 0.5), Color(0.2, 0.15, 0.3), FACE_S, false, Color(0.75, 0.6, 1.0))
 	_gas_station(Vector2(405, -100), FACE_S)
@@ -1504,8 +1521,8 @@ func _east() -> void:
 
 ## North: the Nice Neighbourhood between the north roads, and the Nightclub with its parking lot.
 func _north() -> void:
-	var colors := [PLASTER, Color(0.85, 0.75, 0.65), Color(0.75, 0.8, 0.85), Color(0.9, 0.85, 0.75), PLASTER.darkened(0.1), Color(0.8, 0.72, 0.8)]
-	var spots := [[Vector2(-40, -80), FACE_E], [Vector2(5, -70), FACE_S], [Vector2(40, -100), FACE_W],
+	var colors := [PLASTER, Color(0.75, 0.8, 0.85), Color(0.9, 0.85, 0.75), PLASTER.darkened(0.1), Color(0.8, 0.72, 0.8)]
+	var spots := [[Vector2(-40, -80), FACE_E], [Vector2(40, -100), FACE_W],
 		[Vector2(-50, -135), FACE_E], [Vector2(-5, -128), FACE_N], [Vector2(45, -142), FACE_N]]
 	for i in spots.size():
 		var h := _house(spots[i][0], Vector2(16, 14), 7.0, colors[i], spots[i][1])
@@ -1534,9 +1551,10 @@ func _north() -> void:
 ## Strange Potions, the Shady Inn (walk in), a night shop and the Gentleman's Club (walk in).
 func _shady() -> void:
 	var r := SHADY
-	_deco(Vector3(r.get_center().x, 0.01, r.get_center().y), Vector3(r.size.x, 0.02, r.size.y), Color(0.4, 0.38, 0.3), null, false)
+	var across := r.get_center().x
+	look.street([Vector2(across, r.position.y), Vector2(across, r.end.y)], r.size.x - 1.0, 0.02, true)
 	# The wall: west side (with the one gate), north and south sides. 5 m of dark stone.
-	var wall := DARK_STONE.darkened(0.2)
+	var wall := DARK_STONE
 	var top := r.position.y
 	var bottom := r.end.y
 	var g0 := GATE_Z - GATE_W * 0.5
@@ -1725,7 +1743,7 @@ func _paths() -> void:
 			continue
 		var mid := (p + best) * 0.5
 		var along := best - p
-		_deco(Vector3(mid.x, 0.01, mid.y), Vector3(2.4, 0.02, along.length() + 1.0), DIRT, null).rotation.y = atan2(along.x, along.y)
+		look.path(p, best, 2.4)
 		_taken.append(_footprint(mid, Vector2(2.4, along.length()), atan2(along.x, along.y), 0.6))
 
 
@@ -1772,14 +1790,15 @@ func _fill(road_name: String) -> void:
 						var check_size := size + Vector2(0, LANE_W * row)
 						var foot := _footprint(check_c, check_size, rot, 0.4)
 						if _clear(foot, c, size.y * 0.5 + 0.5, road_name):
-							_block(c, size, rot, row == 0)
+							_block(c, size, rot)
 							placed.append(_footprint(c, size, rot, 0.4))
 							lane_from = minf(lane_from, t)
 							lane_to = maxf(lane_to, t + size.x)
 						t += size.x  # wall to wall: a terrace
 					if row == 1 and lane_to > lane_from:
 						var mid := a + d * (lane_from + lane_to) * 0.5 + n * (back - LANE_W * 0.5)
-						_deco(Vector3(mid.x, 0.011, mid.y), Vector3(LANE_W - 1.0, 0.02, lane_to - lane_from + 2.0), DIRT, null).rotation.y = atan2(d.x, d.y)
+						var half := d * ((lane_to - lane_from) * 0.5 + 1.0)
+						look.path(mid - half, mid + half, LANE_W - 1.0)
 						placed.append(_footprint(mid, Vector2(lane_to - lane_from + 2.0, LANE_W), atan2(-n.x, -n.y), 0.0))
 			_taken.append_array(placed)
 
@@ -1835,54 +1854,74 @@ func _wet_rect(r: Rect2) -> bool:
 	return false
 
 
-## Bruges-style walls and roofs for the terraces.
-const BRICKS := [Color(0.62, 0.34, 0.25), Color(0.55, 0.29, 0.21), Color(0.68, 0.42, 0.31), Color(0.58, 0.36, 0.3),
-	Color(0.88, 0.84, 0.76), Color(0.82, 0.7, 0.48), Color(0.78, 0.76, 0.72)]
-const TILES := [Color(0.66, 0.27, 0.17), Color(0.58, 0.22, 0.14), Color(0.72, 0.34, 0.2), Color(0.62, 0.3, 0.2)]
-
-
-## A terrace house facing local +Z: a solid block under a steep red roof, its stepped gable to the
-## street; a door, windows and maybe a small shop sign (the small details aren't drawn from far away).
-func _block(center: Vector2, size: Vector2, rot_y: float, detailed: bool = true) -> void:
-	var n := Node3D.new()
+## A terrace house facing local +Z: a solid block to bump into, and one of CityLook's houses to look at
+## (one in four has a small shop's name on it).
+func _block(center: Vector2, size: Vector2, rot_y: float) -> void:
+	var floors := _rng.randi_range(2, 3)
+	var n := StaticBody3D.new()
 	n.name = "Building%d" % get_child_count()
 	n.position = Vector3(center.x, 0, center.y)
 	n.rotation.y = rot_y
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(size.x, 3.0 * floors + 0.4, size.y)
+	col.shape = shape
+	col.position.y = shape.size.y * 0.5
+	n.add_child(col)
 	add_child(n)
-	var floors := _rng.randi_range(2, 3)
-	var h := 3.0 * floors + 0.4
-	var wall: Color = BRICKS[_rng.randi() % BRICKS.size()]
-	_box(Vector3(0, h * 0.5, 0), Vector3(size.x, h, size.y), wall, n)
-	var front := size.y * 0.5 + 0.04
-	var far := 180.0 if detailed else 90.0
-	# The roof: two steep slabs, the ridge running back from the street.
-	var rise := size.x * 0.62
-	var slope := atan2(rise, size.x * 0.5)
-	var tile: Color = TILES[_rng.randi() % TILES.size()] if _rng.randf() < 0.9 else SLATE
-	for s: float in [-1.0, 1.0]:
-		var slab := _deco(Vector3(s * size.x * 0.25, h + rise * 0.5, 0), Vector3(size.x * 0.5 / cos(slope) + 0.3, 0.25, size.y - 0.4), tile, n)
-		slab.rotation.z = -s * slope
-	# The gables: stepped at the front, plain at the back.
-	var steps := 4
-	for k in steps:
-		var w := size.x * (1.0 - float(k) / steps)
-		var y := h + (k + 0.5) * rise / steps
-		_deco(Vector3(0, y, size.y * 0.5 - 0.3), Vector3(w, rise / steps + 0.02, 0.6), wall, n).visibility_range_end = far * 2.0
-		if k < 2:
-			_deco(Vector3(0, h + (k + 0.5) * rise / 2.0, -size.y * 0.5 + 0.3), Vector3(size.x * (0.75 - k * 0.5), rise / 2.0, 0.6), wall, n).visibility_range_end = far
-	var door := _deco(Vector3(_rng.randf_range(-size.x * 0.2, size.x * 0.2), 1.2, front), Vector3(1.2, 2.4, 0.08), WOOD.darkened(0.25), n)
-	door.visibility_range_end = far
-	for f in floors:
-		for x: float in [-size.x * 0.28, size.x * 0.28]:
-			if f == 0 and absf(x - door.position.x) < 1.5:
-				continue
-			var win := _deco(Vector3(x, 1.6 + f * 3.0, front), Vector3(1.0, 1.4, 0.06), Color(0.45, 0.55, 0.65), n, false)
-			win.visibility_range_end = far
-			if _rng.randf() < LIT_WINDOWS:
-				win.material_override = window_lit()
+	var leans := look.house(n.transform, size, floors, _rng.randi() % CityLook.LOOKS)
 	if _rng.randf() < 0.25:
-		var l := _sign(SMALL_SHOPS[_rng.randi() % SMALL_SHOPS.size()], Vector3(0, 2.7, front + 0.06), n, 64)
-		l.visibility_range_end = far
+		var label: String = SMALL_SHOPS[_rng.randi() % SMALL_SHOPS.size()]
+		var at := Vector3(0, 3.15, size.y * 0.5 + leans + 0.2)
+		_sign(label, at + Vector3(0, 0, 0.12), n, 64).visibility_range_end = 150.0
+		CityLook.sign_board(n, at, label.length(), 64)
+
+
+# --- The grey-box blocks, in the City's clothes ---------------------------------------------------------
+
+func _material(color: Color, grid: bool = true) -> StandardMaterial3D:
+	return CityLook.material(color) if grid else super(color, grid)
+
+
+## Boards for the ceiling (CityLook.dress puts the real roof on top).
+func _building(building_name: String, center: Vector3, size: Vector2, height: float, wall: Color, _roof: Color,
+		rot_y: float = 0.0, door: float = 0.0, door_width: float = 1.8, floor_color: Color = FLOOR) -> Node3D:
+	return super(building_name, center, size, height, wall, FLOOR, rot_y, door, door_width, floor_color)
+
+
+## (The pictures lie along each box, so streets at any angle look right.)
+func _box(center: Vector3, size: Vector3, color: Color, parent: Node3D = null, rot_y: float = 0.0) -> StaticBody3D:
+	var body := super(center, size, color, parent, rot_y)
+	_clothe(body.get_child(0), CityLook.block(size, color))
+	return body
+
+
+func _deco(center: Vector3, size: Vector3, color: Color, parent: Node3D = null, grid: bool = true) -> MeshInstance3D:
+	var mesh := super(center, size, color, parent, grid)
+	if grid:
+		_clothe(mesh, CityLook.block(size, color))
+	return mesh
+
+
+## Cones become pointed roofs.
+func _cyl(at: Vector3, r_top: float, r_bottom: float, height: float, color: Color, parent: Node3D = null, solid: bool = false, segments: int = 12) -> void:
+	var p: Node3D = parent if parent else self
+	if r_top == 0.0:
+		var kit := {}
+		var c := CityLook.clothes(color)
+		CityLook.spire(kit, at - Vector3(0, height * 0.5, 0), r_bottom, height * 2.0, maxi(segments, 12), c[1] if c[0] == "roof" else TownLook._lift(color, 1.6))
+		var meshes := CityLook.commit(kit)
+		for file: String in meshes:
+			CityLook._show(p, meshes[file], file, false)
+		return
+	var first := p.get_child_count()
+	super(at, r_top, r_bottom, height, color, parent, solid, segments)
+	_clothe(p.get_child(first), CityLook.tube(r_top, r_bottom, height, maxi(segments, 14) if r_bottom > 1.0 else segments, color))
+
+
+static func _clothe(mi: MeshInstance3D, with: Array) -> void:
+	mi.mesh = with[0]
+	mi.material_override = with[1]
 
 
 # --- Trees, lamps and people -----------------------------------------------------------------------
@@ -1899,9 +1938,76 @@ func _trees() -> void:
 				_pines.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(1.0, 1.8)), Vector3(p.x, 0, p.y)))
 			z += 8.0
 		x += 8.0
-	_plant(_pines, true, Color(0, 0, 0, 0), false)  # outside the walls: no need to bump into them
+	look.woods(_pines)
 	_oaks.assign(_oaks.filter(func(t: Transform3D) -> bool: return _wet(Vector2(t.origin.x, t.origin.z)) > 3.0))
-	_plant(_oaks, false)
+	look.gardens(_oaks)
+
+
+## Which 2 m squares have a street on them (for the plants).
+var _street_cells: Dictionary = {}
+
+
+func _mark_streets() -> void:
+	for road: Array in roads():
+		var pts: Array = road[1]
+		var r: float = float(road[2]) * 0.5 + 0.3
+		for k in pts.size() - 1:
+			var a: Vector2 = pts[k]
+			var b: Vector2 = pts[k + 1]
+			var n := ceili(a.distance_to(b) / 1.5)
+			for i in n:
+				var p := a.lerp(b, float(i) / n)
+				for x in range(floori((p.x - r) / 2.0), floori((p.x + r) / 2.0) + 1):
+					for z in range(floori((p.y - r) / 2.0), floori((p.y + r) / 2.0) + 1):
+						_street_cells[Vector2i(x, z)] = true
+
+
+func _on_street(p: Vector2) -> bool:
+	return _street_cells.has(Vector2i(floori(p.x / 2.0), floori(p.y / 2.0)))
+
+
+## Trees and bushes on the empty grass between the buildings.
+func _gardens() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 303
+	var bushes: Array = []
+	var trees: Array[Vector2] = []
+	for i in 900:
+		var p := WALL_C + Vector2(rng.randf_range(-1, 1) * WALL_AB.x, rng.randf_range(-1, 1) * WALL_AB.y)
+		var tree := i % 3 == 0 and trees.size() < 110
+		var room := 5.0 if tree else 1.6
+		if not inside_wall(p, 7.0) or not _clear(Rect2(p - Vector2(room, room) * 0.5, Vector2(room, room)), p, room * 0.5, ""):
+			continue
+		if not tree:
+			bushes.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.6)), Vector3(p.x, -0.05, p.y)))
+		elif trees.all(func(q: Vector2) -> bool: return q.distance_to(p) > 13.0):
+			trees.append(p)
+			_oaks.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.9, 1.5)), Vector3(p.x, 0, p.y)))
+	look.tufts([], bushes)
+
+
+## Grass along the sides of one street.
+func _verge(i: int) -> void:
+	var road: Array = roads()[i]
+	var pts: Array = road[1]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 400 + i
+	var grass: Array = []
+	for k in pts.size() - 1:
+		var a: Vector2 = pts[k]
+		var b: Vector2 = pts[k + 1]
+		var n := (b - a).normalized().orthogonal()
+		for t in int(a.distance_to(b) * 1.6):
+			var p := a.lerp(b, rng.randf()) + n * (float(road[2]) * 0.5 + 0.1 + 1.9 * pow(rng.randf(), 1.5)) * (1.0 if rng.randf() < 0.5 else -1.0)
+			if _wet(p) < 0.6 or SQUARE.grow(1.0).has_point(p) or not inside_wall(p, 3.0) or (_on_street(p) and _in_a_road(p)):
+				continue
+			grass.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.3, 0.65)), Vector3(p.x, -0.02, p.y)))
+	look.tufts(grass, [])
+
+
+## The King's castle on its hill, past the north wall where the road to the Keep leaves.
+func _castle() -> void:
+	look.castle(Vector3(95, 0, -440), 2.1)
 
 
 ## Street lamps along the main roads, about every 50 m, alternating sides.
@@ -1923,6 +2029,7 @@ func _lamps() -> void:
 				if p.length() > ISLAND_R + 4.0 and inside_wall(p, 3.0) and _wet(p) > 2.0:
 					var lamp := StreetLamp.new()
 					lamp.name = "Lamp%d" % n
+					lamp.style = StreetLamp.Style.TORCH
 					lamp.position = Vector3(p.x, 0, p.y)
 					add_child(lamp)
 					n += 1

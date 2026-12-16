@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-16: the burger, MagicBurger and the night shop
+- Smalltowne's MysticalEast has its own look: glowing outside, narrow packed aisles and cold green light inside (`NightShop`, GDD §30.4).
+- Smalltowne's MagicBurger has its own bright look, outside and inside, with a giant burger in a wizard's hat on the roof (`BurgerBar`, GDD §30.4).
+- The Magic Burger and the Car Burger are a real burger in your hand, made in Blender (`tools/make_burger.py`, GDD §30.4).
+
+## 2026-12-16: the City in the new style
+- Stone and timber houses, pointed slate roofs, mossy cobbles, warm windows, new street lamps, trees and gardens, purple nights and a castle on the hill (`CityLook`, GDD §30.3). The layout is the same.
+- The City loads with shorter hiccups than before.
+- Eat, drink and smoke in the car with 1 to 4: you now see your hand do it while you drive.
+- The maps show who has a quest, side quest or date for you, with the same icons as above their heads.
+- World map: Lake Sally and 14 mob zones, as you drew them (GDD §31). Planned, not built.
+- Removed: a cottage that stood inside the market hall.
+
+## 2026-12-16: the Deep Black Forest
+- A new area off the left side of the forest road, from your sketch: the Great Oak in its fenced clearing, the Glowing Pond, the wolves' den, the Druid Rave (dancing from Evening to Midnight), the Goblin Camp, and skulls and bodies on sticks (GDD §30.2).
+- The light beams fade out at the top instead of ending in a point.
+- The road's invisible walls leave gaps just as wide as the tracks.
+- The druids' lines are drafts for you to approve.
+- New test: deep_test.
+
 ## 2026-12-16: the road, the Black Forest and the world map
 - The whole road from Smalltowne to the City is in the new style: cobbles, moss, meadows and stone walls.
 - The Black Forest has tall trees, ferns, fireflies and haze, and six pretty places: 2 ponds, 2 glades and 2 fallen giants (GDD §30.1).

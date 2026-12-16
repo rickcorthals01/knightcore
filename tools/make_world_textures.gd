@@ -36,6 +36,9 @@ func _initialize() -> void:
 	_pond()
 	_rings()
 	_boulder()
+	_brick()
+	_checker()
+	_tiles()
 	quit()
 
 
@@ -574,3 +577,51 @@ func _boulder() -> void:
 		if _fbm(at.x / N, at.y / N, 4, 4, 262) > 0.58:
 			_stroke(im, at, Vector2.from_angle(rng.randf() * TAU), rng.randf_range(2, 7), rng.randf_range(1, 2.4), Color(0.3, 0.38, 0.17), 0.5)
 	_save(im, "boulder")
+
+
+## Warm brown bricks with pale joints.
+func _brick() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var row := y / 32
+			var px := posmod(x + (32 if row % 2 else 0), N)
+			var brick := px / 64
+			var dx := minf(px % 64, 63 - px % 64)
+			var dy := minf(y % 32, 31 - y % 32)
+			var grain := _fbm(float(x) / N, float(y) / N, 16, 16, 71, 3) - 0.5
+			var c := Color(0.62, 0.36, 0.2).lerp(Color(0.8, 0.52, 0.29), _hash(brick, row, 72))
+			c = c.lightened(0.16) if dy < 5.0 and y % 32 < 16 else (c.darkened(0.2) if dy < 5.0 or dx < 4.0 else c)
+			c = c.lerp(Color(0.3, 0.17, 0.1) if grain < 0.0 else Color(1.0, 0.8, 0.55), absf(grain) * 0.6)
+			if dx < 1.5 or dy < 1.5:
+				c = Color(0.42, 0.27, 0.18)
+			im.set_pixel(x, y, c)
+	_save(im, "brick")
+
+
+## Cream and red floor tiles.
+func _checker() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var c := Color(0.98, 0.93, 0.8) if (x / 64 + y / 64) % 2 == 0 else Color(0.82, 0.16, 0.12)
+			c = c.darkened(clampf(0.06 + (_fbm(float(x) / N, float(y) / N, 6, 6, 81) - 0.5) * 0.35, 0.0, 1.0))
+			if mini(x % 64, 63 - x % 64) < 1 or mini(y % 64, 63 - y % 64) < 1:
+				c = c.darkened(0.25)
+			im.set_pixel(x, y, c)
+	_save(im, "checker")
+
+
+## Small white wall tiles, some a little darker.
+func _tiles() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var c := Color(0.9, 0.92, 0.93).darkened(_hash(x / 32, y / 16, 91) * 0.14)
+			if y % 16 < 3:
+				c = c.lightened(0.3)
+			c = c.darkened(clampf((_fbm(float(x) / N, float(y) / N, 5, 5, 92) - 0.45) * 0.4, 0.0, 1.0))
+			if x % 32 < 2 or y % 16 == 15:
+				c = Color(0.42, 0.44, 0.47)
+			im.set_pixel(x, y, c)
+	_save(im, "tiles")

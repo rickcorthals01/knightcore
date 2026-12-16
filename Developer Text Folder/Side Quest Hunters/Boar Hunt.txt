@@ -1,0 +1,17 @@
+The hunters have started a boar hunt. You In?
+
+1. Hunt 20 boars anywhere. 
+2. Return. That's great! We got track of a very special boar, come along and track it!
+3. trace the boar steps to the mana well.
+4. Arrive at the mana well. A boar has fallen into the well, help it out!
+5. You helped it out but it got scared and ran away. Wild boars start attacking you out of nowhere. Survive!
+6. Track down the boar that escaped again.
+7. The traces end here..  But there's way too many boars around for my liking. Cull them!
+8. Kill 30 boars.
+9. turn in the quest. Wait do you hear that? Merlins beard!
+10. The boar that drank from the well turned giant. Boss fight!
+11. You killed the giant boar. Take its tusk as a trophy.
+Feel free to return to the hunters lodge soon. We will be making a lot of pelts out of this one.
+
+Received: Giant boar tusk. Melee weapon. 
+Unlocked: Hunter's armor at the hunters lodge. Increases attack damage with guns. 

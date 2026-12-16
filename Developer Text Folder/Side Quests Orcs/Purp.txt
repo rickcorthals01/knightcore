@@ -1,0 +1,50 @@
+ON the southeast region of the orc map, a friendly group of Party Orcs has a quest.
+
+'Yoo stranger, you be one o dem townsfolk, innit?'
+'We got da craziest recipe for some craazzzyyy purp'
+'Only problem be, we ain't got de ingredients.'
+'Us orcs not be allowed in de city, so can you go get de ingredients boss?'
+'We need some elvish medicine, and Sudarese sodapopper's. Think ye can fetch dat for us?'
+
+2 quests unlock, which you can do in any order:
+1. Go to the elves to ask about elvish medicine
+A. Arrive at the elvish hospital and ask. They know what you're here for. You can only get this medicine if you're sick.
+B. Go to the witches coven and ask nicely if they can make you ill.
+B.A: You arrive at the witches coven, and they are surprised. Usually people aren't so willing to get smitten with their diseases. What disease is it that you want? AH that. Sure, but we need ingredients.
+B.B: Collect 10 spider fangs.
+B.C: Collect 10 frogs in the deeper black forest.
+
+C. Return to the witches with the ingredients.
+C.A. Watch them disease you. 
+
+D. Return to the elven village hospital. 
+E. Here you go! and have another one just in case.
+F. Use the first elven medicine to cure yourself.
+G. You now have the other elvish medicine to give to the orcs!
+
+
+2. Go to sudaruville and ask for sodapoppers.
+A. Arrive at the sudaruville inn, talk to the inkeep. He informs you sodapoppers are made at the Sodapoppers factory, but its been overrun by (new enemy type). Help them out!
+B. Go to the factory.
+C.: The factory boss is standing outside with 2 quests for you:
+C.A: Go inside the factory and kill 20 (new enemy types)
+C.B: Go to the bosses office and recover his key-card.
+
+D. You've returned, alive?! I mean- great! We didn't expect that. 
+E. Production can start again! one of the factory workers has the last quest to give:
+F. Go to the end of the production line and pick up a can of Sodapoppers. 
+
+Once you have everything you can return to the orcs.
+
+3. 'Bossman! You got everything! Time to party!'
+Watch the orcs create the purp juice
+And
+4. Party with them.
+Drinking the purp juice turns everything into nighttime with a purple glow, you feel a little dizzy and chilled out. 
+Your mana regeneration is off the charts tho! but you feel very slow. + 150% mana generation for the duration of the potion. (2 min)
+
+5. Wake up in the orc camp.
+'Dat was a great party bro.'
+'Come talk to me if you need any purp in da future!'
+
+You can now buy Purp at the friendly orc camp for 25 silver. 

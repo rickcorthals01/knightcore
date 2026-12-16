@@ -33,6 +33,14 @@ func _ready() -> void:
 	car.place(Smalltowne_dir(315) * 20.0 + Vector3.UP * 0.3, atan2(Smalltowne_dir(315).x, Smalltowne_dir(315).z))
 	await _frames(30)
 	await _shot("car_03_driver_view")
+	for item: String in ["beer", "magic_burger", "silk_road_smokes"]:
+		Inventory.add(item)
+		QuickSlots.slots[0] = item
+		player.use_quick_slot(0)
+		for i in 3:
+			await get_tree().create_timer(Database.get_item(item).use_time * 0.27).timeout
+			await _shot("car_03_%s_%d" % [item, i])
+		await get_tree().create_timer(1.2).timeout
 	# The dash up close: a quarter tank, about half speed (needles: left to right).
 	car.set_physics_process(false)
 	var fuel0 := car.fuel

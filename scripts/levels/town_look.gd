@@ -17,8 +17,6 @@ const HEDGE := Color(0.22, 0.4, 0.2)
 
 ## Roofs: how tall each is, the tint of its shingles, and the tint of its walls.
 const HOUSES := {
-	"MagicBurger": [5.0, Color(0.72, 0.28, 0.2), Color(0.98, 0.86, 0.58)],
-	"MysticalEast": [4.8, Color(0.42, 0.3, 0.56), Color(0.66, 0.56, 0.78)],
 	"Tavern": [5.8, Color(0.62, 0.38, 0.26), Color(0.95, 0.84, 0.66)],
 	"JobCenter": [5.0, Color(0.36, 0.46, 0.56), Color(0.85, 0.88, 0.88)],
 	"RosieCottage": [4.2, Color(0.74, 0.36, 0.4), Color(1.0, 0.92, 0.86)],
@@ -83,8 +81,6 @@ static func dress_house(b: Node3D, size: Vector2, height: float, door: float, do
 		if not barn:
 			for i in posts:
 				var z := -hd + size.y * (i + 0.5) / posts
-				if b.name == &"MagicBurger" and side < 0.0 and absf(z) < 2.4:
-					continue  # the drive-through window
 				for floor_y: float in ([1.9, 5.3] if height > 6.0 else [1.9]):
 					WorldLook.window(b, Vector3(side * (hw + 0.03), floor_y, z), -side * PI * 0.5, 0.95, wood)
 	WorldLook.mesh(b, WorldLook.slab(Vector3(size.x + 0.1, 0.7, 0.14)), Vector3(0, 0.35, -hd - 0.03), stone)
@@ -108,7 +104,7 @@ static func dress_house(b: Node3D, size: Vector2, height: float, door: float, do
 		return
 	for side: float in [-1.0, 1.0]:
 		var x := side * (hw - 1.35)
-		if absf(x - door) > door_width * 0.5 + 1.0 and not (b.name == &"MysticalEast" and side > 0.0):
+		if absf(x - door) > door_width * 0.5 + 1.0:
 			WorldLook.window(b, Vector3(x, 1.9, hd + 0.03), PI, 0.95, wood)
 			if height > 6.0:
 				WorldLook.window(b, Vector3(x, 5.3, hd + 0.03), PI, 0.95, wood)

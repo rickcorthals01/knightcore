@@ -8,6 +8,7 @@ const STREET := Color(0.97, 0.94, 0.84)
 const WATER := Color(0.45, 0.62, 0.7)
 const HOUSE := Color(0.62, 0.42, 0.28)
 const FONT_SIZE := 17
+const ICON := 34.0
 
 var map: StreetMap
 ## Names, you and the markers (off on the board in the street).
@@ -111,6 +112,28 @@ static func _shown(n: String) -> String:
 	return "Witch Club" if n == "Gentleman's Club" and LoverboyQuest.owns_club() else n
 
 
+## Everyone who has something for you, with the icon that's above their head (GDD §27). Icons that
+## would cover each other stand side by side.
+func quests() -> Array:
+	var out: Array = []
+	var icons := get_tree().get_first_node_in_group("quest_icons") as QuestIcons
+	if icons == null:
+		return out
+	for q: Array in icons.on_map():
+		var p := spot(map.to_map(q[0]))
+		if not Rect2(Vector2.ZERO, size).has_point(p):
+			continue  # somewhere else
+		while out.any(func(o: Array) -> bool: return o[0].distance_to(p) < ICON * 0.7):
+			p.x += ICON * 0.75
+		out.append([p, q[1]])
+	return out
+
+
+func _quests() -> void:
+	for q: Array in quests():
+		draw_texture_rect(QuestIcon.picture(q[1]), Rect2(q[0] - Vector2.ONE * ICON * 0.5, Vector2.ONE * ICON), false)
+
+
 func _markers() -> void:
 	for m: Dictionary in QuestManager.markers():
 		var p := spot(map.to_map(m.at))
@@ -120,6 +143,7 @@ func _markers() -> void:
 		draw_colored_polygon(pts, QuestTracker.MARKER_COLORS.get(m.kind, UIStyle.GOLD))
 		pts.append(pts[0])
 		draw_polyline(pts, INK, 2.0)
+	_quests()
 	if you:
 		var p := spot(map.to_map(you.global_position))
 		var f := (map.to_map(you.global_position - you.global_basis.z) - map.to_map(you.global_position)).normalized()

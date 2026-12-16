@@ -55,6 +55,9 @@ static func merge(root: Node3D, group: Dictionary) -> void:
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
+	var uvs := PackedVector2Array()
+	var like := group.material as StandardMaterial3D
+	var keep_uvs := like.albedo_texture != null and not like.uv1_triplanar
 	for part: Array in group.parts:
 		var mi: MeshInstance3D = part[0]
 		if not is_instance_valid(mi):
@@ -66,6 +69,12 @@ static func merge(root: Node3D, group: Dictionary) -> void:
 		var nm: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		var ix: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 		var base := verts.size()
+		if keep_uvs:
+			var uv: Variant = arrays[Mesh.ARRAY_TEX_UV]
+			if uv == null:
+				uv = PackedVector2Array()
+				uv.resize(v.size())
+			uvs.append_array(uv)
 		var nb := xf.basis.inverse().transposed()
 		for i in v.size():
 			verts.append(xf * v[i])
@@ -85,6 +94,8 @@ static func merge(root: Node3D, group: Dictionary) -> void:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = indices
+	if keep_uvs:
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var merged := MeshInstance3D.new()
