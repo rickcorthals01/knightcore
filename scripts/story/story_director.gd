@@ -204,12 +204,10 @@ func _beat_1() -> void:
 			var hud: Node = player.get_node("HUD")
 			hud.fade_out(0.0)
 			hud.fade_in(2.0)
-		_objective("Talk to EnergyKnight", "")
+		_objective("Talk to EnergyKnight", "Press E")
 		_track(ek)
 		ek.dialogue_cue = "hill"
-		# He walks up and talks to you.
-		await _wait(2.5)
-		if not await _until(func() -> bool: return GameState.get_flag("b1_talked") or _talk_when_close(ek, "hill", 3.5)):
+		if not await _until(func() -> bool: return GameState.get_flag("b1_talked") or _talk_when_asked(ek, "hill")):
 			return
 		await _until(func() -> bool: return GameState.get_flag("b1_talked"))
 	if not GameState.get_flag("b1_done"):
@@ -243,7 +241,7 @@ func _beat_1() -> void:
 			await _walk_path(ek, RACE_PATH.slice(leg))
 		_objective("Talk to EnergyKnight", "")
 		_track(ek)
-		if not await _until(func() -> bool: return GameState.get_flag("b1_done") or _talk_when_close(ek, "town", 4.0)):
+		if not await _until(func() -> bool: return GameState.get_flag("b1_done") or _talk_when_asked(ek, "town")):
 			return
 		await _until(func() -> bool: return GameState.get_flag("b1_done"))
 	_next_beat()
@@ -279,9 +277,9 @@ func _beat_3() -> void:
 	if not GameState.get_flag("b3_insulted"):
 		_objective("Find EnergyKnight in the Tavern", "")
 		_track(ek)
-		if not await _until(func() -> bool: return _in_tavern()):
-			return
 		ek.dialogue_cue = "tavern_scene"
+		if not await _until(func() -> bool: return asks(ek)):
+			return
 		await _talk(ek, "tavern_scene")
 		await _until(func() -> bool: return GameState.get_flag("b3_insulted"))
 	if not GameState.get_flag("b3_done"):
@@ -308,7 +306,7 @@ func _beat_3() -> void:
 		_objective("Talk to EnergyKnight", "")
 		_track(ek, "done")
 		ek.dialogue_cue = "after_fight"
-		if not await _until(func() -> bool: return GameState.get_flag("b3_done") or _talk_when_close(ek, "after_fight", 4.0)):
+		if not await _until(func() -> bool: return GameState.get_flag("b3_done") or _talk_when_asked(ek, "after_fight")):
 			return
 		await _until(func() -> bool: return GameState.get_flag("b3_done"))
 		_walk_path(ek, [TAVERN_DOOR + Vector3(-1.0, 0, 0), TAVERN_DOOR + Vector3(3.0, 0, 0), _tavern_spot("ek_morning")], _tavern_yaw(0.0))
@@ -342,7 +340,7 @@ func _beat_4() -> void:
 		_objective("Talk to EnergyKnight", "Downstairs")
 		_track(ek)
 		ek.dialogue_cue = "morning"
-		if not await _until(func() -> bool: return GameState.get_flag("b4_told") or _talk_when_close(ek, "morning", 3.0)):
+		if not await _until(func() -> bool: return GameState.get_flag("b4_told") or _talk_when_asked(ek, "morning")):
 			return
 		await _until(func() -> bool: return GameState.get_flag("b4_told"))
 	ek.dialogue_cue = "idle"
@@ -387,6 +385,10 @@ func _beat_5() -> void:
 		witch = People.witch()
 		town.add_child(witch)
 		witch.place_at(BREEDER + Vector3(-2.5, 0, -1.5), _yaw_to(BREEDER + Vector3(-2.5, 0, -1.5), player.global_position))
+		_objective("Talk to the witch", "")
+		_track(witch)
+		if not await _until(func() -> bool: return asks(witch)):
+			return
 		var knew := bool(GameState.get_flag("spell_fireball"))
 		await _talk(witch, "curse")
 		await _until(func() -> bool: return GameState.get_flag("b5_hold"))
@@ -435,7 +437,7 @@ func _beat_5() -> void:
 	_objective("Talk to the witch", "")
 	_track(witch, "done")
 	witch.dialogue_cue = "after"
-	if not await _until(func() -> bool: return GameState.get_flag("b5_done") or _talk_when_close(witch, "after", 5.0)):
+	if not await _until(func() -> bool: return GameState.get_flag("b5_done") or _talk_when_asked(witch, "after")):
 		return
 	await _until(func() -> bool: return GameState.get_flag("b5_done"))
 	witch.dialogue_cue = "start"
@@ -597,6 +599,10 @@ func _beat_9() -> void:
 		GameState.set_flag("b9_won")
 		if is_instance_valid(ek):
 			ek.calm_down()
+			_objective("Talk to EnergyKnight", "")
+			if not await _until(func() -> bool: return not is_instance_valid(ek) or asks(ek)):
+				return
+		if is_instance_valid(ek):
 			await _talk(ek, "fight_won")
 		QuestManager.set_story(QuestManager.story_title, "")  # the fight's over; nothing to do until you wake up
 		_clear_track()
@@ -635,7 +641,7 @@ func _city_ek() -> NPC:
 	return ek
 
 
-## From the evening on he waits outside the Club, and talks to you when you come up to him.
+## From the evening on he waits outside the Club, and talks when you talk to him.
 func _club_ek_outside() -> void:
 	var club := _city_building("GentlemansClub")
 	if club == null or Clock.stage < Clock.Stage.EVENING:
@@ -643,7 +649,7 @@ func _club_ek_outside() -> void:
 	if ek == null or not is_instance_valid(ek) or ek.get_parent() != _city():
 		_city_ek().place_at(club.to_global(Vector3(3.0, City.WALK_TOP, 15.0)), club.global_rotation.y)
 		_track(ek)
-	_talk_when_close(ek, "club_outside", 4.0)
+	_talk_when_asked(ek, "club_outside")
 
 
 ## A short fade: in through the door (waiting for the night if it's still evening), on a sofa
@@ -818,7 +824,7 @@ func _beat_10() -> void:
 				if wizard and player.global_position.distance_to(wizard.global_position) < 15.0:
 					_objective("Talk to the wizard", "")
 					_track(wizard)
-				_talk_when_close(wizard, "knight_hq", 4.0)
+				_talk_when_asked(wizard, "knight_hq")
 				return false):
 			return
 	if wizard and is_instance_valid(wizard):
@@ -836,7 +842,7 @@ func _beat_11() -> void:
 				if _range_wizard() and player.global_position.distance_to(wizard.global_position) < 20.0:
 					_track(wizard)
 				if wizard and is_instance_valid(wizard):
-					_talk_when_close(wizard, "range_intro", 4.0)
+					_talk_when_asked(wizard, "range_intro")
 				return false):
 			return
 	if not GameState.get_flag("b11_done"):
@@ -856,9 +862,14 @@ func _beat_11() -> void:
 		if not is_inside_tree():
 			return
 		_objective("Knock down targets on the range", "%d/%d" % [RANGE_TARGETS, RANGE_TARGETS])
-		if _range_wizard():
-			_track(wizard, "done")
-			await _talk(wizard, "range_done")
+		if not await _until(func() -> bool:
+				if _range_wizard() == null:
+					return false
+				_objective("Talk to the wizard", "The Arms Shop")
+				_track(wizard, "done")
+				return asks(wizard)):
+			return
+		await _talk(wizard, "range_done")
 		if not await _until(func() -> bool: return GameState.get_flag("b11_done")):
 			return
 	_clear_track()
@@ -997,7 +1008,7 @@ func _sanctum_node(node_name: String) -> Node:
 	return hq.get_node_or_null(node_name) if hq else null
 
 
-## Archibald by Wizard Guild's door; he talks to you when you come up to him.
+## Archibald by Wizard Guild's door; talk to him to go in.
 func _hq_wizard_outside() -> void:
 	var hq := _city_building("WizardGuild")
 	if hq == null or _city_wizard() == null:
@@ -1009,7 +1020,7 @@ func _hq_wizard_outside() -> void:
 	if player.global_position.distance_to(wizard.global_position) < 20.0:
 		_objective("Talk to the wizard", "")
 		_track(wizard)
-	_talk_when_close(wizard, "hq_outside", 4.0)
+	_talk_when_asked(wizard, "hq_outside")
 
 
 ## Archibald in the Sanctum at a spot (building space, on the upper floor), facing the door side.
@@ -1206,12 +1217,45 @@ func _talk(npc: NPC, cue: String) -> void:
 	await talk.talk_to(npc, cue)
 
 
-## Opens the scene's conversation once you're close (used inside _until). Always false.
-func _talk_when_close(npc: NPC, cue: String, distance: float) -> bool:
+# Nobody starts a story scene by themselves (GDD §29): the story waits for someone (asks), they get
+# the icon (QuestIcons), and the scene starts when you press E on them (NPC.interact).
+static var _ask_id := 0
+static var _ask_frame := 0
+static var _asked_id := 0
+
+
+## Used inside _until, every frame (or a few times a second): waits for you to talk to n. True once you did.
+static func asks(n: NPC) -> bool:
+	if not is_instance_valid(n) or n.state != NPC.State.IDLE:
+		return false
+	var id := n.get_instance_id()
+	if _asked_id == id:
+		_asked_id = 0
+		_ask_id = 0
+		return true
+	_asked_id = 0
+	_ask_id = id
+	_ask_frame = Engine.get_physics_frames()
+	return false
+
+
+## Is the story waiting for you to talk to n?
+static func is_asked(n: NPC) -> bool:
+	return _ask_id != 0 and n.get_instance_id() == _ask_id and Engine.get_physics_frames() - _ask_frame < 40
+
+
+## You pressed E on n. True if the story takes it from here.
+static func answer(n: NPC) -> bool:
+	if not is_asked(n):
+		return false
+	_asked_id = _ask_id
+	return true
+
+
+## Starts the scene's conversation when you talk to them (used inside _until). Always false.
+func _talk_when_asked(npc: NPC, cue: String) -> bool:
 	var talk: TalkUI = player.get_node("TalkUI")
-	if npc.state == NPC.State.IDLE and not talk.is_talking() and not UIManager.is_menu_open() \
-			and player.car == null and not player.is_dead \
-			and player.global_position.distance_to(npc.global_position) < distance:
+	if not talk.is_talking() and asks(npc):
 		talk.talk_to(npc, cue)
 	return false
 

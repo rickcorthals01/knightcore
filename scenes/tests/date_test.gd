@@ -26,6 +26,7 @@ func _ready() -> void:
 	Clock.day = 1
 	Clock.set_stage(Clock.Stage.MORNING)
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(preload("res://scenes/tests/auto_talk.gd").new())
 	_town = load("res://scenes/levels/smalltowne.tscn").instantiate()
 	_town.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_town)

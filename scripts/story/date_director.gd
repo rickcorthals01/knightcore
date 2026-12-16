@@ -1,12 +1,10 @@
 class_name DateDirector
 extends Node
 ## Runs dates in Smalltowne (Phase 20): moves Rosie to the date spot at the date's time, starts
-## the date scene when you come up to her, and plays the fade to black after a date at 80+ Affection.
+## the date scene when you talk to her, and plays the fade to black after a date at 80+ Affection.
 ## The level gives it the spots (world positions and facings).
 
 const GIRL := "rosie"
-## How close you have to be for her date scene to start by itself.
-const TALK_RANGE := 3.5
 
 var girl: NPC
 var player: Node3D
@@ -15,8 +13,6 @@ var spots: Dictionary = {}
 var _target := ""
 var _morning_after := false
 var _fading := false
-## Her date scene opens by itself once per approach (walk away and back to open it again).
-var _auto_ready := true
 ## A Knight date's activity under way ("joust", "ride", "duel"), and "end" once it's done.
 var activity := ""
 ## The jousting dummies knocked down, or metres driven, so far.
@@ -62,13 +58,9 @@ func _physics_process(_delta: float) -> void:
 	if _morning_after:
 		girl.dialogue_cue = "morning_after"
 	elif _target != "home" and there:
+		if girl.state == NPC.State.WALK_HOME:
+			girl.place_at(girl.global_position, spots[_target][1])  # close enough (you may be standing on her spot)
 		girl.dialogue_cue = Relationships.date_cue(GIRL)
-		var d := _flat_distance(player.global_position, girl.global_position)
-		if d > TALK_RANGE + 2.0:
-			_auto_ready = true
-		elif d < TALK_RANGE and _auto_ready and not UIManager.is_menu_open():
-			_auto_ready = false
-			player.get_node("TalkUI").talk_to(girl)
 	else:
 		girl.dialogue_cue = "start"
 
@@ -76,7 +68,6 @@ func _physics_process(_delta: float) -> void:
 ## Sends her to a spot.
 func _go(spot: String) -> void:
 	_target = spot
-	_auto_ready = true  # a new spot: her scene can open by itself again
 	var at: Vector3 = spots[spot][0]
 	var facing: float = spots[spot][1]
 	# Short trips she walks; longer ones (across town, into the Tavern) she's just there.

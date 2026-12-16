@@ -9,3 +9,5 @@ extends Resource
 @export var venue: String = ""
 ## Item ids it sells.
 @export var stock: Array[String] = []
+## Extra items, sold only at its drive-through window (you have to be in a car).
+@export var car_stock: Array[String] = []

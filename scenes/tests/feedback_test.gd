@@ -28,6 +28,7 @@ func _ready() -> void:
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
 	Clock.set_stage(Clock.Stage.MIDDAY)
 	Wildlife.enabled = false
+	add_child(preload("res://scenes/tests/auto_talk.gd").new())
 	_town = load("res://scenes/levels/smalltowne.tscn").instantiate()
 	_town.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_town)

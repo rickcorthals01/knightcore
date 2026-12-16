@@ -50,7 +50,25 @@ const LOOKS: Array[Dictionary] = [
 ]
 
 
+## How deep you are in the Creepy Path (0 to 1): thick blue fog, the moon straight ahead. CreepyScenery sets it.
+static var gloom := 0.0
+## How much of a night it is now (0 to 1).
+static var night := 0.0
+## How close to safe old Smalltowne you are (0 to 1): nights are clearer, warmer and full of stars. TownLook sets it.
+static var safe := 0.0
+const SAFE_NIGHT := Color(0.1, 0.19, 0.29)
+static var gloom_moon := Vector3.FORWARD
+const GLOOM_FOG := Color(0.2, 0.17, 0.46)
+
+const CLOUDS: Texture2D = preload("res://assets/textures/world/clouds.png")
+const MOON: Texture2D = preload("res://assets/textures/world/moon.png")
+const STARS: Texture2D = preload("res://assets/textures/world/stars.png")
+var _moon: MeshInstance3D
+var _stars: MeshInstance3D
+
+
 func _ready() -> void:
+	_make_moon()
 	if world_environment and world_environment.environment:
 		var env := world_environment.environment
 		# Phase 13 look: soft glow on lamps, signs and the sun; soft shadows in corners; a bit more colour.
@@ -82,23 +100,84 @@ func apply(position: float) -> void:
 	var a: Dictionary = LOOKS[i]
 	var b: Dictionary = LOOKS[(i + 1) % Clock.STAGE_COUNT]
 
+	# How much of a night it is (the light is the moon then).
+	night = (1.0 - t if i >= Clock.Stage.NIGHT else 0.0) + (t if posmod(i + 1, Clock.STAGE_COUNT) >= Clock.Stage.NIGHT else 0.0)
+	var dark := gloom * lerpf(0.35, 1.0, night)
 	if sun:
 		var elevation := deg_to_rad(lerpf(a.elevation, b.elevation, t))
 		var azimuth := lerp_angle(deg_to_rad(a.azimuth), deg_to_rad(b.azimuth), t)
 		var to_sun := Vector3(cos(elevation) * sin(azimuth), sin(elevation), cos(elevation) * cos(azimuth))
+		if gloom > 0.0 and night > 0.0:
+			var ahead := (gloom_moon.normalized() + Vector3(0, 0.5, 0)).normalized()
+			to_sun = to_sun.slerp(ahead, smoothstep(0.0, 1.0, gloom * night))
+		_place_moon(to_sun)
 		sun.global_basis = Basis.looking_at(-to_sun, Vector3.UP)
 		sun.light_color = (a.light as Color).lerp(b.light, t)
-		sun.light_energy = lerpf(a.energy, b.energy, t)
+		sun.light_energy = lerpf(a.energy, b.energy, t) * lerpf(1.0, lerpf(0.6, 3.4, night), gloom)
 
 	if world_environment and world_environment.environment:
 		var env := world_environment.environment
-		var horizon := (a.horizon as Color).lerp(b.horizon, t)
+		var horizon := (a.horizon as Color).lerp(b.horizon, t).lerp(GLOOM_FOG, dark * 0.85).lerp(SAFE_NIGHT, safe * night * 0.8)
 		var sky_mat := env.sky.sky_material as ProceduralSkyMaterial if env.sky else null
 		if sky_mat:
 			sky_mat.sky_top_color = (a.sky_top as Color).lerp(b.sky_top, t)
 			sky_mat.sky_horizon_color = horizon
 			sky_mat.ground_horizon_color = horizon
 			sky_mat.ground_bottom_color = (a.ground as Color).lerp(b.ground, t)
-		env.ambient_light_energy = lerpf(a.ambient, b.ambient, t)
+			sky_mat.sky_cover = CLOUDS
+			sky_mat.sky_cover_modulate = Color(0.55, 0.55, 0.55).lerp(Color(0.2, 0.15, 0.62), night)
+		env.ambient_light_energy = lerpf(a.ambient, b.ambient, t) * lerpf(1.0, 1.9, gloom * night) * lerpf(1.0, 3.2, safe * night)
 		env.fog_light_color = horizon
-		env.fog_density = lerpf(a.fog, b.fog, t)
+		env.fog_density = lerpf(a.fog, b.fog, t) + 0.016 * dark
+		env.fog_density *= lerpf(1.0, 0.5, safe * night)
+
+
+func _make_moon() -> void:
+	_moon = MeshInstance3D.new()
+	_moon.name = "Moon"
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * 130.0
+	_moon.mesh = quad
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = MOON
+	mat.disable_fog = true
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.render_priority = -120
+	_moon.material_override = mat
+	_moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_moon.visible = false
+	add_child(_moon)
+	_stars = MeshInstance3D.new()
+	_stars.name = "Stars"
+	var dome := SphereMesh.new()
+	dome.radius = 1.0
+	dome.height = 2.0
+	dome.flip_faces = true
+	_stars.mesh = dome
+	var far_mat := mat.duplicate() as StandardMaterial3D
+	far_mat.albedo_texture = STARS
+	far_mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	far_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	far_mat.render_priority = -125
+	_stars.material_override = far_mat
+	_stars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_stars.visible = false
+	add_child(_stars)
+
+
+## The moon hangs where the moonlight comes from, always as far away.
+func _place_moon(to_sun: Vector3) -> void:
+	if _moon == null:
+		return
+	var cam := get_viewport().get_camera_3d()
+	_moon.visible = night > 0.02 and cam != null
+	if _moon.visible:
+		_moon.global_position = cam.global_position + to_sun * minf(cam.far * 0.9, 900.0)
+		(_moon.material_override as StandardMaterial3D).albedo_color.a = smoothstep(0.0, 0.8, night)
+	_stars.visible = _moon.visible and gloom < 0.95
+	if _stars.visible:
+		var far := minf(cam.far * 0.92, 950.0)
+		_stars.global_transform = Transform3D(Basis().scaled(Vector3.ONE * far), cam.global_position)
+		(_stars.material_override as StandardMaterial3D).albedo_color.a = smoothstep(0.1, 1.0, night) * (1.0 - gloom)

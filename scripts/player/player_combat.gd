@@ -341,6 +341,7 @@ func _swing() -> void:
 
 
 ## The sacrificial blade. A kill charges it (once; a corpse doesn't count twice).
+## People always count; spiders and other creatures only after Esmerelda's Frenzy quest.
 func _stab() -> void:
 	is_attacking = true
 	await _arms.strike("slash", SLASH_WINDUP * 0.7, SLASH_RECOVER)
@@ -353,9 +354,11 @@ func _stab() -> void:
 		await get_tree().create_timer(SLASH_RECOVER * 0.9, false).timeout
 		is_attacking = false
 		return
+	var prey: bool = victim != null and victim.state != NPC.State.DEAD and victim.is_prey() and GameState.get_flag("wf_done") \
+		and not GameState.get_flag("blade_corrupted")  # (a corrupted blade stays that way)
 	var corrupt_blood: bool = alive and victim.frenzied_blood and GameState.get_flag("spell_corruption")
 	_melee_hit(BLADE_REACH, BLADE_DAMAGE, 1.5, "blade")
-	if alive and is_instance_valid(victim) and victim.state == NPC.State.DEAD:
+	if (alive or prey) and is_instance_valid(victim) and victim.state == NPC.State.DEAD:
 		GameState.set_flag("blade_corrupted" if corrupt_blood else "blade_charged")
 		_player.get_node("HUD").notify("Blade corrupted" if corrupt_blood else "Blade charged")
 		blade_charged.emit(victim)

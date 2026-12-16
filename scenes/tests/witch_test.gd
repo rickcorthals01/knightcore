@@ -21,6 +21,7 @@ func _ready() -> void:
 	StoryDirector.force_on = true
 	StoryDirector.step_pause = 0.0
 	StoryDirector.fight_pause = 0.0
+	add_child(preload("res://scenes/tests/auto_talk.gd").new())
 	_town = load("res://scenes/levels/smalltowne.tscn").instantiate()
 	_town.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_town)
@@ -414,7 +415,7 @@ func _summoning() -> void:
 	await _frames(30)
 	var spiders: Array = _cov()._spiders.filter(func(s: NPC) -> bool: return s.creature == "spider")
 	_check("the cave: 7 giant spiders and the Broodmother", Coven.in_cave(_player.global_position) and spiders.size() == 7 and _cov()._spiders.size() == 8)
-	_check("  you can't talk to them, and the blade gets nothing from them", not spiders[0].can_interact(_player) and not spiders[0].can_be_sacrificed())
+	_check("  you can't talk to them, and they're not people", not spiders[0].can_interact(_player) and not spiders[0].can_be_sacrificed())
 	# One comes for you.
 	var s0: NPC = spiders[0]
 	PlayerStats.refill()
@@ -430,6 +431,26 @@ func _summoning() -> void:
 	_check("  each drops a fang", fangs.size() == 5)
 	for f: Pickup in fangs:
 		f.interact(_player)
+	# The blade on a spider: nothing before the Frenzy quest is done, a charge after it.
+	for done: bool in [false, true]:
+		GameState.set_flag("wf_done", done)
+		GameState.flags.erase("blade_charged")
+		var prey: NPC = spiders[5 if not done else 6]
+		_player.combat.set_weapon("blade")
+		for i in 40:
+			if not is_instance_valid(prey) or prey.state == NPC.State.DEAD:
+				break
+			PlayerStats.refill()
+			prey.health = minf(prey.health, 5.0)
+			_player.global_position = prey.global_position + Vector3(0, 0.1, 1.2)
+			await _frames(2)
+			_aim(prey.global_position + Vector3(0, 0.4, 0))
+			await _frames(2)
+			await _player.combat.attack()
+		_check("  blade on a spider, Frenzy quest %s: %s" % ["done" if done else "not done", "charged" if done else "no charge"],
+			is_instance_valid(prey) and prey.state == NPC.State.DEAD and bool(GameState.get_flag("blade_charged")) == done)
+	GameState.flags.erase("blade_charged")
+	PlayerStats.refill()
 	var brood: NPC = _cov()._spiders.filter(func(s: Variant) -> bool: return is_instance_valid(s) and s.creature == "broodmother")[0]
 	_check("  the Broodmother is a big one", brood.max_health > 400.0)
 	brood.take_hit(Hit.make(999.0, Vector3(0, 0, 1), _player, "fist"))

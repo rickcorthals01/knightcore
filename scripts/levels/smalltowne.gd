@@ -43,9 +43,17 @@ var _oaks: Array[Transform3D] = []
 var _rng := RandomNumberGenerator.new()
 
 
+## How it looks (GDD §30). Roads drawn on the ground: [from, to, width, dirt?].
+var look: TownLook
+var _drawn: Array = []
+
+
 func _ready() -> void:
 	_open_creator_if_new()
 	_rng.seed = 7
+	look = TownLook.new()
+	look.name = "Look"
+	add_child(look)
 	_ground()
 	_roundabout()
 	_roads()
@@ -64,7 +72,9 @@ func _ready() -> void:
 	_story_people()
 	_job_places()
 	_forest()
+	look.ground(_drawn, BOUNDS)
 	_signs()
+	look.plants(_drawn, get_tree().get_nodes_in_group("buildings").filter(func(n: Node) -> bool: return is_ancestor_of(n)), _is_wild)
 	_world_beyond()
 	var story := StoryDirector.new()
 	story.name = "Story"
@@ -137,6 +147,36 @@ func _signs() -> void:
 	m.places = all
 
 
+# --- The look (GDD §30) ------------------------------------------------------------------------
+
+func _material(color: Color, grid: bool = true) -> StandardMaterial3D:
+	return TownLook.clothes(color) if grid else super(color, grid)
+
+
+func _building(building_name: String, center: Vector3, size: Vector2, height: float, wall: Color, roof: Color,
+		rot_y: float = 0.0, door: float = 0.0, door_width: float = 1.8, floor_color: Color = WOOD) -> Node3D:
+	var b := super(building_name, center, size, height, TownLook.wall_color(building_name, wall), roof, rot_y, door, door_width, floor_color)
+	TownLook.dress_house(b, size, height, door, door_width)
+	return b
+
+
+## Draws a road or yard on the ground instead of showing its box (you still stand on the box).
+func _draw(body: Node3D, a: Vector2, b: Vector2, width: float, dirt: bool = false) -> void:
+	if body:
+		(body.get_child(0) as Node3D).visible = false
+	_drawn.append([a, b, width, dirt])
+
+
+## Room for grass here (x, z)? Not on a road, a yard, the pavement or the island.
+func _is_wild(p: Vector2, room: float) -> bool:
+	if p.length() < WALK_R + room:
+		return false
+	for r: Array in _drawn:
+		if Geometry2D.get_closest_point_to_segment(p, r[0], r[1]).distance_to(p) < r[2] * 0.5 + room:
+			return false
+	return _is_free(p, room)
+
+
 # --- Helpers ---------------------------------------------------------------------------------
 
 ## The flat direction for a compass angle in degrees.
@@ -160,16 +200,21 @@ func _place(place_name: String, at: Vector3, facing_deg: float = 0.0) -> void:
 func _road(a: float, r0: float, r1: float, width: float, color: Color, top: float, origin: Vector3 = Vector3.ZERO) -> void:
 	var d := dir(a)
 	var mid := origin + d * (r0 + r1) * 0.5
-	_box(Vector3(mid.x, top - 0.15, mid.z), Vector3(width, 0.3, r1 - r0), color, null, -deg_to_rad(a))
+	var strip := _box(Vector3(mid.x, top - 0.15, mid.z), Vector3(width, 0.3, r1 - r0), color, null, -deg_to_rad(a))
 	var p0 := origin + d * r0
 	var p1 := origin + d * r1
+	_draw(strip, Vector2(p0.x, p0.z), Vector2(p1.x, p1.z), width, color == DIRT)
 	_keep_segs.append([Vector2(p0.x, p0.z), Vector2(p1.x, p1.z), width * 0.5 + 2.5])
 	_streets.append([[Vector2(p0.x, p0.z), Vector2(p1.x, p1.z)], width, color])
 
 
 ## An axis-aligned flat area (plaza, pavement, car park). x0..x1, z0..z1.
 func _flat(x0: float, x1: float, z0: float, z1: float, top: float, color: Color) -> void:
-	_box(Vector3((x0 + x1) * 0.5, top - 0.15, (z0 + z1) * 0.5), Vector3(x1 - x0, 0.3, z1 - z0), color)
+	var area := _box(Vector3((x0 + x1) * 0.5, top - 0.15, (z0 + z1) * 0.5), Vector3(x1 - x0, 0.3, z1 - z0), color)
+	if color == ASPHALT:  # a yard: drawn as one very wide, short road
+		var long := Vector2(maxf(x1 - x0 - (z1 - z0), 0.0), maxf(z1 - z0 - (x1 - x0), 0.0)) * 0.5
+		var mid := Vector2((x0 + x1) * 0.5, (z0 + z1) * 0.5)
+		_draw(area, mid - long, mid + long, minf(x1 - x0, z1 - z0) * 1.12)
 	_keep_circles.append([Vector2((x0 + x1) * 0.5, (z0 + z1) * 0.5), Vector2(x1 - x0, z1 - z0).length() * 0.5 + 2.0])
 
 
@@ -327,7 +372,7 @@ func _barrier(a: float, r: float, width: float, origin: Vector3 = Vector3.ZERO) 
 
 func _ground() -> void:
 	var c := BOUNDS.get_center()
-	_box(Vector3(c.x, -0.5, c.y), Vector3(BOUNDS.size.x, 1, BOUNDS.size.y), GRASS)
+	_box(Vector3(c.x, -0.5, c.y), Vector3(BOUNDS.size.x, 1, BOUNDS.size.y), GRASS).get_child(0).set("visible", false)  # TownLook draws it
 	# Invisible walls at the map edge (the forest hides them).
 	for side: Array in [
 		[Vector3(BOUNDS.position.x, 10, c.y), Vector3(1, 20, BOUNDS.size.y)],
@@ -348,7 +393,7 @@ func _ground() -> void:
 
 
 func _roundabout() -> void:
-	_disc(Vector3.ZERO, RING_R, ROAD_TOP, 0.3, ASPHALT)
+	_draw(_disc(Vector3.ZERO, RING_R, ROAD_TOP, 0.3, ASPHALT), Vector2.ZERO, Vector2.ZERO, RING_R * 2.0 + 1.0)
 	_keep_circles.append([Vector2.ZERO, WALK_R + 3.0])
 	# Pavement around it, with gaps where the roads and the forest path leave.
 	for seg: Array in [[63.0, 172.0], [188.0, 207.0], [243.0, 297.0], [333.0, 387.0]]:
@@ -356,11 +401,6 @@ func _roundabout() -> void:
 	# The island: grass, a kerb, the fountain and the wizard statue.
 	_disc(Vector3.ZERO, ISLAND_R, 0.3, 0.6, GRASS.lightened(0.05))
 	_ring(ISLAND_R - 0.4, ISLAND_R, 0.35, 0.0, 360.0, STONE)
-	# Lane markings on the ring.
-	for i in 24:
-		var a := i * 15.0
-		var p := dir(a) * 11.5
-		_deco(Vector3(p.x, ROAD_TOP + 0.005, p.z), Vector3(1.8, 0.01, 0.15), Color(0.9, 0.9, 0.85), null, false).rotation.y = -deg_to_rad(a)
 	# Fountain (west half of the island).
 	var f := Vector3(-2.5, 0, -1.0)
 	_cyl(f + Vector3(0, 0.65, 0), 3.0, 3.1, 0.7, STONE, null, true, 24)
@@ -409,20 +449,14 @@ func _roads() -> void:
 	_barrier(225, 100, ROAD_W + 2.0)
 	# South: the forest path to the starting hill.
 	_road(180, RING_R, 92, 3.0, DIRT, PATH_TOP)
-	# Centre-line dashes on the town roads.
-	for road: Array in [[315.0, 20.0, 100.0], [225.0, 20.0, 96.0], [45.0, 20.0, 36.0]]:
-		var r: float = road[1]
-		while r < road[2]:
-			var p := dir(road[0]) * r
-			_deco(Vector3(p.x, ROAD_TOP + 0.005, p.z), Vector3(0.15, 0.01, 2.0), Color(0.9, 0.9, 0.85), null, false).rotation.y = -deg_to_rad(road[0])
-			r += 5.0
+
 
 
 func _magicburger() -> void:
 	var size := Vector2(14, 10)
 	var b := _building("MagicBurger", Vector3(0, 0, -30), size, 4.5, Color(0.85, 0.75, 0.35), Color(0.75, 0.2, 0.12))
 	_keep_clear(b, size + Vector2(10, 12))
-	_sign("MagicBurger", Vector3(0, 3.7, 5.02), b, 150, Color(1.0, 0.85, 0.3))
+	_sign("MagicBurger", Vector3(0, 3.7, 5.24), b, 150, Color(1.0, 0.85, 0.3))
 	_counter("res://data/shops/magicburger.tres", Vector3(0, WALK_TOP, -2.5), Color(0.75, 0.3, 0.15), b)
 	_table(Vector3(-4.5, WALK_TOP, 1.5), b, Color(0.8, 0.25, 0.2))
 	_table(Vector3(4.5, WALK_TOP, 1.5), b, Color(0.8, 0.25, 0.2))
@@ -433,9 +467,9 @@ func _magicburger() -> void:
 		_cyl(Vector3(x, WALK_TOP + 2.2, -21), 0.0, 1.6, 0.6, Color(0.9, 0.3, 0.2))  # parasol
 		_cyl(Vector3(x, WALK_TOP + 1.2, -21), 0.04, 0.04, 1.6, Color(0.9, 0.9, 0.9))
 	# Drive-through: a lane around the back, in from the north-west road, out onto the north-east road.
-	_box(Vector3(-10.25, ROAD_TOP - 0.15, -27.5), Vector3(3.5, 0.3, 27), ASPHALT)
-	_box(Vector3(10.25, ROAD_TOP - 0.15, -27.5), Vector3(3.5, 0.3, 27), ASPHALT)
-	_box(Vector3(0, ROAD_TOP - 0.15, -39.25), Vector3(24, 0.3, 3.5), ASPHALT)
+	_draw(_box(Vector3(-10.25, ROAD_TOP - 0.15, -27.5), Vector3(3.5, 0.3, 27), ASPHALT), Vector2(-10.25, -15), Vector2(-10.25, -39.25), 3.5)
+	_draw(_box(Vector3(10.25, ROAD_TOP - 0.15, -27.5), Vector3(3.5, 0.3, 27), ASPHALT), Vector2(10.25, -15), Vector2(10.25, -39.25), 3.5)
+	_draw(_box(Vector3(0, ROAD_TOP - 0.15, -39.25), Vector3(24, 0.3, 3.5), ASPHALT), Vector2(-10.25, -39.25), Vector2(10.25, -39.25), 3.5)
 	# Arrows: in from the north-east road, round the back, past the window (driver's side), out north-west.
 	for arrow: Array in [[Vector3(10.25, 0, -20), PI], [Vector3(10.25, 0, -33), PI], [Vector3(4, 0, -39.25), -PI * 0.5], [Vector3(-4, 0, -39.25), -PI * 0.5], [Vector3(-10.25, 0, -35), 0.0], [Vector3(-10.25, 0, -20), 0.0]]:
 		_lane_arrow(arrow[0], arrow[1])
@@ -456,8 +490,8 @@ func _mysticaleast() -> void:
 	var size := Vector2(10, 8)
 	var b := _building("MysticalEast", Vector3(-30, 0, 0), size, 3.8, Color(0.35, 0.25, 0.5), Color(0.2, 0.15, 0.3), PI * 0.5)
 	_keep_clear(b, size + Vector2(4, 4))
-	_sign("MysticalEast", Vector3(0, 3.3, 4.02), b, 110, Color(0.75, 0.6, 1.0))
-	_sign("24/7", Vector3(3.5, 2.2, 4.02), b, 90, Color(0.4, 1.0, 0.6))
+	_sign("MysticalEast", Vector3(0, 3.3, 4.24), b, 110, Color(0.75, 0.6, 1.0))
+	_sign("24/7", Vector3(3.5, 2.2, 4.24), b, 90, Color(0.4, 1.0, 0.6))
 	_counter("res://data/shops/mysticaleast.tres", Vector3(0, WALK_TOP, -1.2), Color(0.35, 0.2, 0.55), b)
 	for x: float in [-3.8, 3.8]:  # shelves
 		_box(Vector3(x, WALK_TOP + 0.9, 0), Vector3(1.0, 1.8, 5.0), Color(0.5, 0.4, 0.3), b)
@@ -469,7 +503,7 @@ func _tavern() -> void:
 	var size := Vector2(16, 14)  # 16 wide along the front (north-south), 14 deep
 	var b := _building("Tavern", Vector3(34, 0, 4), size, 7.0, Color(0.55, 0.4, 0.28), ROOF, -PI * 0.5)
 	_keep_clear(b, size + Vector2(4, 4))
-	_sign("Tavern", Vector3(0, 3.0, 7.02), b, 160, Color(1.0, 0.85, 0.6))
+	_sign("Tavern", Vector3(0, 3.32, 7.24), b, 160, Color(1.0, 0.85, 0.6))
 	_flat(17, 27, 0, 8, WALK_TOP, PAVEMENT)
 	var up := WALK_TOP + 3.5  # upstairs floor
 	# Downstairs: the bar, tables, and a lamp.
@@ -515,7 +549,7 @@ func _job_center() -> void:
 	var size := Vector2(14, 10)
 	var b := _building("JobCenter", Vector3(30, 0, -46), size, 4.0, Color(0.6, 0.65, 0.7), Color(0.3, 0.35, 0.4))
 	_keep_clear(b, size + Vector2(4, 4))
-	_sign("Job Center", Vector3(0, 3.35, 5.02), b, 130, Color(0.85, 0.95, 1.0))
+	_sign("Job Center", Vector3(0, 3.35, 5.24), b, 130, Color(0.85, 0.95, 1.0))
 	_flat(23, 37, -41, -38, WALK_TOP, PAVEMENT)
 	_venue_door(b, "job_center", size, 0.0)
 	var desk := JobDesk.new()
@@ -546,9 +580,8 @@ func _job_center() -> void:
 
 func _park() -> void:
 	# A small park between the main road and the forest path. Hedges, a path, benches, trees.
-	_deco(Vector3(-9, 0.02, 31), Vector3(12, 0.04, 20), GRASS.lightened(0.12))
 	_keep_circles.append([Vector2(-9, 31), 12.0])
-	_deco(Vector3(-9, 0.05, 31), Vector3(1.6, 0.04, 20), DIRT.lightened(0.15))  # path through the middle
+	_draw(null, Vector2(-9, 20), Vector2(-9, 41), 1.8, true)  # path through the middle
 	var hedge := Color(0.22, 0.4, 0.2)
 	_box(Vector3(-14.7, 0.35, 31), Vector3(0.6, 0.7, 20), hedge)
 	_box(Vector3(-3.3, 0.35, 31), Vector3(0.6, 0.7, 20), hedge)
@@ -560,7 +593,7 @@ func _park() -> void:
 	for t: Vector2 in [Vector2(-13, 23), Vector2(-5, 24), Vector2(-13, 37), Vector2(-5, 36), Vector2(-5, 31.5)]:
 		_oaks.append(Transform3D(Basis().scaled(Vector3.ONE * _rng.randf_range(0.9, 1.2)), Vector3(t.x, 0, t.y)))
 	# A flower bed.
-	_deco(Vector3(-9, 0.15, 39), Vector3(3, 0.3, 1.2), Color(0.85, 0.35, 0.55))
+	look.flower_bed(Vector3(-11.6, 0, 38.6), Vector2(2.6, 1.2))
 	_place("Park", Vector3(-9, 0.15, 22), 180.0)
 
 
@@ -580,7 +613,7 @@ func _rosie_cottage() -> void:
 	lamp.light_color = Color(1.0, 0.85, 0.7)
 	b.add_child(lamp)
 	# A path from the door to the park.
-	_deco(Vector3(-10, 0.05, 44.0), Vector3(1.4, 0.04, 6.0), DIRT.lightened(0.15))
+	_draw(null, Vector2(-10, 41), Vector2(-10, 46.5), 1.6, true)
 	_place("Rosie's cottage", b.to_global(Vector3(0, WALK_TOP + 0.1, 5.5)), 0.0)
 
 
@@ -617,7 +650,8 @@ func _nw_road_sites() -> void:
 	gas.position = Vector3(-11, 0, 0)
 	site.add_child(gas)
 	# Wide enough to drive a car through either side of the pumps (widened 2026-12-11).
-	_box(Vector3(0, ROAD_TOP - 0.15, 0), Vector3(20, 0.3, 20), ASPHALT, gas)
+	var yard := _flat_point(gas, Vector3.ZERO)
+	_draw(_box(Vector3(0, ROAD_TOP - 0.15, 0), Vector3(20, 0.3, 20), ASPHALT, gas), yard, yard, 23.0)
 	_keep_clear(gas, Vector2(36, 26))
 	for p: Vector3 in [Vector3(-6, 0, -6.5), Vector3(6, 0, -6.5), Vector3(-6, 0, 6.5), Vector3(6, 0, 6.5)]:
 		_box(p + Vector3(0, 2.3, 0), Vector3(0.4, 4.6, 0.4), Color(0.85, 0.85, 0.85), gas)
@@ -631,7 +665,7 @@ func _nw_road_sites() -> void:
 	gas.add_child(shop)
 	shop.position = Vector3(-15, 0, 0)
 	shop.rotation.y = PI * 0.5  # front faces the road
-	_sign("Shop", Vector3(0, 2.6, 3.52), shop, 90)
+	_sign("Shop", Vector3(0, 3.2, 3.74), shop, 90)
 	_counter("res://data/shops/gas_station.tres", Vector3(0, WALK_TOP, -1.8), Color(0.85, 0.25, 0.2), shop)
 	for x: float in [-3.6, 3.6]:  # shelves
 		_box(Vector3(x, WALK_TOP + 0.8, 0.3), Vector3(1.0, 1.6, 3.0), Color(0.6, 0.6, 0.62), shop)
@@ -643,9 +677,9 @@ func _nw_road_sites() -> void:
 	site.add_child(g)
 	g.position = Vector3(16, 0, 0)
 	g.rotation.y = -PI * 0.5  # front faces the road
-	_box(Vector3(7.5, ROAD_TOP - 0.15, 0), Vector3(7, 0.3, 14), ASPHALT, site)
+	_draw(_box(Vector3(7.5, ROAD_TOP - 0.15, 0), Vector3(7, 0.3, 14), ASPHALT, site), _flat_point(site, Vector3(7.5, 0, -3.5)), _flat_point(site, Vector3(7.5, 0, 3.5)), 7.6)
 	_keep_clear(g, size + Vector2(14, 6))
-	_sign("Globby's", Vector3(0, 3.8, 5.02), g, 130, Color(0.6, 1.0, 0.5))
+	_sign("Globby's", Vector3(0, 3.8, 5.24), g, 130, Color(0.6, 1.0, 0.5))
 	_venue_door(g, "globbys", size, 0.0, 6.4)
 	var ramp := _box(Vector3(0, 0.0, 6.0), Vector3(8.0, 0.2, 2.2), ASPHALT, g)  # up over the doorstep
 	ramp.rotation.x = atan2(0.13, 2.0)
@@ -785,6 +819,8 @@ func _lamps() -> void:
 	for i in spots.size():
 		var lamp := StreetLamp.new()
 		lamp.name = "Lamp%d" % i
+		lamp.style = StreetLamp.Style.LANTERN
+		lamp.rotation.y = i * 2.4
 		lamp.position = Vector3(spots[i].x, maxf(spots[i].y, 0.0), spots[i].z)
 		add_child(lamp)
 
@@ -844,15 +880,14 @@ func _forest() -> void:
 				_pines.append(Transform3D(basis, Vector3(p.x, 0, p.y)))
 			z += step
 		x += step
-	_plant(_pines, true)
-	_plant(_oaks, false)
+	# The park and the lone tree on the hill are in blossom, and a bit smaller.
+	look.forest(_pines.map(func(t: Transform3D) -> Transform3D: return t.scaled_local(Vector3.ONE * 0.95)),
+		_oaks.map(func(t: Transform3D) -> Transform3D: return t.scaled_local(Vector3.ONE * 0.62)))
 
 
 ## Parked cars: yours by the Tavern (locked until you have the keys) and three to steal.
 func _cars() -> void:
 	_flat(17, 27, 8.5, 16, ROAD_TOP, ASPHALT)  # Tavern car park
-	for x: float in [19.5, 24.5]:
-		_deco(Vector3(x, ROAD_TOP + 0.005, 12.25), Vector3(0.12, 0.01, 7.0), Color(0.9, 0.9, 0.85), null, false)
 	var gas: Node3D = get_node("NorthWestRoad/GasStation")
 	var site: Node3D = get_node("NorthWestRoad")
 	var spots: Array = [
@@ -943,3 +978,9 @@ func _drop_point(point_name: String, label: String, at: Vector3) -> void:
 	d.set_meta("label", label)
 	_solid_box(d, Vector3(0.8, 0.6, 0.8), Color(0.6, 0.45, 0.25))
 	add_child(d)
+
+
+## A spot in a node's own space, as town x/z.
+func _flat_point(node: Node3D, local: Vector3) -> Vector2:
+	var p := node.global_transform * local
+	return Vector2(p.x, p.z)

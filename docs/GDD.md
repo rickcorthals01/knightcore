@@ -100,6 +100,7 @@ Consumables and actions give **timed modifiers**, each with a duration, to stats
 |---|---|---|---|
 | **Silk Road Smokes** | 15 silver | +1 Charisma, −1 Stamina (changed 2026-12-15, §23). Too many: Dizzy, Nic Sick, Cancer | 10 min |
 | **Magic Burger** | 10 silver | +1 Stamina (added 2026-12-15) and +3/s Health regeneration (changed 2026-12-11). Stacks per burger, but you can overeat (§5.5) | 10 min each |
+| **Car Burger** | 10 silver, only at the drive-through, in a car (added 2026-12-16) | Your car is 50% faster (top speed and pull). Another one starts the minute again; it doesn't count for overeating (my picks) | 1 min |
 | **Flirting (unsuccessful): "Rejected"** | Free | +15 max Mana; −1 Charisma, −1 Strength, −1 Intelligence | 10 min |
 | **Beer** | 5 silver | +1 Strength, -1 Charisma and +2/s Energy and Mana regeneration per beer, up to 5 beers (changed 2026-12-15, §23); counts toward drunkenness; tier bonuses in §5.4 | 10 min each |
 | **Energy drink** | EnergyKnight gives you 1 in the tutorial and 1 when he leaves for the City (that scene comes later); **6 silver** at MysticalEast, the night shop (changed 2026-12-11) | +100% movement speed and +100% Energy regeneration (changed 2026-12-15, §23). Afterwards: the **Sugar Crash** debuff | 10 min |
@@ -419,7 +420,7 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
   - **The witches:** Mother Morwen, **Mother Agatha**, **Grandmother Hester**, and the young witches **Esmerelda** (the one from the horses), **Wren** and **Sable**.
   - **Dancing Hill, midnight (beat 16):** Morwen introduces you, the statue goes in the fire, you dance, and the Lord's shadow speaks on the giant stone. You become a full Witch and get the Witch Hat. Then sleep.
   - **The dance:** press the direction shown (W, A, S or D) before its time runs out. 12 steps; get 7 right or start again. No other penalty.
-  - **Frenzy (beat 17):** Esmerelda gives you the **Sacrificial Blade**, a weapon for your Q cycle. Killing someone with it charges it (one charge). Frenzy uses that charge and 40 Mana: the target goes berserk for 20 seconds and attacks whoever is nearest. They leave you alone unless you hit them.
+  - **Frenzy (beat 17):** Esmerelda gives you the **Sacrificial Blade**, a weapon for your Q cycle. Killing someone with it charges it (one charge). Once this quest is done, killing spiders, boars and wolves with it charges it too (your note, 2026-12-16). Frenzy uses that charge and 40 Mana: the target goes berserk for 20 seconds and attacks whoever is nearest. They leave you alone unless you hit them.
   - **Who can die:** only the blade kills townsfolk, and only people without a name in the story. Story people and the girls you can date are immune to both the blade and Frenzy.
   - **Séance (beat 18):** any time from evening to midnight at Dancing Hill, a shorter dance (8 steps, 5 right). Then sleep.
   - Witch side quests wait until you've finished writing them. Loverboy is finished and built (§26).
@@ -806,3 +807,55 @@ So you can find your way in Smalltowne and the City. Claude's picks; overrule an
 - The map only opens at a board, not with a key. The world map can come later, with the orb.
 - The club shows as "Witch Club" on the map once it's yours.
 - **It changes along with the towns** (your note, 2026-12-16): nothing is drawn or pointed by hand. Junctions, arrows and the map are worked out from the roads and buildings each time a town is built, so a moved street or shop shows up right by itself.
+
+## 29. You start every conversation (your note, 2026-12-16)
+
+- Nobody starts talking to you because you came close. **You talk to them first (E).**
+- Whoever the story is waiting for has the yellow `!` above their head; the yellow `X` when you're handing something in (after a fight, after a lesson, "back to Lance").
+- The same goes for lessons, the ritual and dates (walk up to her and talk).
+- Still by itself, because they're not conversations you start: fights (the wallet thieves, the Templars), and talk in the middle of a scene you already started (the Club, the Sanctum lesson, the dances on the hill).
+- In code: `StoryDirector.asks(npc)` waits for you, `NPC.interact` answers it. New quests use this too.
+
+## 30. The art style: your reference pictures (2026-12-16)
+
+Seven pictures from you. What they have in common:
+- **Simple shapes, rich textures.** Few polygons; the stone, bark and grass textures carry the detail, with light and shadow painted in.
+- **One colour mood per place,** strong and dark, with fog that swallows the distance.
+- **One or two light sources that pop:** the moon, a lit window, a glowing well.
+
+| Picture | Use |
+|---|---|
+| Stone cottage on a hill, big moon, blue-purple clouds | Morwen's cottage at the end of the Creepy Path |
+| Green forest lane, huge trees, blue light at the end | The Creepy Path |
+| Graveyard, stone path, purple fog | The graveyard, the Creepy Path |
+| Skeleton in a robe, cobbled village street, purple fog | Villages at night; how characters should look |
+| Black car, purple sky, pixel moon | Night driving |
+| Red well with a pentagram | The Coven and Dancing Hill |
+| Cans, smokes, pool table, grain | Items up close, the Club. Our own brands, never real ones |
+
+**Maps (your note, 2026-12-16):** the hand-drawn maps are rough outlines. Layouts may change so the world flows better, without adding many things you didn't ask for.
+
+**Decided (your note, 2026-12-16): two styles, one rule.**
+- **World and environment: smooth.** Ground, walls, trees, buildings, sky.
+- **Characters and anything you can use: pixelated.** People, enemies, items, doors, cars.
+- This replaces the "Retro look" of §1 (the whole world at 360 lines) once the test on the Creepy Path looks right.
+
+**Built as the style test (2026-12-16; my picks, overrule anything):**
+- **Textures:** 17 world pictures, painted by `tools/make_world_textures.gd`. No Meshy credits, no downloads.
+- **The Creepy Path:** a bending cobbled path, big old trees, low grassy banks, 8 graves in front of the cottage, glowing plants, a stone cottage with a slate roof and lit windows.
+- **Mood:** blue-purple fog closes in as you walk in. At night the moon hangs over the cottage.
+- **Everywhere:** clouds in the sky and a real moon at night.
+- **Pixels:** people, animals, cars, doors, your arms and everything you can use. "Retro look" in Options turns only that off.
+
+**Approved (2026-12-16): you like the Creepy Path.** Your notes: the trees were hollow (fixed), the plants too light (darker now), the path may get more variety later.
+
+**Smalltowne: the same style, but light and safe (your pictures: `reference/art/`).**
+- **Houses:** plaster with timber, a stone foot, arched windows that light up at night, and crooked roofs with each its own colour.
+- **Ground:** warm cobbled streets, dirt paths, grass and flowers along them. No painted lane lines, except the drive-through's arrows.
+- **Trees:** big leafy ones; the park's are in pink blossom.
+- **Light:** wooden lantern posts and a lantern by each door. Nights are clear blue with stars, not foggy purple.
+- The layout didn't change.
+- **Later (your note):** MagicBurger and the nightshop get their own design together with the City, since they return there. They have the standard house style for now.
+- Any place can use this style: `WorldLook` has the shared pieces, `TownLook` is Smalltowne's version.
+
+**Pixel size (your note, 2026-12-16):** 360 rows on the screen, the same as the old retro look, without a dot pattern. 270 rows was too coarse.

@@ -228,9 +228,18 @@ func _drive_through() -> void:
 	_check("stopped at the window: 'Order'", _car.inside_prompt() == "Order")
 	_check("  E opens MagicBurger", _car.use_from_inside(_player) and _player.get_node("ShopUI").visible \
 		and _player.get_node("ShopUI")._shop.venue == "magicburger")
+	var ui := _player.get_node("ShopUI")
+	var rows := func() -> Array: return ui._rows.get_children().filter(func(r: Node) -> bool: return not r.is_queued_for_deletion()).map(func(r: Node) -> String: return (r.get_child(0) as Label).text)
+	_check("  it sells the Car Burger", "Car Burger" in rows.call())
+	PlayerStats.money = 25
+	_check("  10 silver", ui.buy("car_burger") and PlayerStats.money == 15 and Inventory.count("car_burger") == 1)
+	ui.close()
+	ui.open(ui_shop())
+	_check("  at the counter inside: no Car Burger", rows.call() == ["Magic Burger"])
 	_player.get_node("ShopUI").close()
 	get_tree().paused = false
 	await _frames(3)
+	await _car_burger()
 	_car.place(_road(225, 20.0), _yaw(225))
 	await _frames(10)
 	_check("away from the window: E gets you out", not _car.use_from_inside(_player))
@@ -241,6 +250,35 @@ func _drive_through() -> void:
 	await _frames(3)
 	_check("  off in the day", _car._lights.all(func(l: SpotLight3D) -> bool: return not l.visible))
 	_player.exit_car()
+
+
+## Drives flat out without and with the burger, on the long straight out of town.
+func _car_burger() -> void:
+	var plain := _car.top_speed()
+	QuickSlots.slots[0] = "car_burger"
+	var press := InputEventAction.new()
+	press.action = "quick_slot_1"
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _seconds(2.5)
+	_check("  you eat it while driving", Buffs.has("car_burger") and Inventory.count("car_burger") == 0)
+	_check("  the car is 50%% faster (%.0f -> %.0f m/s)" % [plain, _car.top_speed()], is_equal_approx(_car.top_speed(), plain * 1.5))
+	Buffs.advance(61.0)
+	_check("  for 1 minute", is_equal_approx(_car.top_speed(), plain))
+	var went: Array[float] = []
+	for burger: bool in [false, true]:
+		if burger:
+			Buffs.add("car_burger")
+		_car.place(_road(225, 20.0), _yaw(225))
+		await _frames(10)
+		await _hold(["move_forward"], 2.5)
+		went.append(_car.speed())
+	_check("  you feel it on the road (%.1f -> %.1f m/s)" % [went[0], went[1]], went[1] > went[0] * 1.2)
+	Buffs.remove_all("car_burger")
+
+
+func ui_shop() -> ShopData:
+	return load("res://data/shops/magicburger.tres")
 
 
 # --- Helpers ------------------------------------------------------------------------------------

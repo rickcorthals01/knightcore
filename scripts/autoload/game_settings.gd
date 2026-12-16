@@ -17,10 +17,10 @@ var toggle_crouch: bool = false
 ## 0..1
 var volume: float = 0.8
 var fullscreen: bool = false
-## The retro look: the 3D world (and your arms) render at RETRO_LINES lines and are scaled up with
-## blocky pixels. The HUD, text and menus stay sharp.
+## The retro look: people and everything you can use are pixelated; the world around them is smooth
+## (GDD §30, PixelLook).
 var retro_look: bool = true
-const RETRO_LINES := 360.0
+
 
 const _KEYS := ["mouse_sensitivity", "gamepad_look_speed", "invert_y", "field_of_view", "head_bob", "toggle_crouch", "volume", "fullscreen", "retro_look"]
 
@@ -64,12 +64,16 @@ func apply() -> void:
 	changed.emit()
 
 
-## Low-resolution 3D: about RETRO_LINES lines tall whatever the window size, nearest-neighbour upscale.
+var _pixels: PixelLook
+
+
+## The world is always sharp; with the retro look on, people and things you can use are pixelated (PixelLook).
 func _apply_retro() -> void:
 	var root := get_tree().root
-	if retro_look:
-		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_NEAREST
-		root.scaling_3d_scale = clampf(RETRO_LINES / maxf(float(root.size.y), 1.0), 0.1, 1.0)
-	else:
-		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-		root.scaling_3d_scale = 1.0
+	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	root.scaling_3d_scale = 1.0
+	if _pixels == null:
+		_pixels = PixelLook.new()
+		_pixels.name = "PixelLook"
+		add_child(_pixels)
+	_pixels.switch(retro_look)

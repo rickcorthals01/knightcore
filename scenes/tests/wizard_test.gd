@@ -19,6 +19,7 @@ func _ready() -> void:
 	StoryDirector.force_on = true
 	StoryDirector.step_pause = 0.0
 	StoryDirector.fight_pause = 0.0
+	add_child(preload("res://scenes/tests/auto_talk.gd").new())
 	_town = load("res://scenes/levels/smalltowne.tscn").instantiate()
 	_town.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_town)

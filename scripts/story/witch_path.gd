@@ -92,14 +92,16 @@ func _ensure_cottage(c: Coven) -> void:
 	if _busy:
 		return
 	# Down in the basement with her: the questions, or the ritual.
-	if morwen.get_meta("spot", "") == "altar" and _near(morwen, 3.5) and not _talk_ui().is_talking():
+	if morwen.get_meta("spot", "") == "altar" and not _talk_ui().is_talking():
 		if GameState.player_class == GameState.PlayerClass.NONE and GameState.get_flag("wc_in") and not GameState.get_flag("wc_fight"):
-			_basement_talk()
+			if StoryDirector.asks(morwen):
+				_basement_talk()
 		elif GameState.player_class == GameState.PlayerClass.WITCH and int(GameState.get_flag("beat")) == 15 and GameState.get_flag("wc_midnight"):
-			_ritual()
+			if StoryDirector.asks(morwen):
+				_ritual()
 	# Upstairs after the ritual.
 	if GameState.player_class == GameState.PlayerClass.WITCH and GameState.get_flag("wc_ritual_done") and not GameState.get_flag("wc_awake") \
-			and morwen.get_meta("spot", "") == "bed" and _near(morwen, 3.5) and not _talk_ui().is_talking():
+			and morwen.get_meta("spot", "") == "bed" and not _talk_ui().is_talking() and StoryDirector.asks(morwen):
 		_busy = true
 		await director._talk(morwen, "awake")
 		_busy = false
@@ -135,10 +137,6 @@ func _put_morwen(id: String) -> void:
 	morwen.place_at(at, yaw)
 	morwen.set_meta("spot", id)
 	morwen.dialogue_cue = "idle"
-
-
-func _near(n: Node3D, d: float) -> bool:
-	return _player().global_position.distance_to(n.global_position) < d
 
 
 func _on_knock() -> void:

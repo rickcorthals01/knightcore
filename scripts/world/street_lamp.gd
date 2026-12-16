@@ -4,12 +4,21 @@ extends Node3D
 
 const ON_STAGES := [0, 4, 5, 6]  # Sunrise, Evening, Night, Midnight
 
+## POLE: the plain City lamp. LANTERN: a wooden post with a hanging lantern (Smalltowne).
+## WALL: just the lantern, for by a door.
+enum Style { POLE, LANTERN, WALL }
+var style := Style.POLE
+
 var _light: OmniLight3D
 var _bulb: StandardMaterial3D
 var _timer: float = 0.0
 
 
 func _ready() -> void:
+	if style != Style.POLE:
+		_lantern()
+		refresh()
+		return
 	var pole := MeshInstance3D.new()
 	var pm := CylinderMesh.new()
 	pm.top_radius = 0.07
@@ -67,3 +76,41 @@ func refresh() -> void:
 	_light.visible = on
 	_bulb.emission_enabled = on
 	_bulb.emission_energy_multiplier = 4.0 if on else 0.0
+
+
+func _lantern() -> void:
+	var wood := WorldLook.material("planks", 1.0, Color(0.45, 0.3, 0.2))
+	var iron := WorldLook.material("rock", 1.0, Color(0.2, 0.18, 0.2))
+	var at := Vector3.ZERO
+	if style == Style.LANTERN:
+		at = Vector3(0.55, 2.75, 0)
+		WorldLook.mesh(self, WorldLook.slab(Vector3(0.15, 3.5, 0.15)), Vector3(0, 1.75, 0), wood, Vector3(0, 0, 0.03))
+		WorldLook.mesh(self, WorldLook.slab(Vector3(0.95, 0.13, 0.13)), Vector3(0.28, 3.3, 0), wood, Vector3(0, 0, 0.08))
+		WorldLook.mesh(self, WorldLook.slab(Vector3(0.6, 0.1, 0.1)), Vector3(0.2, 3.0, 0), wood, Vector3(0, 0, 0.8))
+		var body := StaticBody3D.new()
+		var col := CollisionShape3D.new()
+		var shape := CylinderShape3D.new()
+		shape.radius = 0.14
+		shape.height = 3.6
+		col.shape = shape
+		col.position.y = 1.8
+		body.add_child(col)
+		add_child(body)
+	else:
+		WorldLook.mesh(self, WorldLook.slab(Vector3(0.07, 0.07, 0.4)), at + Vector3(0, 0.36, -0.1), iron)
+	WorldLook.mesh(self, WorldLook.slab(Vector3(0.04, 0.22, 0.04)), at + Vector3(0, 0.36, 0), iron)
+	WorldLook.mesh(self, WorldLook.slab(Vector3(0.36, 0.07, 0.36)), at + Vector3(0, 0.24, 0), iron)
+	WorldLook.mesh(self, WorldLook.slab(Vector3(0.32, 0.05, 0.32)), at + Vector3(0, -0.22, 0), iron)
+	for x: float in [-0.13, 0.13]:
+		for z: float in [-0.13, 0.13]:
+			WorldLook.mesh(self, WorldLook.slab(Vector3(0.03, 0.44, 0.03)), at + Vector3(x, 0, z), iron)
+	_bulb = StandardMaterial3D.new()
+	_bulb.albedo_color = Color(1.0, 0.82, 0.5)
+	_bulb.emission = Color(1.0, 0.7, 0.32)
+	WorldLook.mesh(self, WorldLook.slab(Vector3(0.22, 0.4, 0.22)), at, _bulb).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_light = OmniLight3D.new()
+	_light.position = at
+	_light.omni_range = 13.0 if style == Style.LANTERN else 7.0
+	_light.light_energy = 2.6 if style == Style.LANTERN else 1.6
+	_light.light_color = Color(1.0, 0.7, 0.38)
+	add_child(_light)

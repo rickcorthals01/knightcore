@@ -1,15 +1,12 @@
 class_name CityGirls
 extends Node
 ## Looks after the City's girls (see Girls) while the City is loaded: they stand at home, go to the
-## date spot when it's time, and start the scene when you come up. A child of the City.
-
-const TALK_RANGE := 3.5
+## date spot when it's time, and play the scene when you talk to them. A child of the City.
 
 var city: City
 var people: Dictionary = {}
 var _where: Dictionary = {}
 var _timer := 0.0
-var _auto := {}
 var _fading := false
 
 
@@ -26,7 +23,6 @@ func add(id: String) -> void:
 
 func _put(id: String, place: String, side: float) -> void:
 	_where[id] = place + str(side)
-	_auto[id] = true
 	var at := City.to_world(Girls.spot(place, side)) + Vector3.UP * 0.1
 	var you := City.to_world(City.place(place))
 	var d := you - at
@@ -51,14 +47,6 @@ func _physics_process(delta: float) -> void:
 		if _where[id] != place + str(side):
 			_put(id, place, side)
 		n.dialogue_cue = Relationships.date_cue(id) if on_date else "start"
-		if not on_date:
-			continue
-		var d := player.global_position.distance_to(n.global_position)
-		if d > TALK_RANGE + 2.0:
-			_auto[id] = true
-		elif d < TALK_RANGE and _auto[id] and player.get("car") == null and not UIManager.is_menu_open():
-			_auto[id] = false
-			player.get_node("TalkUI").talk_to(n)
 
 
 func _on_dialogue_ended(npc_id: String) -> void:

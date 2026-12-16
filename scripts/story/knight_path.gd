@@ -141,7 +141,7 @@ func _beat_joining() -> void:
 				d._objective("Talk to EnergyKnight", "")
 				d._track(d.ek)
 				if not GameState.get_flag("kh_joined"):
-					d._talk_when_close(d.ek, "kh_welcome", 4.0)
+					d._talk_when_asked(d.ek, "kh_welcome")
 				return GameState.get_flag("kh_joined") and not _busy()):
 			return
 	_joined()
@@ -224,7 +224,7 @@ func _lesson(kind: String) -> bool:
 				return false
 			d._objective("Lesson: %s" % _lesson_name(kind), "The courtyard")
 			d._track(d.ek)
-			return d.player.global_position.distance_to(d.ek.global_position) < 4.0 and not _busy()):
+			return not _busy() and d.asks(d.ek)):
 		return false
 	in_lesson = true
 	ensure_people()
@@ -238,6 +238,9 @@ func _lesson(kind: String) -> bool:
 		in_lesson = false
 		return false
 	await d._step_pause()
+	if not await _go_talk(func() -> NPC: return d.ek, "Talk to EnergyKnight", "The courtyard", Vector3.INF, "done"):
+		in_lesson = false
+		return false
 	await d._talk(d.ek, "lesson_done")
 	Training.complete("energyknight", kind)
 	in_lesson = false
@@ -376,13 +379,12 @@ func _mentor_lesson(id: String, kind: String) -> bool:
 				return false
 			d._objective("Lesson: %s" % LESSON_NAMES[kind], LESSON_WHERE[id])
 			d._track(n)
-			return d.player.global_position.distance_to(n.global_position) < 4.0 and d.player.get("car") == null and not _busy()):
+			return not _busy() and d.asks(n)):
 		return false
 	await d._talk(_mentor_npc(id), "lesson_" + kind)
 	var ok: bool = await call("_practise_" + kind)
 	if not ok:
 		return false
-	await d._step_pause()
 	await d._talk(_mentor_npc(id), kind + "_done")
 	Training.complete(id, kind)
 	return true
@@ -413,7 +415,10 @@ func _practise_guns() -> bool:
 		if is_instance_valid(dm):
 			for c: Dictionary in dm.hit_by.get_connections():
 				dm.hit_by.disconnect(c.callable)
-	return ok and hall() != null
+	if not ok or hall() == null:
+		return false
+	await d._step_pause()
+	return await _go_talk(func() -> NPC: return steve, "Back to Bossman Steve", "The courtyard", Vector3.INF, "done")
 
 
 ## Ammo: buy a Mana Potion and bring it to Steve (he drinks it).
@@ -428,7 +433,7 @@ func _practise_ammo() -> bool:
 			return false
 		d._objective("Bring it to Bossman Steve", "The courtyard")
 		d._track(steve, "done")
-		return d.player.global_position.distance_to(steve.global_position) < 4.0 and d.player.get("car") == null and not _busy())
+		return not _busy() and d.asks(steve))
 	if ok:
 		Inventory.remove("mana_potion")
 	return ok
@@ -464,7 +469,7 @@ func _practise_lancing() -> bool:
 			return false
 		d._objective("Back to Lance", "Out of the car")
 		d._track(lance, "done")
-		return d.player.global_position.distance_to(lance.global_position) < 4.0 and d.player.get("car") == null and not _busy())
+		return not _busy() and d.asks(lance))
 
 
 ## Courting: court a girl (pick Court her when you flirt), then back to Lance.
@@ -486,7 +491,7 @@ func _practise_courting() -> bool:
 				return false
 			d._objective("Back to Lance", "The sparring field")
 			d._track(lance, "done")
-			return d.player.global_position.distance_to(lance.global_position) < 4.0 and d.player.get("car") == null and not _busy())
+			return not _busy() and d.asks(lance))
 	GameState.set_flag("kh_courting", false)
 	return ok
 
@@ -520,7 +525,7 @@ func _practise_drive() -> bool:
 		else:
 			d._objective("Talk to Rollo", "")
 			d._track(rollo, "done")
-			return d.player.global_position.distance_to(rollo.global_position) < 4.0 and d.player.get("car") == null and not _busy()
+			return not _busy() and d.asks(rollo)
 		return false)
 
 
@@ -629,9 +634,9 @@ func _beat_the_end() -> void:
 	director._clear_track()
 
 
-## Goes up to someone (out of the car, not busy) for a talk. `who` is called each frame (people
+## Waits for you to talk to someone. `who` is called each frame (people
 ## come and go with the City). False if the scene went away.
-func _go_talk(who: Callable, title: String, hint: String, fallback: Vector3 = Vector3.INF) -> bool:
+func _go_talk(who: Callable, title: String, hint: String, fallback: Vector3 = Vector3.INF, icon: String = "new") -> bool:
 	var d := director
 	return await d._until(func() -> bool:
 		var n: NPC = who.call()
@@ -642,8 +647,8 @@ func _go_talk(who: Callable, title: String, hint: String, fallback: Vector3 = Ve
 			elif hall() == null:
 				d._track_point(City.to_world(City.place("Knight Hall")))
 			return false
-		d._track(n)
-		return d.player.global_position.distance_to(n.global_position) < 4.0 and d.player.get("car") == null and not _busy())
+		d._track(n, icon)
+		return not _busy() and d.asks(n))
 
 
 func _flat(a: Vector3, b: Vector3) -> float:

@@ -8,3 +8,4 @@ id = "magicburger"
 display_name = "MagicBurger"
 venue = "magicburger"
 stock = Array[String](["magic_burger"])
+car_stock = Array[String](["car_burger"])

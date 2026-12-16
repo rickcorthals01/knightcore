@@ -472,7 +472,12 @@ func upgrade(what: String) -> int:
 
 
 func top_speed() -> float:
-	return MAX_SPEED * (1.0 + 0.12 * upgrade("engine"))
+	return MAX_SPEED * (1.0 + 0.12 * upgrade("engine")) * burger_boost()
+
+
+## 1.5 while you drive on a Car Burger.
+func burger_boost() -> float:
+	return 1.5 if driver is Player and Buffs.has("car_burger") else 1.0
 
 
 ## How far this can be upgraded at a workshop ("globbys" or "workshop", the City's).
@@ -549,7 +554,7 @@ func use_from_inside(player: Node) -> bool:
 	if not OpeningHours.is_open(shop.venue):
 		_tell("Closed", player)
 	else:
-		player.get_node("ShopUI").open(shop)
+		player.get_node("ShopUI").open(shop, true)
 	return true
 
 
@@ -695,7 +700,7 @@ func _physics_process(delta: float) -> void:
 			braking = BRAKE_FORCE * throttle
 			brake_in = throttle
 		elif v < top_speed() and can_go:
-			force = ENGINE_FORCE * (1.0 + 0.15 * upgrade("engine")) * throttle
+			force = ENGINE_FORCE * (1.0 + 0.15 * upgrade("engine")) * burger_boost() * throttle
 	if back > 0.0:
 		if v > 0.5:
 			braking = BRAKE_FORCE * back
@@ -755,7 +760,7 @@ func _update_inside(v: float) -> void:
 	if _wheel_pivot:
 		_wheel_pivot.rotation.y = -_steer * 4.0
 	if _speed_needle:
-		_speed_needle.rotation.z = lerpf(-2.2, 2.2, clampf(absf(v) / 30.0, 0.0, 1.0))
+		_speed_needle.rotation.z = lerpf(-2.2, 2.2, clampf(absf(v) / 50.0, 0.0, 1.0))
 	if _fuel_needle:
 		_fuel_needle.rotation.z = lerpf(-1.2, 1.2, fuel)  # E on the left, F on the right (as you see it)
 	var warn := health < 30.0 or fuel < 0.1

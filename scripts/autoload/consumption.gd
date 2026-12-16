@@ -53,6 +53,8 @@ func consume(item_id: String) -> String:
 		return "none"
 	if item.buff_id == "beer" and Buffs.count("beer") >= VOMIT_BEER - 1:
 		return "vomit"
+	if item.buff_id == "car_burger":
+		Buffs.remove_all("car_burger")  # another one starts the minute again
 	Buffs.add(item.buff_id)
 	if item.buff_id == "magic_burger":
 		_check_overeating()

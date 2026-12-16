@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-16: Car Burger, and the trees
+- **Car Burger:** 10 silver, only at MagicBurger's drive-through and only in a car. Your car is 50% faster for 1 minute.
+- Fixed: parts of the trees disappeared depending on where you stood.
+
+## 2026-12-16: Smalltowne in the new style
+- Timber houses with crooked roofs, lit windows, cobbled streets, lanterns, flowers, big trees and starry nights (`TownLook`). The layout is the same.
+- Fixed: trees were hollow. The Creepy Path's plants are darker.
+
+## 2026-12-16: the art style test (Creepy Path)
+- Two styles: the world is smooth, people and things you can use are pixelated (`PixelLook`). The "Retro look" option now switches only the pixels.
+- The Creepy Path has its new look: cobbles, big trees, graves, a stone cottage, blue fog and the moon over it (`CreepyScenery`).
+- Clouds and a real moon in the sky.
+
+## 2026-12-16: the Sacrificial Blade
+- After Esmerelda's Frenzy quest, killing spiders, boars and wolves with the blade charges it too. Before that, only people do.
+
+## 2026-12-16: you talk first
+- **No conversation starts because you came close.** The main quest, lessons, the ritual and dates wait until you press E on the person. They have the yellow `!` above their head, or the `X` when you hand something in. See GDD §29.
+- After a lesson you walk back to your teacher to finish it.
+- Fixed: Rosie could get stuck walking against you if you stood on her date spot.
+- New test: talk_first_test.
+
 ## 2026-12-16: signposts and map boards
 - **Signposts** at the junctions: 4 in Smalltowne, 17 in the City (one in the Shady District). The arrows follow the streets.
 - **Map boards** (E: "Look at map"): one in Smalltowne, four in the City. The map shows streets, water, the places by name, you, and your quest markers.

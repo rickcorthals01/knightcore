@@ -45,6 +45,7 @@ var fire: Node3D
 var candles: Node3D
 var shadow: Node3D
 var bed: Interactable
+var scenery: CreepyScenery
 
 
 ## The Creepy Path's distance along the road.
@@ -122,6 +123,9 @@ func _ready() -> void:
 
 func build() -> void:
 	transform = frame()
+	scenery = CreepyScenery.new()
+	scenery.name = "Scenery"
+	add_child(scenery)
 	_ground()
 	_path()
 	_cottage()
@@ -138,7 +142,7 @@ func _ground() -> void:
 	# Earth banks where it meets the road strip (its edge is hills), with a gap for the path.
 	for side: float in [-1.0, 1.0]:
 		var w := AREA_X - PATH_W * 1.5
-		_box(Vector3(side * (PATH_W * 1.5 + w * 0.5), 5.0, -1.0), Vector3(w, 14.0, 2.0), MUD.darkened(0.3))
+		(_box(Vector3(side * (PATH_W * 1.5 + w * 0.5), 5.0, -1.0), Vector3(w, 14.0, 2.0), MUD.darkened(0.3)).get_child(0) as Node3D).visible = false  # (the mounds cover it)
 	# Invisible walls round the other three sides.
 	var edges := StaticBody3D.new()
 	edges.name = "Edges"
@@ -152,9 +156,8 @@ func _ground() -> void:
 	add_child(edges)
 
 
-## The dirt path in from the road, with skulls on sticks by the start.
+## The path in from the road (CreepyScenery paves it), with skulls on sticks by the start.
 func _path() -> void:
-	_deco(Vector3(0, 0.02, COTTAGE_Z * 0.5 - 4.0), Vector3(PATH_W, 0.05, COTTAGE_Z - 8.0), DIRT, self, false)
 	var bone := Color(0.9, 0.87, 0.78)
 	for p: Vector2 in [Vector2(-3.2, 6), Vector2(3.2, 6), Vector2(-3.4, 14), Vector2(3.0, 22)]:
 		_deco(Vector3(p.x, 1.0, p.y), Vector3(0.1, 2.0, 0.1), WOOD, self, false)
@@ -175,17 +178,45 @@ func _cottage() -> void:
 	var hd := COTTAGE.y * 0.5
 	var wall := Color(0.3, 0.27, 0.24)
 	_box(Vector3(0, 0.05, cz), Vector3(COTTAGE.x, 0.1, COTTAGE.y), WOOD.darkened(0.2))  # the floor
-	_box(Vector3(0, COTTAGE_H * 0.5, cz + hd), Vector3(COTTAGE.x, COTTAGE_H, 0.3), wall)  # back
+	var stones: Array[Node] = []
+	stones.append(_box(Vector3(0, COTTAGE_H * 0.5, cz + hd), Vector3(COTTAGE.x, COTTAGE_H, 0.3), wall))  # back
 	for side: float in [-1.0, 1.0]:
-		_box(Vector3(side * hw, COTTAGE_H * 0.5, cz), Vector3(0.3, COTTAGE_H, COTTAGE.y), wall)
+		stones.append(_box(Vector3(side * hw, COTTAGE_H * 0.5, cz), Vector3(0.3, COTTAGE_H, COTTAGE.y), wall))
 		# The front, either side of the door.
-		_box(Vector3(side * (hw + 0.8) * 0.5, COTTAGE_H * 0.5, cz - hd), Vector3(hw - 0.8, COTTAGE_H, 0.3), wall)
-	_box(Vector3(0, COTTAGE_H - 0.4, cz - hd), Vector3(1.6, 0.8, 0.3), wall)  # over the door
+		stones.append(_box(Vector3(side * (hw + 0.8) * 0.5, COTTAGE_H * 0.5, cz - hd), Vector3(hw - 0.8, COTTAGE_H, 0.3), wall))
+	stones.append(_box(Vector3(0, COTTAGE_H - 0.4, cz - hd), Vector3(1.6, 0.8, 0.3), wall))  # over the door
 	# A steep roof (two slabs) and a crooked chimney.
 	for side: float in [-1.0, 1.0]:
 		var slab := _box(Vector3(side * hw * 0.5, COTTAGE_H + 1.4, cz), Vector3(hw * 1.25, 0.25, COTTAGE.y + 1.2), Color(0.22, 0.2, 0.18))
 		slab.rotation.z = side * -0.6
-	_box(Vector3(hw * 0.5, COTTAGE_H + 2.6, cz + 1.5), Vector3(0.8, 2.0, 0.8), Color(0.4, 0.35, 0.3))
+		# Slates, in rows down the slope.
+		(slab.get_child(0) as Node3D).visible = false
+		var slates := MeshInstance3D.new()
+		slates.mesh = WorldLook.slab(Vector3(COTTAGE.y + 1.2, 0.25, hw * 1.36))
+		slates.rotation.y = side * PI * 0.5
+		slates.material_override = WorldLook.material("roof", 2.4)
+		slab.add_child(slates)
+	stones.append(_box(Vector3(hw * 0.5, COTTAGE_H + 2.6, cz + 1.5), Vector3(0.8, 2.0, 0.8), Color(0.4, 0.35, 0.3)))
+	# The stone ends under the roof.
+	var gable := MeshInstance3D.new()
+	var prism := PrismMesh.new()
+	prism.size = Vector3(COTTAGE.x, 3.1, COTTAGE.y + 0.3)
+	gable.mesh = prism
+	gable.material_override = WorldLook.material("stone_wall", 2.4)
+	gable.position = Vector3(0, COTTAGE_H + 1.5, cz)
+	add_child(gable)
+	for s: Node in stones:
+		WorldLook.dress(s, "stone_wall", 2.4)
+	for side: float in [-1.0, 1.0]:
+		WorldLook.window(self, Vector3(side * 2.9, 1.7, cz - hd - 0.16), 0.0)
+		WorldLook.window(self, Vector3(side * (hw + 0.16), 1.7, cz), -side * PI * 0.5)
+	WorldLook.window(self, Vector3(0, COTTAGE_H + 0.9, cz - hd - 0.16), 0.0)
+	var porch := OmniLight3D.new()
+	porch.position = Vector3(0, 2.2, cz - hd - 2.0)
+	porch.light_color = Color(1.0, 0.7, 0.35)
+	porch.light_energy = 1.2
+	porch.omni_range = 8.0
+	add_child(porch)
 	door = CottageDoor.new()
 	door.name = "CottageDoor"
 	add_child(door)
@@ -265,9 +296,9 @@ func _trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6660
 	var trees: Array[Transform3D] = []
-	for i in 460:
+	for i in 330:
 		var p := Vector3(rng.randf_range(-AREA_X + 3, AREA_X - 3), 0, rng.randf_range(6, AREA_Z - 3))
-		if absf(p.x) < PATH_W + 3.0 and p.z < COTTAGE_Z:
+		if absf(p.x) < 13.0 and p.z < COTTAGE_Z:
 			continue  # the path
 		if Vector2(p.x, p.z - COTTAGE_Z).length() < 14.0:
 			continue  # the cottage's clearing
@@ -275,7 +306,7 @@ func _trees() -> void:
 		if q.distance_to(Vector2(HILL.x, HILL.z)) < HILL_FOOT + 2.0 or q.distance_to(Vector2(HOUSE.x, HOUSE.z)) < 17.0 or q.distance_to(Vector2(CAVE_MOUTH.x, CAVE_MOUTH.z)) < 9.0 or _on_back_path(q):
 			continue  # Dancing Hill, the Coven and the paths to them
 		trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.9, 1.5)), p))
-	_plant(trees, true, Color(0.12, 0.2, 0.14))
+	scenery.build(_back_paths(), trees)
 
 
 # --- Phase 28: the Coven and Dancing Hill ------------------------------------------------------------
@@ -298,10 +329,6 @@ static func _on_back_path(p: Vector2) -> bool:
 
 ## The longhouse the witches live in: a table, six beds (one's yours) and the cauldron.
 func _coven_house() -> void:
-	for seg: Array in _back_paths():
-		var d: Vector2 = seg[1] - seg[0]
-		var mid: Vector2 = (seg[0] + seg[1]) * 0.5
-		_deco(Vector3(mid.x, 0.02, mid.y), Vector3(PATH_W, 0.05, d.length() + 1.0), DIRT, self, false).rotation.y = atan2(d.x, d.y)
 	var b := _building("CovenHouse", HOUSE, HOUSE_SIZE, 4.0, Color(0.28, 0.24, 0.26), Color(0.2, 0.18, 0.2), PI, 0.0, 1.8, WOOD.darkened(0.2))
 	_sign("The Coven", Vector3(0, 3.5, HOUSE_SIZE.y * 0.5 + 0.1), b, 110)
 	_box(Vector3(0, 0.55, 0.5), Vector3(3.6, 0.8, 1.2), WOOD, b)
@@ -328,7 +355,7 @@ func _dancing_hill() -> void:
 	cyl.radial_segments = 32
 	cyl.rings = 1
 	mesh.mesh = cyl
-	mesh.material_override = _material(MUD.lightened(0.06))
+	mesh.material_override = WorldLook.ground_material([])
 	mesh.position.y = HILL_H * 0.5
 	hill.add_child(mesh)
 	var body := StaticBody3D.new()

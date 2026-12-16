@@ -28,6 +28,7 @@ func _ready() -> void:
 	StoryDirector.step_pause = 0.0  # the checks below look right after each step
 	StoryDirector.fight_pause = 0.0
 	PlayerStats.money = 0
+	add_child(preload("res://scenes/tests/auto_talk.gd").new())
 	_town = load("res://scenes/levels/smalltowne.tscn").instantiate()
 	_town.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_town)
@@ -74,7 +75,7 @@ func _beat_1() -> void:
 	_check("Fireball isn't known yet", not "fireball" in _player.combat.available_weapons())
 	_check("the Templars' car isn't in town yet", not _town.has_node("StarterCar"))
 	await _until(func() -> bool: return _talk.is_talking(), 10.0)
-	_check("EnergyKnight walks up and talks to you", _talk.is_talking())
+	_check("you talk to EnergyKnight", _talk.is_talking())
 	await _finish_talk()
 	_check("  he gives you an energy drink", Inventory.has("energy_drink"))
 	_check("tracker: the race", _tracker().objective_text().begins_with("Race EnergyKnight"))
@@ -331,7 +332,7 @@ func _beat_9() -> void:
 	var count_talks := func(_id: String) -> void: talks[0] += 1
 	EventBus.dialogue_started.connect(count_talks)
 	await _until(func() -> bool: return _talk.is_talking(), 4.0)
-	_check("in the evening he's outside, and talks to you", _talk.is_talking() and is_instance_valid(_story.ek))
+	_check("in the evening he's outside, and you talk to him", _talk.is_talking() and is_instance_valid(_story.ek))
 	await _finish_talk([1])  # "Is this a good idea?"
 	await _frames(10)
 	EventBus.dialogue_started.disconnect(count_talks)
@@ -656,7 +657,7 @@ func _beat_15() -> void:
 func _drill(kind: String) -> void:
 	var kp := _story.knight
 	var start := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - start < 40000 and not _talk.is_talking():
+	while Time.get_ticks_msec() - start < 40000 and not StoryDirector.is_asked(_story.ek):
 		PlayerStats.refill()
 		if is_instance_valid(kp.pym):
 			if kind != "heavy":
@@ -667,7 +668,10 @@ func _drill(kind: String) -> void:
 				_aim(kp.pym.global_position + Vector3(0, 1.2, 0))
 		_drill_step(kind)
 		await get_tree().physics_frame
-	_check("drill: %s x3 (%s)" % [kind, _tracker().objective_text().replace("\n", " ")], _talk.is_talking() and _tracker().objective_text().ends_with("3/3"))
+	_check("drill: %s x3 (%s)" % [kind, _tracker().objective_text().replace("\n", " ")], StoryDirector.is_asked(_story.ek) and not _talk.is_talking())
+	_check("  he waits for you with a yellow X", _story.marked == _story.ek and _story.marked_icon == "done")
+	Input.action_release("block")
+	_player.global_position = _story.ek.global_position - _story.ek.global_basis.z * 1.5 + Vector3(0, 0.3, 0)
 
 
 ## Notes every objective that stays on the tracker 3+ seconds with no marker (Phase 21 audit).
@@ -825,6 +829,8 @@ func _beat_16() -> void:
 		await _frames(3)
 	_check("  a punch doesn't count", _tracker().objective_text().ends_with("2/3"))
 	kp.hall().get_node("TrainingDummy0").take_hit(Hit.make(5.0, Vector3.ZERO, _player, "gun"))
+	await _until(func() -> bool: return StoryDirector.is_asked(kp.steve), 4.0)
+	_player.global_position = kp.steve.global_position - kp.steve.global_basis.z * 1.5 + Vector3(0, 0.3, 0)
 	await _until(func() -> bool: return _talk.is_talking(), 4.0)
 	_check("  all 3 shot: Steve talks", _talk.is_talking())
 	await _finish_talk()

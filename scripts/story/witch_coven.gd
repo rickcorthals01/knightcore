@@ -310,7 +310,7 @@ func _set_cue(cue: String) -> void:
 		witches.esmerelda.dialogue_cue = cue
 
 
-## Points the way to her, and she talks once you're close.
+## Points the way to her, and she says it when you talk to her.
 func _meet_esmerelda(cue: String) -> void:
 	var e: NPC = witches.get("esmerelda") if is_instance_valid(witches.get("esmerelda")) else null
 	if e == null or _where != "home":
@@ -318,7 +318,7 @@ func _meet_esmerelda(cue: String) -> void:
 		return
 	e.dialogue_cue = cue
 	director._track(e, "done" if cue.ends_with("_done") else "new")
-	director._talk_when_close(e, cue, 3.5)
+	director._talk_when_asked(e, cue)
 
 
 func _give_blade() -> void:

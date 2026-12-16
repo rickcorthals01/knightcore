@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Pauses the game while open. E or Esc closes it. Buy only.
 
 var _shop: ShopData
+var _in_car := false
 var _title: Label
 var _purse: Label
 var _rows: VBoxContainer
@@ -49,8 +50,10 @@ func _ready() -> void:
 	EventBus.item_changed.connect(func(_id: String, _n: int) -> void: _refresh_if_open())
 
 
-func open(shop: ShopData) -> void:
+## in_car: at the drive-through, where a shop may sell extra things.
+func open(shop: ShopData, in_car: bool = false) -> void:
 	_shop = shop
+	_in_car = in_car
 	_opened_frame = Engine.get_process_frames()
 	visible = true
 	UIManager.open_menu(self, true)
@@ -86,7 +89,7 @@ func _refresh() -> void:
 	_purse.text = ModifierText.money(PlayerStats.money)
 	for child in _rows.get_children():
 		child.queue_free()
-	for item_id: String in _shop.stock:
+	for item_id: String in _shop.stock + (_shop.car_stock if _in_car else ([] as Array[String])):
 		var item := Database.get_item(item_id)
 		if item == null:
 			continue

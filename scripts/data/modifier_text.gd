@@ -17,6 +17,7 @@ const LABELS := {
 	"mana_regen": "Mana regen",
 	"health_regen": "Health regen",
 	"move_speed": "Movement speed",
+	"car_speed": "Car speed",
 }
 const PER_SECOND := ["energy_regen", "mana_regen", "health_regen"]
 

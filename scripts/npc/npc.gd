@@ -223,10 +223,14 @@ func _ready() -> void:
 # --- Talking -----------------------------------------------------------------------------------
 
 func can_interact(_player: Node) -> bool:
+	if state == State.IDLE and StoryDirector.is_asked(self):
+		return true  # the story waits for them, so they always have time for you
 	return state == State.IDLE and not controlled and not sparring and not _provoked and form == "" and _frenzy <= 0.0
 
 
 func interact(player: Node) -> void:
+	if StoryDirector.answer(self):
+		return  # the story was waiting for you to talk to them
 	player.get_node("TalkUI").talk_to(self)
 
 
@@ -1053,7 +1057,12 @@ func control(on: bool) -> void:
 
 ## Can Frenzy take them? Anyone the blade can kill, and every enemy: spiders, goblins, animals.
 func can_be_frenzied() -> bool:
-	return can_be_sacrificed() or (creature != "" and team != "witch" and _corrupted <= 0.0)
+	return can_be_sacrificed() or is_prey()
+
+
+## Spiders, boars, wolves and the like (not your own minions, not someone you corrupted).
+func is_prey() -> bool:
+	return creature != "" and team != "witch" and _corrupted <= 0.0
 
 
 ## Berserk for a while: attacks whoever is nearest.

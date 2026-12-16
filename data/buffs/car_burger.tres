@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "car_burger"
+display_name = "Car Burger"
+description = ""
+is_debuff = false
+duration = 60.0
+modifiers = {}
+multipliers = {"car_speed": 1.5}
+max_effective_stacks = 1
+follow_up_id = ""
+icon_text = "Car"
+icon_color = Color(0.85, 0.25, 0.15, 1)

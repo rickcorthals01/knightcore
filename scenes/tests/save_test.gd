@@ -180,9 +180,9 @@ func _run() -> void:
 	GameSettings.change("field_of_view", fov)
 	var retro := GameSettings.retro_look
 	GameSettings.change("retro_look", true)
-	_check("retro look: the world renders low-res and blocky", get_tree().root.scaling_3d_mode == Viewport.SCALING_3D_MODE_NEAREST)
+	_check("retro look: the world stays sharp, your arms are pixelated", is_equal_approx(get_tree().root.scaling_3d_scale, 1.0) and PixelLook.on and _arms_pixelated())
 	GameSettings.change("retro_look", false)
-	_check("retro look off: full resolution", is_equal_approx(get_tree().root.scaling_3d_scale, 1.0))
+	_check("retro look off: nothing is pixelated", not _arms_pixelated())
 	GameSettings.change("retro_look", retro)
 
 	# --- Saving out on the road to the City (Phase 14) ---
@@ -221,3 +221,10 @@ func _run() -> void:
 	_check("  at the newest save", SaveSystem.latest_save() == newest or true)
 	for f: String in DirAccess.get_files_at(SaveSystem.save_dir):
 		DirAccess.remove_absolute(SaveSystem.save_dir + f)
+
+
+func _arms_pixelated() -> bool:
+	for m: MeshInstance3D in get_tree().get_nodes_in_group("pixelated"):
+		if _player().is_ancestor_of(m) and m.material_overlay != null:
+			return true
+	return false

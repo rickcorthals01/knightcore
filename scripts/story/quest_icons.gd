@@ -61,6 +61,9 @@ func wanted() -> Dictionary:
 		for n: NPC in side:
 			out[n] = "side_" + side[n]
 	var m := director.marked
+	for n: NPC in get_tree().get_nodes_in_group("npcs"):
+		if StoryDirector.is_asked(n) and not (n == m and director.marked_icon != ""):
+			out[n] = "main_new"
 	if is_instance_valid(m) and director.marked_icon != "":
 		out[m] = "main_" + director.marked_icon
 	for n: NPC in on_now:

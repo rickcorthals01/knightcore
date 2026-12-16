@@ -125,7 +125,7 @@ func _beat_joining() -> void:
 				d._objective("Talk to Archibald", "")
 				d._track(d.wizard)
 				if not GameState.get_flag("wg_joined"):
-					d._talk_when_close(d.wizard, "guild_welcome", 4.0)
+					d._talk_when_asked(d.wizard, "guild_welcome")
 				return GameState.get_flag("wg_joined") and not _busy()):
 			return
 	_joined()
@@ -204,6 +204,8 @@ func _lesson(kind: String) -> bool:
 	if not ok:
 		return false
 	await d._step_pause()
+	if not await _to_archibald("Back to Archibald", "done"):
+		return false
 	in_lesson = true
 	await d._talk(d.wizard, "done_" + kind)
 	Training.complete("archibald", kind)
@@ -214,7 +216,7 @@ func _lesson(kind: String) -> bool:
 
 
 ## Up to Archibald at the range. False if the scene went away.
-func _to_archibald(title: String) -> bool:
+func _to_archibald(title: String, icon: String = "new") -> bool:
 	var d := director
 	return await d._until(func() -> bool:
 		if guild() == null or d._city_wizard() == null:
@@ -223,9 +225,8 @@ func _to_archibald(title: String) -> bool:
 			return false
 		ensure_people()
 		d._objective(title, "The Sanctum, upstairs")
-		d._track(d.wizard)
-		return d.player.global_position.distance_to(d.wizard.global_position) < 4.0 and not _busy() \
-			and d.player.car == null)
+		d._track(d.wizard, icon)
+		return not _busy() and d.asks(d.wizard))
 
 
 ## Learns a lesson's spell: into the spell book (and the cycle, if there's room).
@@ -266,8 +267,7 @@ func _practise_mana() -> bool:
 	Relationships.flirt_worked.disconnect(on_flirt)
 	if not ok:
 		return false
-	await d._step_pause()
-	return await _to_archibald("Back to Archibald")
+	return true
 
 
 ## New spells live in the spell book: open it once.
