@@ -139,10 +139,13 @@ func _lamps_and_trees() -> void:
 		l.refresh()
 	_check("lamps are on at Night", lamps.all(func(l: StreetLamp) -> bool: return l._light.visible))
 	_stage(Clock.Stage.MORNING)
-	var trunks: StaticBody3D = _town.get_node("PineCollision")
-	_check("a forest around town (%d trees)" % trunks.get_child_count(), trunks.get_child_count() > 300)
+	var trunks: Array = []
+	for body: StaticBody3D in (_town as Smalltowne).look.find_children("*", "StaticBody3D", true, false):
+		if "Trunks" in body.name:
+			trunks += body.get_children()
+	_check("a forest around town (%d trees)" % trunks.size(), trunks.size() > 300)
 	var on_road := 0
-	for c: CollisionShape3D in trunks.get_children():
+	for c: CollisionShape3D in trunks:
 		var p := Vector2(c.position.x, c.position.z)
 		for a: float in [315.0, 225.0]:
 			var d := Smalltowne_dir(a)
