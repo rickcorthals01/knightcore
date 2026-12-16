@@ -21,6 +21,10 @@ const NAMED_LOOKS := {
 
 var _materials: Dictionary = {}
 
+## What buildings are called on signposts and maps (the City's shops use the name on their front).
+const MAP_NAMES := {"MagicBurger": "MagicBurger", "MysticalEast": "MysticalEast", "Tavern": "Tavern", "JobCenter": "Job Center",
+	"RosieCottage": "Rosie's cottage", "GasShop": "Gas station", "Globbys": "Globby's", "Barn": "Horse breeder", "MarketHall": "Market Hall"}
+
 
 ## Opens the character creator on a new game (only when this level is the running scene).
 func _open_creator_if_new() -> void:
@@ -205,6 +209,9 @@ func _building(building_name: String, center: Vector3, size: Vector2, height: fl
 	add_child(b)
 	b.add_to_group("buildings")
 	b.set_meta("size", size)
+	if MAP_NAMES.has(building_name):
+		b.set_meta("map_name", MAP_NAMES[building_name])
+	b.set_meta("size", size)
 	var t := 0.3  # wall thickness
 	var fy := 0.15  # floor top (same as the pavement)
 	var w := size.x
@@ -381,3 +388,131 @@ func _lord_statue(at: Vector3, parent: Node3D) -> Node3D:
 		horn.rotation.z = side * -0.5
 		lord.add_child(horn)
 	return lord
+
+
+# --- Signposts and map boards (GDD §28) ------------------------------------------------------------
+
+## The town's street map, once it's built (_put_signs).
+var street_map: StreetMap
+## Things that stand in the way: [flat transform, half size].
+var _solid_shapes: Array = []
+
+
+## Every building's place and size for the map, in this level's space: [name, centre, size, rot_y].
+func _map_buildings() -> Array:
+	var out: Array = []
+	var inv := global_transform.affine_inverse()
+	for b: Node3D in find_children("*", "Node3D", true, false):
+		if b.has_meta("size"):
+			var t := inv * b.global_transform
+			out.append([String(b.get_meta("map_name", "")), Vector2(t.origin.x, t.origin.z), b.get_meta("size"), t.basis.get_euler().y])
+	return out
+
+
+## In front of a building's door, `off` metres out.
+static func _door_of(b: Array, off: float = 3.0) -> Vector2:
+	return b[1] + Vector2(sin(b[3]), cos(b[3])) * (float(b[2].y) * 0.5 + off)
+
+
+func _find_solids() -> void:
+	_solid_shapes.clear()
+	var inv := global_transform.affine_inverse()
+	for c: CollisionShape3D in find_children("*", "CollisionShape3D", true, false):
+		var half := Vector3.ZERO
+		if c.shape is BoxShape3D:
+			half = (c.shape as BoxShape3D).size * 0.5
+		elif c.shape is CylinderShape3D:
+			half = Vector3(c.shape.radius, c.shape.height * 0.5, c.shape.radius)
+		elif c.shape is CapsuleShape3D:
+			half = Vector3(c.shape.radius, c.shape.height * 0.5, c.shape.radius)
+		else:
+			continue
+		var t := inv * c.global_transform
+		if t.origin.y + half.y < 0.4 or t.origin.y - half.y > 2.6 or c.get_parent() is CharacterBody3D:
+			continue  # the ground, or over your head
+		_solid_shapes.append([t, Vector2(half.x, half.z)])
+
+
+## Nothing within `room` metres of p.
+func _is_free(p: Vector2, room: float) -> bool:
+	for s: Array in _solid_shapes:
+		var t: Transform3D = s[0]
+		var half: Vector2 = s[1]
+		if Vector2(t.origin.x, t.origin.z).distance_to(p) > half.length() + room:
+			continue
+		var l := t.affine_inverse() * Vector3(p.x, t.origin.y, p.y)
+		if Vector2(maxf(absf(l.x) - half.x, 0.0), maxf(absf(l.z) - half.y, 0.0)).length() < room:
+			return false
+	for b: Array in street_map.buildings:
+		var q := ((p - b[1]) as Vector2).rotated(b[3]).abs()
+		if q.x < b[2].x * 0.5 + room and q.y < b[2].y * 0.5 + room:
+			return false
+		if b[0] != "" and p.distance_to(_door_of(b, 1.5)) < 3.0 + room:
+			return false
+	return true
+
+
+## Signposts at `posts` and map boards at `boards` (points on the streets; each looks for a free
+## spot beside the road). `ok` can rule out more ground; `say` gives a post's arrows.
+## In the background it's spread over frames (await it).
+func _put_signs(posts: Array, boards: Array, ok: Callable, say: Callable, background: bool = false) -> void:
+	_find_solids()
+	for at: Vector2 in boards:
+		if background:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+		var p := street_map.spot_by(at, func(q: Vector2) -> bool: return ok.call(q) and _is_free(q, 1.9), 2.0)
+		if p == Vector2.INF:
+			push_warning("No room for a map board at %s" % at)
+			continue
+		var b := MapBoard.make(street_map)
+		add_child(b)
+		b.name = "MapBoard%d" % boards.find(at)
+		b.position = Vector3(p.x, 0.0, p.y)
+		var d := at - p
+		b.rotation.y = atan2(d.x, d.y)  # its front to the street
+		_solid_shapes.append([b.transform, Vector2(1.6, 1.0)])
+	var planned: Array = []  # [point, arrows, the places that could be on it]
+	for at: Vector2 in posts:
+		if background:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+		var p := street_map.spot_by(at, func(q: Vector2) -> bool: return ok.call(q) and _is_free(q, 1.0))
+		if p == Vector2.INF:
+			push_warning("No room for a signpost at %s" % at)
+			continue
+		planned.append([p, say.call(p), street_map.places])
+		_solid_shapes.append([Transform3D(Basis(), Vector3(p.x, 0, p.y)), Vector2(1.5, 1.5)])
+	if background:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	# A place that's on no sign at all goes on the nearest one.
+	for b: Array in street_map.buildings:
+		if b[0] == "" or planned.any(func(s: Array) -> bool: return s[1].any(func(a: Array) -> bool: return a[0] == b[0])):
+			continue
+		var best: Array = []
+		var add: Array = []
+		for s: Array in planned:
+			if not s[2].any(func(pl: Array) -> bool: return pl[0] == b[0]):
+				continue
+			street_map.places = [[b[0], _door_of(b)]]
+			var a := street_map.arrows(s[0], 1)
+			if not a.is_empty() and (add.is_empty() or a[0][2] < add[2]):
+				best = s
+				add = a[0]
+		if not best.is_empty():
+			best[1].append(add)
+	for i in planned.size():
+		if background:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+		if planned[i][1].is_empty():
+			continue
+		var s := SignPost.make(planned[i][1])
+		add_child(s)
+		s.name = "SignPost%d" % i
+		s.position = Vector3(planned[i][0].x, 0.0, planned[i][0].y)

@@ -15,7 +15,7 @@ func _ready() -> void:
 	_room.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_room)
 	_player = _room.get_node("Player")
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseGrab.free_mouse()
 	Clock.set_stage(Clock.Stage.AFTERNOON)
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
 	await _frames(5)

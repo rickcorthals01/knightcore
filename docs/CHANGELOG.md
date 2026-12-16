@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16: signposts and map boards
+- **Signposts** at the junctions: 4 in Smalltowne, 17 in the City (one in the Shady District). The arrows follow the streets.
+- **Map boards** (E: "Look at map"): one in Smalltowne, four in the City. The map shows streets, water, the places by name, you, and your quest markers.
+- Both are worked out from the roads and buildings when a town is built, so they change along when the towns do. See GDD §28.
+- Test windows no longer take your mouse.
+- New test: signs_test.
+
 ## 2026-12-15: quest icons, Loverboy and the Witch Club
 All new lines are drafts for you to approve.
 - **Icons above people's heads:** yellow `!` and `X` for the main quest, blue for side quests, a contract and a grey `X` for jobs, a heart outline and a filled heart for dates. See GDD §27.

@@ -126,11 +126,11 @@ func _ready() -> void:
 # --- Mouse capture -----------------------------------------------------------
 
 func capture_mouse() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	MouseGrab.grab()
 
 
 func release_mouse() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseGrab.free_mouse()
 
 
 ## Tests that run headless (no real mouse) set this so you can fight.
@@ -138,7 +138,7 @@ static var pretend_captured: bool = false
 
 
 func is_mouse_captured() -> bool:
-	return pretend_captured or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return pretend_captured or MouseGrab.held()
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -8,7 +8,7 @@ var _new_button: Button
 
 func _ready() -> void:
 	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseGrab.free_mouse()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.08, 0.06, 0.1)

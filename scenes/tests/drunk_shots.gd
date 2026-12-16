@@ -8,7 +8,7 @@ func _ready() -> void:
 	add_child(room)
 	var player: CharacterBody3D = room.get_node("Player")
 	player.global_position = Vector3(3, 0.05, 20.5)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # Ignore the real mouse while rendering.
+	MouseGrab.free_mouse()  # Ignore the real mouse while rendering.
 	Clock.set_stage(Clock.Stage.AFTERNOON)
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
 	for id: String in ["beer", "magic_burger", "silk_road_smokes", "energy_drink"]:

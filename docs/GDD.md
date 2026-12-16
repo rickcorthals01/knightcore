@@ -795,3 +795,14 @@ Claude's picks; overrule anything:
 - They hide while you're talking, and beyond 60 m.
 - The Job Center clerk shows hers only while it's open.
 - The small diamonds that point the way stay as they are.
+
+## 28. Signposts and map boards (your request, 2026-12-16)
+
+So you can find your way in Smalltowne and the City. Claude's picks; overrule anything.
+
+- **Signposts** stand at the road junctions: a wooden post with arrow boards. Each arrow points the way you have to go **along the streets**, worked out from the real roads. Up to 6 arrows, the nearest places each way. In the City there's always one to the Market Square.
+- **Map boards** (E: "Look at map") open a map of that town: streets, water, the places by name, **you** as an arrow, and your quest markers in their own colours.
+- **Where the boards are:** Smalltowne: by the roundabout. The City: inside the west gate, the market square, by the Wizard Guild, and the north-east junction.
+- The map only opens at a board, not with a key. The world map can come later, with the orb.
+- The club shows as "Witch Club" on the map once it's yours.
+- **It changes along with the towns** (your note, 2026-12-16): nothing is drawn or pointed by hand. Junctions, arrows and the map are worked out from the roads and buildings each time a town is built, so a moved street or shop shows up right by itself.

@@ -412,6 +412,9 @@ func build(background: bool) -> void:
 			await get_tree().process_frame
 		if not is_inside_tree():
 			return
+	await _signs(background)
+	if not is_inside_tree():
+		return
 	# Fewer draw calls: merge the static meshes, a few dozen groups a frame.
 	var groups := MeshMerge.collect(self, MERGE_CELL)
 	for i in groups.size():
@@ -421,6 +424,61 @@ func build(background: bool) -> void:
 		if not is_inside_tree():
 			return
 	ready_to_use = true
+
+
+## Signposts at the junctions and the map boards (GDD §28), from the streets as they were built.
+func _signs(background: bool) -> void:
+	var m := StreetMap.new()
+	m.title = "The City"
+	m.frame = frame()
+	for r: Array in roads():
+		m.add_road(r[0], r[1], r[2], r[3])
+	for r: Array in roads():  # the streets that end at the square go on across it
+		if (r[1][0] as Vector2).length() < RING_R or (r[1].back() as Vector2).length() < RING_R:
+			m.add_road("Square", [r[1][0] if r[1][0].length() < RING_R else r[1].back(), Vector2.ZERO], 8.0, COBBLE)
+	m.connect_roads()
+	if background:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	m.buildings = _map_buildings()
+	m.water = water()
+	m.walls = [[wall_line(), WALL_THICK]]
+	m.areas = [["Market Square", SQUARE, Color(0.93, 0.88, 0.75)], ["", SHADY, Color(0.7, 0.62, 0.5)],
+		["To Smalltowne", Rect2(ENTRY.x, ENTRY.z, 0, 0), Color.WHITE]]
+	var gate := Vector2(ENTRY.x, ENTRY.z)
+	var town: Array = [["Market Square", Vector2.ZERO], ["Smalltowne", gate], ["Shady District", Vector2(SHADY.position.x, GATE_Z)]]
+	var shady: Array = [["City gate", Vector2(SHADY.position.x, GATE_Z)]]
+	for b: Array in m.buildings:
+		if b[0] != "":
+			(shady if SHADY.has_point(b[1]) else town).append([b[0], _door_of(b)])
+	street_map = m
+	var by_name := func(n: String) -> Vector2:
+		for b: Array in m.buildings:
+			if b[0] == n:
+				return _door_of(b, 8.0)
+		return Vector2.ZERO
+	var inside: Vector2 = gate
+	var north: Vector2 = gate
+	for r: Array in roads():
+		if r[0] == "West":
+			for p: Vector2 in r[1]:
+				if inside_wall(p, 25.0):
+					inside = p
+					break
+		elif r[0] == "NorthEast":
+			north = r[1].back()
+	var loops := Traffic.city_loops()
+	var ok := func(p: Vector2) -> bool:
+		if not (p.length() > RING_R + 3.0 and inside_wall(p, 5.0) and _wet(p) > 2.5):
+			return false
+		var w := to_world(Vector3(p.x, 0.1, p.y))  # off the line the cars take, also where they cut a corner
+		return loops.all(func(c: Curve3D) -> bool: return c.get_closest_point(w).distance_to(w) > 6.0)
+	var say := func(p: Vector2) -> Array:
+		m.places = shady if SHADY.has_point(p) else town
+		return m.arrows(p, 6, "City gate" if SHADY.has_point(p) else "Market Square")
+	await _put_signs([inside] + m.junctions(34.0, [RAMPARTS, "Square"]), [inside, Vector2(0, RING_R), by_name.call("Wizard Guild"), north], ok, say, background)
+	m.places = town
 
 
 func _physics_process(delta: float) -> void:
@@ -1007,6 +1065,7 @@ func _shop(node_name: String, label: String, center: Vector2, size: Vector2, hei
 	_take(center + ahead * (size.y * 0.5 + 12.0), Vector2(size.x, 24.0), rot_y, 2.0)
 	var front := size.y * 0.5
 	if label != "":
+		b.set_meta("map_name", label)
 		_sign(label, Vector3(0, minf(height - 0.6, 3.6), front + 0.02), b, 110 if size.x > 12.0 else 80, sign_color)
 	if not walk_in:
 		_deco(Vector3(0, 1.3, front + 0.04), Vector3(1.8, 2.6, 0.08), WOOD.darkened(0.25), b)

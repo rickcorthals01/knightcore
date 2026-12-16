@@ -64,6 +64,7 @@ func _ready() -> void:
 	_story_people()
 	_job_places()
 	_forest()
+	_signs()
 	_world_beyond()
 	var story := StoryDirector.new()
 	story.name = "Story"
@@ -100,6 +101,42 @@ func _world_beyond() -> void:
 	City.add_fixed(self)  # the City's teleport spots and parked cars (Phase 15)
 
 
+## Every street _road() laid: [points, width, colour], for the map and the signposts.
+var _streets: Array = []
+
+
+## Signposts at the junctions and the map board by the roundabout (GDD §28).
+func _signs() -> void:
+	var m := StreetMap.new()
+	m.title = "Smalltowne"
+	var ring: Array = []
+	for i in 37:
+		var p := dir(i * 10.0) * (ISLAND_R + RING_R) * 0.5
+		ring.append(Vector2(p.x, p.z))
+	m.add_road("Ring", ring, RING_R - ISLAND_R, ASPHALT)
+	for s: Array in _streets:
+		m.add_road("Street%d" % m.roads.size(), s[0], s[1], s[2])
+	m.connect_roads()
+	m.buildings = _map_buildings()
+	for b: Array in m.buildings:
+		if b[0] != "":
+			m.places.append([b[0], _door_of(b)])
+	var out := RoadPath.centre(20.0)
+	m.places.append(["The City", Vector2(out.x, out.z)])
+	var park := get_node("Park") as Node3D
+	m.places.append(["Park", Vector2(park.position.x, park.position.z)])
+	m.areas.append(["Park", Rect2(-15, 21, 12, 20), Color(0.6, 0.72, 0.45)])
+	m.areas.append(["To the City", Rect2(dir(315).x * 108.0, dir(315).z * 108.0, 0, 0), Color.WHITE])
+	street_map = m
+	var all := m.places
+	var south := m.roads.filter(func(r: Array) -> bool: return is_zero_approx(r[1][0].x) and r[1][0].y > 0.0)
+	var arrive: Vector2 = south[0][1][0] if not south.is_empty() else Vector2(0, RING_R)
+	_put_signs(m.junctions(14.0), [arrive], func(p: Vector2) -> bool: return p.length() > RING_R, func(p: Vector2) -> Array:
+		m.places = all
+		return m.arrows(p, 6, "The City"))
+	m.places = all
+
+
 # --- Helpers ---------------------------------------------------------------------------------
 
 ## The flat direction for a compass angle in degrees.
@@ -127,6 +164,7 @@ func _road(a: float, r0: float, r1: float, width: float, color: Color, top: floa
 	var p0 := origin + d * r0
 	var p1 := origin + d * r1
 	_keep_segs.append([Vector2(p0.x, p0.z), Vector2(p1.x, p1.z), width * 0.5 + 2.5])
+	_streets.append([[Vector2(p0.x, p0.z), Vector2(p1.x, p1.z)], width, color])
 
 
 ## An axis-aligned flat area (plaza, pavement, car park). x0..x1, z0..z1.
@@ -361,6 +399,7 @@ func _roads() -> void:
 	# North-east: short road to the Job Center square.
 	_road(45, 12, 38, ROAD_W, ASPHALT, ROAD_TOP)
 	_flat(22, 38, -38, -22, ROAD_TOP, ASPHALT)
+	_streets.append([[Vector2(26.9, -26.9), Vector2(37, -30)], 14.0, ASPHALT])
 	# East from the square: dirt path to the horse breeder and the forest.
 	_road(90, 0, 97, 3.0, DIRT, PATH_TOP, Vector3(37, 0, -30))
 	_deco(Vector3(134, 0.4, -30), Vector3(0.9, 0.8, 7.0), WOOD.darkened(0.25))  # fallen log

@@ -71,7 +71,7 @@ func _process(delta: float) -> void:
 		_enemy_timer -= delta
 		if _enemy_timer <= 0.0:
 			hide_enemy()
-	_crosshair.visible = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	_crosshair.visible = MouseGrab.held()
 	_set_bar(_health_bar, PlayerStats.health, PlayerStats.max_health)
 	_set_bar(_energy_bar, PlayerStats.energy, PlayerStats.max_energy)
 	_set_bar(_mana_bar, PlayerStats.mana, PlayerStats.max_mana)

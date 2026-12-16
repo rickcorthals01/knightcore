@@ -9,6 +9,10 @@ var _pausing: Array[Node] = []
 var _exit_hooks: Dictionary = {}  # menu -> its tree_exiting hook
 
 
+func _ready() -> void:
+	MouseGrab.quiet_window(get_window())
+
+
 func open_menu(menu: Node, pause_game: bool) -> void:
 	if menu in _open:
 		return
@@ -33,7 +37,7 @@ func close_menu(menu: Node) -> void:
 	_pausing.erase(menu)
 	_apply()
 	if _open.is_empty():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		MouseGrab.grab()
 
 
 func is_menu_open() -> bool:
@@ -43,5 +47,5 @@ func is_menu_open() -> bool:
 func _apply() -> void:
 	get_tree().paused = not _pausing.is_empty()
 	if not _open.is_empty():
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseGrab.free_mouse()
 	menus_changed.emit()

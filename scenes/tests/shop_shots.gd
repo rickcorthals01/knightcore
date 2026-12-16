@@ -9,7 +9,7 @@ func _ready() -> void:
 	room.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(room)
 	var player: CharacterBody3D = room.get_node("Player")
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseGrab.free_mouse()
 	Clock.set_stage(Clock.Stage.AFTERNOON)
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
 	player.global_position = Vector3(-13, 0.05, 25)

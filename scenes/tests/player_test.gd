@@ -18,7 +18,7 @@ func _ready() -> void:
 
 	# Mouse look: send real mouse motion through the input pipeline (HUD included).
 	# Needs a real window: headless runs can't capture the mouse, so this part is skipped there.
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if MouseGrab.held():
 		await _test_mouse_look()
 	else:
 		print("SKIP  mouse look (headless: run without --headless to include it)")

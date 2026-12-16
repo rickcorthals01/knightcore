@@ -293,6 +293,7 @@ Each phase starts with its own short design interview.
 10. **Phase 31: checks** (2026-12-15: all 21 test sets pass; the `m3` tag waits for your OK). Every path played through by the tests, save/load on every path, then tag `m3`.
 - **After your playtest (2026-12-15):** your notes are built, see GDD §23 and the changelog.
 - **Loverboy, the Witch Club and the quest icons** (built 2026-12-15): GDD §26 and §27.
+- **Signposts and map boards** (built 2026-12-16): GDD §28.
 
 
 ## Not in Milestone 1 (later)
@@ -300,7 +301,7 @@ Each phase starts with its own short design interview.
   - The base body has shorts and a bra built in; it should be a smooth Ken-doll body (nothing explicit).
   - (Fixed 2026-12-15) NPCs in the open world walked one way while their walk animation played another way.
   - Hairstyles and beards still don't fit the heads right.
-  - The City is hard to find your way round: a City map and street signs (and finish designing it).
+  - The City is hard to find your way round: (signposts and map boards built 2026-12-16, GDD §28) finish designing it.
   - More quests in Smalltowne before you're sent off to the City (you're writing them).
   - Animation reference videos are in "Developer Text Folder/Video Animation References" for when animations are made in Blender.
 - **Your side quests (2026-12-15), in `Developer Text Folder/Side Quests`:** after Milestone 3.

@@ -14,7 +14,7 @@ func _ready() -> void:
 	_room = load("res://scenes/levels/test_room.tscn").instantiate()
 	add_child(_room)
 	_player = _room.get_node("Player")
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseGrab.free_mouse()
 	Clock.set_stage(Clock.Stage.AFTERNOON)
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
 	_player.global_position = Vector3(20, 0.05, 27)
