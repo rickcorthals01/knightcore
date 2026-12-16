@@ -64,7 +64,7 @@ func _add(kind: String, player: Node3D) -> void:
 	var s := l.x + randf_range(NEAR, FAR) * (1.0 if randf() < 0.6 else -1.0)
 	var side := 1.0 if randf() < 0.5 else -1.0
 	var u := randf_range(SIDE.x, SIDE.y) * side
-	if s < FROM_TOWN or s > RoadPath.forest_end() - 20.0 or absf(u) > RoadRegion.reach(s, side) - 6.0:
+	if s < FROM_TOWN or s > RoadPath.forest_end() - 20.0 or absf(u) > RoadRegion.reach(s, side) - 6.0 or RoadRegion.in_pond(RoadPath.point(s, u)):
 		return
 	spawn(kind, _ground(RoadPath.point(s, u)))
 

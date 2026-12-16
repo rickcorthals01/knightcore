@@ -11,17 +11,15 @@ extends GreyBoxLevel
 
 const ROW := 6.0
 ## Across the road: offsets from the centre line (+ is the right-hand side driving to the City).
-const COLUMNS := [-60.0, -48.0, -38.0, -30.0, -23.0, -17.0, -12.0, -8.0, -5.5, -4.2, 0.0,
-	4.2, 5.5, 8.0, 12.0, 17.0, 23.0, 30.0, 38.0, 48.0, 60.0]
-const ROWS_PER_FRAME := 25  # how much gets built each frame while loading in the background
+const COLUMNS := [-60.0, -55.0, -50.0, -47.0, -44.0, -41.0, -38.0, -35.0, -32.0, -29.0, -26.0, -23.0, -20.0, -17.0, -14.0, -11.0, -8.0, -5.5, -4.2, 0.0,
+	4.2, 5.5, 8.0, 11.0, 14.0, 17.0, 20.0, 23.0, 26.0, 29.0, 32.0, 35.0, 38.0, 41.0, 44.0, 47.0, 50.0, 55.0, 60.0]
+const ROWS_PER_FRAME := 8  # how much gets built each frame while loading in the background
 
 ## Smalltowne's ground: the strip sinks under it where they overlap.
 const TOWN := Rect2(-100, -95, 250, 240)
 ## The ground far below and beyond everything (seen from the mountain road).
 const FLOOR_Y := -5.0
 
-const GRASS := Color(0.34, 0.47, 0.28)
-const FOREST_FLOOR := Color(0.26, 0.36, 0.22)
 const ROCK := Color(0.52, 0.5, 0.48)
 const ASPHALT := Color(0.24, 0.24, 0.27)
 const DIRT := Color(0.5, 0.4, 0.28)
@@ -38,6 +36,9 @@ var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
 ## Ground trees keep away from: [centre (x, z), radius].
 var _keep: Array = []
+## The look (GDD §30), and the trodden paths drawn on the land: [from, to] (x, z).
+var _look: ForestLook
+var _paths: Array = []
 
 
 static func make(id: String, from_s: float, to_s: float) -> RoadRegion:
@@ -92,6 +93,12 @@ static func height(s: float, u: float) -> float:
 	# The Creepy Path (Phase 27): the land on the left lies flat for the path out to the Coven.
 	if u < 0.0:
 		y = lerpf(road_y - 0.02, y, smoothstep(5.0, 11.0, absf(s - _creepy_s())))
+	for p: Dictionary in spots():  # level ground round the pretty places, and the beds of their ponds
+		if absf(s - p.s) < 34.0 and u * p.side > 0.0:
+			var d := Vector2(s - p.s, u - p.u).length()
+			y = lerpf(p.y, y, smoothstep(13.0, 26.0, d))
+			if p.r > 0.0:
+				y -= POND_DEPTH * (1.0 - smoothstep(p.r - 3.5, p.r + 0.6, d))
 	if a < ROAD_FLAT:
 		y = road_y - 0.02
 	# The Thunder Monks (2026-12-15): a flat shelf cut into the mountainside, on the left.
@@ -101,6 +108,35 @@ static func height(s: float, u: float) -> float:
 
 
 const ROAD_FLAT := 5.6
+
+## The pretty places in the Black Forest (2026-12-16): [metres along the road, side, what, pond radius].
+## Each has a path that leaves the road, goes past it and comes back.
+const SPOTS := [[640.0, 1.0, "pond", 8.5], [1010.0, -1.0, "glade", 0.0], [1380.0, 1.0, "fallen", 5.5],
+	[1740.0, -1.0, "pond", 8.0], [2080.0, 1.0, "glade", 0.0], [2360.0, -1.0, "fallen", 5.5]]
+const SPOT_U := 31.0  # how far from the road
+const POND_DEPTH := 1.15
+const WATER_DOWN := 0.34  # the water is this far below the land round it
+static var _spots: Array = []
+
+
+## The same, worked out: s, u, side, y (the land's height there), r, what. On the other side of the
+## road if the bend is too tight on this one.
+static func spots() -> Array:
+	if _spots.is_empty():
+		var out: Array = []
+		for p: Array in SPOTS:
+			var side: float = p[1]
+			if minf(reach(p[0] - 20.0, side), reach(p[0] + 20.0, side)) < 50.0:
+				side = -side
+			out.append({"s": p[0], "u": SPOT_U * side, "side": side, "y": RoadPath.centre(p[0]).y - 0.02, "r": p[3], "what": p[2]})
+		_spots = out
+	return _spots
+
+
+## Is this world point in (or right beside) a pond?
+static func in_pond(world: Vector3) -> bool:
+	var l := RoadPath.local_of(world)
+	return spots().any(func(p: Dictionary) -> bool: return p.r > 0.0 and Vector2(l.x - p.s, l.y - p.u).length() < p.r + 1.5)
 
 ## Where the Wizard's side quests are along the road.
 const TOWER_U := -25.0
@@ -167,43 +203,44 @@ static func in_town(p: Vector3) -> bool:
 ## Builds the region. With `background` it spreads the work over frames (await it).
 func build(background: bool) -> void:
 	_rng.seed = hash(region_id)
+	_look = ForestLook.new()
+	_look.name = "Look"
+	add_child(_look)
+	_look.set_process(s_from <= 0.01)  # the forest sets the mood
 	_places()
 	var rows := maxi(1, ceili((s_to - s_from) / ROW))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var road := SurfaceTool.new()
-	road.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var pines: Array[Transform3D] = []
-	var prev: Array[Vector3] = []
+	var prev: Array = []
 	var prev_s := s_from
 	for i in rows + 1:
 		var s := minf(s_from + i * ROW, s_to)
-		var row: Array[Vector3] = []
-		var reach_l := reach(s, -1.0)
-		var reach_r := reach(s, 1.0)
-		for col_u: float in COLUMNS:
-			var u := clampf(col_u, -reach_l, reach_r)
-			var p := RoadPath.point(s, u)
-			p.y = height(s, u)
-			if in_town(p):
-				p.y = -0.4  # tucked under the town's own ground
-			row.append(p)
+		var row := _row(s)
 		if not prev.is_empty():
-			_land_quads(st, prev, row)
-			_road_quad(road, prev_s, s)
+			var from := prev
+			if spots().any(func(p: Dictionary) -> bool: return p.r > 0.0 and absf(s - p.s) < p.r + 8.0):
+				for k in 2:  # finer round a pond, for its shore
+					var between := _row(lerpf(prev_s, s, (k + 1) / 3.0))
+					_land_quads(st, from, between)
+					from = between
+			_land_quads(st, from, row)
 			_trees(pines, prev_s, s)
 			_extras(prev_s, s, i)
 		prev = row
 		prev_s = s
 		if background and i % ROWS_PER_FRAME == 0 and is_inside_tree():
 			await get_tree().process_frame
+	st.index()
+	await _breathe(background)
 	st.generate_normals()
 	var land_mesh := st.commit()
 	var land := MeshInstance3D.new()
 	land.name = "Land"
 	land.mesh = land_mesh
-	land.material_override = _material(_land_color())
+	land.material_override = _land_material()
 	add_child(land)
+	await _breathe(background)
 	var body := StaticBody3D.new()
 	body.name = "LandCollision"
 	var col := CollisionShape3D.new()
@@ -213,66 +250,101 @@ func build(background: bool) -> void:
 	col.shape = shape
 	body.add_child(col)
 	add_child(body)
-	road.generate_normals()
-	var road_mesh := MeshInstance3D.new()
-	road_mesh.name = "Road"
-	road_mesh.mesh = road.commit()
-	road_mesh.material_override = _material(ASPHALT)
-	add_child(road_mesh)
-	if background and is_inside_tree():
-		await get_tree().process_frame
-	# The Black Forest is darker and thicker than the trees further on.
-	var m := mix((s_from + s_to) * 0.5)
-	_plant(pines, true, Color(0.08, 0.2, 0.12).lerp(Color(0.17, 0.36, 0.2), 1.0 - m.x))
+	await _breathe(background)
+	for i in range(0, _tall.size(), 500):
+		_look.plant(_tall.slice(i, i + 500))
+		await _breathe(background)
+	_look.undergrowth(_ferns, _bushes, _grass)
+	await _breathe(background)
+	WorldLook.plant(self, pines, WorldLook.material("bark", 2.2), [WorldLook.leaf_material(Color(1.0, 1.1, 0.8)), WorldLook.leaf_material(Color(0.8, 1.0, 0.75))])
+	await _breathe(background)
 	_walls()
+	await _breathe(background)
+	var merged := 0
 	for g: Dictionary in MeshMerge.collect(self, 60.0):
 		MeshMerge.merge(self, g)
+		merged += 1
+		if merged % 6 == 0:
+			await _breathe(background)
 	ready_to_use = true
 
 
-func _land_color() -> Color:
-	var m := mix((s_from + s_to) * 0.5)
-	return FOREST_FLOOR * m.x + GRASS * m.y + ROCK.lerp(GRASS, 0.45) * m.z
+## While loading in the background: let the game draw a frame before the next piece.
+func _breathe(background: bool) -> void:
+	if background and is_inside_tree():
+		await get_tree().process_frame
 
 
-func _land_quads(st: SurfaceTool, a: Array[Vector3], b: Array[Vector3]) -> void:
+## One row of the land across the road at s: [[point, (u, s), which land], ...].
+func _row(s: float) -> Array:
+	var row: Array = []
+	var reach_l := reach(s, -1.0)
+	var reach_r := reach(s, 1.0)
+	var m := mix(s)
+	var land := Color(m.x, m.y, m.z)
+	for col_u: float in COLUMNS:
+		var u := clampf(col_u, -reach_l, reach_r)
+		var p := RoadPath.point(s, u)
+		p.y = height(s, u)
+		if in_town(p):
+			# Just under the town's own ground at its edge, well under it further in.
+			p.y = -0.4 if TOWN.grow(-9.0).has_point(Vector2(p.x, p.z)) else minf(p.y, -0.03)
+		row.append([p, Vector2(u, s), land])
+	return row
+
+
+func _land_quads(st: SurfaceTool, a: Array, b: Array) -> void:
 	for j in a.size() - 1:
+		if a[j][0] == a[j + 1][0] and b[j][0] == b[j + 1][0]:
+			continue  # past the edge, on the inside of a bend
 		# Two triangles per cell, wound so they face up.
-		st.add_vertex(a[j])
-		st.add_vertex(b[j])
-		st.add_vertex(a[j + 1])
-		st.add_vertex(a[j + 1])
-		st.add_vertex(b[j])
-		st.add_vertex(b[j + 1])
+		for v: Array in [a[j], b[j], a[j + 1], a[j + 1], b[j], b[j + 1]]:
+			st.set_uv(v[1])
+			st.set_color(v[2])
+			st.add_vertex(v[0])
 
 
-## The asphalt between s0 and s1, a hair above the land, with a dashed centre line.
-func _road_quad(st: SurfaceTool, s0: float, s1: float) -> void:
-	var lift := Vector3(0, 0.04, 0)
-	var a0 := RoadPath.point(s0, -RoadPath.ROAD_HALF) + lift
-	var a1 := RoadPath.point(s0, RoadPath.ROAD_HALF) + lift
-	var b0 := RoadPath.point(s1, -RoadPath.ROAD_HALF) + lift
-	var b1 := RoadPath.point(s1, RoadPath.ROAD_HALF) + lift
-	if s1 < 10.0:
-		return  # the town's own road covers the first stretch
-	st.add_vertex(a0)
-	st.add_vertex(b0)
-	st.add_vertex(a1)
-	st.add_vertex(a1)
-	st.add_vertex(b0)
-	st.add_vertex(b1)
-	# A dash every other row.
-	if int(s0 / ROW) % 2 == 0:
-		var c := RoadPath.centre((s0 + s1) * 0.5) + Vector3(0, 0.045, 0)
-		var dash := _deco(c, Vector3(0.15, 0.01, s1 - s0 - 2.0), Color(0.9, 0.9, 0.85), null, false)
-		var f := RoadPath.forward((s0 + s1) * 0.5)
-		dash.rotation.y = atan2(-f.x, -f.z)
+## Moss, meadow or mountain with the road and the paths drawn on it (see road_land.gdshader).
+func _land_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://assets/shaders/road_land.gdshader")
+	for t: Array in [["moss_tex", "moss"], ["grass_tex", "grass"], ["road_tex", "cobble"], ["path_tex", "forest_path"], ["rock_tex", "boulder"]]:
+		m.set_shader_parameter(t[0], load(WorldLook.TEX % t[1]))
+	var lines: PackedVector4Array = []
+	for l: Array in _paths.slice(0, 40):
+		lines.append(Vector4(l[0].x, l[0].y, l[1].x, l[1].y))
+	m.set_shader_parameter("line_count", lines.size())
+	lines.resize(40)
+	m.set_shader_parameter("lines", lines)
+	var ponds: PackedVector3Array = []
+	for p: Dictionary in spots():
+		if p.r > 0.0 and p.s >= s_from and p.s < s_to:
+			var at := RoadPath.point(p.s, p.u)
+			ponds.append(Vector3(at.x, at.z, p.r))
+	m.set_shader_parameter("pond_count", ponds.size())
+	ponds.resize(8)
+	m.set_shader_parameter("ponds", ponds)
+	return m
+
+
+## The same clothes as Smalltowne, with stone for rocks and rails (GDD §30).
+func _material(color: Color, grid: bool = true) -> StandardMaterial3D:
+	if grid and color in [ROCK, RAIL]:
+		return WorldLook.material("boulder", 2.2, Color(1, 1, 1), true)
+	return TownLook.clothes(color) if grid else super(color, grid)
+
+
+func _building(building_name: String, center: Vector3, size: Vector2, tall: float, wall: Color, roof: Color,
+		rot_y: float = 0.0, door: float = 0.0, door_width: float = 1.8, floor_color: Color = Color(0.45, 0.3, 0.18)) -> Node3D:
+	var b := super(building_name, center, size, tall, TownLook.wall_color(building_name, wall), roof, rot_y, door, door_width, floor_color)
+	TownLook.dress_house(b, size, tall, door, door_width)
+	return b
 
 
 func _trees(pines: Array[Transform3D], s0: float, s1: float) -> void:
 	var m := mix(s0)
 	# Trees per row: thick in the forest, sparse at Mountain Start, scattered on the mountain.
-	var count := roundi(24.0 * m.x + 1.5 * m.y + 2.5 * m.z)
+	var count := roundi(9.0 * m.x + 1.3 * m.y + 1.6 * m.z + _rng.randf() - 0.5)
 	for k in count:
 		var s := _rng.randf_range(s0, s1)
 		var side := 1.0 if _rng.randf() < 0.5 else -1.0
@@ -286,10 +358,118 @@ func _trees(pines: Array[Transform3D], s0: float, s1: float) -> void:
 			continue
 		p.y = height(s, u) - 0.2
 		var size := _rng.randf_range(0.9, 1.7) * (1.15 if m.x > 0.5 else 1.0)
-		pines.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), p))
+		var turn := Basis(Vector3.UP, _rng.randf() * TAU)
+		if m.x > 0.35:
+			_tall.append(Transform3D(turn.scaled(Vector3.ONE * size * 0.72), p))
+		else:
+			pines.append(Transform3D(turn.scaled(Vector3.ONE * size * 0.8), p))
+	if m.x > 0.35:
+		_undergrowth(s0, s1)
+
+
+var _tall: Array = []
+var _ferns: Array = []
+var _bushes: Array = []
+var _grass: Array = []
+
+
+## Ferns, bushes and grass on the forest floor: in patches, more of them along the road.
+func _undergrowth(s0: float, s1: float) -> void:
+	for k in 26:
+		var s := _rng.randf_range(s0, s1)
+		var side := 1.0 if _rng.randf() < 0.5 else -1.0
+		var u := (6.0 + 40.0 * pow(_rng.randf(), 1.7)) * side
+		if absf(u) > reach(s, side) - 2.0:
+			continue
+		var p := RoadPath.point(s, u)
+		if TOWN.grow(4.0).has_point(Vector2(p.x, p.z)):
+			continue
+		_grow(p, s, u, _n(s * 2.3 + 400.0, u * 2.3))
+
+
+## One plant at p; patch says which kind grows here. Never on a path or in a pond.
+func _grow(p: Vector3, s: float, u: float, patch: float) -> void:
+	var flat := Vector2(p.x, p.z)
+	for l: Array in _paths:
+		if Geometry2D.get_closest_point_to_segment(flat, l[0], l[1]).distance_to(flat) < 1.9:
+			return
+	for q: Dictionary in spots():
+		if q.r > 0.0 and Vector2(s - q.s, u - q.u).length() < q.r + 0.4:
+			return
+	p.y = height(s, u) - 0.05
+	var turn := Basis(Vector3.UP, _rng.randf() * TAU)
+	var roll := _rng.randf() + patch
+	if roll > 0.72:
+		_ferns.append(Transform3D(turn.scaled(Vector3.ONE * _rng.randf_range(0.7, 1.35)), p))
+	elif roll < 0.1 and absf(u) > 8.0:
+		_bushes.append(Transform3D(turn.scaled(Vector3.ONE * _rng.randf_range(0.8, 1.6)), p))
+	else:
+		_grass.append(Transform3D(turn.scaled(Vector3.ONE * _rng.randf_range(0.35, 0.75)), p))
+
+
+## One of the pretty places (GDD §30): a path off the road and back, past a pond, an old stump in a
+## glade, or a fallen giant you walk under.
+func _pretty_place(q: Dictionary) -> void:
+	var side: float = q.side
+	var put := func(ds: float, u: float, up: float = 0.0) -> Vector3:
+		var p := RoadPath.point(q.s + ds, u * side)
+		p.y = height(q.s + ds, u * side) + up
+		return p
+	var bends: Array = [Vector2(-34, 3), Vector2(-21, 14), Vector2(-8, 19.5), Vector2(8, 19.5), Vector2(21, 14), Vector2(34, 3)]
+	for i in bends.size() - 1:
+		var a: Vector3 = put.call(bends[i].x, bends[i].y, 0.0)
+		var b: Vector3 = put.call(bends[i + 1].x, bends[i + 1].y, 0.0)
+		_paths.append([Vector2(a.x, a.z), Vector2(b.x, b.z)])
+	var middle: Vector3 = put.call(0.0, SPOT_U, 0.0)
+	_keep.append([Vector2(middle.x, middle.z), 11.5])
+	if q.what == "fallen":
+		for along: Vector2 in [Vector2(-16, 8), Vector2(-14, 14), Vector2(-11, 22)]:  # no trees growing through it
+			var log_at: Vector3 = put.call(along.x, along.y, 0.0)
+			_keep.append([Vector2(log_at.x, log_at.z), 5.5])
+	var label: String = {"pond": "Forest pond", "glade": "Forest glade", "fallen": "Fallen giant"}[q.what]
+	_place_marker(label + (" 2" if q.s > 1500.0 else ""), put.call(0.0, 18.5, 0.3))
+	var r: float = q.r
+	if r > 0.0:
+		_look.pond(Vector3(middle.x, q.y - WATER_DOWN, middle.z), r + 0.4)
+		# Stepping stones across it, and a few rocks on the shore.
+		var stones := 6 if r > 7.0 else 3
+		for i in stones:
+			var p: Vector3 = put.call(-r + 1.4 + i * (2.0 * r - 2.8) / (stones - 1.0), SPOT_U + sin(i * 1.9), 0.0)
+			p.y = q.y - WATER_DOWN + 0.06  # their tops are dry
+			_look.boulder(p, Vector3(_rng.randf_range(1.6, 2.2), _rng.randf_range(1.1, 1.5), _rng.randf_range(1.5, 2.1)), _rng.randf() * TAU, i)
+		for a: float in [0.6, 2.3, 4.0, 5.3]:
+			_look.boulder(put.call(cos(a) * (r + 1.0), SPOT_U + sin(a) * (r + 1.0), 0.1), Vector3.ONE * _rng.randf_range(1.0, 2.3), a, int(a * 3.0))
+	match q.what:
+		"pond":
+			_look.stump(put.call(-r - 0.8, SPOT_U - 6.6, 0.0), 0.95, _rng.randf() * TAU)
+			_look.fallen(put.call(r + 1.0, SPOT_U - 8.0, 0.45), put.call(r + 5.6, SPOT_U - 4.6, 0.75), 0.55)
+			_look.shaft(put.call(3.0, SPOT_U + 2.0, 0.0), 1.7)
+			_look.shaft(put.call(-13.0, 19.0, 0.0), 1.1)
+		"glade":
+			_look.stump(middle, 1.7, 1.0)
+			for a: float in [0.4, 1.5, 2.9, 4.4, 5.5]:
+				_look.boulder(put.call(cos(a) * 7.5, SPOT_U + sin(a) * 7.5, 0.15), Vector3.ONE * _rng.randf_range(1.2, 2.6), a, int(a * 3.0))
+			for d: Vector2 in [Vector2(0, 0), Vector2(-5, 4), Vector2(5.5, -3)]:
+				_look.shaft(put.call(d.x, SPOT_U + d.y, 0.0), 1.9)
+		"fallen":
+			# Its roots by the road side of the path, its top on a rock past it: you walk under it.
+			_look.fallen(put.call(-15.0, 11.5, 3.2), put.call(-9.5, 29.0, 5.0), 0.95)
+			_look.boulder(put.call(-9.7, 27.6, 1.7), Vector3(5.0, 7.2, 4.6), 0.7, 1)
+			_look.boulder(put.call(-14.6, 12.8, 0.7), Vector3(4.0, 4.9, 3.6), 2.0, 2)
+			_look.shaft(put.call(4.0, 22.0, 0.0), 1.6)
+	# Extra ferns and grass round it.
+	for i in 90:
+		var a := _rng.randf() * TAU
+		var away := _rng.randf_range(2.5 if r == 0.0 else r + 0.6, 15.0)
+		var ds := cos(a) * away
+		var u: float = (SPOT_U + sin(a) * away) * side
+		_grow(RoadPath.point(q.s + ds, u), q.s + ds, u, 0.2)
 
 
 func _kept_clear(p: Vector3) -> bool:
+	for l: Array in _paths:
+		if Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), l[0], l[1]).distance_to(Vector2(p.x, p.z)) < 3.4:
+			return true
 	for k: Array in _keep:
 		if Vector2(p.x, p.z).distance_to(k[0]) < k[1]:
 			return true
@@ -315,8 +495,8 @@ func _extras(s0: float, s1: float, i: int) -> void:
 		var p := RoadPath.point(s, u)
 		if not in_town(p) and not _kept_clear(p):
 			var size := Vector3(_rng.randf_range(1.5, 4.0), _rng.randf_range(1.0, 3.0), _rng.randf_range(1.5, 4.0))
-			p.y = height(s, u) + size.y * 0.3
-			_box(p, size, ROCK, null, _rng.randf() * TAU)
+			p.y = height(s, u) + size.y * 0.15
+			_look.boulder(p, size, _rng.randf() * TAU, _rng.randi_range(0, 2))
 
 
 ## Invisible walls along both edges of the strip, and across its ends where they're open.
@@ -335,8 +515,15 @@ func _walls() -> void:
 			if in_town(a) and in_town(b):
 				continue
 			var mid := (a + b) * 0.5
-			mid.y = maxf(height(s, u), height(s1, u)) + 10.0
-			_wall_piece(body, mid, a.distance_to(b) + 1.0, b - a)
+			# From under the lowest ground along it to well over the highest (the land can step: the Monks' shelf).
+			var low := INF
+			var high := -INF
+			for k in 9:
+				var h := height(lerpf(s, s1, k / 8.0), u)
+				low = minf(low, h)
+				high = maxf(high, h)
+			mid.y = (low + high) * 0.5 + 8.0
+			_wall_piece(body, mid, a.distance_to(b) + 1.0, b - a, high - low + 28.0)
 		s = s1
 	# Where the strip leaves the town, close off the parts of its first row outside the town.
 	if s_from <= 0.01:
@@ -355,10 +542,10 @@ func _walls() -> void:
 	# The far end runs into the City (its own edge walls take over there).
 
 
-func _wall_piece(body: StaticBody3D, at: Vector3, length: float, along: Vector3) -> void:
+func _wall_piece(body: StaticBody3D, at: Vector3, length: float, along: Vector3, tall: float = 24.0) -> void:
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.0, 24.0, length)
+	shape.size = Vector3(1.0, tall, length)
 	col.shape = shape
 	col.position = at
 	col.rotation.y = atan2(along.x, along.z)
@@ -368,6 +555,9 @@ func _wall_piece(body: StaticBody3D, at: Vector3, length: float, along: Vector3)
 # --- Places along the road -------------------------------------------------------------------------
 
 func _places() -> void:
+	for p: Dictionary in spots():
+		if p.s >= s_from and p.s < s_to:
+			_pretty_place(p)
 	var cp := RoadPath.s_at(RoadPath.stretched(RoadPath.CREEPY_PATH_AT))
 	if cp >= s_from and cp < s_to:
 		_creepy_path(cp)
@@ -393,11 +583,18 @@ func _creepy_path(s: float) -> void:
 	mid.y = RoadPath.centre(s).y + 0.03 - 0.15
 	var strip := _box(mid, Vector3(3.2, 0.3, length), Color(0.42, 0.33, 0.22))
 	strip.rotation.y = atan2(r.x, r.z)
+	(strip.get_child(0) as Node3D).visible = false  # drawn on the land
+	_paths.append([Vector2(start.x, start.z), Vector2(start.x, start.z) + Vector2(r.x, r.z) * (length + 2.0)])
+	var lamp := StreetLamp.new()
+	lamp.style = StreetLamp.Style.LANTERN
+	lamp.position = start + r * 4.5 - RoadPath.forward(s) * 3.2
+	lamp.position.y = RoadPath.centre(s).y
+	add_child(lamp)
 	var sign_at := start + r * 3.0 + RoadPath.forward(s) * 3.0 + Vector3(0, 2.2, 0)
 	sign_at.y = RoadPath.centre(s).y + 2.2
 	var label3d := _sign("Creepy Path", sign_at, null, 110)
 	label3d.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	_keep.append([Vector2(mid.x, mid.z), length * 0.5 + 6.0])
+	_keep.append([Vector2(mid.x, mid.z), 10.0])
 	_place_marker("Creepy Path", start + r * 8.0 + Vector3(0, 0.3, 0))
 
 

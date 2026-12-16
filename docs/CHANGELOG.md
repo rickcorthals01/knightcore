@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16: the road, the Black Forest and the world map
+- The whole road from Smalltowne to the City is in the new style: cobbles, moss, meadows and stone walls.
+- The Black Forest has tall trees, ferns, fireflies and haze, and six pretty places: 2 ponds, 2 glades and 2 fallen giants (GDD §30.1).
+- World map with every connection between zones (`docs/world_map.png`, GDD §31).
+- Fixed: you could leave the world under the invisible walls on steep parts of Mountain Drive and behind the Thunder Monks. A new test (`borders_test`) walks along every border.
+- The road loads with shorter hiccups than before.
+
 ## 2026-12-16: Car Burger, and the trees
 - **Car Burger:** 10 silver, only at MagicBurger's drive-through and only in a car. Your car is 50% faster for 1 minute.
 - Fixed: parts of the trees disappeared depending on where you stood.

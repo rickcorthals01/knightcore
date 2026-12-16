@@ -438,6 +438,8 @@ One continuous world, made of regions joined by roads. Each region is its own Go
 
 ### 15.0 The world map (rough outline, 2026-12-11)
 
+**The newest map is in §31 (2026-12-16); where it differs from this section, §31 counts.**
+
 See the [rough world map](reference/world_map_rough.jpg). How to read it:
 - **Each outlined shape is one region:** a separately loaded area, and its outline is the border of what's loaded. The empty boxes get designed and filled in later, one at a time.
 - **The red lines are the roads** you can drive.
@@ -465,9 +467,9 @@ See the [rough world map](reference/world_map_rough.jpg). How to read it:
 - The Road East is now the Road to Subaruville.
 - The Witches' Coven and Dancing Hill sit off the Creepy Path, and the Goblin Camp is now the Goblin Forest.
 - **Guild halls and HQs (decided 2026-12-11):** the Knight's Guild and the Wizard's Guild halls stay in the City, where you do the first training quests. After those, **Knights HQ** and the **Wizard Academy** open up, with more quests and training. Knights HQ replaces the Knight Training Grounds and the Wizard Academy replaces the Wizard Sanctum.
-- **Mermaid Waterfalls** gets its own region in one of the empty boxes, placed when we design it (decided 2026-12-11).
+- **Mermaid Waterfalls** gets its own region on the coast, north of the Beach (§31).
 - **Scale (decided 2026-12-11): medium.** Each road takes about 2–3 minutes to drive at normal Subaru speed, so Smalltowne to the City is about 5–6 minutes.
-- **Placement (decided 2026-12-11; each area is designed in full later):** the **Tower of Bazel** sits in a corner of Mountain Start. The **Thunder Monks** live on the Mountain Peak. The **Wolf Pack** is in the Black Forest. The **Druid Rave** is placed later.
+- **Placement (decided 2026-12-11; each area is designed in full later):** the **Tower of Bazel** sits in a corner of Mountain Start (moves past the Mana Well, §31). The **Thunder Monks** live on the Mountain Peak. The **Wolf Pack** is in the Black Forest. The **Druid Rave** is placed later.
 
 ### 15.1 Smalltowne (starter town, Milestone 1)
 
@@ -532,7 +534,7 @@ See the [rough City map](reference/city_map_rough.jpg). North is up. Like Smallt
 
 **Decided 2026-12-11:**
 - **Knight HQ and Wizard HQ on this map are the City guild halls**, where training starts. The separate Knights HQ and Wizard Academy regions on the world map stay, for later.
-- **The King's Keep** is its own place up the north-east road, separate from the Knights HQ region. Where it sits on the world map: **[Open]**.
+- **The King's Keep** is its own place up the north-east road, separate from the Knights HQ region. Its place on the world map: §31.
 - **You can drive anywhere in the City.** The old "no cars inside the gates" rule is dropped.
 - **Mountain Drive** (from Smalltowne) comes in on the **west road**, past the gas station.
 
@@ -859,3 +861,70 @@ Seven pictures from you. What they have in common:
 - Any place can use this style: `WorldLook` has the shared pieces, `TownLook` is Smalltowne's version.
 
 **Pixel size (your note, 2026-12-16):** 360 rows on the screen, the same as the old retro look, without a dot pattern. 270 rows was too coarse.
+
+### 30.1 The road to the City, and the Black Forest (your two forest pictures, 2026-12-16)
+
+- **The whole road is in the smooth style:** cobbles all the way from Smalltowne to the City, with earth and moss creeping in at the edges. Moss in the forest, meadow at Mountain Start, bare rock on Mountain Drive, with a low stone wall instead of the guard rail.
+- **The Black Forest:** tall reddish trunks under layers of leaves, ferns, bushes, fireflies and a green haze by day. Purple fog at night. The haze starts past Smalltowne, so the town stays light and safe.
+- **Six pretty places** beside the road, about every 350 m. Each has a path that leaves the road and comes back:
+  - **Forest pond** (2): a pond with stepping stones, a hollow stump and a fallen trunk.
+  - **Forest glade** (2): a huge stump with its rings showing, boulders and beams of light.
+  - **Fallen giant** (2): a fallen tree you walk under, with a small pond.
+- The ponds are shallow: you can wade through. Animals don't appear in them.
+- A lantern marks the turn-off to the Creepy Path.
+- New textures: redwood, moss, forest_path, canopy, fern, pond, rings, boulder.
+- **[Open]** Nothing to do at these places yet; they could hold quests, loot or dates later.
+
+## 31. The whole world: what connects and what's walled off (your map, 2026-12-16)
+
+The map: [world_map.png](world_map.png). What's built is drawn from the game's real shapes. The dashed zones are where **you drew them** on 2026-12-16; this replaces the region layout in §15.0 where they differ. Redraw it with `borders_test` (saves the shapes) and `node tools/draw_world_map.js`.
+
+**Good to know:** the City is turned about 70° in the real world, so its "west gate" really faces south.
+
+**Decided (2026-12-16):**
+- **Wizard Town** is a big magical city, all about wizards, with the Wizard Academy (their HQ) inside. About half the size of the City, so it feels full.
+- **Two big loops:** Mountain Drive, Mana Well, Wizard Town, South Farms, City; and Smalltowne, magic race track, the elves, Dragonfields, Wizard Town.
+- **Gates keep the Dragonfields and Wizard Town shut** so players don't get there too early (17 to 20).
+- **The Tower of Bazel** moves off Mountain Start to its own place past the Mana Well. It has to be **huge**, so you see it from the main road and wonder how to get there. We try this and see. Until then the old one stays.
+- **Mermaid Waterfalls** are on the coast, up the beach from the Beach.
+- **Mountain Town** sits between the City Outskirts and the Mountain Peak.
+- **Past Subaruville:** Subaru Mountain, and the desert with the **Automan Outpost**. Go in by the road, or sneak in through the **Secret Tunnels**.
+- **King's Keep, Goblin Forest, Orc Camps and Mud Swamps** stay where they were.
+- **The Gnome Wizard** lives on the east side of the Black Forest road. A path runs from there to the **Gnomes**, in the middle of the wild forest. From the Gnomes, one path goes north to the Tower of Bazel and one south-east to the elves.
+- **The cool location** could be about **elves** (your idea, not final).
+
+| # | Join | Now | Plan |
+|---|---|---|---|
+| 1 | Smalltowne - Black Forest | Open | Stays |
+| 2 | Black Forest - Creepy Path, Coven, Dancing Hill | Open | Stays |
+| 3 | Black Forest - Deep Black Forest (Great Oak, pond, wolves, druids, goblin camp) | Nothing there | Forest track off the road |
+| 4 | Mountain Start - Beach, then Mermaid Waterfalls | Barrier | Beach Drive, then a path up the coast |
+| 5 | Mountain Drive - City west gate | Open | Stays |
+| 6 | Smalltowne south-west - Goblin Forest | Barrier | Opens with the goblins |
+| 7, 8 | Goblin Forest - Orc Camps, Mud Swamps | Not built | Paths south |
+| 9 | Smalltowne east - magic race track, the elves | Barrier | Road east, with two small places on the way |
+| 10 | City - Knights HQ | No gate yet | New gate by the sparring field |
+| 11 | City Keep road - King's Keep | Barrier | Up the hill |
+| 12 | City East road - Outskirts, Mountain Town, Mountain Peak | Barrier | One road north, zones against each other |
+| 13 | City Avenue - East Farms, then Subaruville | Barrier | Winding road |
+| 14, 15 | City South and South-West roads - South Farms | Barriers | A loop through the farms |
+| 16 | Mountain Drive - Mana Well, then the Tower of Bazel | Nothing there | New turn-off |
+| 17 | Mana Well - Wizard Town | Not built | **Gate** |
+| 18 | South Farms - Wizard Town | Not built | **Gate** |
+| 19 | Wizard Town - Dragonfields | Not built | **Gate** |
+| 20 | The elves - Dragonfields | Not built | **Gate** |
+| 21 | Black Forest - Gnome Wizard, then the Gnomes | Nothing there | New turn-off, then a forest path |
+| 22 | Gnomes - Tower of Bazel | Not built | Forest path |
+| 23 | Gnomes - the elves | Not built | Forest path |
+
+**When the gates open [Proposed, Claude's picks; overrule anything]:**
+- **Wizard Town (17, 18):** after the first training quests at the Wizard's Guild in the City (as decided on 2026-12-11). Knights and witches get in later through the main story.
+- **Dragonfields (19, 20):** after Wizard Town, with the first dragon quest.
+
+**The gates still hold:** the gnome paths reach the Tower, the Mana Well and the elves, but every way into Wizard Town and the Dragonfields still goes through 17 to 20.
+
+**[Open]** Whether the cool location becomes elves, who the Gnome Wizard is and what they and the Gnomes want, what the two small places on the road east are, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
+
+**Walled off, for good:** everything else. [Proposed] You never see an invisible wall: each edge gets something that looks like a reason. Thick trees and rocks in the forests, cliffs along Beach Drive, rock on one side and a drop on the other along Mountain Drive, deep swamp and sea in the south and west. Where a road will open later, there's a gate or a barrier.
+
+**Checked:** `borders_test` walks round every built border. It found holes on the steep parts of Mountain Drive and behind the Thunder Monks, where the invisible walls floated above the ground; fixed.

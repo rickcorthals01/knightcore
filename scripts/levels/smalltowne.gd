@@ -435,6 +435,7 @@ func _roads() -> void:
 		var a := RoadPath.centre(s)
 		var b := RoadPath.centre(s + 10.0)
 		_keep_segs.append([Vector2(a.x, a.z), Vector2(b.x, b.z), ROAD_W * 0.5 + 2.5])
+		_drawn.append([Vector2(a.x, a.z), Vector2(b.x, b.z), ROAD_W, false])
 		s += 10.0
 	# North-east: short road to the Job Center square.
 	_road(45, 12, 38, ROAD_W, ASPHALT, ROAD_TOP)

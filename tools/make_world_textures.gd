@@ -27,6 +27,15 @@ func _initialize() -> void:
 	_tuft("tuft", 0)
 	_tuft("flowers", 6)
 	_stars()
+	rng.seed = 31  # (the ones above stay exactly as they are)
+	_redwood()
+	_moss()
+	_forest_path()
+	_canopy()
+	_fern()
+	_pond()
+	_rings()
+	_boulder()
 	quit()
 
 
@@ -380,3 +389,188 @@ func _stars() -> void:
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				im.set_pixel(x + d.x, clampi(y + d.y, 0, 1023), Color(c, c.a * 0.5))
 	_save(im, "stars")
+
+
+# --- The Black Forest (from the pictures of 2026-12-16) ---
+
+## Warm bark in long cords, with deep dark cracks between them.
+func _redwood() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var u := float(x) / N
+			var v := float(y) / N
+			var bend := (_noise(u, v, 3, 3, 201) - 0.5) * 0.16 + (_noise(u, v, 8, 6, 202) - 0.5) * 0.05
+			var cord := absf(sin(PI * (u + bend) * 9.0))
+			var fine := _fbm(u + bend, v, 34, 4, 203)
+			var k := clampf(pow(cord, 0.7) * 0.75 + (fine - 0.5) * 0.9 + 0.08, 0.0, 1.0)
+			var c := Color(0.07, 0.045, 0.035).lerp(Color(0.36, 0.23, 0.15), smoothstep(0.1, 0.7, k))
+			c = c.lerp(Color(0.56, 0.4, 0.27), smoothstep(0.7, 1.0, k) * 0.8)
+			im.set_pixel(x, y, c)
+	for i in 420:
+		var dark := rng.randf() < 0.55
+		_stroke(im, Vector2(rng.randf() * N, rng.randf() * N), Vector2(rng.randf_range(-0.12, 0.12), 1.0).normalized(), rng.randf_range(16, 60), rng.randf_range(0.5, 1.4),
+			Color(0.06, 0.035, 0.03) if dark else Color(0.6, 0.44, 0.3), 0.5 if dark else 0.35)
+	_save(im, "redwood")
+
+
+## Forest floor: deep moss with sunny yellow-green patches.
+func _moss() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			im.set_pixel(x, y, Color(0.05, 0.1, 0.04).lerp(Color(0.13, 0.23, 0.07), _fbm(float(x) / N, float(y) / N, 5, 5, 210)))
+	for i in 5600:
+		var at := Vector2(rng.randf() * N, rng.randf() * N)
+		var patch := _fbm(at.x / N, at.y / N, 4, 4, 211)
+		var light := clampf(i / 5600.0 * 0.55 + (patch - 0.5) * 1.5 + rng.randf_range(-0.12, 0.12), 0.0, 1.0)
+		var c := Color(0.07, 0.14, 0.05).lerp(Color(0.27, 0.42, 0.13), light)
+		if light > 0.72:
+			c = c.lerp(Color(0.52, 0.58, 0.2), (light - 0.72) * 1.8)
+		_stroke(im, at, Vector2.from_angle(rng.randf() * TAU), rng.randf_range(2, 7), rng.randf_range(0.8, 1.9), c, 0.7)
+	_save(im, "moss")
+
+
+## The trodden path: tan earth, worn into little plates, with old leaves in it.
+func _forest_path() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	var cells := 13
+	for y in N:
+		for x in N:
+			var u := float(x) / N
+			var v := float(y) / N
+			var p := Vector2(u, v) * cells + Vector2(_noise(u, v, 16, 16, 220) - 0.5, _noise(u, v, 16, 16, 221) - 0.5) * 0.9
+			var near := 9.0
+			var second := 9.0
+			var id := 0.0
+			for oy in range(-1, 2):
+				for ox in range(-1, 2):
+					var gx := floori(p.x) + ox
+					var gy := floori(p.y) + oy
+					var hx := posmod(gx, cells)
+					var hy := posmod(gy, cells)
+					var d := p.distance_to(Vector2(gx + _hash(hx, hy, 222), gy + _hash(hx, hy, 223)))
+					if d < near:
+						second = near
+						near = d
+						id = _hash(hx, hy, 224)
+					else:
+						second = minf(second, d)
+			var big := _fbm(u, v, 4, 4, 225)
+			var k := clampf(0.2 + id * 0.3 + big * 0.55 + (_fbm(u, v, 28, 28, 226) - 0.5) * 0.5, 0.0, 1.0)
+			var c := Color(0.24, 0.17, 0.09).lerp(Color(0.6, 0.48, 0.28), k)
+			c = c.lerp(Color(0.17, 0.12, 0.06), (1.0 - smoothstep(0.02, 0.16, second - near)) * 0.6)
+			im.set_pixel(x, y, c)
+	for i in 420:
+		_stroke(im, Vector2(rng.randf() * N, rng.randf() * N), Vector2.from_angle(rng.randf() * TAU), rng.randf_range(3, 7), rng.randf_range(0.7, 1.6),
+			Color(0.3, 0.2, 0.1).lerp(Color(0.76, 0.62, 0.38), rng.randf()), 0.45)
+	_save(im, "forest_path")
+
+
+## A layer of leaves seen flat: dark inside, pale blue-green where the light falls.
+func _canopy() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0.06, 0.12, 0.08, 0.0))
+	for i in 1150:
+		var r := sqrt(rng.randf()) * 0.46
+		var a := rng.randf() * TAU
+		# Ragged clusters, not a ball.
+		r *= 0.72 + 0.28 * _noise(a / TAU, 0.5, 11, 2, 230)
+		var at := Vector2(0.5 + cos(a) * r, 0.5 + sin(a) * r) * N
+		var clump := _fbm(at.x / N, at.y / N, 5, 5, 231)
+		var light := clampf(i / 1150.0 * 0.6 + (clump - 0.5) * 1.6 + rng.randf_range(-0.15, 0.15), 0.0, 1.0)
+		var c := Color(0.05, 0.12, 0.07).lerp(Color(0.27, 0.45, 0.25), light)
+		if light > 0.7:
+			c = c.lerp(Color(0.66, 0.78, 0.6), (light - 0.7) * 2.2)
+		var dir := Vector2.from_angle(a + rng.randf_range(-0.9, 0.9))
+		var long := rng.randf_range(8, 14)
+		for s2 in ceili(long * 2.0):
+			var t := s2 * 0.5 / long
+			var w := 3.4 * sin(PI * t)
+			for o2 in range(-8, 9):
+				if absf(o2 * 0.5) <= w:
+					var q := (at + dir * s2 * 0.5 + dir.orthogonal() * o2 * 0.5).round()
+					if q.x >= 0 and q.y >= 0 and q.x < N and q.y < N:
+						im.set_pixel(int(q.x), int(q.y), Color(c.darkened(0.15) if o2 > 0 else c, 1.0))
+	_save(im, "canopy")
+
+
+## One fern frond, its foot at the bottom.
+func _fern() -> void:
+	var w := 128
+	var h := 256
+	var im := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0.16, 0.3, 0.1, 0.0))
+	for i in range(0, 19):
+		var t := (i + 1.0) / 20.0  # 0 foot, 1 tip
+		var y := h - 10.0 - t * (h - 20.0)
+		var long := 54.0 * sin(PI * pow(t, 0.62)) + 3.0
+		for side: float in [-1.0, 1.0]:
+			var light := clampf(0.35 + 0.4 * t + rng.randf_range(-0.12, 0.22) + (0.12 if side > 0.0 else 0.0), 0.0, 1.0)
+			var c := Color(0.1, 0.24, 0.08).lerp(Color(0.6, 0.78, 0.32), light)
+			for s in int(long * 2.0):
+				var k := s / (long * 2.0)
+				var thick := 4.1 * sin(PI * (k * 0.86 + 0.14)) * (0.55 + 0.45 * sin(PI * t))
+				for o in range(-5, 6):
+					if absf(o) <= thick:
+						_dot(im, w * 0.5 + side * k * long, y - k * long * 0.42 + o, c.darkened(0.3) if o > 1 else c.lightened(0.1 * k))
+	for y in range(8, h):
+		for o in range(-1, 2):
+			_dot(im, w * 0.5 + o, y, Color(0.5, 0.6, 0.26))
+	_save(im, "fern")
+
+
+## Still water: deep blue with pale sky dragged across it.
+func _pond() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var u := float(x) / N
+			var v := float(y) / N
+			var warp := (_fbm(u, v, 3, 3, 240) - 0.5) * 0.5
+			var k := _fbm(u + warp, v + warp * 0.6, 3, 5, 241)
+			var c := Color(0.05, 0.11, 0.27).lerp(Color(0.16, 0.32, 0.52), smoothstep(0.3, 0.62, k))
+			im.set_pixel(x, y, c.lerp(Color(0.5, 0.66, 0.78), smoothstep(0.62, 0.82, k) * 0.7))
+	for i in 170:
+		var at := Vector2(rng.randf() * N, rng.randf() * N)
+		var k := _fbm(at.x / N, at.y / N, 4, 4, 242)
+		_stroke(im, at, Vector2(1.0, rng.randf_range(-0.3, 0.3)).normalized(), rng.randf_range(12, 42), rng.randf_range(0.8, 2.6),
+			Color(0.62, 0.77, 0.86) if k > 0.5 else Color(0.06, 0.13, 0.32), 0.15)
+	_save(im, "pond")
+
+
+## The sawn top of a stump: wobbly rings.
+func _rings() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var p := (Vector2(x, y) / N - Vector2(0.5, 0.5)) * 2.0
+			var a := p.angle() / TAU + 0.5
+			var r := p.length() + (_noise(a, 0.3, 7, 2, 250) - 0.5) * 0.16 + (_noise(a, 0.7, 19, 2, 251) - 0.5) * 0.04
+			var ring := 0.5 + 0.5 * sin(r * 80.0 + _noise(a, r * 0.5, 5, 6, 252) * 4.0)
+			var c := Color(0.3, 0.19, 0.09).lerp(Color(0.8, 0.64, 0.38), clampf(ring * 0.75 + (_fbm(float(x) / N, float(y) / N, 22, 22, 253) - 0.3) * 0.5, 0.0, 1.0))
+			var split := absf(wrapf(a - 0.31, -0.5, 0.5)) * r * 2.4
+			c = c.lerp(Color(0.16, 0.09, 0.04), (1.0 - smoothstep(0.0, 0.012, split)) * smoothstep(0.15, 0.4, r))
+			im.set_pixel(x, y, c.lerp(Color(0.2, 0.12, 0.06), smoothstep(0.86, 0.98, r)))
+	_save(im, "rings")
+
+
+## Boulders: warm grey, with pale worn edges dragged over them and a little moss.
+func _boulder() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var u := float(x) / N
+			var v := float(y) / N
+			var k := clampf(_fbm(u, v, 3, 3, 260, 5) * 1.5 - 0.3, 0.0, 1.0)
+			im.set_pixel(x, y, Color(0.19, 0.19, 0.17).lerp(Color(0.52, 0.52, 0.46), k))
+	for i in 700:
+		var at := Vector2(rng.randf() * N, rng.randf() * N)
+		var k := _fbm(at.x / N, at.y / N, 3, 3, 260)
+		var pale := k + rng.randf_range(-0.12, 0.12) > 0.5
+		_stroke(im, at, Vector2.from_angle(rng.randf_range(0.5, 1.2)), rng.randf_range(18, 60), rng.randf_range(2.0, 6.0), Color(0.68, 0.67, 0.58) if pale else Color(0.15, 0.15, 0.14), 0.1)
+	for i in 260:
+		var at := Vector2(rng.randf() * N, rng.randf() * N)
+		if _fbm(at.x / N, at.y / N, 4, 4, 262) > 0.58:
+			_stroke(im, at, Vector2.from_angle(rng.randf() * TAU), rng.randf_range(2, 7), rng.randf_range(1, 2.4), Color(0.3, 0.38, 0.17), 0.5)
+	_save(im, "boulder")

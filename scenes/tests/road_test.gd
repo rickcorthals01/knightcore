@@ -25,6 +25,7 @@ func _ready() -> void:
 	await _loading()
 	await _rescue()
 	await _gas_station()
+	await _pretty_places()
 	await _drive()
 	print("ALL PASSED: 0 failure(s)" if _fails == 0 else "FAILED: %d failure(s)" % _fails)
 	get_tree().quit(_fails)
@@ -81,6 +82,47 @@ func _gas_station() -> void:
 		_check("...on the right-hand side of the road", l.y > 8.0)
 	var labels := get_tree().get_nodes_in_group("places").map(func(m: Node) -> String: return str(m.get_meta("label", "")))
 	_check("the Beach turn-off and the gas station are debug-menu places", "Beach" in labels and "Mountain Start gas station" in labels)
+
+
+## Walks the paths of the six pretty places in the Black Forest (under the fallen giants), and out of
+## the ponds on both sides.
+func _pretty_places() -> void:
+	for q: Dictionary in RoadRegion.spots():
+		var name_: String = "%s at %.0f m" % [q.what, q.s]
+		var path: Array = [Vector2(-34, 3), Vector2(-21, 14), Vector2(-8, 19.5), Vector2(8, 19.5), Vector2(21, 14), Vector2(34, 3)]
+		_check("walk the path of the " + name_, await _walk(q, path))
+		if q.r > 0.0:
+			for way: float in [-1.0, 1.0]:
+				var out: Array = [Vector2(0, RoadRegion.SPOT_U + way * 2.5), Vector2(0, RoadRegion.SPOT_U + way * (q.r + 2.5))]
+				_check("wade out of the pond (%s, %s side)" % [name_, "road" if way < 0.0 else "far"], await _walk(q, out))
+
+
+func _walk(q: Dictionary, stops: Array) -> bool:
+	var put := func(v: Vector2) -> Vector3:
+		var p := RoadPath.point(q.s + v.x, v.y * q.side)
+		p.y = RoadRegion.height(q.s + v.x, v.y * q.side)
+		return p
+	_player.global_position = put.call(stops[0]) + Vector3(0, 0.5, 0)
+	_player.velocity = Vector3.ZERO
+	_streamer.update_now()
+	await _frames(20)
+	for i in range(1, stops.size()):
+		var to: Vector3 = put.call(stops[i])
+		var there := false
+		Input.action_press("move_forward")
+		for f in 900:
+			var d := to - _player.global_position
+			if Vector2(d.x, d.z).length() < 1.0:
+				there = true
+				break
+			_player.rotation.y = atan2(-d.x, -d.z)
+			await get_tree().physics_frame
+		Input.action_release("move_forward")
+		if not there:
+			var l := RoadPath.local_of(_player.global_position)
+			print("  stuck at ", Vector2(l.x - q.s, l.y * q.side).snapped(Vector2.ONE * 0.1), " on the way to ", stops[i])
+			return false
+	return true
 
 
 ## Drives from the edge of town to the City gate, steering along the road.
