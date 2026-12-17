@@ -864,10 +864,9 @@ func _beat_16() -> void:
 	await _finish_talk()
 	await _frames(5)
 	_check("  guns learned", Training.has_done("steve", "guns"))
-	await _until(func() -> bool: return _tracker().objective_text().ends_with("next one tomorrow"), 4.0)
-	_check("  ammo is tomorrow", _tracker().objective_text() == "Bossman Steve's lessons\n1/2, next one tomorrow")
-	Clock.day += 1
-	await _to_mentor(kp.steve, "next day: ammo")
+	var today: int = Clock.day
+	await _to_mentor(kp.steve, "ammo, the same day")
+	_check("  no waiting for tomorrow", Clock.day == today)
 	await _until(func() -> bool: return _tracker().objective_text().begins_with("Buy a Mana Potion"), 4.0)
 	_check("ammo: buy a Mana Potion at the Potion Seller", _tracker().objective_text() == "Buy a Mana Potion\nThe Potion Seller" and await _marker_shows())
 	var counter := _find_counter("potion_seller")

@@ -1,0 +1,77 @@
+ENERGY FM: put a 1 in front of the ones you like. You can also rewrite them right here.
+
+JOKES
+
+    You're listening to Energy FM.  /  I'm EnergyKnight. Nobody stopped me.1
+
+    First caller! Hello?  /  It's me. Great show, me.1
+
+    Second caller! Hello?  /  It's me again. I had a follow-up.1
+
+    And now the weather.  /  Haven't been outside today, so I wouldn't know. Next! 2
+
+    Today's top song is silence.  /  We don't own any songs. 0
+
+    This hour is brought to you by energy drinks.  /  Whether they like it or not. 2
+
+    Traffic report!  /  There are cars. On the road. Neeext! 2
+
+    Sports! I ran here.  /  I won.
+
+    Dating tip of the day.  /  Never compare her to a horse. Long story.
+
+    Dating tip number two.  /  Beat up her ex boyfriend and his goons. Girls love it when you do that. 2
+
+    A listener asks: how much energy is too much?  /  Security, remove this listener. Security? 2
+
+    I've been awake for three days.  /  I can see sounds. This next song looks beautiful. 2
+
+    Cooking with EnergyKnight!  /  Step one: open can. Dinner's ready.
+
+    The studio is my bathroom.  /  Great echo. ECHO!
+
+    Quiz time! Who's the best knight?  /  Correct.
+
+    A quick word from our sponsor.  /  We have no sponsor. Please sponsor us.
+
+    Greta, if you're listening:  /  I left my helmet at your place.
+
+    Greta, if you're still listening:  /  Also my pants.
+
+    Fact: the human heart CAN beat faster.  /  I checked. 2
+
+    Motivation! Get up! Go!  /  Unless you're driving. Then stay seated.
+
+    Lost and found: one sword.  /  If it's on fire, it's mine.
+
+    News! The King opened a bridge today.  /  Then he forgot why. Now, no one knows. 2
+
+    Up next: one hour of push-ups.  /  You'll have to imagine them. One.
+
+    I just learned radios have an off button.  /  Don't.
+
+    Good night, Isekailand!  /  Just kidding. I don't sleep.
+
+
+NEWS ABOUT THE PLAYER
+
+    Last week my rookie and I beat four Templars!  /  Ofcourse, it was mostly me. Okay. Mostly the rookie. 2 
+
+    My rookie survived a night out with me!  /  Doctors are confused. I had to pay for it all. 2
+
+    Someone paid a goblin toll on the forest road!  /  There's a toll? Since when? 
+
+    Two goblins called in, crying.  /  Somebody drove through their toll. Which was also their bed! 2
+
+    Big sports news! The snail made it across!  /  I cried. Then I ran a lap.
+
+    My rookie is a real KNIGHT now!  /  I taught them everything. Except the good bits. Who's got the time? 2
+
+    My rookie joined the wizards.  /  I'm not crying. It's an energy leak.
+
+    No, really. My rookie left the Knights to go join those dirty old men who cast spells. / Can you conjure gold yet? If so, call me. 3 
+
+    The giant boar is dead!  /  Somebody out there smells like a hero. Or boar.
+
+    Granny Smalltowne called in to say hello.  /  She called me thin. ME!
+

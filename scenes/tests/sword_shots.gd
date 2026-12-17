@@ -39,7 +39,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.4).timeout
 	await _shot(out + "/block.png")
 	arms.set_blocking(false)
-	for clip: String in ["sword_right", "sword_left"]:
+	for clip: String in ["sword_charge", "sword_heavy"] if "heavy" in args else ["sword_right", "sword_left"]:
 		for i in 7:
 			arms.model.play(clip, 0.0)
 			arms.model.anim.seek(arms.model.clip_length(clip) * i / 6.0, true)

@@ -95,6 +95,8 @@ var car: Car = null
 ## Where you were in the level before getting in (the car's parent).
 var _car_yaw: float = 0.0
 var radio: Radio
+const Music := preload("res://scripts/audio/music.gd")
+var music: Node
 
 
 func _ready() -> void:
@@ -110,6 +112,8 @@ func _ready() -> void:
 	_arms.add_child(fp_arms)
 	radio = Radio.new()
 	add_child(radio)
+	music = Music.new()
+	add_child(music)
 	creator = CharacterCreator.new()
 	creator.name = "CharacterCreator"
 	add_child(creator)
@@ -204,11 +208,10 @@ func _rotate_view(degrees: Vector2) -> void:
 func _process(delta: float) -> void:
 	# Gamepad look, with a curve so small stick movements are precise.
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-	if stick != Vector2.ZERO:
+	if stick != Vector2.ZERO and not combat.is_wheel_open():
 		_rotate_view(stick * stick.length() * GameSettings.gamepad_look_speed * delta)
 	_update_arms(delta)
 	_update_interaction()
-	_update_speed_view(delta)
 	_update_drunk(delta)
 	_update_boar()
 
@@ -606,21 +609,6 @@ func _spray_vomit(effect: Dictionary) -> void:
 		await get_tree().create_timer(0.03).timeout
 
 
-# --- Speed (GDD §41.2) ---------------------------------------------------------------------------
-
-## Degrees wider at the starter car's top speed, and the most it gets (on a Car Burger).
-const WIDER := 10.0
-const WIDEST := 16.0
-var _speed_wide := 0.0
-
-
-func _update_speed_view(delta: float) -> void:
-	var fast := car.speed() / Car.MAX_SPEED if car and GameSettings.speed_view else 0.0
-	var want := clampf((fast - 0.25) / 0.75, 0.0, 1.6) * WIDER
-	_speed_wide = lerpf(_speed_wide, minf(want, WIDEST), clampf(delta * 2.5, 0.0, 1.0))
-	_hud.speed_lines.amount = move_toward(_hud.speed_lines.amount, clampf((fast - 0.8) / 0.35, 0.0, 1.0) if absf(_car_yaw) < 25.0 else 0.0, delta * 2.0)
-
-
 # --- Drunk camera ----------------------------------------------------------------
 
 func _update_drunk(delta: float) -> void:
@@ -633,7 +621,7 @@ func _update_drunk(delta: float) -> void:
 	var a := _drunk_amount
 	_camera.rotation.z = sin(_drunk_time * 0.9) * deg_to_rad(7.0) * a
 	_drunk_offset = Vector3(sin(_drunk_time * 0.7) * 0.06, sin(_drunk_time * 1.3) * 0.03, 0.0) * a
-	_camera.fov = GameSettings.field_of_view + sin(_drunk_time * 0.5) * 5.0 * a + _speed_wide
+	_camera.fov = GameSettings.field_of_view + sin(_drunk_time * 0.5) * 5.0 * a
 	_hud.set_drunk(a)
 	_hud.set_brewed(Buffs.has("brewed"))
 
@@ -677,7 +665,8 @@ func take_hit(hit: Hit) -> void:
 	if damage > 0.0 and hit.source is Node3D:
 		_hud.hurt_from(_turn_to((hit.source as Node3D).global_position), hit.heavy)
 	if damage > 0.0 and not hit.blocked:
-		Sfx.play("heavy_hit" if hit.heavy else "punch", Vector3.INF, 0.9)
+		var blade: bool = hit.source is NPC and (hit.source as NPC).sword != null
+		HitSound.play(self, blade, Vector3.INF, hit.heavy)
 	if damage >= hit.damage:
 		# Not blocked: you feel it.
 		velocity += hit.push * 0.6

@@ -1,6 +1,6 @@
 class_name QuestTracker
 extends Control
-## Top right: your primary quests (one main, one side, one job), any quest that's in a fight or a
+## Top right: the part of the day, and under it your primary quests (one main, one side, one job), any quest that's in a fight or a
 ## countdown, and your dates (GDD §37). Over the 3D view: a dot on the place to go for every quest you track,
 ## with its distance; at the screen edge when it's off to the side or behind you. Primary ones glow white.
 ## Also the message when you get or finish a quest. Quiet: plain text, no box.
@@ -8,6 +8,7 @@ extends Control
 const EDGE := 40.0
 
 var _box: VBoxContainer
+var _day_part: Label
 ## What's on screen now: id -> its line.
 var _shown: Dictionary = {}
 var _news: VBoxContainer
@@ -35,10 +36,19 @@ func _ready() -> void:
 	_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_box.offset_left = -340
 	_box.offset_right = -24
-	_box.offset_top = 20
+	_box.offset_top = 48
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_theme_constant_override("separation", 2)
 	add_child(_box)
+	_day_part = UIStyle.label("", 17, UIStyle.TEXT)
+	_day_part.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_day_part.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_day_part.offset_left = -340
+	_day_part.offset_right = -24
+	_day_part.offset_top = 18
+	_day_part.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_day_part.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_day_part)
 	_news = VBoxContainer.new()
 	_news.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_news.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -95,6 +105,11 @@ func _line_of(type: String) -> String:
 		if QuestInfo.type_of(id) == type:
 			return _shown[id]
 	return ""
+
+
+## The part of the day at the top ("Evening").
+func day_part_text() -> String:
+	return _day_part.text
 
 
 func objective_text() -> String:
@@ -179,6 +194,7 @@ func _new_marker() -> Control:
 
 
 func _process(delta: float) -> void:
+	_day_part.text = Clock.stage_name()
 	_show_news(delta)
 	var list := QuestManager.markers()
 	var cam := get_viewport().get_camera_3d()

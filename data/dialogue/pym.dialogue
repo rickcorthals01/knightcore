@@ -3,7 +3,7 @@
 # "after_spar" (GameState flag "won_last_spar" says who won).
 
 ~ start
-if GameState.get_flag("kh_after_block") and not GameState.get_flag("pym_after_block")
+if not taught("energyknight") and GameState.get_flag("kh_after_block") and not GameState.get_flag("pym_after_block")
 	do GameState.set_flag("pym_after_block")
 	Pym: Wowowow bro. Ok bro. Nice, nice. Now I know how to block bro.
 	Pym: My enemies stand no chance. They think they can hit me? I'll hit them with the blam, blocked! Nice, nice. Wanna spar?
@@ -31,7 +31,10 @@ if not GameState.get_flag("pym_introduced")
 => menu
 
 ~ menu
-- Introduce yourself
+- Spar [if GameState.get_flag("pym_introduced") /]
+	do spar()
+	=> END
+- Introduce yourself [if not GameState.get_flag("pym_introduced") /]
 	Pym: Cool cool cool, you wanna spar with me bro?
 	- Sure..?
 		do spar()
@@ -39,6 +42,9 @@ if not GameState.get_flag("pym_introduced")
 	- Maybe later
 		=> menu
 - Talk
+	if taught("energyknight")
+		Pym: No more lessons bro. Now I just swing at stuff bro. It's beautiful.
+		=> menu
 	Pym: Yo bro, I'm looking forward to our next combat lessons. It's like I just wanna kick some ass bro, you feel me?
 	=> menu
 - Leave

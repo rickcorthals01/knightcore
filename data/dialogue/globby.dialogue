@@ -8,8 +8,12 @@ if GameState.get_flag("has_car_keys") and not GameState.get_flag("b7_potions")
 	do GameState.set_flag("b7_potions")
 	Globby: The City's down the north-west road. Drive safe! Or don't. Globby fixes cars too.
 	=> END
-if GameState.get_flag("b7_potions")
+if GameState.get_flag("b7_potions") and not GameState.get_flag("b8_paid")
 	Globby: Why are you still here? Hospital! City! Go!
-else
-	Globby: Globby fixes cars. Globby does not fix faces. Repairs at the bay.
+	=> END
+# (the last three are the user's, 2026-12-17)
+% Globby: Globby fixes cars. Globby does not fix faces. Repairs at the bay.
+% Globby: The City is pretty far away. Try the car burgers in MagicBurger drive-through, I heard it made the time go by faster.
+% Globby: Think driving to the City takes long? Save up some cash and upgrade your engine. See how long it takes then.
+% Globby: I heard they make great racecars in Subadoo.
 => END

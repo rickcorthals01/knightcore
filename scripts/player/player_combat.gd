@@ -1,7 +1,8 @@
 class_name PlayerCombat
 extends Node
 ## Your fighting: fists, sword, Fireball, the revolver (magic bullets), and blocking. A child of the player.
-## Left click attacks with what's in your hand. Hold right click to block. Q switches.
+## Left click attacks with what's in your hand. Hold right click to block. Q switches; held down, it opens the weapon wheel. Attacking while you block
+## ends the block (GDD §40.9).
 ## Your real arms play the body's clips: jabs, the slash, the block (see FirstPersonArms).
 
 const FIST_DAMAGE := 10.0
@@ -55,6 +56,8 @@ const DODGE_COOLDOWN := 0.6
 ## Heavy blow (Knight): hold left click this long, let go: double damage. Sometimes knocks them
 ## down (hidden from the player: no text anywhere says so).
 const HEAVY_HOLD := 0.45
+## Held this long, the sword goes back over your shoulder (a quick click never gets that far).
+const DRAW_AFTER := 0.15
 const HEAVY_ENERGY := 20.0
 const HEAVY_MULTIPLIER := 2.0
 static var heavy_knockdown_chance: float = 0.2
@@ -101,6 +104,14 @@ var _guard_broken: float = 0.0
 var _left_next: bool = false
 ## The revolver's kick (radians, muzzle up) after a shot.
 var _kick: float = 0.0
+## The block button is down; and you attacked out of that block, so your guard stays down until the attack is over.
+var _block_held: bool = false
+var _left_block: bool = false
+## Your next swing comes out of a block: from the left, where the block holds the blade.
+var _from_block: bool = false
+var _guard_down: float = 0.0
+## After such an attack, your guard comes back this much later than you could attack again (so quick clicks don't flap it).
+const GUARD_BACK := 0.15
 ## When the guard went up (msec), for parries.
 var _block_started: int = -100000
 var _dodge_time: float = 0.0
@@ -216,6 +227,7 @@ static func _worn(what: String, plain: float) -> float:
 
 func set_weapon(w: String) -> void:
 	weapon = w if w in available_weapons() else "fists"
+	_from_block = false
 	if _held:
 		_held.queue_free()
 		_held = null
@@ -249,14 +261,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("attack"):
 		if weapon == "flames":
+			_leave_block()
 			spells.start_flames()
 			get_viewport().set_input_as_handled()
 			return
 		if weapon == "divination":
+			_leave_block()
 			spells.start_divining()
 			get_viewport().set_input_as_handled()
 			return
 		if can_heavy():
+			_leave_block()
 			_charging = true  # let go to swing; held long enough, it's a heavy blow
 			_charge = 0.0
 		else:
@@ -279,11 +294,63 @@ func _unhandled_input(event: InputEvent) -> void:
 		dodge()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("switch_weapon"):
-		switch_weapon()
+		_switch_held = 0.0  # a tap: the next one; held: the wheel (_update_wheel)
+		get_viewport().set_input_as_handled()
+
+
+## The weapon wheel: how long the switch button is down (-1: it isn't), and when the wheel opens.
+const WHEEL_HOLD := 0.2
+var _switch_held: float = -1.0
+var _wheel: WeaponWheel
+
+
+func is_wheel_open() -> bool:
+	return _wheel != null and _wheel.visible
+
+
+func _update_wheel(delta: float) -> void:
+	if _switch_held < 0.0:
+		return
+	if not _can_fight():
+		_switch_held = -1.0
+		if is_wheel_open():
+			_wheel.close()
+		return
+	if not Input.is_action_pressed("switch_weapon"):
+		_switch_held = -1.0
+		if is_wheel_open():
+			var w := _wheel.close()
+			if w != weapon:
+				set_weapon(w)
+		else:
+			switch_weapon()
+		return
+	_switch_held += delta
+	if _switch_held >= WHEEL_HOLD and not is_wheel_open():
+		if _wheel == null:
+			_wheel = WeaponWheel.new()
+			_player.get_node("HUD").add_child(_wheel)
+		_charging = false
+		_wheel.open(cycle(), weapon)
+	elif is_wheel_open():
+		var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+		if stick.length() > 0.4:
+			_wheel.aim(stick * WeaponWheel.AIM_MAX)
+
+
+## While the wheel is open, the mouse moves over it (your view stays still), and you don't attack.
+func _input(event: InputEvent) -> void:
+	if not is_wheel_open():
+		return
+	if event is InputEventMouseMotion:
+		_wheel.move((event as InputEventMouseMotion).relative)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("attack"):
 		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
+	_update_wheel(delta)
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_guard_broken = maxf(0.0, _guard_broken - delta)
 	if not weapon in cycle():
@@ -296,9 +363,15 @@ func _process(delta: float) -> void:
 	if _charging:
 		_charge += delta
 	var was_blocking := is_blocking
-	is_blocking = Input.is_action_pressed("block") and _can_fight() and not is_attacking \
+	_guard_down = maxf(0.0, _guard_down - delta)
+	var held := Input.is_action_pressed("block")
+	if held and not _block_held:  # pressed again: a real new block, and no heavy blow any more
+		_left_block = false
+		_charging = false
+	_block_held = held
+	is_blocking = held and _can_fight() and not is_attacking and not _out_of_block() \
 		and _guard_broken <= 0.0 and PlayerStats.energy > 0.0
-	if is_blocking and not was_blocking:
+	if is_blocking and not was_blocking and not _left_block:  # (no parry from a guard that only comes back up)
 		_block_started = Time.get_ticks_msec()
 	_pose_arms(delta)
 	# The revolver points where you look, wherever your hand is (plus its kick).
@@ -308,6 +381,26 @@ func _process(delta: float) -> void:
 
 func move_multiplier() -> float:
 	return BLOCK_MOVE_MULTIPLIER if is_blocking else 1.0
+
+
+## You attacked out of your block, and that attack isn't over yet.
+func _out_of_block() -> bool:
+	return _left_block and (_guard_down > 0.0 or _charging or spells.flaming or spells.divining)
+
+
+## Attacking ends your block at once. Still holding the button afterwards? Then your guard comes back.
+func _leave_block() -> void:
+	if is_blocking:
+		_left_block = true
+		_from_block = true
+		is_blocking = false
+		_arms.set_blocking(false)
+
+
+func _begin_attack(cooldown: float) -> void:
+	_cooldown = cooldown
+	_leave_block()
+	_guard_down = cooldown + GUARD_BACK
 
 
 # --- Attacking ---------------------------------------------------------------------------------
@@ -327,7 +420,7 @@ func flip_bird() -> void:
 
 
 func attack() -> void:
-	if _cooldown > 0.0 or is_blocking or is_attacking:
+	if _cooldown > 0.0 or is_attacking:
 		return
 	match weapon:
 		"fists":
@@ -335,7 +428,7 @@ func attack() -> void:
 				_player.get_node("HUD").notify("No Energy")
 				return
 			PlayerStats.use_energy(FIST_ENERGY)
-			_cooldown = FIST_COOLDOWN
+			_begin_attack(FIST_COOLDOWN)
 			_warn_fighters()
 			await _punch()
 		"sword":
@@ -343,7 +436,7 @@ func attack() -> void:
 				_player.get_node("HUD").notify("No Energy")
 				return
 			PlayerStats.use_energy(SWORD_ENERGY)
-			_cooldown = _worn("weapon_cooldown", SWORD_COOLDOWN)
+			_begin_attack(_worn("weapon_cooldown", SWORD_COOLDOWN))
 			_warn_fighters()
 			await _swing()
 		"blade":
@@ -351,24 +444,24 @@ func attack() -> void:
 				_player.get_node("HUD").notify("No Energy")
 				return
 			PlayerStats.use_energy(BLADE_ENERGY)
-			_cooldown = BLADE_COOLDOWN
+			_begin_attack(BLADE_COOLDOWN)
 			_warn_fighters()
 			await _stab()
 		"fireball":
 			if not PlayerStats.use_mana(FIREBALL_MANA):
 				_player.get_node("HUD").notify("No Mana")
 				return
-			_cooldown = FIREBALL_COOLDOWN
+			_begin_attack(FIREBALL_COOLDOWN)
 			await _cast_fireball()
 		"teleport", "divination", "transfigure", "frenzy", "summon", "blink", "lightning", "mind_control":
-			_cooldown = 0.4
+			_begin_attack(0.4)
 			_arms.act("cast", 0.6)
 			spells.cast(weapon)
 		"gun":
 			if not PlayerStats.use_mana(GUN_MANA):
 				_player.get_node("HUD").notify("No Mana")
 				return
-			_cooldown = GUN_COOLDOWN
+			_begin_attack(GUN_COOLDOWN)
 			_warn_fighters()
 			await _shoot()
 
@@ -390,6 +483,8 @@ var _swing_left := false
 
 func _swing() -> void:
 	is_attacking = true
+	_swing_left = _swing_left or _from_block
+	_from_block = false
 	var clip := "sword_left" if _swing_left else "sword_right"
 	_swing_left = not _swing_left
 	Sfx.play("sword_swing")
@@ -460,6 +555,8 @@ func _shoot() -> void:
 			hit.nonlethal = target is NPC and (target as NPC).sparring
 			target.call("take_hit", hit)
 			_feel(hit, target as Node)
+		if target == null or not target.has_method("take_hit") or target is Car:
+			Walls.strike(_player, from, dir, GUN_RANGE, "gun")
 	var muzzle := _held.to_global(Vector3(0, 0.035, -0.23)) if _held else from + dir * 0.5
 	_streak(muzzle, end)
 	var kick := create_tween()
@@ -504,6 +601,8 @@ func _streak_color(from: Vector3, to: Vector3, color: Color) -> void:
 ## Finds who you hit: straight ahead first, then anyone just around the crosshair.
 func _melee_hit(reach: float, base_damage: float, push: float, kind: String, knockdown: bool = false, heavy: bool = false) -> Node:
 	var target := find_melee_target(reach)
+	if target == null or target is Car:
+		_hit_wall(reach, kind, heavy)
 	if target == null:
 		return null
 	var forward := -_camera.global_basis.z
@@ -516,6 +615,20 @@ func _melee_hit(reach: float, base_damage: float, push: float, kind: String, kno
 	target.call("take_hit", hit)
 	_feel(hit, target)
 	return target
+
+
+## Nobody there: whatever is in front answers instead (GDD §43.1).
+func _hit_wall(reach: float, kind: String, heavy: bool) -> void:
+	var what := "fist" if kind == "fist" else "sword"
+	var side := (-1.0 if _left_next else 1.0) if what == "fist" else (1.0 if _swing_left else -1.0)
+	var type := Walls.strike(_player, _camera.global_position, -_camera.global_basis.z, reach, what, heavy, side)
+	if type == "" and find_melee_target(reach) is Car:  # just past its corner
+		type = Walls.strike(_player, _camera.global_position, -_camera.global_basis.z, reach + 1.0, what, heavy, side)
+	if type == "":
+		return
+	if type in Walls.HARD:
+		_arms.bounce()
+	_player.call("nudge", side * (1.3 if heavy else 0.5))
 
 
 ## What you feel and hear when you hit something (GDD §40.2): a tiny stop, a nudge, a thud. Against a guard
@@ -536,14 +649,11 @@ func _feel(hit: Hit, target: Node) -> void:
 	if n and is_instance_valid(n):
 		n.freeze(stop)
 	_player.call("nudge", side * (1.6 if big else 1.0))
+	if target is Car:
+		return  # it sounds like metal already (_hit_wall)
 	if n and n.is_down():
-		Sfx.play("knockout", at)
-	elif big:
-		Sfx.play("heavy_hit", at)
-	if hit.kind in ["sword", "blade"]:
-		Sfx.play("sword_hit", at)
-	elif not big:
-		Sfx.play("punch", at)
+		Sfx.play("knockout", at, 1.0, -4.0)
+	HitSound.play(target, hit.kind in ["sword", "blade"], at, big)
 	if hit.finisher:
 		_give_back()
 
@@ -645,11 +755,12 @@ func _in_front(source: Node) -> bool:
 ## The guard goes up while you block.
 func _pose_arms(_delta: float) -> void:
 	_arms.set_blocking(is_blocking)
+	_arms.set_charging(_charging and weapon == "sword" and _charge >= DRAW_AFTER and not is_attacking and _can_fight())
 
 
 # --- What's in your hand -----------------------------------------------------------------------
 
-func _make_sword() -> Node3D:
+static func _make_sword() -> Node3D:
 	var sword := Node3D.new()
 	sword.name = "Held"
 	# Held in the fist (see FirstPersonArms._grip): the blade goes out past the thumb.
@@ -759,18 +870,22 @@ func can_heavy() -> bool:
 
 ## Hold left click, let go: twice the damage, for 20 Energy.
 func heavy_attack() -> void:
-	if _cooldown > 0.0 or is_blocking or is_attacking:
+	if _cooldown > 0.0 or is_attacking:
 		return
 	if PlayerStats.energy < HEAVY_ENERGY:
 		_player.get_node("HUD").notify("No Energy")
 		return
 	PlayerStats.use_energy(HEAVY_ENERGY)
-	_cooldown = SWORD_COOLDOWN
+	_begin_attack(SWORD_COOLDOWN)
 	_warn_fighters()
 	is_attacking = true
 	var sword := weapon == "sword"
+	var clip := "sword_heavy" if sword else "fist_right"
+	_from_block = false
+	if sword:
+		_swing_left = true  # it ends on your left, so the next one starts there
 	Sfx.play("sword_swing", Vector3.INF, 0.8 if sword else 1.1)
-	await _arms.strike("sword_right" if sword else "fist_right", SLASH_WINDUP * 1.5, SLASH_RECOVER)
+	await _arms.strike(clip, SLASH_WINDUP * 1.5, SLASH_RECOVER * (2.0 if sword else 1.0))
 	var target := _melee_hit(_worn("weapon_reach", SWORD_REACH) if sword else FIST_REACH, (_worn("weapon_damage", SWORD_DAMAGE) if sword else FIST_DAMAGE) * HEAVY_MULTIPLIER,
 		(_worn("weapon_push", SWORD_PUSH) if sword else FIST_PUSH) * 1.5, weapon if sword else "fist", randf() < heavy_knockdown_chance, true)
 	if target:

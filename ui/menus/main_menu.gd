@@ -1,5 +1,5 @@
 extends Control
-## The main menu: the title picture (TitleBackdrop), "Knightcore", and Continue, New game, Load, Options, Quit.
+## The main menu: the live world (MenuWorld) or the title picture (TitleBackdrop), "Knightcore", and Continue, New game, Load, Options, Quit.
 
 var _page_holder: PanelContainer
 var _sure_new: bool = false
@@ -14,12 +14,25 @@ func _ready() -> void:
 	bg.color = Color(0.08, 0.06, 0.1)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	add_child(TitleBackdrop.new())
+	if GameSettings.moving_menu:
+		var world := MenuWorld.new()
+		world.name = "World"
+		world.ready_to_show.connect(func() -> void: create_tween().tween_property(bg, "color:a", 0.0, 1.5))
+		add_child(world)
+	else:
+		add_child(TitleBackdrop.new())
 	# A dark band on the left so the buttons read well over the picture.
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.45)
+	var fade := Gradient.new()
+	fade.set_color(0, Color(0, 0, 0, 0.6))
+	fade.set_color(1, Color(0, 0, 0, 0))
+	var fade_tex := GradientTexture2D.new()
+	fade_tex.gradient = fade
+	var shade := TextureRect.new()
+	shade.texture = fade_tex
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.anchor_bottom = 1.0
-	shade.offset_right = 380
+	shade.offset_right = 620
 	add_child(shade)
 	var title := UIStyle.label("Knightcore", 72, UIStyle.GOLD)
 	title.add_theme_constant_override("outline_size", 12)

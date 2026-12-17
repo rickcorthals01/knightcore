@@ -8,7 +8,7 @@ extends Node3D
 ## retargeted (same Mixamo bone names, different proportions).
 const BODIES := {
 	"male": {"file": "res://assets/characters/humblehero/humblehero.glb", "anims": "res://assets/characters/humblehero/anims/", "own": []},
-	"female": {"file": "res://assets/characters/female/female.glb", "anims": "res://assets/characters/female/anims/", "own": ["walk", "run", "flirt", "dance_1", "dance_2", "dance_3", "sword_right", "sword_left", "sword_guard", "sword_block",
+	"female": {"file": "res://assets/characters/female/female.glb", "anims": "res://assets/characters/female/anims/", "own": ["walk", "run", "flirt", "dance_1", "dance_2", "dance_3", "sword_right", "sword_left", "sword_guard", "sword_block", "sword_charge", "sword_heavy",
 		"fist_guard", "fist_right", "fist_left", "cast_guard", "cast", "bird", "drink_pov"], "fix_arms": true},
 }
 ## Clip name -> [file, loops].
@@ -24,6 +24,8 @@ const CLIPS := {
 	# Filmed two-handed sword swings (tools/mocap_sword.py), for your own arms.
 	"sword_right": ["sword_right", false], "sword_left": ["sword_left", false], "sword_guard": ["sword_guard", true],
 	"sword_block": ["sword_block", true],
+	# The heavy blow (tools/mocap_charge.py): drawn back while you hold the button, then the cut.
+	"sword_charge": ["sword_charge", false], "sword_heavy": ["sword_heavy", false],
 	# Posed from the filmed first-person videos (tools/pov_clips.py), for your own arms.
 	"fist_guard": ["fist_guard", true], "fist_right": ["fist_right", false], "fist_left": ["fist_left", false],
 	"cast_guard": ["cast_guard", true], "cast": ["cast", false], "bird": ["bird", false], "drink_pov": ["drink_pov", false],

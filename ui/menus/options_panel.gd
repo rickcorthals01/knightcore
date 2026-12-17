@@ -10,12 +10,13 @@ func _ready() -> void:
 	_slider("Mouse sensitivity", "mouse_sensitivity", 0.03, 0.4, 0.01)
 	_slider("Field of view", "field_of_view", 60.0, 100.0, 1.0)
 	_slider("Volume", "volume", 0.0, 1.0, 0.05)
+	_slider("Music", "music_volume", 0.0, 1.0, 0.05)
 	_toggle("Invert look", "invert_y")
 	_toggle("Head bob", "head_bob")
 	_toggle("Hits move the view", "hit_nudge")
-	_toggle("Speed widens the view", "speed_view")
 	_toggle("Toggle crouch", "toggle_crouch")
 	_toggle("Retro look", "retro_look")
+	_toggle("Moving menu", "moving_menu")
 	_toggle("Fullscreen", "fullscreen")
 
 
@@ -44,7 +45,7 @@ func _slider(text: String, key: String, lo: float, hi: float, step: float) -> vo
 func _fmt(key: String, x: float) -> String:
 	match key:
 		"field_of_view": return "%d°" % roundi(x)
-		"volume": return "%d%%" % roundi(x * 100.0)
+		"volume", "music_volume": return "%d%%" % roundi(x * 100.0)
 	return "%.2f" % x
 
 

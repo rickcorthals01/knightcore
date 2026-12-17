@@ -11,7 +11,7 @@ const WOOD := "step_wood"
 const PICTURES := {"planks": WOOD, "dead_wood": WOOD, "bark": WOOD, "redwood": WOOD, "dirt": GROUND, "mud": GROUND,
 	"forest_path": GROUND, "ash": GROUND, "cracked": GROUND, "grass": GRASS, "moss": GRASS, "hedge": GRASS}
 ## Out in the wild, things you can stand on are wood (bridges, huts, decks), but for these.
-const STONE_THINGS := ["Stone", "Slab", "RoundTower", "Keep", "Cave", "Trench"]
+const STONE_THINGS := ["TollBridge", "Stone", "Slab", "RoundTower", "Keep", "Cave", "Trench"]
 ## Floors and kerbs lie higher than this above a town's grass.
 const RAISED := 0.06
 

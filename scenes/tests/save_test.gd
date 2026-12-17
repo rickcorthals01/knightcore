@@ -58,9 +58,10 @@ func _town_ready() -> bool:
 
 
 func _run() -> void:
-	# --- Main menu ---
+	# --- Main menu --- (the live one has its own test: menu_world_test)
+	GameSettings.moving_menu = false
 	get_tree().change_scene_to_file(SaveSystem.MAIN_MENU)
-	await _frames(5)
+	await _until(func() -> bool: return get_tree().current_scene != null and get_tree().current_scene.has_node("Buttons"), 10.0)
 	var menu := get_tree().current_scene
 	_check("main menu is the first scene", ProjectSettings.get_setting("application/run/main_scene") == SaveSystem.MAIN_MENU)
 	_check("main menu opens", menu != null and menu.has_node("Buttons"))

@@ -35,9 +35,11 @@ func _ready() -> void:
 	await _frames(30)
 	_rules()
 	_lines()
+	await _buttons()
 	await _toll()
 	await _snail()
 	await _wizard()
+	await _wreck()
 	await _speed()
 	await _radio()
 	await _drives()
@@ -87,6 +89,29 @@ func _lines() -> void:
 	_check("radio: every line is short enough to read at the wheel %s" % [long], long.is_empty())
 
 
+## F1 > Road, through the real buttons.
+func _buttons() -> void:
+	for which: Array in [["Goblin toll", "toll"], ["Snail crossing", "snail"], ["Hitchhiker", "hitch"]]:
+		var key := InputEventAction.new()
+		key.action = "debug_menu"
+		key.pressed = true
+		Input.parse_input_event(key)
+		await _frames(5)
+		for b: Node in _player.find_children("*", "Button", true, false):
+			if (b as Button).text == which[0] and (b as Button).is_visible_in_tree():
+				(b as Button).pressed.emit()
+				break
+		await _frames(60)
+		await _shot("road_f1_" + which[1])
+		var ok: bool = _events.event != null and _events.event.id == which[1] and _player.car == _car
+		_check("F1 > %s: it's right in front of you" % which[0], ok and _ahead() > 10.0 and _ahead() < 35.0 and not UIManager.is_menu_open())
+	_events.finish()
+	_player.exit_car()
+	for f: String in GameState.flags.keys():
+		if f.begins_with("road_") or f.begins_with("toll_") or f.begins_with("snail_") or f.begins_with("hitch_"):
+			GameState.flags.erase(f)
+
+
 # --- The goblin toll ----------------------------------------------------------------------------
 
 func _toll() -> void:
@@ -94,7 +119,7 @@ func _toll() -> void:
 	_events.try_now("toll", _car)
 	await _frames(40)
 	var t := _events.event as GoblinToll
-	_check("toll: you sit in your car, the plank is ahead", _player.car == _car and t != null and _ahead() > 80.0)
+	_check("toll: you sit in your car, the plank is ahead", _player.car == _car and t != null and _ahead() > 15.0 and _ahead() < 35.0)
 	_car.place(_on_road(t.s - 7.0, 2.0), _yaw(t.s))
 	await _frames(40)
 	await _shot("road_toll")
@@ -268,6 +293,27 @@ func _wizard() -> void:
 	_check("one lift, remembered", int(GameState.get_flag("hitch_rides")) == 1 and RoadEvents.visits("hitch") == 1)
 
 
+## You wreck the car with him in it: he leaves, and keeps his apple.
+func _wreck() -> void:
+	Inventory.remove("apple", Inventory.count("apple"))
+	_events.try_now("hitch", _car)
+	await _frames(40)
+	var e := _events.event as HitchWizard
+	_car.place(_on_road(e.s - 3.0, 1.0), _yaw(e.s))
+	await _frames(30)
+	await _choose(e.wizard, ["Get in"])
+	await _frames(30)
+	_check("second ride: he's in", e.riding == _car)
+	_car.take_damage(1000.0)
+	await _frames(60)
+	_check("car wrecked: he says so (%s)" % _talk._bubble_label.text, "NOW I'll teleport" in _talk._bubble_label.text and is_instance_valid(e.wizard))
+	await _frames(300)
+	_check("  and he's gone, without giving you anything", not is_instance_valid(e.wizard) and not Inventory.has("apple") and not e.keeps_going())
+	_check("  it doesn't count as a lift", int(GameState.get_flag("hitch_rides")) == 1)
+	_car.repair()
+	_events.finish()
+
+
 # --- Speed, the horn and the radio --------------------------------------------------------------
 
 func _speed() -> void:
@@ -287,18 +333,13 @@ func _speed() -> void:
 		_car.rotation.y = _yaw(here.x)
 		await get_tree().physics_frame
 		top = maxf(top, _player._camera.fov)
-	_check("the view widens (%.0f to %.0f at %.0f m/s)" % [slow, top, _car.speed()], top > slow + 7.0 and top < slow + Player.WIDEST)
-	_check("  with wind at the edges (%.1f)" % _hud.speed_lines.amount, _hud.speed_lines.amount > 0.5)
-	_check("the engine runs, and louder wind", _car._sound != null and (_car._sound._players["engine"] as AudioStreamPlayer).playing and (_car._sound._players["wind"] as AudioStreamPlayer).volume_db > -25.0)
+	_check("the view stays the same at %.0f m/s" % _car.speed(), absf(top - slow) < 0.5)
+	_check("the engine runs", _car._sound != null and (_car._sound._players["engine"] as AudioStreamPlayer).playing)
 	await _shot("road_fast")
 	Input.action_release("move_forward")
-	GameSettings.speed_view = false
-	await _frames(240)
-	_check("the setting turns it off", absf(_player._camera.fov - slow) < 0.5)
-	GameSettings.speed_view = true
 	_car.place(_on_road(s, 6.5), _yaw(s))
 	await _frames(30)
-	_check("next to the road is rough", _car.off_road)
+	_check("next to the road is rough (%s, wheels down %s)" % [RoadPath.local_of(_car.global_position), _car.get_children().filter(func(c: Node) -> bool: return c is VehicleWheel3D and (c as VehicleWheel3D).is_in_contact()).size()], _car.off_road)
 	_car.place(_on_road(s, 1.0), _yaw(s))
 	await _frames(30)
 	_check("on it isn't", not _car.off_road)
@@ -324,10 +365,19 @@ func _radio() -> void:
 			heard[r.shown()] = true
 		if i == 420:
 			await _shot("road_radio")
-	_check("it talks (%d lines in 40 s), and knows what you did" % heard.size(), heard.size() > 5 and heard.has("Somebody drove through their bed."))
+	_check("it talks (%d lines in 40 s), and knows what you did" % heard.size(), heard.size() > 5 and heard.has("Somebody drove through their toll."))
+	var unsaid: Array = RadioLines.LINES["energy"].filter(func(l: Array) -> bool: return RadioVoices.of(l).is_empty())
+	for news: Array in RadioLines.NEWS:
+		if news[1] == "energy" and RadioVoices.of(news[2]).is_empty():
+			unsaid.append(news[2])
+	_check("EnergyKnight says all of it out loud %s" % [unsaid], unsaid.is_empty())
+	r._wait = 0.0
+	r._parts = []
+	await _frames(20)
+	_check("you hear him, with the text on screen (%s)" % r.shown(), r.voice.playing and r.shown() != "")
 	_talk.show_bubble(_player.get_tree().get_first_node_in_group("npcs"), "Hello", INF)
 	await _frames(3)
-	_check("quiet while someone talks", r.shown() == "")
+	_check("quiet while someone talks", r.shown() == "" and not r.voice.playing)
 	_talk._hide_bubble()
 	r.next_station()
 	Clock.set_stage(Clock.Stage.MIDDAY)
@@ -335,7 +385,7 @@ func _radio() -> void:
 	_check("when the witches stop at dawn it goes back to Energy FM", r.station == "energy")
 	_check("it's in your save", GameState.get_flag("radio") == "energy")
 	r.tune("")
-	_check("and off", r.shown() == "" and not r.is_on())
+	_check("and off", r.shown() == "" and not r.is_on() and not r.voice.playing)
 
 
 ## Whole drives, sped up: does one come, in time, and never two?
@@ -345,6 +395,8 @@ func _drives() -> void:
 	var came := 0
 	var too_near := 0
 	var two := 0
+	var quiet := 0
+	var dull := false
 	for d in 10:
 		_events.end_drive()
 		GameState.flags.erase("road_last")
@@ -363,8 +415,11 @@ func _drives() -> void:
 				if absf(old.s - s) < 100.0:
 					too_near += 1
 		came += mini(count, 1)
+		quiet = quiet + 1 if count == 0 else 0
+		dull = dull or quiet > 1
 		two += 1 if count > 1 else 0
 		_events.finish()
+	_check("never two drives in a row without one", not dull)
 	_check("10 drives: something on %d, never two (%d), never too close (%d)" % [came, two, too_near], came >= 3 and two == 0 and too_near == 0)
 
 

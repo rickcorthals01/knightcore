@@ -275,6 +275,8 @@ func _begin(what: String, warn: float) -> void:
 			n.model.play("slash", 0.12, n.heavy_impact() / warn, true)
 		elif what == "bolt":
 			n.model.play("cast" if n.model.anim.has_animation("cast") else "jab_right", 0.1, 0.32 / warn if n.model.anim.has_animation("cast") else NPC.PUNCH_IMPACT / warn, true)
+		elif n.sword:  # (the filmed sword clips are for your own arms: they have no legs)
+			n.model.play("slash", 0.1, n.heavy_impact() / warn, true)
 		else:
 			n.model.play("jab_left" if _left else "jab_right", 0.08, NPC.PUNCH_IMPACT / warn, true)
 			_left = not _left

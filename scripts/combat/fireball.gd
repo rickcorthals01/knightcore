@@ -56,6 +56,9 @@ func _physics_process(delta: float) -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit:
 		global_position = hit.position
+		var what := Hit.target_of(hit.collider)
+		if not what is CharacterBody3D:
+			Walls.strike(shooter if is_instance_valid(shooter) else self, (hit.position as Vector3) - direction * 1.0, direction, 2.0, "fire")
 		explode(Hit.target_of(hit.collider))
 		return
 	global_position = to

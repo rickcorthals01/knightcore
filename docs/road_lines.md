@@ -109,3 +109,6 @@ When you pass something:
 - Petrol. Old lizards, you know. Very old magic.
 - Those monks shout at the sky. The sky shouts back.
 - There's a well down there. I fell in once. Best year of my life.
+
+When you wreck the car with him in it (your idea):
+- Fine! NOW I'll teleport. But no reward for you!

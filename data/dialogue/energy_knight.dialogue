@@ -127,6 +127,11 @@ EnergyKnight: Go on, say hi to Tessa and Pym. Tessa's at the bar, Pym's in the c
 => END
 
 ~ kh_idle
+if taught("energyknight")
+	% EnergyKnight: Stay energized, rookie!
+	% EnergyKnight: Hydrate. With energy drinks.
+	% EnergyKnight: I taught you everything I know. It took four days.
+	=> END
 % EnergyKnight: Stay energized, rookie!
 % EnergyKnight: Come back tomorrow for your next lesson.
 % EnergyKnight: Hydrate. With energy drinks.

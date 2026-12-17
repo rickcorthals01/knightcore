@@ -272,7 +272,7 @@ Each phase is built, then played by you, like Milestone 1.
 
 ## Milestone 3: the class paths (design interview, 2026-12-12)
 - **Scope:** all three class paths, each up to where your notes end (`Developer Text Folder/Story Knight.txt`, `Story Wizard.md`, `Story Witch.txt`). Your playthrough of Milestone 2 and the `m2` tag wait until the systems and quests are done; looks and feel get polished after that.
-- **Side places:** only the ones a path's own steps send you to. The "go find this scroll" places (Tower of Bazel, Nedward the Foul, the Thunder Monks, Subaruville, Mermaid Waterfalls) are mentioned in dialogue and come later. **Before building any new place I ask you for reference photos.**
+- **Side places:** only the ones a path's own steps send you to. The "go find this scroll" places (Tower of Bazel, Nedward the Foul, the Thunder Monks, Subadoo, Mermaid Waterfalls) are mentioned in dialogue and come later. **Before building any new place I ask you for reference photos.**
 - **Systems:** the car workshop (Globby's) and NPC traffic. The wanted system, the orb's extra features and audio stay later.
 - **Renames:** Knight HQ becomes the **Knight Hall** (the class hub for Knights: bar, courtyard, Tessa and Pym). Wizard HQ becomes the **Wizard Guild**.
 - **Lessons:** one lesson per mentor per in-game day, any time of day. Free play in between.
@@ -335,6 +335,7 @@ Each phase starts with its own short design interview.
 - **XP and levels** (your note, 2026-12-17): a future milestone, not started. First proposal in GDD §35.
 - [ ] **The road** (your request, 2026-12-17): speed, three events and the radio are built, GDD §41. Seven events to go, after you've played the first three. The lines wait for your OK (docs/road_lines.md).
 - [ ] **Better menus** (your request, 2026-12-17): researched, docs/RESEARCH_UI.md and GDD §42. Waits for your pick.
+- [ ] **The world answers you** (your request, 2026-12-17): GDD §43. Step 1, the walls, is built. Next: people notice, things break (with your exploding bushes), fire and water, they remember.
 - [x] **Fights** (your request, 2026-12-17): built, GDD §40. Still to do: you play them in the fight room (F1) and say what's too fast, too slow or too hard.
 - [x] **Quest log** (your design, 2026-12-17): built, GDD §37. Still to do: you read the step lines (docs/quest_lines.md).
 - Audio and music

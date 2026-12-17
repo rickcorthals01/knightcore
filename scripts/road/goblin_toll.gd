@@ -50,6 +50,8 @@ func build() -> void:
 		k.box(Vector3(x, 1.0, 0), Vector3(0.12, 0.1, 0.5), "dark")
 	k.box(Vector3(way * 5.7, 0.2, way * 0.5), Vector3(0.45, 0.35, 0.35), "wood")  # the money box
 	k.done()
+	for side: float in [-4.6, 4.6]:
+		lantern(spot(0.0, side), Color(1.0, 0.35, 0.12))
 	_bar = Node3D.new()
 	_bar.position = Vector3(-4.1, 1.08, 0)
 	_block.add_child(_bar)

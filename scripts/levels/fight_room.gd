@@ -7,6 +7,8 @@ extends Node3D
 const PLACE := Vector3(-300, 400, -300)
 const HALF := 28.0
 const START := Vector3(0, 0.1, 20)
+## Where the wall room's row of walls has its middle.
+const WALLS_X := 0.0
 
 ## name -> what make() builds
 const ENEMIES := [["Goblin", "goblin"], ["Orc", "orc"], ["Templar", "templar"], ["Templar Captain", "captain"],
@@ -79,6 +81,14 @@ func _to_start() -> void:
 	player.global_position = to_global(START)
 	player.rotation = Vector3.ZERO
 	player.velocity = Vector3.ZERO
+
+
+## F1 > Wall room: one of every kind of wall, with all weapons and spells (GDD §43.6).
+func to_walls() -> void:
+	PlayerCombat.all_moves = true
+	player.global_position = to_global(Vector3(WALLS_X, 0.1, HALF - 5.0))
+	player.rotation = Vector3(0, PI, 0)
+	player.get_node("HUD").notify("Q: weapons and spells")
 
 
 func _knocked_out() -> void:
@@ -167,6 +177,7 @@ func _ready() -> void:
 		k.log_(p, p + Vector3(0, 4.5, 0), 0.5, "wood", 0.42, 9)
 		k.solid_round(p, 0.5, 4.5)
 	k.done()
+	_walls()
 	for i in 4:  # and stones the Giant Boar can break
 		var a := TAU * (i + 0.5) / 4.0
 		var stone := Node3D.new()
@@ -195,6 +206,39 @@ func _ready() -> void:
 	menu.name = "FightRoomMenu"
 	menu.room = self
 	add_child(menu)
+
+
+## One of everything you can hit, along the wall behind the start.
+func _walls() -> void:
+	var pond := ShaderMaterial.new()
+	pond.shader = load("res://assets/shaders/pond.gdshader")
+	pond.set_shader_parameter("pond_tex", load(WorldLook.TEX % "pond"))
+	var row := [["Stone", WorldLook.material("stone_wall", 3.0)], ["Plaster", WorldLook.material("plaster", 2.5)], ["Wood", WorldLook.material("planks", 2.0)],
+		["Tree", WorldLook.material("bark", 2.0)], ["Metal", OrcKit.look("iron")], ["Earth", WorldLook.material("dirt", 2.5)],
+		["Cloth", OrcKit.look("hide")], ["Bush", WorldLook.material("hedge", 2.0)], ["Glass", ShopKit.pane()], ["Water", pond]]
+	for i in row.size():
+		var x := WALLS_X + (i - (row.size() - 1) * 0.5) * 4.6
+		var water: bool = row[i][0] == "Water"
+		var body := StaticBody3D.new()
+		body.name = "Wall%s" % row[i][0]
+		body.set_meta("mat", row[i][1])
+		body.position = Vector3(x, 0.08 if water else 1.6, HALF - (2.2 if water else 0.75))
+		add_child(body)
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(3.6, 0.16, 3.6) if water else Vector3(3.8, 3.2, 0.5)
+		var col := CollisionShape3D.new()
+		col.shape = shape
+		body.add_child(col)
+		WorldLook.mesh(body, WorldLook.slab(shape.size), Vector3.ZERO, row[i][1])
+		var text := Label3D.new()
+		text.text = row[i][0]
+		text.font_size = 64
+		text.pixel_size = 0.006
+		text.modulate = Color(0.95, 0.88, 0.65)
+		text.outline_size = 12
+		text.position = Vector3(x, 3.6, HALF - 1.1)
+		text.rotation.y = PI
+		add_child(text)
 
 
 func _process(_delta: float) -> void:

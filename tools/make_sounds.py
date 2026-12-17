@@ -7,7 +7,7 @@
   python tools/make_sounds.py --credits   what's left this month
 
 Originals go to assets/audio/originals (kept, because they cost credits; Godot skips that folder).
-The game's files are cut from them: silence off, one loudness. Needs numpy and ffmpeg, and the key
+The game's files are cut from them: silence off, softened (SOFTEN), one loudness. Needs numpy and ffmpeg, and the key
 in .env (ELEVENLABS_API_KEY).
 """
 import json, os, shutil, subprocess, sys, urllib.error, urllib.request, wave
@@ -37,7 +37,7 @@ SOUNDS = {
     "warning": ("fight", 0.9, 4, -18, "One single low, threatening grunt of a big brute winding up for a heavy swing, 'hrrrnnGH', slightly comical." + DRY),
     "fireball_cast": ("fight", 1.2, 3, -18, "A wizard casts a fireball: a quick crackling giggle of sparks, then the flame leaves the hand with a deep whoosh."),
     "fireball_blast": ("fight", 1.6, 3, -14, "A magic fireball hits and bursts: deep fiery boom, a roar of flame, a few crackling embers after."),
-    "revolver": ("fight", 1.3, 3, -14, "One single shot of an old heavy revolver: loud, dry bang with a short rough tail. No music, no other shots."),
+    "revolver": ("fight", 1.3, 3, -19, "One single shot of an old heavy revolver: loud, dry bang with a short rough tail. No music, no other shots."),
     "ow_man": ("voices", 1.0, 5, -18, "A man in a goofy fantasy game gets hit and shouts one short 'Ow!', surprised and offended, slightly comical." + DRY),
     "ow_woman": ("voices", 1.0, 5, -18, "A woman in a goofy fantasy game gets hit and shouts one short 'Ow!', surprised and annoyed, slightly comical." + DRY),
     "hurt_man": ("voices", 0.6, 8, -17, [
@@ -89,6 +89,12 @@ SOFT = {"step_ground": {
     13: ("step_ground", 8, 0.09, 1800), 14: ("step_ground", 9, 0.09, 1800),
     15: ("step_grass", 2, 0.0, 900), 16: ("step_grass", 3, 0.0, 900),
     17: ("step_grass", 5, 0.0, 900), 18: ("step_grass", 10, 0.0, 900)}}
+
+# Straight from ElevenLabs most sounds are too harsh (your note, 2026-12-17), so all of them are softened:
+# folder: (dull above Hz, how far a sharp peak may stick out, ms the start takes, dB quieter)
+SOFTEN = {"fight": (4500, 2.2, 3, 1), "voices": (5000, 2.4, 6, 1), "items": (4500, 2.2, 8, 1.5), "steps": (1500, 1.7, 14, 3)}
+# Their own dullness: grass has to keep its rustle, iron and lettuce are sharper than the rest.
+DULL = {"step_grass": 3000, "parry": 2800, "sword_block": 2600, "burger_bite": 2600}
 
 
 def key() -> str:
@@ -144,6 +150,23 @@ def steps(x: np.ndarray, count: int) -> list:
             peaks.append(int(i))
     n = RATE // 100
     return [x[(p - 5) * n: (p + 30) * n] for p in sorted(peaks)]
+
+
+def soften(x: np.ndarray, folder: str, name: str) -> np.ndarray:
+    dull, stick_out, start, _ = SOFTEN[folder]
+    dull = DULL.get(name, dull)
+    pad = np.concatenate([x, np.zeros(RATE // 10, x.dtype)])
+    f = np.fft.rfftfreq(len(pad), 1 / RATE)
+    x = np.fft.irfft(np.fft.rfft(pad) / (1 + (f / dull) ** 2), len(pad))[: len(x)]
+    # Push down the peaks that stick out above the sound's own loudness, without a click.
+    wide = np.ones(RATE // 200) / (RATE // 200)
+    e = np.sqrt(np.convolve(x ** 2, wide, "same") + 1e-12)
+    body = np.sqrt((x[e > e.max() * 0.05] ** 2).mean())
+    over = np.maximum(e / (body * stick_out), 1.0)
+    x = x * np.convolve(over ** -0.75, wide, "same")
+    n = min(len(x) // 4, RATE * start // 1000)
+    x[:n] *= np.sin(np.linspace(0, np.pi / 2, n)) ** 2
+    return x
 
 
 def soft_step(source: str, which: int, skip: float, dull: float) -> np.ndarray:
@@ -208,12 +231,12 @@ def main() -> None:
                 n += 1
                 if f"{name}_{n}" in BAD:
                     continue
-                save(part, OUT / folder / f"{name}_{n}.wav", db, bool(cut))
+                save(soften(part, folder, name), OUT / folder / f"{name}_{n}.wav", db - SOFTEN[folder][3], bool(cut))
                 print(f"{folder}/{name}_{n}.wav  {len(part) / RATE:.2f} s")
 
         for number, how in SOFT.get(name, {}).items():
             if f"{name}_{number}" not in BAD:
-                save(soft_step(*how), OUT / folder / f"{name}_{number}.wav", db - 3, True)
+                save(soft_step(*how), OUT / folder / f"{name}_{number}.wav", db - SOFTEN[folder][3], True)
                 print(f"{folder}/{name}_{number}.wav  soft")
     for note in OUT.glob("*/*.wav.import"):
         if not note.with_suffix("").exists():

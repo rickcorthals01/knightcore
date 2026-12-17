@@ -108,6 +108,11 @@ Archibald: Skeenus and Roberto first. Upstairs. Go on, they're harmless. Mostly.
 => END
 
 ~ guild_idle
+if taught("archibald")
+	% Archibald: Practise on the dummy. Not on Roberto. Again.
+	% Archibald: No more lessons. You know everything I know. Don't tell the others how little that was.
+	% Archibald: I'm busy thinking. It looks like napping. It isn't.
+	=> END
 % Archibald: One lesson a day. Magic is like wine. Or cheese. Something that sits about.
 % Archibald: Practise on the dummy. Not on Roberto. Again.
 % Archibald: Come back tomorrow. I'm busy thinking. It looks like napping. It isn't.

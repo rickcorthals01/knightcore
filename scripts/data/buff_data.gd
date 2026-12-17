@@ -19,6 +19,8 @@ extends Resource
 ## Starts automatically when this one runs out, e.g. "sugar_crash" after "energy_drink".
 @export var follow_up_id: String = ""
 ## Placeholder icon until real art: a coloured square with a few letters.
+## Its picture on the HUD. Empty = icon_text.
+@export var icon: Texture2D
 @export var icon_text: String = ""
 @export var icon_color: Color = Color(0.4, 0.4, 0.45)
 ## Ends after walking this many metres instead of a timer (Fat: 500). 0 = not used.

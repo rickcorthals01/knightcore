@@ -11,3 +11,4 @@ slot = 3
 allowed_classes = Array[int]([])
 modifiers = {"stamina": 2.0, "charisma": 2.0}
 price = 0
+armor = "leather"

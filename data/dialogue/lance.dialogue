@@ -4,6 +4,11 @@
 => idle
 
 ~ idle
+if taught("lance")
+	% Lance: Ah, it is you. Splendid.
+	% Lance: Do not touch the hair.
+	% Lance: I have nothing left to teach you. Only to show you. Look at me.
+	=> END
 % Lance: Ah, it is you. Splendid.
 % Lance: Do not touch the hair.
 % Lance: Tomorrow, my friend. Even I need my beauty sleep.

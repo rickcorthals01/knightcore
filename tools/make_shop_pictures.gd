@@ -49,6 +49,10 @@ func _initialize() -> void:
 	var sheet := Image.create(T * 8, T * 4, false, Image.FORMAT_RGB8)
 	for i in LABELS.size():
 		_label(sheet, Vector2i(i % 8, i / 8) * T, LABELS[i], i % 3)
+	# The energy drink is the user's own can (tools/make_energy_can.gd).
+	var can: Image = load("res://tools/make_energy_can.gd").flat(Image.load_from_file("res://assets/models/energy_drink/picture.png"))
+	can.resize(T, T, Image.INTERPOLATE_LANCZOS)
+	sheet.blit_rect(can, Rect2i(0, 0, T, T), Vector2i(2, 0) * T)
 	sheet.save_png(ProjectSettings.globalize_path(OUT + "goods.png"))
 	var posters := Image.create(48 * 4, 64, false, Image.FORMAT_RGB8)
 	for i in POSTERS.size():

@@ -81,6 +81,29 @@ func distance() -> float:
 	return player.global_position.distance_to(RoadPath.centre(s))
 
 
+## A lantern on a pole, so you see it through the mist from far off.
+func lantern(at: Vector3, color: Color, high: float = 2.2) -> void:
+	var k := OrcKit.new(self, "Lantern")
+	k.put(at, 0.0)
+	k.log_(Vector3.ZERO, Vector3(0, high, 0), 0.04, "dark")
+	k.done()
+	var ball := MeshInstance3D.new()
+	var m := SphereMesh.new()
+	m.radius = 0.24
+	m.height = 0.48
+	ball.mesh = m
+	ball.material_override = OrcKit.glow(color, 5.0)
+	add_child(ball)
+	ball.global_position = at + Vector3.UP * (high + 0.1)
+	var halo := OmniLight3D.new()
+	halo.light_color = color
+	halo.light_energy = 2.5
+	halo.light_volumetric_fog_energy = 4.0
+	halo.omni_range = 7.0
+	add_child(halo)
+	halo.global_position = ball.global_position
+
+
 ## A parked car, half on the grass. Just for show.
 func parked_car(along: float, side: float, paint: Color, turn: float = 0.0) -> void:
 	var body := StaticBody3D.new()

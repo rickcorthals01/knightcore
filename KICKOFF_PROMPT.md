@@ -34,7 +34,7 @@ If a doc contradicts itself or leaves a gap, write it down in `docs/OPEN_QUESTIO
   - `DialogueRunner`: plays branching dialogue; conditions and effects read and write the systems above
   - `SaveSystem`: save and load all of the above
   - `EventBus`: signals between systems, so that systems don't reference each other directly
-- **World structure:** follow the design in `Map.txt`. Each region is its own scene (Smalltowne, Road to the City, The City, Outskirts, Road East, Subaruville, and so on). Gas stations and long roads act as the seams where the next region loads in the background. Use threaded resource loading so there are no hard loading screens on the road. Keep regions small enough that floating-point precision is never a problem.
+- **World structure:** follow the design in `Map.txt`. Each region is its own scene (Smalltowne, Road to the City, The City, Outskirts, Road East, Subadoo, and so on). Gas stations and long roads act as the seams where the next region loads in the background. Use threaded resource loading so there are no hard loading screens on the road. Keep regions small enough that floating-point precision is never a problem.
 - **Project layout:** `scenes/`, `scripts/`, `data/`, `assets/` (models, textures, audio), `ui/`, `docs/`.
 
 ## 3. Art direction (from `Artstylre.txt`)
@@ -87,7 +87,7 @@ Build **only this** first, and make it fun before you widen the scope. It covers
 - **M3:** Knight path
 - **M4:** Wizard path, including the orb UI
 - **M5:** Witch path
-- **M6:** Outskirts, Road East and Subaruville, Mermaid Waterfalls, the Werewolf questline, the Druid Rave
+- **M6:** Outskirts, Road East and Subadoo, Mermaid Waterfalls, the Werewolf questline, the Druid Rave
 - **M7:** art pass, audio, polish, all three endings
 
 ## 7. How I want you to work

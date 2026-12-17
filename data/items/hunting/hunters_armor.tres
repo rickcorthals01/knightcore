@@ -12,3 +12,4 @@ wear_color = Color(0.3, 0.24, 0.13, 1)
 long_sleeves = true
 modifiers = {"max_health": 20.0}
 multipliers = {"gun_damage": 1.25}
+armor = "leather"

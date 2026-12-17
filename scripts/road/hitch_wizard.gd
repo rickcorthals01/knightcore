@@ -35,6 +35,8 @@ var _left_alone := 0.0
 var _side := 1.0
 var _swapped := 0
 var _said: Dictionary = {}
+## You wrecked the car with him in it: seconds until he's gone (-1 = you didn't).
+var _leaving := -1.0
 
 
 func build() -> void:
@@ -44,6 +46,7 @@ func build() -> void:
 	wizard = People.named("ignatius", "Ignatius", {"body": 0, "hair": 0, "beard": 1, "beard_color": 4, "face": 2}, Color(0.2, 0.3, 0.55), Color(0.16, 0.22, 0.42), "res://data/dialogue/road.dialogue")
 	People._wizard_hat(wizard, Color(0.2, 0.3, 0.55))
 	put_person(wizard, 0.0, 5.0, -30.0, 1.0)
+	lantern(spot(0.6, 5.8), Color(0.6, 0.45, 1.0))
 	_cue()
 
 
@@ -122,6 +125,15 @@ func _ride(delta: float) -> void:
 		over = true
 		return
 	s = RoadPath.s_at(riding.global_position)  # he is wherever the car is
+	if _leaving >= 0.0:
+		_leaving -= delta
+		if _leaving <= 0.0:
+			_vanish()
+		return
+	if riding.is_broken() and not talking():
+		_leaving = 4.5  # long enough to read it
+		say(wizard, "Fine! NOW I'll teleport. But no reward for you!")
+		return
 	if player.car != riding:
 		_left_alone += delta
 		if player.global_position.distance_to(riding.global_position) > 90.0 or _left_alone > 120.0:

@@ -9,6 +9,8 @@ static var enabled := true
 const CHANCE := 0.67
 ## Metres into a drive before anything happens (20 s by car), and before we know which way you go.
 const CALM := 480.0
+## F1 puts you this far in front of one: any further and the forest's mist hides it.
+const TRY_FROM := 24.0
 const SETTLE := 120.0
 const APPEAR := 230.0
 ## Closer than this it would pop up in front of you: then it doesn't come at all.
@@ -80,8 +82,10 @@ func _physics_process(delta: float) -> void:
 		_trip_from = here.x
 	if not rolled and absf(here.x - _trip_from) > SETTLE and not _in_a_hurry():
 		rolled = true
-		if event == null and randf() < CHANCE:
+		# Always on your first drive, and after a drive without anything.
+		if event == null and (randf() < CHANCE or GameState.get_flag("road_quiet", true)):
 			plan = choose(here.x, 1 if here.x > _trip_from else -1, _trip_from)
+		GameState.set_flag("road_quiet")  # until one is really there
 	if not plan.is_empty() and event == null:
 		_maybe_appear(here.x)
 
@@ -162,6 +166,7 @@ func _maybe_appear(here: float) -> void:
 
 
 func _make(id: String, s: float, way: int) -> void:
+	GameState.set_flag("road_quiet", false)
 	event = (all()[id][0] as GDScript).new()
 	event.name = "Road" + id.capitalize()
 	event.id = id
@@ -194,7 +199,7 @@ func finish() -> void:
 	event = null
 
 
-## For F1 and the tests: puts this event 110 m up the road and you (in your car) in front of it.
+## For F1 and the tests: puts this event just up the road and you (in your car) in front of it.
 func try_now(id: String, car: Car = null) -> void:
 	finish()
 	end_drive()
@@ -203,7 +208,7 @@ func try_now(id: String, car: Car = null) -> void:
 	var s := float(all()[id][1]) + 150.0
 	while not is_free(s) or not is_free(s - 60.0):
 		s += 20.0
-	var from := s - 110.0
+	var from := s - TRY_FROM
 	var f := RoadPath.forward(from)
 	var spot := RoadPath.point(from, 2.0) + Vector3.UP * 0.6
 	if you.car:

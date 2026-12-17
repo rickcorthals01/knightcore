@@ -13,6 +13,8 @@ extends CanvasLayer
 
 const BAR_WIDTH := 260.0
 const ICON_SIZE := 38.0
+## Behind an icon that's a picture.
+const PICTURE_BACK := Color(0.13, 0.11, 0.17, 0.9)
 
 var _crosshair: Control
 var _health_bar: ProgressBar
@@ -49,8 +51,6 @@ func _ready() -> void:
 	_drunk_overlay.material = mat
 	_drunk_overlay.visible = false
 	root.add_child(_drunk_overlay)
-	speed_lines = SpeedLines.new()
-	root.add_child(speed_lines)
 	_edges = HurtEdges.new()
 	root.add_child(_edges)
 	_build_crosshair(root)
@@ -72,7 +72,6 @@ func _ready() -> void:
 
 
 var _edges: HurtEdges
-var speed_lines: SpeedLines
 
 
 ## A red edge on the side a hit came from; amber: someone at your back is about to swing.
@@ -302,7 +301,7 @@ func _rebuild_quick_slots() -> void:
 		square.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
 		square.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := StyleBoxFlat.new()
-		style.bg_color = item.icon_color.darkened(0.45) if item and have > 0 else Color(0.06, 0.06, 0.07, 0.6)
+		style.bg_color = (PICTURE_BACK if item.icon else item.icon_color.darkened(0.45)) if item and have > 0 else Color(0.06, 0.06, 0.07, 0.6)
 		style.border_color = UIStyle.FRAME
 		style.set_border_width_all(2)
 		square.add_theme_stylebox_override("panel", style)
@@ -312,10 +311,8 @@ func _rebuild_quick_slots() -> void:
 		key.position = Vector2(3, 0)
 		square.add_child(key)
 		if item:
-			var letters := UIStyle.label(item.icon_text, 11)
+			var letters := _icon_of(item.icon, item.icon_text)
 			letters.set_anchors_preset(Control.PRESET_FULL_RECT)
-			letters.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			letters.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			square.add_child(letters)
 			var count := UIStyle.label(str(have), 11, UIStyle.GOLD)
 			count.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -324,6 +321,22 @@ func _rebuild_quick_slots() -> void:
 			count.offset_right = -2
 			count.offset_bottom = 1
 			square.add_child(count)
+
+
+## A picture, or the letters if there's none yet.
+func _icon_of(picture: Texture2D, text: String) -> Control:
+	if picture:
+		var pic := TextureRect.new()
+		pic.texture = picture
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return pic
+	var letters := UIStyle.label(text, 11)
+	letters.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letters.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return letters
 
 
 func _build_enemy_panel(root: Control) -> void:
@@ -360,17 +373,16 @@ func _make_icon(data: BuffData) -> Label:
 	square.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
 	square.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
-	style.bg_color = data.icon_color.darkened(0.25)
+	style.bg_color = PICTURE_BACK if data.icon else data.icon_color.darkened(0.25)
 	# Buffs get a gold frame, debuffs a red one.
 	style.border_color = UIStyle.BAD if data.is_debuff else UIStyle.GOLD.darkened(0.2)
 	style.set_border_width_all(2)
 	square.add_theme_stylebox_override("panel", style)
 	_buff_row.add_child(square)
-	var letters := UIStyle.label(data.icon_text, 11)
+	var letters := _icon_of(data.icon, data.icon_text)
 	letters.set_anchors_preset(Control.PRESET_FULL_RECT)
-	letters.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	letters.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	letters.offset_bottom = -9  # Leave the bottom strip for the "x3" count.
+	if data.icon == null:
+		letters.offset_bottom = -9  # Leave the bottom strip for the "x3" count.
 	square.add_child(letters)
 	var count := UIStyle.label("", 11, UIStyle.GOLD)
 	count.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)

@@ -221,7 +221,7 @@ func _process(delta: float) -> void:
 ## Test scenes never autosave (so they don't fill your Load list).
 func autosaves_on() -> bool:
 	var level := get_tree().current_scene
-	return level != null and not level.scene_file_path.begins_with("res://scenes/tests/") and not level.scene_file_path.begins_with("res://tools/")
+	return level != null and level.scene_file_path != MAIN_MENU and not level.scene_file_path.begins_with("res://scenes/tests/") and not level.scene_file_path.begins_with("res://tools/")
 
 
 ## The building you're in (its name), or "outside".
@@ -280,6 +280,23 @@ func load_save(path: String) -> bool:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(level)
 	return true
+
+
+## The world behind the main menu (MenuWorld): as in the newest save, but with you at `at`, or a fresh
+## one at sunset. Continue, Load and New game all restore the systems again.
+func prepare_menu_world(at: Vector3) -> void:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(latest_save())) if has_saves() else null
+	if typeof(parsed) == TYPE_DICTIONARY and parsed.has("data"):
+		_restore_systems(parsed.data)
+		pending_world = parsed.get("world", {})
+	else:
+		_restore_systems({})
+		Clock.set_stage(Clock.Stage.EVENING)
+		pending_world = {}
+	GameState.set_flag("made_character", true)  # or the character creator opens
+	pending_world["player"] = {"pos": _v(at), "yaw": 0.0, "in_car": ""}
+	just_loaded = true
+	_place = ""
 
 
 func _restore_systems(data: Dictionary) -> void:

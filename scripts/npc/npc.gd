@@ -119,6 +119,8 @@ var state: State = State.IDLE
 var target: Node3D = null
 var is_blocking: bool = false
 var sparring: bool = false
+## The grip with the sword, while this person holds one (hold_sword).
+var sword: Node3D
 ## Under a Witch's Mind Control: follows her, does nothing else.
 var controlled: bool = false
 
@@ -958,6 +960,8 @@ func _land_attack(power: float = 1.0, what: String = "quick") -> bool:
 	elif what != "quick" or _has_weapon():
 		Sfx.play("sword_swing", global_position + Vector3.UP, voice_pitch() * (0.8 if what == "heavy" else 1.0), -4.0)
 	if to.length() > attack_range + 0.3 or not _facing(target) or _too_high(target):
+		if form == "":  # it hits what's behind you instead
+			Walls.strike(self, global_position + Vector3.UP * 1.25 * size, -global_basis.z, attack_range + 0.5, "sword" if _has_weapon() else "fist", what == "heavy")
 		return false
 	var push := float(Forms.STATS[form].get("push", 2.5)) if form != "" else 2.5
 	hit_target(power, what, to.normalized() * push * (1.8 if what == "heavy" else 1.0))
@@ -965,7 +969,20 @@ func _land_attack(power: float = 1.0, what: String = "quick") -> bool:
 
 
 func _has_weapon() -> bool:
-	return npc_id in ["templar", "orc", "goblin"]
+	return sword != null or npc_id in ["templar", "orc", "goblin"]
+
+
+## A sword in the right hand, or none (Pym, when you spar with yours).
+func hold_sword(on: bool) -> void:
+	if on == (sword != null) or model == null:
+		return
+	if not on:
+		sword.get_parent().queue_free()  # the BoneAttachment3D
+		sword = null
+		return
+	var grip := FirstPersonArms.grip_on(model.skeleton, "mixamorig_RightHand", "SwordGrip")
+	grip.add_child(PlayerCombat._make_sword())
+	sword = grip
 
 
 ## The hit itself.
@@ -1230,6 +1247,7 @@ func start_spar() -> void:
 	sparring = true
 	health = max_health
 	target = get_tree().get_first_node_in_group("player")
+	hold_sword(target is Player and "sword" in (target as Player).combat.available_weapons())
 	state = State.FIGHT
 	next_attack = 1.0
 	add_to_group("fighters")
@@ -1250,6 +1268,7 @@ func _end_spar(player_won: bool, quiet: bool = false) -> void:
 	if not sparring:
 		return
 	sparring = false
+	hold_sword(false)
 	target = null
 	is_blocking = false
 	moves.cancel()

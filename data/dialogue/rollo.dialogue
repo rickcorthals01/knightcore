@@ -4,6 +4,11 @@
 => idle
 
 ~ idle
+if taught("rollo")
+	% Rollo: Vroom.
+	% Rollo: Treat her nice and she'll treat you nice. Mostly.
+	% Rollo: How's she running, man? Don't tell me. I can hear it.
+	=> END
 % Rollo: Vroom.
 % Rollo: Treat her nice and she'll treat you nice. Mostly.
 % Rollo: Tomorrow, man. The engine needs to rest. And me.

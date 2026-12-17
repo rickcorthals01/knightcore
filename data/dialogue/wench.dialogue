@@ -1,8 +1,10 @@
 # Greta, the bar wench (beat 3). PLACEHOLDER lines: rewrite freely.
 
 ~ start
-if GameState.get_flag("b3_done")
+if GameState.get_flag("b3_done") and not GameState.get_flag("b4_told")
 	Greta: He's upstairs. Asleep. Don't ask.
+elif GameState.get_flag("b3_done")
+	Greta: What'll it be? Beer's at the bar. And no, I'm not a horse.
 else
 	Greta: What'll it be? Beer's at the bar. Flirting is NOT on the menu.
 => END

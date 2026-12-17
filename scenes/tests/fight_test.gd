@@ -306,7 +306,7 @@ func _feel() -> void:
 		if _combat._arms._frozen > 0.0 and n._frozen > 0.0:
 			stopped += 1.0 / 60.0
 	_check("a punch stops you both for a moment (%.2f s)" % stopped, stopped > 0.02 and stopped < 0.12)
-	_check("  with a whoosh and a thud", "fist_swing" in Sfx.last and "punch" in Sfx.last)
+	_check("  with a whoosh and a thud", "fist_swing" in Sfx.last and Sfx.last.any(_is_hit))
 	_check("  the view is back where it was", absf(_player._camera.rotation.x) < 0.001 and absf(_player._camera.rotation.y) < 0.001)
 	await _clear()
 	Sfx.last.clear()
@@ -316,7 +316,7 @@ func _feel() -> void:
 	for i in 30:
 		await get_tree().physics_frame
 		froze = froze or _combat._arms._frozen > 0.0
-	_check("a miss: only the whoosh", not froze and not "punch" in Sfx.last and "fist_swing" in Sfx.last)
+	_check("a miss: only the whoosh", not froze and not Sfx.last.any(_is_hit) and "fist_swing" in Sfx.last)
 	for s: String in ["punch", "sword_swing", "sword_hit", "sword_block", "parry", "guard_break", "knockout", "heavy_hit", "ow_man", "ow_woman"]:
 		_check("  there's a sound for %s" % s, Sfx.has(s))
 	n = _foe(People.templar(), 1.3, false)
@@ -438,3 +438,7 @@ func _fight_room() -> void:
 func _shot(called: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(_dir + called + ".png")
+
+
+func _is_hit(sound: String) -> bool:
+	return sound.begins_with("hit_") or sound in ["punch", "heavy_hit"]

@@ -12,7 +12,7 @@ const READY := "fist_guard"
 ## Blocking holds the block clip at this moment (forearms up in front of the face).
 const BLOCK_AT := 1.2
 ## The filmed moves: the moment in the clip the blow lands (or the spell leaves your hand).
-const CUTS := {"sword_right": 0.32, "sword_left": 0.42, "fist_right": 0.3, "fist_left": 0.3, "cast": 0.32}
+const CUTS := {"sword_right": 0.32, "sword_left": 0.42, "sword_heavy": 0.22, "fist_right": 0.3, "fist_left": 0.3, "cast": 0.32}
 
 var model: CharacterModel
 var right_hand: Node3D
@@ -29,6 +29,8 @@ var guard := READY:
 var _action: String = ""
 var _action_left: float = 0.0
 var _blocking: bool = false
+## Seconds the sword has been drawn back for a heavy blow; -1: it isn't.
+var _drawn: float = -1.0
 ## Clip -> when the hand is furthest out (the moment a punch or slash lands).
 static var _impact: Dictionary = {}
 
@@ -63,7 +65,11 @@ func refresh() -> void:
 ## A point in the closed fist that follows the hand, for things you hold. Its Y axis runs across
 ## the fist (little finger to thumb side), like the handle of a held bottle or sword.
 func _grip(bone: String, grip_name: String) -> Node3D:
-	var sk := model.skeleton
+	return grip_on(model.skeleton, bone, grip_name)
+
+
+## The same on anyone's skeleton (NPC.hold_sword).
+static func grip_on(sk: Skeleton3D, bone: String, grip_name: String) -> Node3D:
 	var attach := BoneAttachment3D.new()
 	attach.bone_name = bone
 	sk.add_child(attach)
@@ -88,6 +94,7 @@ func _grip(bone: String, grip_name: String) -> Node3D:
 
 
 func _process(delta: float) -> void:
+	_tremble(delta)
 	if _frozen > 0.0:
 		_frozen -= delta
 		if _frozen <= 0.0:
@@ -102,7 +109,9 @@ func _process(delta: float) -> void:
 
 
 func _rest_pose(blend: float = 0.2) -> void:
-	if _blocking and guard == "sword_guard":
+	if _drawn >= 0.0:
+		model.play("sword_charge", 0.08)
+	elif _blocking and guard == "sword_guard":
 		model.hold("sword_block", 0.0, blend)
 	elif _blocking:
 		model.hold("block", BLOCK_AT, blend)
@@ -117,6 +126,25 @@ func set_blocking(on: bool) -> void:
 	_blocking = on
 	if _action == "":
 		_rest_pose(0.12)
+
+
+## Draws the sword back for a heavy blow while you hold the button, or lets it down again.
+func set_charging(on: bool) -> void:
+	if on == (_drawn >= 0.0):
+		return
+	_drawn = 0.0 if on else -1.0
+	if _action == "":
+		_rest_pose(0.15)
+
+
+## Fully drawn back, your arms shake a little with the effort: that's when it's ready.
+func _tremble(delta: float) -> void:
+	if _drawn < 0.0:
+		model.position = OFFSET
+		return
+	_drawn += delta
+	var much := 0.0022 * clampf((_drawn - 0.3) / 0.15, 0.0, 1.0)
+	model.position = OFFSET + Vector3(sin(_drawn * 47.0), sin(_drawn * 61.0 + 1.0), 0.0) * much
 
 
 func is_busy() -> bool:

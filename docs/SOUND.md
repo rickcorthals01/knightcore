@@ -1,6 +1,6 @@
 # Knightcore: sound direction
 
-> 2026-12-17. The first sound effects are made and picked by you (`assets/audio/`); music and places are not. No more ElevenLabs credits for now (your decision). **Yours:** a good mix of dark fantasy and whimsy, dungeon synth for the music, and ElevenLabs to make the sounds. Everything else is Claude's pick; overrule anything.
+> 2026-12-17. The first sound effects are made and picked by you (`assets/audio/`), and the first music track: Smalltowne (also on the car radio). Ask before spending ElevenLabs credits. **Yours:** a good mix of dark fantasy and whimsy, dungeon synth for the music, and ElevenLabs to make the sounds. Everything else is Claude's pick; overrule anything.
 
 ## 1. The direction
 
@@ -63,6 +63,31 @@ The places below are Claude's picks.
 | **Menus** | Parchment, wooden clicks, a small plucked note |
 
 **Voices:** grunts, shouts, breathing and laughs only. No spoken lines: the design doc rules out voice acting (§22). ElevenLabs could do it later if you change your mind.
+
+## 4b. Voices (your decision, 2026-12-17: this method for all characters)
+The lines stay hand-written. The voices are made beforehand and the game only plays files.
+
+1. **Profile:** who they are, age, how deep and rough, how they talk, what they never sound like. In `PROFILES` in `tools/make_voices.py`.
+2. **Three choices:** `design` makes three voices that say five of their real lines, with acting notes like `[deadpan]`. About 450 credits.
+3. **You pick.** Not right? Change the profile and make three more.
+4. **Save it** (`save`), so they always sound the same. Who has which voice: `tools/voices.json`.
+5. **The lines:** one scene at a time, with acting notes. You listen, and only bad lines are made again. About 1 credit a letter.
+
+Only made-up voices, never copies of real people.
+
+| Who | Voice |
+|---|---|
+| EnergyKnight | `energyknight_4`: rugged, cocky, takes nothing seriously. (1-3 were too nerdy: no "bright" or "nasal") |
+| Bossman Steve | `energyknight_6` |
+| Bob | `energyknight_5`, the deepest |
+
+**Voice ideas (not made yet):**
+- Crazy Man
+- Crazy Wizard
+
+## 4c. Still to improve
+- **Glass breaking:** good enough for now, not exactly what you want yet. Short, not bubbly, not sharp.
+- **Hits on cloth, leather and plate:** all sound like the plain hits now. Made by script they sounded like wood, so these need real recordings (ElevenLabs credits, only when you say so).
 
 ## 5. Order
 

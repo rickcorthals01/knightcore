@@ -223,6 +223,11 @@ func her_name() -> String:
 	return _npc.display_name if _npc else ""
 
 
+## Dialogue: you've had every lesson from this mentor.
+func taught(mentor: String) -> bool:
+	return Training.mentor_finished(mentor)
+
+
 ## Dialogue: you're a Wizard who has joined the Guild (Phase 26).
 func wizard_joined() -> bool:
 	return GameState.player_class == GameState.PlayerClass.WIZARD and GameState.get_flag("wg_joined")

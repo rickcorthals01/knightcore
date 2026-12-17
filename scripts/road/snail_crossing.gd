@@ -25,6 +25,7 @@ func build() -> void:
 	put_person(barnaby, -10.0, 5.1, 0.0, 0.0)
 	barnaby.dialogue_cue = ["snail_first", "snail_second", "snail_again"][mini(visit, 2)]
 	_picnic()
+	lantern(spot(-14.0, 4.6), Color(1.0, 0.75, 0.3))
 
 
 func _picnic() -> void:

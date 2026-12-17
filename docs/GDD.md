@@ -103,7 +103,7 @@ Consumables and actions give **timed modifiers**, each with a duration, to stats
 | **Car Burger** | 10 silver, only at the drive-through, in a car (added 2026-12-16) | Your car is 50% faster (top speed and pull). Another one starts the minute again; it doesn't count for overeating (my picks) | 1 min |
 | **Flirting (unsuccessful): "Rejected"** | Free | +15 max Mana; −1 Charisma, −1 Strength, −1 Intelligence | 10 min |
 | **Beer** | 5 silver | +1 Strength, -1 Charisma and +2/s Energy and Mana regeneration per beer, up to 5 beers (changed 2026-12-15, §23); counts toward drunkenness; tier bonuses in §5.4 | 10 min each |
-| **Energy drink** | EnergyKnight gives you 1 in the tutorial and 1 when he leaves for the City (that scene comes later); **6 silver** at MysticalEast, the night shop (changed 2026-12-11) | +100% movement speed and +100% Energy regeneration (changed 2026-12-15, §23). Afterwards: the **Sugar Crash** debuff | 10 min |
+| **Energy drink** | EnergyKnight gives you 1 in the tutorial and 1 when he leaves for the City (that scene comes later); **6 silver** at MysticalEast, the night shop (changed 2026-12-11) | +50% movement speed (your change, 2026-12-17) and +100% Energy regeneration. Afterwards: the **Sugar Crash** debuff | 10 min |
 | ↳ **Sugar Crash** (debuff) | | −50 max Energy; −5/s Energy regeneration | 5 min, starting when the energy drink ends |
 | Successful flirt / date | | Bigger Mana pool and regeneration boost | ? |
 
@@ -272,7 +272,7 @@ Burgers stack like beer does. Each burger is a 10-minute buff, and your **burger
   - **In other towns:**
     - **Beach girl:** likes flexing, Charisma, talk about the ocean, and gifts of cocktails and beach things. Dates: the beach, swimming in the ocean. Fade to black: "ever done it on the beach?"
     - **Subarese girl:** kind of like the Cutie.
-- **Known datables so far:** Tessa, the tavern wenches, girls on the street, the Subarese (Subaruville), the mermaid (Mermaid Waterfalls), and dancers (through the orb).
+- **Known datables so far:** Tessa, the tavern wenches, girls on the street, the Subarese (Subadoo), the mermaid (Mermaid Waterfalls), and dancers (through the orb).
 
 ## 10. Jobs
 
@@ -350,7 +350,7 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
 ### 14.1 Knight: the Knight's Guild (City)
 - **Mentors:** EnergyKnight (fighting, Energy), Bossman Steve (guns; "not the boss, but he is the bossman"), Bob (the actual boss, gives quests), Lance (lancing, plus exclusive date mechanics), Rollo (driving and fuel).
 - **Trainees:** Tessa (tsundere, smokes, drinks energy drinks; datable), Pym (loose cannon, wants to spar, says "bro"). They live in the Knight hall and **don't show up until you reach the City** (decided 2026-12-11); until then they only exist in the test room.
-- **Progression:** attacks learned through lessons. Block → energy specials → guns → lancing → katana (Subaruville questline) → harpoon (Mermaid Waterfalls).
+- **Progression:** attacks learned through lessons. Block → energy specials → guns → lancing → katana (Subadoo questline) → harpoon (Mermaid Waterfalls).
 - **Ending:** you become a chivalrous knight of the king and rise through the ranks.
 
 **Decided for Phase 23 (2026-12-12), Knight 1:**
@@ -372,7 +372,7 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
 
 **Decided for Phase 24 (2026-12-12), Knight 2:**
 - **Guns use Mana, for everyone.** Knights use a little magic (guns, the orb, the teleport network); Wizards are much better at it. A revolver shot costs **25 Mana**, so a Knight (150 Mana) gets about 6 shots; more Intelligence means more Mana, so more shots. Later, a side quest gives a six-shooter made for Knights.
-- **Bossman Steve** (not the boss, the bossman; cool sunglasses), two lessons in the courtyard:
+- **Bossman Steve** (not the boss, the bossman; cool sunglasses), two lessons in the courtyard, both on one day (your change, 2026-12-17):
   1. **Guns:** shoot the 3 dummies with the revolver.
   2. **Ammo:** Mana is a Knight's ammo. Top it up with beer, flirting and dates (Smitten), and a new **Mana Potion** sold at the Potion Seller. Go buy one and bring it to him. Then you're a **Sergeant**.
 - **Knight cars:** always have a **lance** and a **front bumper shield**, and **only Knights can drive them**. Your Templar car stays a normal car.
@@ -400,6 +400,7 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
 - **People:** the Wizard you met before (your mentor), an older wizard, the High Wizards, a travelling wizard; trainees Skeenus the Shady (Grey Wizard) and Roberto (a young, nerdy wizard).
 - **Mana joke:** mana is "stored in the balls". Flirting and dating boost Mana (§5.3). **The Wizard rule (decided 2026-12-13):** a fade to black gives Drained, -10 max Mana for a day; a flirt that works gives a Wizard Sparked (+20 max Mana, +1/s regen, 10 min) and 25 Mana back.
 - **Spell book (B, everyone, decided 2026-12-13):** weapons and spells you know; you choose up to 4 for the Q cycle.
+- **Weapon wheel (your request, 2026-12-17):** hold the switch button (Q; A on a French or Belgian keyboard) and a wheel opens. Move the mouse towards a weapon and let go: that's the one you hold. A short tap still takes the next one. Claude's picks: it shows the same 4 as the Q cycle, your view stays still while it's open, you can keep walking, and the game doesn't slow down.
 - **Phase 26 spells:** Teleport (blue shot tags a loose thing, red shot sends it), Divination (stats, bag, a thought), Fire Stream (hold), Transfigure (apple to chicken).
 - **Five lessons, one a day:** 1 Mana, 2 Teleportation, 3 Divination, 4 Conjuration, 5 Transfiguration.
 - **Spells** come from lessons, scrolls and mentors:
@@ -407,7 +408,7 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
   - Divination: 1. see stats, bag contents and thoughts, 2. "see through", from Nedward the Foul (a joke gag with nothing explicit shown).
   - Conjuration: Fire (fireball, then a flamethrower stream), Lightning (the Thunder Monks), Water (the mermaids).
   - Transfiguration: object to object (apple to chicken), scaling up later.
-- **Other unlocks:** Rent-a-Girlfriend in Subaruville (a summonable combat ally).
+- **Other unlocks:** Rent-a-Girlfriend in Subadoo (a summonable combat ally).
 - **Ending:** you become a free spirit and a full member of the Wizard's Guild.
 
 ### 14.3 Witch: the Coven (in the forest, near Dancing Hill)
@@ -461,14 +462,14 @@ See the [rough world map](reference/world_map_rough.jpg). How to read it:
 - **The City** is the big hub in the middle. From it:
   - **North-west:** a winding road up to **Knights HQ**.
   - **North-east:** the **City Outskirts**, then the **Road to Mountain Peak** north to the **Mountain Peak**.
-  - **East:** the **Farms outside the City**, then the **Road to Subaruville** east to **Subaruville**.
+  - **East:** the **Farms outside the City**, then the **Road to Subadoo** east to **Subadoo**.
   - **South:** a second stretch of **Farms outside the City**. From there a long curving road heads south-east to the **Wizard Academy**.
 
 **Built so far (Phase 14):** the road from Smalltowne through the Black Forest, Mountain Start and Mountain Drive to the City gate (`RoadPath`, `RoadRegion`, `RegionStreamer`). The Creepy Path and Beach Drive turn-offs are closed for now.
 
 **How this fits the earlier notes (§15.2):**
 - The Road to the City is now the Black Forest, Mountain Start and Mountain Drive.
-- The Road East is now the Road to Subaruville.
+- The Road East is now the Road to Subadoo.
 - The Witches' Coven and Dancing Hill sit off the Creepy Path, and the Goblin Camp is now the Goblin Forest.
 - **Guild halls and HQs (decided 2026-12-11):** the Knight's Guild and the Wizard's Guild halls stay in the City, where you do the first training quests. After those, **Knights HQ** and the **Wizard Academy** open up, with more quests and training. Knights HQ replaces the Knight Training Grounds and the Wizard Academy replaces the Wizard Sanctum.
 - **Mermaid Waterfalls** gets its own region on the coast, north of the Beach (§31).
@@ -585,7 +586,7 @@ Your sketches in `Developer Text Folder/`. Read as below; each area gets its own
 | **The City** | See §15.1b. Hospital (respawn), Armour/Clothes, Weapons, Arms + gun range, Potion Seller, Nightclub, Gentleman's Club, Greedy Goblin, Knight's Guild, Wizard's Guild, Camelot Cuts (barber/customisation), shady alley (Strange Potions seller, witch), Car Workshop, MagicBurger, MysticalEast, Inn | Hub |
 | **Outskirts** | Small houses and farmsteads outside the walls; Nedward the Foul | |
 | **Road East** | A race-track road downhill through flat land; gas station; MagicBurger | |
-| **Subaruville** | A Japanese-inspired village: sake bars, karaoke clubs, the Subarese. Katana (Knight), Rent-a-Girlfriend (Wizard), Curse of Oil (Witch) | |
+| **Subadoo** | A Japanese-inspired village: sake bars, karaoke clubs, the Subarese. Katana (Knight), Rent-a-Girlfriend (Wizard), Curse of Oil (Witch) | |
 | **Mermaid Waterfalls** | Date a mermaid. Water spells (Wizard), harpoon (Knight), Rivers of Blood (Witch) | |
 | **Wizard Sanctum**, **Knight Training Grounds**, **Tower of Bazel**, **Thunder Monks' mountain**, **Druid Rave** | Class and side locations | Placed in §15.0 (Druid Rave still open) |
 
@@ -681,7 +682,7 @@ You get the orb in beat 12. It works as the game's phone and menu: calls and tex
 - **Unlimited save slots.** You can save anywhere except in a fight, a conversation, sleep or fast driving (approved 2026-12-11). Each save shows a screenshot and "Day, time · quest".
 - **3 rotating autosaves** (approved 2026-12-11).
 - **Autosaves** at every quest step, and whenever you enter or leave a location or town.
-- A **main menu** and a **pause menu** (resume, save, load, options, quit). The main menu is a still picture: a sunset over Smalltowne with EnergyKnight and his car.
+- A **main menu** and a **pause menu** (resume, save, load, options, quit). The main menu shows the world live, seen by a camera that stands still (your idea, 2026-12-17): the place and time of day of your newest save, without you; a sunset if you have no saves. Smalltowne has its shot; until the others do, every save shows Smalltowne. "Moving menu" in Options brings back the still picture (a sunset with EnergyKnight and his car).
 
 ## 21. Content and rating
 
@@ -715,7 +716,7 @@ Your notes are the first line of each point. "Claude's picks" fill the gaps; ove
 - **Smokes:** +1 Charisma, -1 Stamina each.
 - **Beer:** +1 Strength, -1 Charisma each, up to 5. Claude's pick: the small regeneration bonus and the drunk tiers stay.
 - **Burgers:** +1 Stamina each, and they still heal.
-- **Energy drinks:** +100% movement speed and +100% Energy regeneration. Claude's pick: two at once don't stack. Sugar Crash stays.
+- **Energy drinks:** +50% movement speed (was +100%, your change 2026-12-17) and +100% Energy regeneration. Claude's pick: two at once don't stack. Sugar Crash stays.
 - **Nic sick:** too many smokes after each other. Claude's picks: 3 active is Dizzy, 5 is Nic Sick (slower, less Energy).
 - **Cancer:** a warning at 80 smokes in total, cancer at 100. It's permanent: -75% Health and Energy, until the Hospital cures it for 1 gold. Claude's pick: the cure sets the count back to 0.
 - **Animals in the forest:** wolves (few, hostile) and boars. Claude's picks: boars only fight back; more wolves at night.
@@ -735,7 +736,7 @@ From your text in `Developer Text Folder/02. Story - Automans` (witch parts adde
 - **Witches play the same missions, undercover.** The Coven wants the Automans gone too. While the witches prepare their big ritual (mind control and beast summoning), they ask you to infiltrate the City's orders and help push back the attacks.
 - **Where a Witch meets Ghoulie:** at the Gentleman's Club once it's the **Witch Club**, your hub in the City.
 - **No hub yet?** The story sends you to unlock it first. That's the **Loverboy** quest (built, §26), so for Witches it's a required step before Ghoulie's missions, not only a side quest.
-- **The three towns to recruit in** (mission 3): "Smallville" in your text is **Smalltowne**, the starter village we already have. Only Subaruville and Mountain Town are new.
+- **The three towns to recruit in** (mission 3): "Smallville" in your text is **Smalltowne**, the starter village we already have. Only Subadoo and Mountain Town are new.
 - **Until when:** the quest line is shared up to and including "Gift of the God(s)". From "Witches rise" on, a Witch has her own version (§25).
 - **Fits with what's built:** the Witch path ends with the Lord asking for the King's head (beat 22), and "Witches rise" is where that happens (§25).
 - **Open:** the Thunder Monks of "Gift of the God(s)" live in a monastery on the very top of the mountain, with old Asgrath. The small courtyard on Mountain Drive (§23) is a stand-in until that's built.
@@ -944,7 +945,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 - **The Tower of Bazel** moves off Mountain Start to its own place past the Mana Well. It has to be **huge**, so you see it from the main road and wonder how to get there. We try this and see. Until then the old one stays.
 - **Mermaid Waterfalls** are on the coast, up the beach from the Beach.
 - **Mountain Town** sits between the City Outskirts and the Mountain Peak.
-- **Past Subaruville:** Subaru Mountain, and the desert with the **Automan Outpost**. Go in by the road, or sneak in through the **Secret Tunnels**.
+- **Past Subadoo:** Subaru Mountain, and the desert with the **Automan Outpost**. Go in by the road, or sneak in through the **Secret Tunnels**.
 - **King's Keep, Goblin Forest, Orc Camps and Mud Swamps** stay where they were. (Built a little closer to Smalltowne, so you don't walk an empty road: §33.)
 - **The Gnome Wizard** lives on the east side of the Black Forest road. A path runs from there to the **Gnomes**, in the middle of the wild forest. From the Gnomes, one path goes north to the Tower of Bazel and one south-east to the elves.
 - **Lake Sally, the Grand Lake** (your fourth map, 2026-12-16): a big lake (about 1,150 by 830 m) against the west side of Wizard Town, between Mountain Drive, South Farms and the Mana Well. The old wizard town stands under the water (side quest "Sally"); people who want to find it wait on the planks by the shore. It replaces the "steep drop" there.
@@ -971,7 +972,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 10 | City - Knights HQ | No gate yet | Gate built by the sparring field (§38), shut for now |
 | 11 | City Keep road - King's Keep | Barrier | Up the hill |
 | 12 | City East road - Outskirts, Mountain Town, Mountain Peak | Barrier | One road north, zones against each other |
-| 13 | City Avenue - East Farms, then Subaruville | Barrier | Winding road |
+| 13 | City Avenue - East Farms, then Subadoo | Barrier | Winding road |
 | 14, 15 | City South and South-West roads - South Farms | Barriers | A loop through the farms |
 | 16 | Mountain Drive - Mana Well, then the Tower of Bazel | Open to the Mana Well (2026-12-17); shut beyond it | The Tower road opens when the Tower is built |
 | 17 | Mana Well - Wizard Town | Not built | **Gate** |
@@ -1238,7 +1239,7 @@ Two small zones, 380 by 300 m each, where you pick up quests and farm what lives
 - **Water elementals:** made of water, with things from the lake floating inside them (a boot, a fish, a traffic cone). They throw water that pushes you back. Beaten, they fall apart into a puddle. Magic and guns use Mana and the well gives it back, so this is the place for both.
 
 - **As built (Claude's picks):** six quests take turns on the board: 6 small elementals (50 silver), 6 water elementals (80), 12 elementals of any size (110), 2 big ones (100), 8 boars (50), bring 6 mana drops (80). You can have one quest from the lodge and one from the well at the same time.
-- **What you sell and buy:** the Keeper pays 7 silver for a mana drop and 25 for a big one. The bottle cart sells Well Water (20 silver: Mana comes back faster for 5 minutes) and Mana Potions, Rain Boots after 5 quests (140) and the Keeper's Cloak after 15 (340).
+- **What you sell and buy:** the Keeper pays 7 silver for a mana drop and 25 for a big one. The bottle cart sells Well Water (20 silver: +50% max Mana for 5 minutes; your change, 2026-12-17, so it differs from the Mana Potion, which gives Mana back fast) and Mana Potions, Rain Boots after 5 quests (140) and the Keeper's Cloak after 15 (340).
 - **The gates** to Wizard Town and the Tower of Bazel are shut.
 - **Waiting for you:** the Keeper has no name yet, and the Keeper's and the bottle seller's lines are drafts (`mana_well.gd`, KEEPER and SELLER). Nobody stands on the planks yet; that comes with the Sally quest.
 
@@ -1299,7 +1300,7 @@ Everything below is Claude's picks; overrule anything.
 
 ### 37.3 Track and primary
 - **Track = the dot.** A tracked quest has its dot in the game and on the map boards, in its colour: yellow main, blue side, grey jobs. Track as many as you like. In the list, the diamond in front of the name is filled when it's tracked.
-- **Primary = a white glow around the dot** (your pick), in the game, on the map boards and in the list, **and the words.** One main, one side and one job can be primary. Those three have their line at the top right of the screen, so it never gets longer than that.
+- **Primary = a white glow around the dot** (your pick), in the game, on the map boards and in the list, **and the words.** One main, one side and one job can be primary. Those three have their line at the top right of the screen, so it never gets longer than that. The part of the day stands above them (2026-12-17).
 - **Making a quest primary also tracks it.** Untracking a primary quest takes it off the screen too; that type then has no primary until you pick one.
 - **A new quest is tracked by itself,** and becomes primary if its type has none yet. When a primary quest is finished, the newest tracked one of that type takes over.
 - **Always on screen:** a date you've planned (pink), and any quest that's in a fight or a countdown right now (the thugs, the wave at the Mana Well, the gongs).
@@ -1501,6 +1502,12 @@ A test fights every kind of enemy with every class and measures how long it take
 
 **To watch out for:** your other session is working on the arms and the sword in the same files. Its work has to be finished and saved first.
 
+### 40.9b Attacking out of a block (your request, 2026-12-17) [Built 2026-12-17]
+- **Attack while you block:** the block ends at once and you attack. From that moment a hit lands in full. It works with every weapon and spell.
+- **The sword** comes from the left then, because the block already holds it there.
+- Claude's picks: still holding the block button afterwards? Your guard comes back up by itself, 0.15 s after you could attack again. That guard can't parry; for a parry you press the button again. Too little Energy or Mana to attack: you keep blocking. With a heavy blow the block ends when you start holding the click; pressing block again calls the heavy blow off.
+- No new animations needed.
+
 ### 40.10 Later
 Combos, a difficulty setting (one, two or three attackers), voices, and fighting from the car.
 
@@ -1524,6 +1531,8 @@ The research behind it: §39. Everything below is Claude's picks; overrule anyth
 - **There are enough places.** The longest stretch without one is half a minute. So: no new places, but things that happen.
 
 ### 41.2 Speed you can feel
+**Taken out for now (your call, 2026-12-17):** the widening view, the wind streaks and the wind sound. They didn't feel good. The engine, rough ground, the shaking wheel and the horn stay.
+
 - **The view widens** as you go faster: up to 10 degrees more at top speed, 16 on a Car Burger. It eases in and out. A setting turns it off.
 - **Small shakes** of the steering wheel and mirror on grass and gravel. The view itself doesn't shake.
 - **Wind streaks** along the edges of the windscreen, only near top speed.
@@ -1531,7 +1540,7 @@ The research behind it: §39. Everything below is Claude's picks; overrule anyth
 - **The car doesn't get faster.** If 4 minutes still feels long after this, we look at that again.
 
 ### 41.3 How events work
-- **At most one per drive,** and not on every drive: about two out of three. Never in the first 20 seconds of a drive, never during a story chapter that's in a hurry, and never two drives in a row the same one.
+- **At most one per drive,** and not on every drive: about two out of three; always on your first one, and never two quiet drives in a row. Never in the first 20 seconds of a drive, never during a story chapter that's in a hurry, and never two drives in a row the same one.
 - **You see it coming** from 120 m away, so you can brake. You can always drive on; that counts as an answer too.
 - **On foot** they happen too. The race needs a car.
 - **They remember you.** Most have a second and third visit with new lines. After the last one it's over, or it comes back now and then in short.
@@ -1588,6 +1597,8 @@ A test drives the road 50 times and checks: never more than one event, never in 
 - Honking: the toll costs 1 silver extra, the snail hides for 8 seconds, the wizard jumps and lands across the road.
 - The toll costs 2, then 5, then 9. Without silver you get 1 from them. Winning the fight gives 6.
 - The snail takes about 25 seconds by itself; pushing it goes faster. Wait 12 seconds and you get the beer.
+- Wreck the car with Ignatius in it and he teleports away after all, without paying.
+- A lantern stands by each one, so you see it through the forest's mist.
 - The apple: +3 Mana a second for 5 minutes. Ignatius also goes to Smalltowne if you drive that way.
 - You talk to them through the car window once you've stopped.
 - The radio has no news about dates yet, and dates don't make small talk in the car yet (§41.6).
@@ -1607,3 +1618,62 @@ The whole report, with sources: [RESEARCH_UI.md](RESEARCH_UI.md). Picture: [ui_i
 6. Sound and small movements. 7. Controller and changing keys. 8. The orb as a real glass ball.
 
 The screen while you play stays as quiet as it is (§12).
+
+## 43. The world answers you (your request, 2026-12-17) [Research done; nothing built]
+
+The whole report, with sources: [RESEARCH_REACTIONS.md](RESEARCH_REACTIONS.md). Valve's idea: if the wall ignores you, you stop caring about the world. Everything below is Claude's picks; overrule anything.
+
+**The rule, for everything we build from now on:** everything you can do gets an answer you can see and one you can hear, straight away.
+
+### 43.1 Step 1: walls answer
+**Built 2026-12-17** (`scripts/world/walls.gd`, F1 > Wall room; pictures in docs/walls_built.png). The sounds come from `tools/make_wall_sounds.js` and the marks from `tools/make_marks.js`. Every sound is softened before it's saved, and sits about 3 to 4 dB under a punch. Also in: cloth and tents (dull thump) and glass (a tick and a crack, it doesn't break). A repair takes the dents out of your car. A Fireball on water makes steam but has no hiss of its own yet.
+
+Every surface gets a type. What you hit it with decides the mark and the sound:
+
+| Surface | Fist | Sword | Magic bullet | Fireball |
+|---|---|---|---|---|
+| **Stone, brick** | Dull thud, dust, a scuff. Your hand bounces back | Clang, sparks, a scratch | Crack, chips, a small hole | Black burn mark |
+| **Plaster** | Thud, a dent with cracks | A long scratch | A hole with cracks | Black burn mark |
+| **Wood, trees** | Knock, a dent; leaves fall from a tree | Chop, splinters, a deep cut | A splintered hole | Burn mark that glows for a bit |
+| **Metal, cars** | Hollow bong, a dent | Loud clang, sparks, a bright scratch | Ping, a hole | Black soot |
+| **Earth, grass, mud** | Soft thump, bits fly up | A cut in the ground | A puff of earth | Burnt grass |
+| **Bushes** | Rustle, leaves fly | Leaves fly, a twig snaps | Rustle | Burnt leaves |
+| **Water** | Splash | Splash | A tall splash | Hiss and steam |
+
+- **Hit the same spot again and it gets worse:** scuff, cracks, big cracks. It never breaks through.
+- **Marks stay a while.** The newest 80 stay; older ones fade. They're gone when you load your game.
+- **Heavy attacks** leave a bigger mark and shake your view a little.
+- **Enemies leave them too:** an orc who misses you hits the wall.
+- **Sounds:** no ElevenLabs credits needed. I make knocks, thuds and clangs with a script, like the car sounds, and reuse what we have.
+
+### 43.2 Step 2: people notice
+- **They look at you** when you come close, and look away again.
+- **They answer small things:**
+
+| You do this | They do this |
+|---|---|
+| Give them the finger | Gasp, give it back, or walk off, depending on their Resolve |
+| Bump into them | A step aside and a word |
+| Honk | They jump |
+| Punch a wall next to them | They stare. "What did the wall do?" |
+| Draw a weapon in town | They step back; a brave one asks you to put it away |
+| Cast a spell nearby | They duck, or clap |
+| Knock someone out | The others gasp, run, or pretend they saw nothing |
+
+- Everyone reacts after a slightly different moment, and waits a while before saying something again.
+- **No punishment yet.** This is only reactions. Templars who chase you come later (§39).
+- All lines are hand-written; you approve them.
+
+### 43.3 Step 3: things break and move
+Crates, barrels, bottles, pots, fences and market stalls fall over or break. Sometimes there's a silver in it. They're back the next day. Nothing a quest needs can break.
+
+**Bushes (your idea, 2026-12-17):** a sword makes a bush shake and rustle on the first hit. On the second it goes *poof* and explodes into grass. Fists need as many hits as it takes to do the same damage. A Fireball blows it up at once.
+
+### 43.4 Step 4: fire, water and lightning work on everything
+Fire burns wood and grass, water puts it out, lightning runs through water. This was already step 4 of §39; the surface types from step 1 are what it needs.
+
+### 43.5 Step 5: they remember
+Someone you knocked out yesterday is careful today. Someone you helped waves. Small lines, for a few days, and the radio may mention it.
+
+### 43.6 How I'd test it
+F1 gets a **wall room** next to the fight room: one wall of every surface, so you can hit them all in a minute. An automatic test hits every surface with every weapon and checks that there's always a mark and a sound, and that the game stays fast with 80 marks.

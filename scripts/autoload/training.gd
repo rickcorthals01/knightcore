@@ -1,5 +1,5 @@
 extends Node
-## Class training (Milestone 3): mentors, their lessons (one per mentor per in-game day) and your rank.
+## Class training (Milestone 3): mentors, their lessons (one per mentor per in-game day; "same_day": no wait) and your rank.
 ## The lessons themselves are scenes in the class paths; they call complete() when done. A mentor
 ## opens once you've joined your class and finished the mentor before (and the story says so).
 ##   Training.lesson_ready("energyknight") -> the tracker shows "Lesson: EnergyKnight, Knight Hall"
@@ -12,7 +12,7 @@ signal ranked_up(rank: String)
 const MENTORS := {
 	GameState.PlayerClass.KNIGHT: [
 		{"id": "energyknight", "name": "EnergyKnight", "where": "Knight Hall", "lessons": ["block", "parry", "dodge", "heavy"], "rank": "Squire"},
-		{"id": "steve", "name": "Bossman Steve", "where": "Knight Hall", "lessons": ["guns", "ammo"], "rank": "Sergeant"},
+		{"id": "steve", "name": "Bossman Steve", "where": "Knight Hall", "lessons": ["guns", "ammo"], "same_day": true, "rank": "Sergeant"},
 		{"id": "lance", "name": "Lance", "where": "Sparring field", "lessons": ["lancing", "courting"], "rank": "Knight-Errant"},
 		{"id": "rollo", "name": "Rollo", "where": "Knight Hall", "lessons": ["drive"], "rank": "Knight-in-Waiting"},
 	],
@@ -93,9 +93,11 @@ func next_lesson(id: String) -> String:
 
 
 ## Their next lesson can happen now: your class's mentor, opened by the story, the mentor before
-## finished, a lesson left, and none with them yet today.
+## finished, a lesson left, and none with them yet today (unless they teach it all in one day).
 func lesson_ready(id: String) -> bool:
-	if not id in opened or next_lesson(id) == "" or int(last_day.get(id, -1)) == Clock.day:
+	if not id in opened or next_lesson(id) == "":
+		return false
+	if int(last_day.get(id, -1)) == Clock.day and not mentor(id).get("same_day", false):
 		return false
 	var list := mentors()
 	for i in list.size():

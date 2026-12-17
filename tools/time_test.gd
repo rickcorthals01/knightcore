@@ -58,7 +58,7 @@ func _initialize() -> void:
 	var fx: Array = B.effects(root.get_node("Database").get_buff("beer"))
 	_check("Well Rested: good effects +10%, bad ones the same", is_equal_approx(fx[0].strength, 1.1) and is_equal_approx(fx[0].charisma, -1.0))
 	fx = B.effects(root.get_node("Database").get_buff("energy_drink"))
-	_check("...and percentages", is_equal_approx(fx[1].move_speed, 2.1))
+	_check("...and percentages", is_equal_approx(fx[1].move_speed, 1.55))
 	_check("...but not debuffs", is_equal_approx(B.effects(root.get_node("Database").get_buff("full"))[0].health_regen, 5.0))
 	_check("Fat survives sleep", B.has("fat"))
 	B.clear()

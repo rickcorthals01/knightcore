@@ -36,6 +36,10 @@ func _ready() -> void:
 		visible = false
 		UIManager.close_menu(self)
 		FightRoom.enter(get_parent()))
+	_button(fights, "Wall room", func() -> void:
+		visible = false
+		UIManager.close_menu(self)
+		FightRoom.enter(get_parent()).to_walls())
 	_button(fights, "All weapons + spells", func() -> void:
 		PlayerCombat.all_moves = not PlayerCombat.all_moves
 		_say("All weapons and spells: press Q" if PlayerCombat.all_moves else "Back to your own"))

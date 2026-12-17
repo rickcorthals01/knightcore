@@ -103,6 +103,10 @@ Mother Morwen: The Coven is your home. It's just down the hill. Choose the bed o
 => END
 
 ~ coven_idle
+if taught("esmerelda")
+	% Mother Morwen: Tea? It's only mostly tea.
+	% Mother Morwen: Esmerelda says she has nothing left to teach you. She cried. She said it was the onions.
+	=> END
 % Mother Morwen: Speak to Esmerelda, dear. She teaches the messy things.
 % Mother Morwen: Tea? It's only mostly tea.
 => END

@@ -1,7 +1,39 @@
 # Changelog
 
+## 2026-12-17: attacking out of a block, the weapon wheel, Steve
+- Attacking while you block ends the block and attacks at once. With the sword, that swing comes from the left.
+- Hold the switch button for a weapon wheel; tap it for the next weapon, as before.
+- Bossman Steve teaches guns and ammo on the same day.
+
+## 2026-12-17: hits, and a living menu
+- Music on the car radio sounds like it comes from an old car speaker.
+- The main menu shows Smalltowne, moving, behind your save. "Moving menu" in Options turns it off.
+- Wood hits harder, glass breaks with a short crunch, and gunshots are quieter.
+- A sword always leaves one slash line.
+- Pym spars with a sword if you have one.
+- Holding click with a sword draws it back over your shoulder; letting go is one wide cut. From your video.
+
+## 2026-12-17: well water
+- Well Water gives +50% max Mana for 5 minutes, instead of Mana coming back faster. The Mana Potion stays the same.
+
+## 2026-12-17: the energy drink
+- The energy drink is a real can now, made from your picture: in your hand, in the hotbar, with the buffs and on the shop shelves.
+
+## 2026-12-17: the part of the day
+- The top right shows what part of the day it is (Morning, Evening, Midnight), above your quests.
+
+## 2026-12-17: walls answer
+- Hit anything and it answers: its own sound, a mark, and dust, chips, splinters, sparks, leaves or a splash. Stone, plaster, wood, metal, earth, cloth, bushes, glass and water, each different for fists, sword, bullets and Fireball.
+- The same spot gets worse every punch: a scuff, then cracks, then big cracks. The newest 80 marks stay.
+- Cars get dents and sound like metal. A repair takes them out.
+- Enemies who miss you hit the wall behind you.
+- F1 > Wall room: one of every surface, with all weapons and spells.
+- Globby says four things now, and stops sending you to the hospital once you've been.
+- Teachers stop saying "come back tomorrow" once you've had all their lessons. Greta, Pym, Tessa, Roberto and Mother Morwen moved on too.
+- Subaruville is now called Subadoo.
+
 ## 2026-12-17: the road
-- Driving feels faster: the view widens with your speed (Options: "Speed widens the view") and wind streaks past near top speed. The engine, the wind and rough ground make sounds.
+- The car's engine and rough ground make sounds. (A widening view and wind were tried and taken out again.)
 - H honks.
 - Things happen on the road to the City, on about two drives out of three: a goblin toll, a giant snail crossing and a wizard who wants a lift. They remember you.
 - Car radio: R for the next station, hold R for off. Energy FM everywhere, Templar Radio from the gas station on, Coven Radio in the forest at night. It knows some of what you did.

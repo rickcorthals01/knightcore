@@ -1,11 +1,12 @@
 class_name Radio
 extends CanvasLayer
 ## The car radio (GDD §41.5): R turns it on and goes to the next station, hold R to turn it off. One
-## short line at a time at the bottom of the screen; no voices. Quiet while someone talks to you or a
+## short line at a time at the bottom of the screen, spoken if it has been recorded (RadioVoices). Quiet while someone talks to you or a
 ## fight is on. The player has one of these.
 
 const HOLD := 0.5
 const PAUSE := 2.6
+const VOICE_LOUD := -3.0  # dB
 const SHORTEST := 2.6
 ## After an item, before the next one.
 const REST := Vector2(7.0, 13.0)
@@ -20,6 +21,9 @@ var _name: Label
 var _text: Label
 var _parts: Array = []  # what's left of this item
 var _wait := 0.0
+var voice := AudioStreamPlayer.new()
+## When the lines that are left start in the recording (empty: nobody says them).
+var _starts: Array = []
 var _held := -1.0
 var _show := 0.0
 ## station -> what it hasn't said yet, so nothing repeats until everything has been said.
@@ -30,6 +34,8 @@ func _ready() -> void:
 	layer = 2
 	name = "Radio"
 	player = get_parent() as Player
+	voice.volume_db = VOICE_LOUD
+	add_child(voice)
 	_box = PanelContainer.new()
 	var style := UIStyle.panel_style()
 	style.bg_color.a = 0.72
@@ -87,9 +93,9 @@ func tune(to: String) -> void:
 		return
 	station = to
 	GameState.set_flag("radio", to)
-	_parts = []
+	_hush()
 	_box.visible = false
-	Sfx.play("crackle", Vector3.INF, 1.0, -8.0)
+	Sfx.play("crackle", Vector3.INF, 1.0, -11.0)
 	if to != "":
 		_say(NAMES[to], to)
 		_wait = 1.6
@@ -115,7 +121,7 @@ func _process(delta: float) -> void:
 		player.car.station.text = NAMES.get(station, "")
 	if not is_on() or _interrupted():
 		_box.visible = false
-		_parts = []
+		_hush()
 		_wait = maxf(_wait, 2.0)
 		return
 	_show -= delta
@@ -129,9 +135,19 @@ func _process(delta: float) -> void:
 		return
 	if _parts.is_empty():
 		_parts = next_item().duplicate()
-		Sfx.play("crackle", Vector3.INF, 1.0, -14.0)
+		_speak()
+		Sfx.play("crackle", Vector3.INF, 1.0, -18.0)
 	var line: String = _parts.pop_front()
 	_say(line, station)
+	if voice.playing and not _starts.is_empty():  # in step with what you hear
+		var from: float = _starts.pop_front()
+		var now := maxf(voice.get_playback_position(), from)
+		if _parts.is_empty():
+			_show = voice.stream.get_length() - now + 1.2
+		else:
+			_show = maxf(0.2, float(_starts[0]) - now)
+			_wait = _show
+			return
 	_wait = _show + (0.3 if not _parts.is_empty() else randf_range(REST.x, REST.y))
 
 
@@ -143,6 +159,26 @@ func _say(line: String, from: String) -> void:
 	_text.add_theme_color_override("font_color", COLORS[from] if line == NAMES[from] else UIStyle.TEXT)
 	_show = maxf(SHORTEST, 1.2 + line.length() * 0.065)
 	_box.visible = true
+
+
+## Starts the recording of what's in _parts, if there is one.
+func _speak() -> void:
+	voice.stop()
+	_starts = []
+	var found := RadioVoices.of(_parts)
+	if found.is_empty():
+		return
+	var path := "res://assets/audio/radio/%s.ogg" % found[0]
+	if ResourceLoader.exists(path):
+		voice.stream = load(path)
+		voice.play()
+		_starts = (found[1] as Array).duplicate()
+
+
+func _hush() -> void:
+	_parts = []
+	_starts = []
+	voice.stop()
 
 
 ## Someone's talking to you, or fighting you.

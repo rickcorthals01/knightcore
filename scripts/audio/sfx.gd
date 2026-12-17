@@ -4,7 +4,7 @@ extends RefCounted
 ## exist), a little higher or lower every time. A name without a file plays its stand-in, or nothing:
 ## drop the file in and it plays by itself.
 
-const FOLDERS := ["fight", "voices", "items", "steps", "spells", "car"]
+const FOLDERS := ["fight", "voices", "items", "steps", "spells", "car", "walls", "hits"]
 const MOST := 20
 ## name -> [the sound that stands in for it, how high (1 = as it is), how loud (dB)]
 const STAND_INS := {
@@ -50,8 +50,16 @@ static func loop(sound: String) -> AudioStream:
 		return null
 	var s := (from[0] as AudioStreamWAV).duplicate() as AudioStreamWAV
 	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	var frames := roundi(s.get_length() * s.mix_rate)
 	s.loop_begin = 0
-	s.loop_end = int(s.get_length() * s.mix_rate)
+	s.loop_end = frames
+	# Godot reads a little past the end when it goes round, and silence there gives a tick. So the start
+	# comes again after the end. (Only works uncompressed: compress/mode=0 in the .import.)
+	if s.format == AudioStreamWAV.FORMAT_16_BITS and not s.stereo:
+		var extra := mini(64, frames / 2)
+		s.data = s.data.slice(0, frames * 2) + s.data.slice(0, extra * 2)
+		s.loop_begin = extra / 2
+		s.loop_end = frames + extra / 2
 	return s
 
 

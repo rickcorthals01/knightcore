@@ -232,4 +232,4 @@ func _test_food_numbers() -> void:
 	var regen: float = S.energy_regen
 	B.add("energy_drink")
 	B.add("energy_drink")
-	_check("energy drinks: double speed and Energy regen, once", is_equal_approx(S.move_speed_multiplier, 2.0) and is_equal_approx(S.energy_regen, regen * 2.0))
+	_check("energy drinks: 50% faster, double Energy regen, once", is_equal_approx(S.move_speed_multiplier, 1.5) and is_equal_approx(S.energy_regen, regen * 2.0))

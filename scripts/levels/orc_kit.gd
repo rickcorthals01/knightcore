@@ -54,6 +54,10 @@ static func look(kind: String) -> Material:
 			"yellow": WorldLook.material("ash", 1.4, Color(1.7, 1.25, 0.45), true),
 			"slab": WorldLook.material("cliff", 2.0, Color(0.2, 0.17, 0.23), true),
 		}
+		# What they are when you hit them, where the picture doesn't say so (Walls).
+		for m: Array in [["iron", "metal"], ["rust", "metal"], ["straw", "leaves"], ["bone", "wood"], ["hide", "cloth"], ["sack", "cloth"],
+				["red", "cloth"], ["skin", "cloth"], ["purple", "cloth"], ["pink", "cloth"], ["blue", "cloth"], ["yellow", "cloth"]]:
+			(_looks[m[0]] as Material).set_meta("surface", m[1])
 	return _looks[kind]
 
 

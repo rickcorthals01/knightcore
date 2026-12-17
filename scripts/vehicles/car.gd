@@ -482,6 +482,7 @@ func refuel(amount: float) -> void:
 
 func repair() -> void:
 	health = 100.0
+	Walls.clean(self)
 
 
 func upgrade(what: String) -> int:

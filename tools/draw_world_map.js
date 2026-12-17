@@ -47,7 +47,7 @@ const t0 = off(0.08, 440), t1 = off(0.52, 440);
 const peak = U([[712, 303], [667, 274], [669, 180], [720, 123], [850, 133], [889, 205], [857, 314], [818, 314], [792, 285], [732, 278]]).map(p => [p[0], p[1] - 225]);
 shape([t0, [860, -5900], [900, -6130], [1010, -6180], [1240, -6150], [1340, -6020], [1330, -5830], t1], [1110, -5920], "Mountain|Town", "#cbbfae");
 shape(peak, [1170, -6560], "Mountain Peak", "#d5d6da", "Thunder Monks' monastery|= Thunder Mountain");
-zone(2200, -4950, 500, 390, "Subaruville", "#e3b7b1");
+zone(2200, -4950, 500, 390, "Subadoo", "#e3b7b1");
 zone(2240, -5440, 420, 300, "Subaru|Mountain", "#d9c3c0");
 zone(2940, -5200, 380, 360, "Automan|Outpost", "#d99f5c");
 zone(2940, -4830, 380, 290, "Secret|Tunnels", "#a98f72");

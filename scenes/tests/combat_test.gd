@@ -540,7 +540,7 @@ func _sparring() -> void:
 	await _combat.attack()
 	_check("spar: he doesn't go down at 0", pym.state != NPC.State.DOWN and pym.state != NPC.State.DEAD)
 	_check("spar won", result == [true])
-	_check("spar over: he heals up", not pym.sparring)
+	_check("spar over: he heals up", not pym.sparring and pym.sword == null)
 	await _frames(5)
 	_close_talk()
 	await _frames(3)

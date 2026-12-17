@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BuffData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/models/energy_drink/icon.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -10,8 +11,9 @@ description = ""
 is_debuff = false
 duration = 600.0
 modifiers = {}
-multipliers = {"move_speed": 2.0, "energy_regen": 2.0}
+multipliers = {"move_speed": 1.5, "energy_regen": 2.0}
 max_effective_stacks = 1
 follow_up_id = "sugar_crash"
+icon = ExtResource("2")
 icon_text = "NRG"
 icon_color = Color(0.2, 0.75, 0.3, 1)

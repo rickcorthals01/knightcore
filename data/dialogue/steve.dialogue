@@ -5,9 +5,13 @@
 => idle
 
 ~ idle
+if taught("steve")
+	% Bossman Steve: Not the boss. The bossman.
+	% Bossman Steve: These shades? Prescription. Don't ask.
+	% Bossman Steve: No more lessons. The bossman is proud. Don't make it weird.
+	=> END
 % Bossman Steve: Not the boss. The bossman.
 % Bossman Steve: These shades? Prescription. Don't ask.
-% Bossman Steve: Come back tomorrow, Knight. The bossman has a schedule.
 => END
 
 ~ lesson_guns
@@ -19,11 +23,10 @@ Bossman Steve: Three dummies. Shoot each one. Go.
 
 ~ guns_done
 Bossman Steve: Not bad. Not bossman good, but not bad.
-Bossman Steve: Come back tomorrow. Ammo.
 => END
 
 ~ lesson_ammo
-Bossman Steve: Today: ammo. Your ammo is Mana. No Mana, no bang.
+Bossman Steve: Next: ammo. Your ammo is Mana. No Mana, no bang.
 Bossman Steve: It comes back by itself, slowly. A beer helps. So does flirting. A good date? Even better.
 Bossman Steve: Or the quick way: a Mana Potion. The Potion Seller sells them, south side of the City.
 Bossman Steve: Go buy one and bring it to the bossman.

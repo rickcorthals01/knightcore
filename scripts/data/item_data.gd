@@ -27,6 +27,10 @@ enum Slot { NONE, HEAD, HANDS, CHEST, LEGS, BELT, BOOTS, WEAPON }
 ## Chest items: also cover the forearms.
 @export var long_sleeves: bool = false
 
+@export_group("Armor")
+## What a blow on it sounds like (HitSound).
+@export_enum("cloth", "leather", "plate") var armor: String = "cloth"
+
 @export_group("Weapon")
 ## Weapons that aren't a plain sword: damage, reach (m), push and seconds between swings. 0 = a sword's.
 @export var weapon_damage: float = 0.0
@@ -46,6 +50,8 @@ enum UseStyle { NONE, DRINK, EAT, SMOKE }
 @export var model_turn: Vector3
 ## Seconds the drinking/eating/smoking motion takes.
 @export var use_time: float = 1.5
+## Its picture in the quick slots. Empty = icon_text.
+@export var icon: Texture2D
 ## Placeholder icon (quick-slot bar) and the colour of the placeholder in your hand.
 @export var icon_text: String = ""
 @export var icon_color: Color = Color(0.4, 0.4, 0.45)

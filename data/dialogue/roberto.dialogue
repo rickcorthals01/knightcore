@@ -1,10 +1,18 @@
 # Roberto, a young, nerdy apprentice in the Sanctum. DRAFT lines, for approval.
 
 ~ start
+if not wizard_joined() and GameState.get_flag("b12_done")
+	% Roberto: Did you know Mana has a half-life? I did a paper on it.
+	% Roberto: I'm a level two wizard. Basically level three.
+	=> END
 if not wizard_joined()
 	% Roberto: Did you know Mana has a half-life? I did a paper on it.
 	% Roberto: First night? Don't drink the brew too fast. Or do. For science.
 	% Roberto: I'm a level two wizard. Basically level three.
+	=> END
+if GameState.get_flag("met_roberto") and taught("archibald")
+	% Roberto: I've read every book in the Guild. Twice. The good ones three times.
+	% Roberto: You finished ALL the lessons? Already? Can I borrow YOUR notes?
 	=> END
 if GameState.get_flag("met_roberto")
 	% Roberto: I've read every book in the Guild. Twice. The good ones three times.
@@ -18,5 +26,6 @@ Roberto: I said you were a natural. I say that about everyone. But I meant it th
 	Roberto: Nice to meet YOU. Nobody ever says that to me. Wow.
 - Basically third?
 	Roberto: I skipped a year in my head. It counts.
-Roberto: If you need help with the lessons, I've got notes. Colour-coded. Laminated.
+if not taught("archibald")
+	Roberto: If you need help with the lessons, I've got notes. Colour-coded. Laminated.
 => END

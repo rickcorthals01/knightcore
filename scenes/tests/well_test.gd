@@ -192,6 +192,15 @@ func _quests() -> void:
 	var cart := _well.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n is ShopCounter and n.shop.id == "bottle_cart")[0] as ShopCounter
 	_check("the cart sells well water and potions", cart.shop.for_sale() == (["well_water", "mana_potion"] as Array[String]))
 	_check("...with a buff that exists", Database.get_buff("well_water") != null)
+	Buffs.clear()
+	var most := PlayerStats.max_mana
+	var regen := PlayerStats.mana_regen
+	Buffs.add("well_water")
+	_check("well water: +50% max Mana, and it comes back as fast as before", is_equal_approx(PlayerStats.max_mana, most * 1.5) and is_equal_approx(PlayerStats.mana_regen, regen))
+	Buffs.clear()
+	Buffs.add("mana_potion")
+	_check("a Mana Potion: Mana comes back faster, the same max", is_equal_approx(PlayerStats.max_mana, most) and PlayerStats.mana_regen > regen)
+	Buffs.clear()
 	GameState.set_flag("well_regular")
 	_check("...and later more", "rain_boots" in cart.shop.for_sale())
 
