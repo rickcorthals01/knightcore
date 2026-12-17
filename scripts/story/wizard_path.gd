@@ -209,8 +209,6 @@ func _lesson(kind: String) -> bool:
 	in_lesson = true
 	await d._talk(d.wizard, "done_" + kind)
 	Training.complete("archibald", kind)
-	if WizardQuests.NAMES.has(kind):
-		d.player.get_node("HUD").notify("Side quest: %s" % WizardQuests.NAMES[kind])
 	in_lesson = false
 	return true
 

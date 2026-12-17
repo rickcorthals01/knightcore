@@ -101,6 +101,7 @@ func explode(direct: Object) -> void:
 
 
 func _boom() -> void:
+	Sfx.play("fireball_blast", global_position)
 	for child in get_children():
 		child.queue_free()
 	var flash := MeshInstance3D.new()

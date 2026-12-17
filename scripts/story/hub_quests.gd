@@ -163,7 +163,7 @@ static func show_all() -> void:
 			else:
 				lines.append("%s %d/%d" % [q.title, progress(hub), q.count])
 				at.append(_spot(hub, q.at))
-		QuestManager.set_side(lines, at, "hub_" + hub)
+		QuestManager.set_quest("hub_" + hub, lines, at)
 
 
 static func _spot(hub: String, p: Vector2) -> Vector3:

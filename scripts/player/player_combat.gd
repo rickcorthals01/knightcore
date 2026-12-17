@@ -37,6 +37,9 @@ const BULLET_COLOR := Color(0.55, 0.75, 1.0)
 ## Blocking stops this much of a hit from the front, and each blocked hit costs Energy. Anyone can
 ## put their fists up (weak); a Knight blocks with his sword (Phase 23).
 const BLOCK_REDUCTION := 0.5
+## A heavy attack goes through fists; a sword holds, for three times the Energy (GDD §40.5).
+const HEAVY_BLOCK_REDUCTION := 0.2
+const HEAVY_BLOCK_COST := 3.0
 const BLOCK_ENERGY_PER_HIT := 10.0
 const SWORD_BLOCK_REDUCTION := 0.9
 const SWORD_BLOCK_ENERGY_PER_HIT := 6.0
@@ -57,6 +60,12 @@ const HEAVY_MULTIPLIER := 2.0
 static var heavy_knockdown_chance: float = 0.2
 ## Out of Energy while blocking: your guard breaks for this long.
 const GUARD_BREAK_TIME := 1.2
+## The tiny stop when you hit: a punch, a sword, and a heavy blow or a knockout.
+const STOP := {"fist": 0.05, "sword": 0.08, "blade": 0.08, "gun": 0.03}
+const BIG_STOP := 0.12
+## Testing: every weapon, spell and Knight move at once, whatever your class (F1 and the fight room). Nothing is
+## learned or saved.
+static var all_moves := false
 ## You move slower while blocking.
 const BLOCK_MOVE_MULTIPLIER := 0.5
 ## How long a punch takes to land, and to pull back.
@@ -130,6 +139,10 @@ func setup(player: CharacterBody3D, camera: Camera3D, arms: FirstPersonArms) -> 
 
 ## What you can fight with right now: fists always, the weapon you wear, Fireball once learned.
 func available_weapons() -> Array[String]:
+	if all_moves:
+		var every: Array[String] = []
+		every.assign(WEAPON_NAMES.keys())
+		return every
 	var out: Array[String] = ["fists"]
 	if Equipment.get_equipped(ItemData.Slot.WEAPON) != null:
 		out.append("sword")
@@ -149,6 +162,8 @@ func available_weapons() -> Array[String]:
 ## first 4 things you know.
 func cycle() -> Array[String]:
 	var known := available_weapons()
+	if all_moves:
+		return known
 	var out: Array[String] = []
 	if GameState.flags.has("loadout"):
 		for w: String in GameState.get_flag("loadout", []):
@@ -218,6 +233,7 @@ func set_weapon(w: String) -> void:
 			_held = _make_hand_flame()
 	if _held:
 		_arms.right_hand.add_child(_held)
+	_arms.guard = {"fists": "fist_guard", "gun": "fist_guard", "blade": "fist_guard", "sword": "sword_guard"}.get(weapon, "cast_guard")
 
 
 func _can_fight() -> bool:
@@ -227,6 +243,9 @@ func _can_fight() -> bool:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _can_fight():
+		return
+	if event.is_action_pressed("flip_bird"):
+		flip_bird()
 		return
 	if event.is_action_pressed("attack"):
 		if weapon == "flames":
@@ -293,6 +312,20 @@ func move_multiplier() -> float:
 
 # --- Attacking ---------------------------------------------------------------------------------
 
+## G: your opinion of whatever is in front of you. Just for show.
+func flip_bird() -> void:
+	if is_attacking or is_blocking or _arms.is_busy():
+		return
+	is_attacking = true
+	if _held:
+		_held.visible = false
+	_arms.act("bird", 1.75)
+	await get_tree().create_timer(1.75, false).timeout
+	if is_instance_valid(_held):
+		_held.visible = true
+	is_attacking = false
+
+
 func attack() -> void:
 	if _cooldown > 0.0 or is_blocking or is_attacking:
 		return
@@ -329,6 +362,7 @@ func attack() -> void:
 			await _cast_fireball()
 		"teleport", "divination", "transfigure", "frenzy", "summon", "blink", "lightning", "mind_control":
 			_cooldown = 0.4
+			_arms.act("cast", 0.6)
 			spells.cast(weapon)
 		"gun":
 			if not PlayerStats.use_mana(GUN_MANA):
@@ -341,17 +375,25 @@ func attack() -> void:
 
 func _punch() -> void:
 	is_attacking = true
-	var clip := "jab_left" if _left_next else "jab_right"
+	var clip := "fist_left" if _left_next else "fist_right"
 	_left_next = not _left_next
+	Sfx.play("fist_swing")
 	await _arms.strike(clip, PUNCH_WINDUP, PUNCH_RECOVER)
 	_melee_hit(FIST_REACH, FIST_DAMAGE, FIST_PUSH, "fist")
 	await get_tree().create_timer(PUNCH_RECOVER * 0.9, false).timeout
 	is_attacking = false
 
 
+## Two-handed swings, from the right and from the left in turn.
+var _swing_left := false
+
+
 func _swing() -> void:
 	is_attacking = true
-	await _arms.strike("slash", SLASH_WINDUP * _worn("weapon_cooldown", SWORD_COOLDOWN) / SWORD_COOLDOWN, SLASH_RECOVER)
+	var clip := "sword_left" if _swing_left else "sword_right"
+	_swing_left = not _swing_left
+	Sfx.play("sword_swing")
+	await _arms.strike(clip, SLASH_WINDUP * _worn("weapon_cooldown", SWORD_COOLDOWN) / SWORD_COOLDOWN, SLASH_RECOVER)
 	_melee_hit(_worn("weapon_reach", SWORD_REACH), _worn("weapon_damage", SWORD_DAMAGE), _worn("weapon_push", SWORD_PUSH), "sword")
 	await get_tree().create_timer(SLASH_RECOVER * 0.9, false).timeout
 	is_attacking = false
@@ -361,6 +403,7 @@ func _swing() -> void:
 ## People always count; spiders and other creatures only after Esmerelda's Frenzy quest.
 func _stab() -> void:
 	is_attacking = true
+	Sfx.play("sword_swing", Vector3.INF, 1.2)
 	await _arms.strike("slash", SLASH_WINDUP * 0.7, SLASH_RECOVER)
 	var victim := find_melee_target(BLADE_REACH) as NPC
 	var alive := victim != null and victim.state != NPC.State.DEAD and victim.can_be_sacrificed()
@@ -386,7 +429,8 @@ func _stab() -> void:
 ## A quick right-hand push that throws the Fireball.
 func _cast_fireball() -> void:
 	is_attacking = true
-	await _arms.strike("jab_right", PUNCH_WINDUP, PUNCH_RECOVER)
+	await _arms.strike("cast", PUNCH_WINDUP, PUNCH_RECOVER)
+	Sfx.play("fireball_cast")
 	var ball := Fireball.new()
 	ball.shooter = _player
 	ball.damage = FIREBALL_DAMAGE * PlayerStats.spell_damage_multiplier
@@ -400,6 +444,7 @@ func _cast_fireball() -> void:
 ## A magic bullet: straight down the crosshair, instantly. A bright streak shows where it went.
 func _shoot() -> void:
 	is_attacking = true
+	Sfx.play("revolver")
 	var from := _camera.global_position
 	var dir := -_camera.global_basis.z
 	var q := PhysicsRayQueryParameters3D.create(from, from + dir * GUN_RANGE)
@@ -414,6 +459,7 @@ func _shoot() -> void:
 			var hit := Hit.make(GUN_DAMAGE * PlayerStats.spell_damage_multiplier * PlayerStats.gun_damage_multiplier, dir * GUN_PUSH, _player, "gun")
 			hit.nonlethal = target is NPC and (target as NPC).sparring
 			target.call("take_hit", hit)
+			_feel(hit, target as Node)
 	var muzzle := _held.to_global(Vector3(0, 0.035, -0.23)) if _held else from + dir * 0.5
 	_streak(muzzle, end)
 	var kick := create_tween()
@@ -456,7 +502,7 @@ func _streak_color(from: Vector3, to: Vector3, color: Color) -> void:
 
 
 ## Finds who you hit: straight ahead first, then anyone just around the crosshair.
-func _melee_hit(reach: float, base_damage: float, push: float, kind: String, knockdown: bool = false) -> Node:
+func _melee_hit(reach: float, base_damage: float, push: float, kind: String, knockdown: bool = false, heavy: bool = false) -> Node:
 	var target := find_melee_target(reach)
 	if target == null:
 		return null
@@ -466,8 +512,48 @@ func _melee_hit(reach: float, base_damage: float, push: float, kind: String, kno
 	var sparring_partner := target is NPC and (target as NPC).sparring
 	hit.nonlethal = sparring_partner
 	hit.knockdown = knockdown
+	hit.heavy = heavy
 	target.call("take_hit", hit)
+	_feel(hit, target)
 	return target
+
+
+## What you feel and hear when you hit something (GDD §40.2): a tiny stop, a nudge, a thud. Against a guard
+## your hand bounces back.
+func _feel(hit: Hit, target: Node) -> void:
+	var n := target as NPC
+	var at := _camera.global_position - _camera.global_basis.z * 1.2
+	var side := (-1.0 if _left_next else 1.0) if hit.kind == "fist" else (1.0 if _swing_left else -1.0)
+	if hit.blocked:
+		Sfx.play("sword_block" if hit.kind != "fist" else "fist_block", at)
+		Fights.sparks(_player.get_parent(), at)
+		_arms.bounce()
+		_player.call("nudge", -side * 0.5)
+		return
+	var big := hit.heavy or hit.finisher or hit.broke_guard or (n != null and n.is_down())
+	var stop: float = BIG_STOP if big else STOP.get(hit.kind, 0.05)
+	_arms.freeze(stop)
+	if n and is_instance_valid(n):
+		n.freeze(stop)
+	_player.call("nudge", side * (1.6 if big else 1.0))
+	if n and n.is_down():
+		Sfx.play("knockout", at)
+	elif big:
+		Sfx.play("heavy_hit", at)
+	if hit.kind in ["sword", "blade"]:
+		Sfx.play("sword_hit", at)
+	elif not big:
+		Sfx.play("punch", at)
+	if hit.finisher:
+		_give_back()
+
+
+## Hitting someone who sees stars gives you back Energy, or Mana for a Wizard or a Witch.
+func _give_back() -> void:
+	if GameState.player_class in [GameState.PlayerClass.WIZARD, GameState.PlayerClass.WITCH]:
+		PlayerStats.mana = minf(PlayerStats.max_mana, PlayerStats.mana + Fights.BACK_MANA)
+	else:
+		PlayerStats.energy = minf(PlayerStats.max_energy, PlayerStats.energy + Fights.BACK_ENERGY)
 
 
 func find_melee_target(reach: float) -> Node:
@@ -523,18 +609,28 @@ func absorb(hit: Hit) -> float:
 		return 0.0
 	if not is_blocking or not _in_front(hit.source):
 		return hit.damage
-	if knows("parry") and Time.get_ticks_msec() - _block_started <= int(PARRY_WINDOW * 1000.0):
+	if knows("parry") and not hit.ranged and Time.get_ticks_msec() - _block_started <= int(PARRY_WINDOW * 1000.0):
 		if hit.source and hit.source.has_method("stagger"):
 			hit.source.call("stagger")
 		parried.emit(hit.source)
+		Sfx.play("parry")
+		_arms.freeze(0.08)
+		if hit.source is NPC:
+			(hit.source as NPC).freeze(0.12)
+		Fights.sparks(_player.get_parent(), _camera.global_position - _camera.global_basis.z * 0.9)
 		return 0.0
 	var sword := weapon == "sword"
-	PlayerStats.use_energy(SWORD_BLOCK_ENERGY_PER_HIT if sword else BLOCK_ENERGY_PER_HIT)
+	var price := (SWORD_BLOCK_ENERGY_PER_HIT if sword else BLOCK_ENERGY_PER_HIT) * (HEAVY_BLOCK_COST if hit.heavy else 1.0)
+	if not PlayerStats.use_energy(price):
+		PlayerStats.energy = 0.0
+	hit.blocked = true
+	Sfx.play("sword_block" if sword else "fist_block")
 	blocked.emit(hit.source)
 	if PlayerStats.energy <= 0.0:
 		_guard_broken = GUARD_BREAK_TIME
+		Sfx.play("guard_break")
 		_player.get_node("HUD").notify("Guard broken")
-	return hit.damage * (1.0 - (SWORD_BLOCK_REDUCTION if sword else BLOCK_REDUCTION))
+	return hit.damage * (1.0 - (SWORD_BLOCK_REDUCTION if sword else (HEAVY_BLOCK_REDUCTION if hit.heavy else BLOCK_REDUCTION)))
 
 
 func _in_front(source: Node) -> bool:
@@ -567,7 +663,7 @@ func _make_sword() -> Node3D:
 	for part: Array in [
 		[Vector3(0.04, 0.75, 0.012), Vector3(0, 0.45, 0), steel],  # blade
 		[Vector3(0.2, 0.03, 0.04), Vector3(0, 0.07, 0), steel],  # guard
-		[Vector3(0.035, 0.13, 0.035), Vector3(0, -0.02, 0), leather],  # grip
+		[Vector3(0.035, 0.32, 0.035), Vector3(0, -0.105, 0), leather],  # grip, long enough for both hands
 	]:
 		var m := MeshInstance3D.new()
 		var box := BoxMesh.new()
@@ -654,7 +750,7 @@ var practising: String = ""
 
 ## Has a Knight learned this from EnergyKnight? ("parry", "dodge", "heavy")
 func knows(lesson: String) -> bool:
-	return GameState.player_class == GameState.PlayerClass.KNIGHT and (practising == lesson or Training.has_done("energyknight", lesson))
+	return all_moves or GameState.player_class == GameState.PlayerClass.KNIGHT and (practising == lesson or Training.has_done("energyknight", lesson))
 
 
 func can_heavy() -> bool:
@@ -673,9 +769,10 @@ func heavy_attack() -> void:
 	_warn_fighters()
 	is_attacking = true
 	var sword := weapon == "sword"
-	await _arms.strike("slash" if sword else "jab_right", SLASH_WINDUP * 1.5, SLASH_RECOVER)
+	Sfx.play("sword_swing", Vector3.INF, 0.8 if sword else 1.1)
+	await _arms.strike("sword_right" if sword else "fist_right", SLASH_WINDUP * 1.5, SLASH_RECOVER)
 	var target := _melee_hit(_worn("weapon_reach", SWORD_REACH) if sword else FIST_REACH, (_worn("weapon_damage", SWORD_DAMAGE) if sword else FIST_DAMAGE) * HEAVY_MULTIPLIER,
-		(_worn("weapon_push", SWORD_PUSH) if sword else FIST_PUSH) * 1.5, weapon if sword else "fist", randf() < heavy_knockdown_chance)
+		(_worn("weapon_push", SWORD_PUSH) if sword else FIST_PUSH) * 1.5, weapon if sword else "fist", randf() < heavy_knockdown_chance, true)
 	if target:
 		heavy_landed.emit(target)
 	await get_tree().create_timer(SLASH_RECOVER, false).timeout

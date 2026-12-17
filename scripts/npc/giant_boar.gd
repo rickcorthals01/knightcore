@@ -28,7 +28,7 @@ var _dir := Vector3.FORWARD
 var _speed := 0.0
 var _has_hit := false
 var _time := 0.0
-var _stars: Node3D
+var _dizzy_stars: Node3D
 var _full := Vector3.ONE
 
 
@@ -54,16 +54,16 @@ func _ready() -> void:
 	_collision.position = Vector3(0, 1.35, -0.3)
 	_full = _form_node.scale
 	_form_node.scale = _full * SMALL
-	_stars = Node3D.new()
-	_stars.name = "Stars"
-	_stars.visible = false
-	add_child(_stars)
-	var k := OrcKit.new(_stars, "Star")
+	_dizzy_stars = Node3D.new()
+	_dizzy_stars.name = "Stars"
+	_dizzy_stars.visible = false
+	add_child(_dizzy_stars)
+	var k := OrcKit.new(_dizzy_stars, "Star")
 	for i in 5:
 		var d := Vector3(cos(TAU * i / 5.0), 0, sin(TAU * i / 5.0)) * 1.3
 		k.ball(d, Vector3.ONE * 0.2, "star", 6, 4)
 	k.done({"star": OrcKit.glow(Color(1.0, 0.85, 0.3), 2.0)})
-	_stars.position = Vector3(0, 4.6, -2.0)
+	_dizzy_stars.position = Vector3(0, 4.6, -2.0)
 
 
 ## Dizzy or out of breath: now you can hurt it.
@@ -100,8 +100,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var to := player.global_position - global_position
 	to.y = 0.0
-	_stars.visible = mode == Mode.DIZZY
-	_stars.rotation.y += delta * 4.0
+	_dizzy_stars.visible = mode == Mode.DIZZY
+	_dizzy_stars.rotation.y += delta * 4.0
 	_form_node.rotation = Vector3.ZERO
 	_form_node.position = Vector3.ZERO
 	match mode:

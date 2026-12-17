@@ -566,9 +566,7 @@ func _track() -> void:
 			else:
 				line = "hunt boars, %d/%d" % [count(), HUNT]
 		"track":
-			line = "follow the footprints"
-			var spots := track_spots()
-			at = spots[mini(found(), spots.size() - 1)]
+			line = "follow the footprints"  # (no marker: the prints show the way)
 		"rescue":
 			line = "pull the boar out of the well"
 			at = hub.frame * Vector3(ManaWell.WELL.x + RIM.x * 12.0, 2.6, ManaWell.WELL.y + RIM.y * 12.0)
@@ -580,8 +578,6 @@ func _track() -> void:
 				at = hub.frame * Vector3(BY_WELL.x, 1.5, BY_WELL.y)
 		"trail":
 			line = "follow the wet footprints"
-			var spots := well_spots()
-			at = spots[mini(found(), spots.size() - 1)]
 		"meadow":
 			line = "talk to the hunter"
 		"cull":
@@ -608,7 +604,7 @@ func _track() -> void:
 		lines.append("Boar Hunt: " + line)
 	if at != null:
 		spots_.append(at)
-	QuestManager.set_side(lines, spots_, "boar_hunt")
+	QuestManager.set_quest("boar_hunt", lines, spots_, stage() == "ambush" or (stage() == "boss" and is_instance_valid(boss)))
 
 
 ## Who has an icon above their head (QuestIcons).

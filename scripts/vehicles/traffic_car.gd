@@ -130,6 +130,8 @@ func _something_ahead() -> bool:
 				_push_on = 3.0
 				continue
 			return true
+		if (r.collider as Node).is_in_group("road_block"):
+			return true
 		if r.collider is CharacterBody3D or r.collider is RigidBody3D:
 			return true
 	return false

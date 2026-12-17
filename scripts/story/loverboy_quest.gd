@@ -235,7 +235,7 @@ func _finish() -> void:
 	loverboy = null
 	if club():
 		(club().get_parent() as City).dress_witch_club()
-	QuestManager.set_side([] as Array[String], [] as Array[Vector3])
+	QuestManager.set_quest("loverboy", [] as Array[String], [] as Array[Vector3])
 	await hud.fade_in(0.8)
 	hud.notify("The Witch Club is yours")
 	_busy = false
@@ -290,7 +290,7 @@ func _track() -> void:
 			line = "meet him" if open else "meet him at night"
 		lines.append("Loverboy: " + line)
 		at.append(to)
-	QuestManager.set_side(lines, at)
+	QuestManager.set_quest("loverboy", lines, at, bool(GameState.get_flag("lq_fight")))
 
 
 func _nearest_woman() -> NPC:

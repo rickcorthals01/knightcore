@@ -197,7 +197,7 @@ func _knight_moves() -> void:
 	# Dodge.
 	t.state = NPC.State.FIGHT
 	t.target = _player
-	t._windup = 0.3
+	t.moves._begin("quick", 0.3)
 	var dodged := [0]
 	_combat.dodged.connect(func(_s: Node) -> void: dodged[0] += 1)
 	var from := _player.global_position
@@ -211,7 +211,7 @@ func _knight_moves() -> void:
 	await _seconds(0.3)
 	_check("  you hopped (%.1f m)" % _player.global_position.distance_to(from), _player.global_position.distance_to(from) > 1.2)
 	_check("  not again straight away", not _combat.dodge())
-	t._windup = 0.0
+	t.moves.cancel()
 	# Heavy blow: hold left click, let go.
 	t.queue_free()
 	var dummy := People.templar()

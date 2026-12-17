@@ -7,14 +7,23 @@ extends Node3D
 ## Where the body sits under the camera. The camera is a little behind the (hidden) head, so the
 ## raised fists are in view.
 const OFFSET := Vector3(0.0, -1.5, -0.35)
-## The guard your arms rest in: the first moment of the right jab (fists up at the chin).
-const READY := "jab_right"
+## The guard your arms rest in: fists up.
+const READY := "fist_guard"
 ## Blocking holds the block clip at this moment (forearms up in front of the face).
 const BLOCK_AT := 1.2
+## The filmed moves: the moment in the clip the blow lands (or the spell leaves your hand).
+const CUTS := {"sword_right": 0.32, "sword_left": 0.42, "fist_right": 0.3, "fist_left": 0.3, "cast": 0.32}
 
 var model: CharacterModel
 var right_hand: Node3D
 var left_hand: Node3D
+## The pose your arms rest in: READY, "sword_guard" (both hands) or "cast_guard" (an open palm).
+var guard := READY:
+	set(clip):
+		if clip != guard:
+			guard = clip
+			if _action == "" and model:
+				_rest_pose()
 
 ## A clip playing once (a punch, a drink); the arms go back to READY when it's done.
 var _action: String = ""
@@ -79,6 +88,11 @@ func _grip(bone: String, grip_name: String) -> Node3D:
 
 
 func _process(delta: float) -> void:
+	if _frozen > 0.0:
+		_frozen -= delta
+		if _frozen <= 0.0:
+			model.anim.speed_scale = _thawed_speed
+		return
 	if _action == "":
 		return
 	_action_left -= delta
@@ -88,10 +102,12 @@ func _process(delta: float) -> void:
 
 
 func _rest_pose(blend: float = 0.2) -> void:
-	if _blocking:
+	if _blocking and guard == "sword_guard":
+		model.hold("sword_block", 0.0, blend)
+	elif _blocking:
 		model.hold("block", BLOCK_AT, blend)
 	else:
-		model.hold(READY, 0.0, blend)
+		model.hold(guard, 0.0, blend)
 
 
 ## Raises or lowers the guard (when no punch is playing).
@@ -107,8 +123,28 @@ func is_busy() -> bool:
 	return _action != ""
 
 
+## The tiny stop when you hit something: your hand sticks in it, then carries on.
+var _frozen: float = 0.0
+var _thawed_speed: float = 1.0
+
+
+func freeze(seconds: float) -> void:
+	if _frozen <= 0.0:
+		_thawed_speed = model.anim.speed_scale
+	_frozen = maxf(_frozen, seconds)
+	model.anim.speed_scale = 0.0
+
+
+## Your hand comes straight back: it hit a guard.
+func bounce() -> void:
+	_frozen = 0.0
+	_action = ""
+	_rest_pose(0.07)
+
+
 ## Plays a clip once (scaled to last `time` seconds), then goes back to the guard.
 func act(clip: String, time: float) -> void:
+	_frozen = 0.0
 	_action = clip
 	var length := model.clip_length(clip)
 	_action_left = time
@@ -119,6 +155,7 @@ func act(clip: String, time: float) -> void:
 ## pulls back to the guard over `recover` seconds.
 func strike(clip: String, windup: float, recover: float) -> void:
 	var at := impact_time(clip)
+	_frozen = 0.0
 	_action = clip
 	_action_left = windup + recover
 	model.play(clip, 0.05, at / windup, true)
@@ -127,6 +164,8 @@ func strike(clip: String, windup: float, recover: float) -> void:
 
 ## When in the clip the striking hand is furthest out in front.
 func impact_time(clip: String) -> float:
+	if CUTS.has(clip):
+		return CUTS[clip]
 	if _impact.has(clip):
 		return _impact[clip]
 	var bone := model.skeleton.find_bone("mixamorig_LeftHand" if clip == "jab_left" else "mixamorig_RightHand")

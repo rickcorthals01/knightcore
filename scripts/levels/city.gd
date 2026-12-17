@@ -1,55 +1,45 @@
 class_name City
 extends GreyBoxLevel
-## The City (Phase 15), grey-boxed from reference/city_map_rough.jpg (GDD §15.1b) and rebuilt after
-## medieval Bruges (§15.1b+): an oval wall and moat, canals, the market square with the King and the
-## belfry, cobbled streets lined with terraces of stepped gables. Also the shopping block, the
-## Hospital, the guild halls, the Nice and OK neighbourhoods, and the shady district behind its wall. Mountain Drive comes in on the west
-## road. RegionStreamer builds it as you get close and frees it when you're far away.
+## The City, laid out again (GDD §38, 2026-12-17) after medieval Bruges: an oval wall and moat, canals,
+## the market square with the King and the belfry, and blocks of terraces with stepped gables. The
+## layout itself (streets, water, squares, every house) is CityPlan, written by
+## tools/draw_city_plan.js, which checks that nothing overlaps; city_test checks it again.
+## Mountain Drive comes in on the west road. RegionStreamer builds it as you get close and frees it
+## when you're far away.
 ##
 ## Everything is built in the City's own space: +X east, +Z south, the roundabout at the origin,
 ## the ground at y 0. frame() places that space at the end of the road. The debug-menu places
 ## and the parked cars don't belong to this node (add_fixed() puts them in the level), so they're
 ## there even while the City isn't loaded.
 
-## The layout below is written at the map's first size (900 x 700 m); every position is squeezed
-## by K, which leaves the buildings their size but brings them closer together.
-const K := 0.75
-const BOUNDS := Rect2(-352.5, -250, 767.5, 595)  # the City's edges: the wall, the moat and the fields round it
-const ENTRY := Vector3(-352.5, 0, 126)  # where Mountain Drive arrives
+## Positions are in metres (older code multiplies by K, from when the City was squeezed).
+const K := 1.0
+const BOUNDS := Rect2(-330, -260, 710, 577.5)  # the City's edges: the wall, the moat and the fields round it
+const ENTRY := Vector3(-330, 0, 98)  # where Mountain Drive arrives
+const LAYOUT := 2  # goes up when the City is laid out again, so old saves are put at the gate
 const SKIRT := 110.0  # the plateau and trees reach this far past the edge (not on the west side)
 const ROAD_TOP := 0.02
 const WALK_TOP := 0.15
 const ISLAND_R := 8.0  # the stone island under the King
-const RING_R := 32.0  # how far round the King people stroll and cars turn
+const RING_R := 26.0  # how far round the King people stroll and cars turn
 ## The market square (the Markt), round the King.
-const SQUARE := Rect2(-45, -40, 90, 80)
+const SQUARE := Rect2(-36, -32, 72, 64)
 
 ## The city wall: a rounded oval, |dx / a|^n + |dz / b|^n = 1 round WALL_C (City space, after K).
-const WALL_C := Vector2(30, 47)
-const WALL_AB := Vector2(360, 268)
+const WALL_C := Vector2(20, 32)
+const WALL_AB := Vector2(290, 218)
 const WALL_N := 3.5
 const WALL_H := 9.0
 const WALL_THICK := 3.0
 ## The moat runs MOAT_OFF outside the wall.
 const MOAT_OFF := 10.0
 const MOAT_W := 12.0
-## Canals: [name, centre line (City space, after K), width]. Ponds: [centre, radius].
-const CANALS := [
-	["Reie", [Vector2(-100, -229), Vector2(-100, -180), Vector2(-98, -140), Vector2(-94, -112), Vector2(-78, -82),
-		Vector2(-70, -50), Vector2(-60, -20), Vector2(-60, 15), Vector2(-57, 40), Vector2(-40, 56), Vector2(0, 58),
-		Vector2(45, 52), Vector2(100, 48), Vector2(140, 55), Vector2(152, 80), Vector2(153, 120), Vector2(155, 150),
-		Vector2(168, 200), Vector2(190, 250), Vector2(222, 318)], 10.0],
-	["ParkCanal", [Vector2(-98, -142), Vector2(-150, -150), Vector2(-200, -152), Vector2(-245, -140),
-		Vector2(-270, -118), Vector2(-305, -112), Vector2(-326, -110)], 8.0],
-]
-const PONDS := [[Vector2(-270, -118), 18.0], [Vector2(-280, -51), 18.0]]
 const WATER_Y := -0.35  # the water's surface
 const WATER_DEPTH := 1.4  # the bottom of a canal
 const BANK := 3.0  # the slope from the quay down to the bottom
 const CELL := 2.5  # the ground's grid
 ## The street that runs round just inside the wall.
-const RAMPARTS := "Ramparts"
-const RAMPARTS_IN := 14.0
+const RAMPARTS := "Ring"
 
 const GRASS := Color(0.36, 0.5, 0.3)
 const ASPHALT := Color(0.24, 0.24, 0.27)
@@ -76,76 +66,63 @@ const FACE_E := PI * 0.5
 const FACE_N := PI
 const FACE_W := -PI * 0.5
 
-## The roads: [name, centre line (x, z, before K), width, colour]. Use roads() for the real ones.
-const ROADS := [
-	["West", [Vector2(-470, 168), Vector2(-360, 168), Vector2(-290, 128), Vector2(-200, 70), Vector2(-110, 25), Vector2(-30, 6)], 10.0, COBBLE],
-	["South", [Vector2(0, 30), Vector2(0, 180), Vector2(0, 300), Vector2(-5, 455)], 10.0, COBBLE],
-	["SouthWest", [Vector2(0, 300), Vector2(-200, 312), Vector2(-345, 330), Vector2(-375, 452)], 10.0, COBBLE],
-	["Avenue", [Vector2(0, 180), Vector2(552, 180)], 10.0, COBBLE],
-	["NorthWest", [Vector2(-22, -22), Vector2(-80, -110), Vector2(-110, -185)], 8.0, COBBLE],
-	["NorthEast", [Vector2(22, -22), Vector2(100, -90), Vector2(185, -150)], 8.0, COBBLE],
-	["Top", [Vector2(-110, -185), Vector2(0, -172), Vector2(120, -162), Vector2(185, -150)], 10.0, COBBLE],
-	["Keep", [Vector2(185, -150), Vector2(200, -220), Vector2(207, -330)], 8.0, COBBLE],
-	["East", [Vector2(185, -150), Vector2(232, -85), Vector2(260, -68), Vector2(552, -68)], 8.0, COBBLE],
-	["Cross", [Vector2(232, -85), Vector2(230, 180)], 8.0, COBBLE],
-	["WorkshopLane", [Vector2(-235, 92), Vector2(-235, -20)], 7.0, COBBLE],
-	["KnightLane", [Vector2(-78, -108), Vector2(-152, -110)], 7.0, COBBLE],
-	["LotLane", [Vector2(-75, 232), Vector2(0, 232)], 8.0, COBBLE],
-	["NightclubLane", [Vector2(-30, -200), Vector2(-30, -177)], 8.0, COBBLE],
-	["Dyver", [Vector2(0, 330), Vector2(130, 338), Vector2(250, 332), Vector2(380, 330)], 7.0, COBBLE],
-	["BakersLane", [Vector2(300, 180), Vector2(305, 280), Vector2(300, 380)], 7.0, COBBLE],
-	["WeaversLane", [Vector2(-290, 128), Vector2(-282, 220), Vector2(-292, 323)], 7.0, COBBLE],
-	["ShadyGate", [Vector2(230, 60), Vector2(262, 60)], 8.0, DIRT],
-	["ShadyMain", [Vector2(262, 60), Vector2(462, 60)], 7.0, DIRT],
-	["ShadyAlley", [Vector2(330, -44), Vector2(330, 160)], 5.0, DIRT],
-]
 ## Roads out of the City that are closed for now (all but the west road): [road, the end it leaves by].
-const CLOSED_EXITS := ["South", "SouthWest", "Avenue", "Keep", "East"]
+const CLOSED_EXITS := ["South", "SouthWest", "Avenue", "Keep", "East", "HQRoad"]
 
-## The Hospital's middle (before K); its front faces west.
-const HOSPITAL := Vector2(45, 115)
+## The Hospital's middle; its front faces west.
+const HOSPITAL := Vector2(26, 92)
 
-## The shady district, behind its wall (after K), with one gate on the west side at GATE_Z.
-const SHADY := Rect2(187.5, -37.5, 165, 161.25)
-## Two of its buildings (before K).
-const STRANGE_POTIONS := Vector2(368, 28)
-const SQUAT := Vector2(440, 26)
-const GATE_Z := 45.0
-const GATE_W := 12.0
+## The shady district, behind its wall, with one gate on the west side at GATE_Z.
+const SHADY := Rect2(188, -36, 102, 148)
+const STRANGE_POTIONS := Vector2(250, 27)
+const SQUAT := Vector2(272, 27)
+const GATE_Z := 38.0
+const GATE_W := 10.0
+## The ground round the Nightclub: no houses, no trees.
+const CLUB_GROUND := Rect2(-48, -181, 160, 64)
 
-## Debug-menu places: [label, City position (x, z before K), the way you look (x, z)].
+## Debug-menu places: [label, City position, the way you look (x, z)].
 const PLACES := [
-	["City", Vector3(0, 0.3, 46), Vector2(0, -1)],
-	["City Hospital", Vector3(18, 0.3, 115), Vector2(1, 0)],
-	["City Inn", Vector3(-110, 0.3, 40), Vector2(0, 1)],
-	["Arms Shop", Vector3(-125, 0.3, 115), Vector2(0, -1)],
-	["Burgers", Vector3(-176, 0.3, 165), Vector2(-1, 0)],
-	["City night shop", Vector3(-176, 0.3, 215), Vector2(-1, 0)],
-	["Knight Hall", Vector3(-146, 0.3, -110), Vector2(-1, 0)],
-	["Wizard Guild", Vector3(135, 0.3, 210), Vector2(0, 1)],
-	["Town Hall", Vector3(128, 0.3, 10), Vector2(1, 0)],
-	["Nightclub", Vector3(80, 0.3, -228), Vector2(1, 0)],
-	["Shady district", Vector3(240, 0.3, 60), Vector2(1, 0)],
-	["Gentleman's Club", Vector3(420, 0.3, 70), Vector2(0, 1)],
-	["Shady Inn", Vector3(290, 0.3, 82), Vector2(0, 1)],
-	["City gas station", Vector3(-385, 0.3, 152), Vector2(0, -1)],
-	["Potion Seller", Vector3(55, 0.3, 208), Vector2(0, 1)],
-	["Workshop", Vector3(-235, 0.3, -16), Vector2(0, -1)],
-	["Sparring field", Vector3(-262, 0.3, -130), Vector2(0, -1)],
+	["City", Vector3(0, 0.3, 39), Vector2(0, -1)],
+	["City Hospital", Vector3(6.4, 0.3, 92), Vector2(1, 0)],
+	["City Inn", Vector3(-34.5, 0.3, 25), Vector2(-1, 0)],
+	["Arms Shop", Vector3(-78, 0.3, 92.5), Vector2(0, -1)],
+	["Burgers", Vector3(-111.75, 0.3, 110), Vector2(-1, 0)],
+	["City night shop", Vector3(-106.5, 0.3, 141), Vector2(-1, 0)],
+	["Knight Hall", Vector3(-103.5, 0.3, -62), Vector2(-1, 0)],
+	["Wizard Guild", Vector3(85, 0.3, 139.5), Vector2(0, 1)],
+	["Town Hall", Vector3(36.5, 0.3, 0), Vector2(1, 0)],
+	["Nightclub", Vector3(46.5, 0.3, -139), Vector2(1, 0)],
+	["Shady district", Vector3(182.5, 0.3, 38), Vector2(1, 0)],
+	["Gentleman's Club", Vector3(264, 0.3, 42), Vector2(0, 1)],
+	["Shady Inn", Vector3(206, 0.3, 41), Vector2(0, 1)],
+	["City gas station", Vector3(-232, 0.3, 90), Vector2(0, -1)],
+	["Potion Seller", Vector3(30, 0.3, 131.5), Vector2(0, 1)],
+	["Workshop", Vector3(-176, 0.3, 15), Vector2(0, -1)],
+	["Sparring field", Vector3(-176.5, 0.3, -61), Vector2(-1, 0)],
 ]
-## Parked cars to steal: [name, City position (x, z before K), yaw in City space, paint].
+## Parked cars to steal, in the marked spaces: [name, City position, yaw in City space, paint].
 const CARS := [
-	["CityCarA", Vector3(-120, 0.6, 175), 0.0, Color(0.7, 0.68, 0.6)],
-	["CityCarB", Vector3(-10, 0.6, -228), PI * 0.5, Color(0.12, 0.12, 0.14)],
-	["CityCarC", Vector3(14, 0.6, 124), 0.0, Color(0.85, 0.85, 0.88)],
-	["CityCarD", Vector3(300, 0.6, 52), PI * 0.5, Color(0.35, 0.3, 0.15)],
+	["CityCarA", Vector3(-77.5, 0.6, 99), PI, Color(0.7, 0.68, 0.6)],
+	["CityCarB", Vector3(10.5, 0.6, -138.5), PI, Color(0.12, 0.12, 0.14)],
+	["CityCarC", Vector3(-186.5, 0.6, 13.8), PI, Color(0.85, 0.85, 0.88)],
+	["CityCarD", Vector3(231.5, 0.6, 32.6), PI * 0.5, Color(0.35, 0.3, 0.15)],
+	["CityCarE", Vector3(-65.5, 0.6, 99), PI, Color(0.25, 0.4, 0.6)],
+	["CityCarF", Vector3(-89.5, 0.6, 145), 0.0, Color(0.6, 0.2, 0.15)],
+	["CityCarG", Vector3(-71.5, 0.6, 145), 0.0, Color(0.3, 0.4, 0.3)],
+	["CityCarH", Vector3(-82.5, 0.6, 115.5), 0.0, Color(0.75, 0.6, 0.2)],
+	["CityCarI", Vector3(-19.5, 0.6, -152), PI, Color(0.55, 0.15, 0.4)],
+	["CityCarJ", Vector3(19.5, 0.6, -152), PI, Color(0.2, 0.2, 0.24)],
+	["CityCarK", Vector3(-10.5, 0.6, -120), 0.0, Color(0.8, 0.78, 0.7)],
+	["CityCarL", Vector3(22.5, 0.6, -138.5), 0.0, Color(0.15, 0.35, 0.45)],
+	["CityCarM", Vector3(202.5, 0.6, -64.5), PI, Color(0.45, 0.45, 0.5)],
 ]
 
 ## Knight cars (Phase 24): a lance and a bumper shield; only Knights drive them.
-## [name, City position (x, z before K), yaw in City space, paint, name shown, keys flag].
+## [name, City position, yaw in City space, paint, name shown, keys flag].
 const KNIGHT_CARS := [
-	["CityLanceCar", Vector3(-235.3, 0.6, -153), -PI * 0.5, Color(0.85, 0.85, 0.9), "Knight car", ""],
-	["CityKnightSubaru", Vector3(-136, 0.6, -140), PI, Color(0.15, 0.25, 0.6), "Knight Subaru", "kh_subaru_keys"],
+	["CityLanceCar", Vector3(-187.6, 0.6, -80), 0.0, Color(0.85, 0.85, 0.9), "Knight car", ""],
+	["CityKnightSubaru", Vector3(-101.5, 0.6, -76.5), 0.0, Color(0.15, 0.25, 0.6), "Knight Subaru", "kh_subaru_keys"],
 ]
 
 ## Lamps along the streets every this many metres (alternating sides).
@@ -189,34 +166,20 @@ static func at3(p: Vector3) -> Vector3:
 	return Vector3(p.x * K, p.y, p.z * K)
 
 
-## The roads, squeezed by K and gently curved (through every point of ROADS): [name, centre line,
-## width, colour].
+## The streets of CityPlan: [name, centre line, width, colour].
 static func roads() -> Array:
 	if _road_cache.is_empty():
-		for r: Array in ROADS:
-			var ctrl: Array = []
-			for p: Vector2 in r[1]:
-				ctrl.append(p * K)
-			_road_cache.append([r[0], _curve(ctrl, 12.0), r[2], r[3]])
-		# The street along the inside of the wall.
-		_road_cache.append([RAMPARTS, wall_line(-RAMPARTS_IN, 64), 7.0, COBBLE])
+		for s: Array in CityPlan.STREETS:
+			_road_cache.append([s[0], (s[3] as Array).duplicate(), float(s[2]), DIRT if s[1] == "dirt" else COBBLE])
 	return _road_cache
 
 
-## A smooth line through the points (Catmull-Rom), about `step` metres a piece.
-static func _curve(ctrl: Array, step: float) -> Array:
-	var out: Array = [ctrl[0]]
-	for k in ctrl.size() - 1:
-		var p0: Vector2 = ctrl[maxi(k - 1, 0)]
-		var p1: Vector2 = ctrl[k]
-		var p2: Vector2 = ctrl[k + 1]
-		var p3: Vector2 = ctrl[mini(k + 2, ctrl.size() - 1)]
-		var n := maxi(1, ceili(p1.distance_to(p2) / step))
-		for j in range(1, n + 1):
-			var t := float(j) / n
-			out.append(0.5 * ((2.0 * p1) + (p2 - p0) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t
-				+ (3.0 * p1 - p0 - 3.0 * p2 + p3) * t * t * t))
-	return out
+## The points of one street.
+static func street_line(road_name: String) -> Array:
+	for r: Array in roads():
+		if r[0] == road_name:
+			return r[1]
+	return []
 
 
 ## How far out a point is on the wall's oval: below 1 inside, 1 on the wall. `grow` moves the oval out.
@@ -246,9 +209,9 @@ static func wall_line(grow: float = 0.0, count: int = 240) -> Array:
 static func water() -> Array:
 	if _water_cache.is_empty():
 		_water_cache.append([wall_line(MOAT_OFF), MOAT_W * 0.5])
-		for c: Array in CANALS:
-			_water_cache.append([_curve(c[1], 8.0), float(c[2]) * 0.5])
-		for p: Array in PONDS:
+		for c: Array in CityPlan.WATER:
+			_water_cache.append([(c[0] as Array).duplicate(), float(c[1]) * 0.5])
+		for p: Array in CityPlan.PONDS:
 			_water_cache.append([[p[0]], float(p[1])])
 	return _water_cache
 
@@ -286,6 +249,11 @@ static func reception() -> Vector3:
 ## Where you wake up after dying, once the hospital has you on its books.
 static func hospital_bed() -> Vector3:
 	return hospital_point(Vector3(0, WALK_TOP + 0.1, 2.0))
+
+
+## On the west road, `along` metres past the arrival point, on the right-hand side (world space).
+static func gate_spot(along: float) -> Vector3:
+	return to_world(Vector3(ENTRY.x + 25.0 + along, 0.5, ENTRY.z + 2.5))
 
 
 ## Where a debug-menu place is, in City space.
@@ -389,9 +357,9 @@ func build(background: bool) -> void:
 	for i in roads().size():
 		steps.append(_road.bind(i))
 	steps.append_array([_market_square, _wall, _west, _knights,
-		_shopping, _south, _east, _north, _shady, _open_spaces, _paths, _fields])
-	for i in FILL_ROADS.size():
-		steps.append(_fill.bind(FILL_ROADS[i]))
+		_shopping, _south, _east, _north, _nightlife, _shady, _wells, _open_spaces, _paths, _fields])
+	for i in range(0, CityPlan.HOUSES.size(), 12):
+		steps.append(_terraces.bind(i))
 	steps.append_array([_mark_streets, _gardens, _trees, _lamps, _castle, _people])
 	for i in roads().size():
 		steps.append(_verge.bind(i))
@@ -432,8 +400,9 @@ func _signs(background: bool) -> void:
 	for r: Array in roads():
 		m.add_road(r[0], r[1], r[2], r[3])
 	for r: Array in roads():  # the streets that end at the square go on across it
-		if (r[1][0] as Vector2).length() < RING_R or (r[1].back() as Vector2).length() < RING_R:
-			m.add_road("Square", [r[1][0] if r[1][0].length() < RING_R else r[1].back(), Vector2.ZERO], 8.0, COBBLE)
+		for p: Vector2 in [r[1][0], r[1].back()]:
+			if SQUARE.grow(2.0).has_point(p):
+				m.add_road("Square", [p, Vector2.ZERO], 8.0, COBBLE)
 	m.connect_roads()
 	if background:
 		await get_tree().process_frame
@@ -475,7 +444,11 @@ func _signs(background: bool) -> void:
 	var say := func(p: Vector2) -> Array:
 		m.places = shady if SHADY.has_point(p) else town
 		return m.arrows(p, 6, "City gate" if SHADY.has_point(p) else "Market Square")
-	await _put_signs([inside] + m.junctions(34.0, [RAMPARTS, "Square"]), [inside, Vector2(0, RING_R), by_name.call("Wizard Guild"), north], ok, say, background)
+	var lanes: Array = [RAMPARTS, "Square"]  # no signs at every back lane
+	for s: Array in CityPlan.STREETS:
+		if s[1] == "lane":
+			lanes.append(s[0])
+	await _put_signs([inside] + m.junctions(34.0, lanes), [inside, Vector2(0, RING_R), by_name.call("Wizard Guild"), north], ok, say, background)
 	m.places = town
 
 
@@ -715,7 +688,7 @@ func _road(i: int) -> void:
 	var road: Array = roads()[i]
 	var pts: Array = road[1]
 	var w: float = road[2]
-	var top := ROAD_TOP + i * 0.004
+	var top := ROAD_TOP + i * 0.0015
 	for k in pts.size() - 1:
 		_strip(pts[k], pts[k + 1], w, top, road[3])
 		_bridge(pts[k], pts[k + 1], w, top)
@@ -805,9 +778,9 @@ func _barrier(a: Vector2, b: Vector2, width: float) -> void:
 ## market stalls, and the market hall with its belfry on the north side.
 func _market_square() -> void:
 	var sq := SQUARE
-	_box(Vector3(sq.get_center().x, ROAD_TOP + 0.06 - 0.15, sq.get_center().y), Vector3(sq.size.x, 0.3, sq.size.y), COBBLE).get_child(0).free()
+	_box(Vector3(sq.get_center().x, ROAD_TOP + 0.09 - 0.15, sq.get_center().y), Vector3(sq.size.x, 0.3, sq.size.y), COBBLE).get_child(0).free()
 	var middle := sq.get_center().x
-	look.street([Vector2(middle, sq.position.y), Vector2(middle, sq.end.y)], sq.size.x, ROAD_TOP + 0.07, false)
+	look.street([Vector2(middle, sq.position.y), Vector2(middle, sq.end.y)], sq.size.x, ROAD_TOP + 0.1, false)
 	_cyl(Vector3(0, 0.2, 0), ISLAND_R, ISLAND_R + 0.3, 0.4, STONE, null, true, 24)
 	# The King: a big stone figure on a plinth, crowned, sword point-down, facing south.
 	var k := Node3D.new()
@@ -823,33 +796,21 @@ func _market_square() -> void:
 	_cyl(Vector3(0, 7.0, 1.3), 0.12, 0.12, 3.6, STATUE, k)  # sword
 	_box(Vector3(0, 8.7, 1.3), Vector3(1.4, 0.25, 0.25), gold, k)  # hilt
 	_sign("The King", Vector3(0, 1.8, 3.02), k, 90)
-	# Market stalls along the east side and the south corners (the roads come in west, south and north).
-	var awnings := [Color(0.8, 0.2, 0.15), Color(0.2, 0.45, 0.75), Color(0.85, 0.7, 0.2), Color(0.3, 0.6, 0.3), Color(0.85, 0.85, 0.8)]
-	var stalls := [[Vector2(36, -18), FACE_W], [Vector2(36, 0), FACE_W], [Vector2(36, 18), FACE_W], [Vector2(-28, 32), FACE_N], [Vector2(24, 32), FACE_N]]
-	for i in stalls.size():
-		var s := Node3D.new()
-		s.name = "Stall%d" % i
-		s.position = Vector3(stalls[i][0].x, ROAD_TOP + 0.06, stalls[i][0].y)
-		s.rotation.y = stalls[i][1]
-		add_child(s)
-		_box(Vector3(0, 0.5, 0), Vector3(4.0, 1.0, 1.4), WOOD, s)
-		for x: float in [-1.9, 1.9]:
-			_deco(Vector3(x, 1.4, -0.6), Vector3(0.15, 2.8, 0.15), WOOD.darkened(0.2), s)
-		_deco(Vector3(0, 2.6, 0.1), Vector3(4.6, 0.12, 2.6), awnings[i % awnings.size()], s, false).rotation.x = 0.25
-		_taken.append(_footprint(stalls[i][0], Vector2(5, 3), stalls[i][1], 1.0))
+	for i in CityPlan.STALLS.size():
+		_stall(i, CityPlan.STALLS[i][0], CityPlan.STALLS[i][1])
 	# The market hall (a front for now) and the belfry rising from its back.
 	var brick := BELFRY
-	var hall := _building("MarketHall", Vector3(0, 0, -52), Vector2(34, 18), 9.0, brick, ROOF, FACE_S, 0.0, 0.0)
+	var hall := _building("MarketHall", Vector3(0, 0, -46), Vector2(34, 18), 9.0, brick, ROOF, FACE_S, 0.0, 0.0)
 	CityLook.dress(hall, Vector2(34, 18), 9.0, 0.0, brick, ROOF, true)
-	_take(Vector2(0, -52), Vector2(34, 18), FACE_S, 2.0)
+	_take(Vector2(0, -46), Vector2(34, 18), FACE_S, 2.0)
 	for x: float in [-12.0, -6.0, 6.0, 12.0]:  # arches along the front
 		_deco(Vector3(x, 1.6, 9.03), Vector3(2.4, 3.2, 0.06), WOOD.darkened(0.25), hall)
 		_deco(Vector3(x, 3.3, 9.06), Vector3(3.0, 0.3, 0.2), PAVEMENT, hall)
 	var belfry := Node3D.new()
 	belfry.name = "Belfry"
-	belfry.position = Vector3(0, 0, -63)
+	belfry.position = Vector3(0, 0, -57)
 	add_child(belfry)
-	_take(Vector2(0, -63), Vector2(14, 14), 0.0, 2.0)
+	_take(Vector2(0, -57), Vector2(14, 14), 0.0, 2.0)
 	_box(Vector3(0, 17, 0), Vector3(13, 34, 13), brick, belfry)
 	for c: Vector2 in [Vector2(-6, -6), Vector2(6, -6), Vector2(-6, 6), Vector2(6, 6)]:  # corner turrets
 		_cyl(Vector3(c.x, 36.0, c.y), 0.9, 0.9, 4.0, brick, belfry, false, 8)
@@ -862,7 +823,7 @@ func _market_square() -> void:
 		face.rotation.y = f
 		_deco(Vector3(sin(f) * 6.58, 26.6, cos(f) * 6.58), Vector3(0.25, 1.4, 0.06), Color(0.1, 0.1, 0.1), belfry, false).rotation.y = f
 	for side: float in [-1.0, 1.0]:  # banners on poles at the square's south corners
-		var p := Vector3(side * 40.0, 0, 36.0)
+		var p := Vector3(side * 34.5, 0, 30.8)
 		_cyl(p + Vector3(0, 4.0, 0), 0.1, 0.1, 8.0, WOOD, null, true)
 		_deco(p + Vector3(side * -0.9, 6.2, 0), Vector3(1.6, 2.6, 0.05), Color(0.6, 0.12, 0.15), null, false)
 	# Lamps round the edge of the square (Phase 21 look pass: it was dark at night).
@@ -883,9 +844,46 @@ func _market_square() -> void:
 			add_child(lamp)
 
 
-## Is a City point (after K) on one of the roads?
-static func _in_a_road(p: Vector2) -> bool:
+## Goods on the stalls: what they're called and the colours in the crates.
+const GOODS := [["Apples", Color(0.75, 0.15, 0.1), Color(0.45, 0.65, 0.2)], ["Cheese", Color(0.9, 0.75, 0.3), Color(0.85, 0.65, 0.35)], ["Fish", Color(0.6, 0.68, 0.75), Color(0.75, 0.55, 0.5)],
+	["Bread", Color(0.72, 0.5, 0.25), Color(0.6, 0.38, 0.18)], ["Cloth", Color(0.5, 0.2, 0.5), Color(0.2, 0.4, 0.65)], ["Pumpkins", Color(0.9, 0.45, 0.1), Color(0.85, 0.6, 0.2)],
+	["Flowers", Color(0.9, 0.4, 0.6), Color(0.95, 0.85, 0.4)], ["Pots", Color(0.65, 0.35, 0.22), Color(0.4, 0.45, 0.55)], ["Honey", Color(0.9, 0.6, 0.12), Color(0.95, 0.8, 0.45)]]
+const AWNINGS := [Color(0.8, 0.2, 0.15), Color(0.2, 0.45, 0.75), Color(0.85, 0.7, 0.2), Color(0.3, 0.6, 0.3), Color(0.55, 0.3, 0.6)]
+
+
+## A market stall, its counter towards local +Z: a striped awning, crates of goods and a name.
+func _stall(i: int, at: Vector2, rot_y: float) -> void:
+	var s := Node3D.new()
+	s.name = "Stall%d" % i
+	s.position = Vector3(at.x, ROAD_TOP + 0.09, at.y)
+	s.rotation.y = rot_y
+	add_child(s)
+	var goods: Array = GOODS[i % GOODS.size()]
+	_box(Vector3(0, 0.45, 0), Vector3(4.0, 0.9, 1.4), WOOD, s)
+	for x: float in [-1.9, 1.9]:
+		for z: float in [-0.8, 0.9]:
+			_deco(Vector3(x, 1.3, z), Vector3(0.13, 2.6, 0.13), WOOD.darkened(0.2), s)
+	var cloth: Color = AWNINGS[i % AWNINGS.size()]
+	for k in 5:  # the awning, in stripes
+		var stripe := cloth if k % 2 == 0 else Color(0.93, 0.9, 0.82)
+		_deco(Vector3(-1.84 + k * 0.92, 2.6, 0.1), Vector3(0.92, 0.1, 2.6), stripe, s, false).rotation.x = 0.25
+		_deco(Vector3(-1.84 + k * 0.92, 2.13, 1.37), Vector3(0.92, 0.3, 0.05), stripe, s, false)
+	for k in 3:  # crates on the counter, heaped up
+		var x := -1.3 + k * 1.3
+		_deco(Vector3(x, 1.0, 0.15), Vector3(1.1, 0.22, 0.9), WOOD.lightened(0.15), s)
+		for n in 6:
+			var p := Vector3(x - 0.34 + (n % 3) * 0.34, 1.17 + 0.05 * ((n + k) % 2), -0.05 + floorf(n / 3.0) * 0.4)
+			_deco(p, Vector3(0.27, 0.22, 0.27), goods[1 + (k + i) % 2], s, false).rotation.y = n * 0.7
+	_box(Vector3(2.45, 0.35, -0.3), Vector3(0.7, 0.7, 0.7), WOOD.lightened(0.1), s)  # a crate beside it
+	_sign(goods[0], Vector3(0, 0.55, 0.73), s, 48)
+	_taken.append(_footprint(at, Vector2(6, 3.4), rot_y, 1.0))
+
+
+## Is a City point on one of the roads (other than `but`)?
+static func _in_a_road(p: Vector2, but: String = "") -> bool:
 	for r: Array in roads():
+		if r[0] == but:
+			continue
 		var line: Array = r[1]
 		for i in line.size() - 1:
 			if Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1]).distance_to(p) < float(r[2]) * 0.5 + 0.6:
@@ -1098,7 +1096,7 @@ func _shop(node_name: String, label: String, center: Vector2, size: Vector2, hei
 			_deco(Vector3(x, height * 0.5, front + 0.06), Vector3(0.4, height, 0.12), BEAM, b)
 		_deco(Vector3(0, height * 0.55, front + 0.06), Vector3(size.x, 0.3, 0.12), BEAM, b)
 	# A paved patch in front of the door.
-	_box(Vector3(0, WALK_TOP - 0.15 - 0.03, front + 2.5), Vector3(minf(size.x, 8.0), 0.3, 5.0), PAVEMENT, b)
+	_box(Vector3(0, WALK_TOP - 0.15 - 0.02, front + 1.4), Vector3(minf(size.x, 8.0), 0.3, 2.8), PAVEMENT, b)
 	return b
 
 
@@ -1155,8 +1153,8 @@ func _lot(x0: float, x1: float, z0: float, z1: float, color: Color = COBBLE, lin
 	z0 *= K
 	z1 *= K
 	_lots.append(Rect2(x0, z0, x1 - x0, z1 - z0))
-	_taken.append(Rect2(x0 - 3.0, z0 - 3.0, x1 - x0 + 6.0, z1 - z0 + 6.0))
-	var top := ROAD_TOP + 0.08
+	_taken.append(Rect2(x0 - 1.0, z0 - 1.0, x1 - x0 + 2.0, z1 - z0 + 2.0))
+	var top := ROAD_TOP + 0.09
 	_box(Vector3((x0 + x1) * 0.5, top - 0.15, (z0 + z1) * 0.5), Vector3(x1 - x0, 0.3, z1 - z0), color).get_child(0).free()
 	look.street([Vector2((x0 + x1) * 0.5, z0), Vector2((x0 + x1) * 0.5, z1)], x1 - x0, top, false)
 	if lines and color == ASPHALT:
@@ -1165,6 +1163,86 @@ func _lot(x0: float, x1: float, z0: float, z1: float, color: Color = COBBLE, lin
 			for z: float in [z0 + 3.0, z1 - 3.0]:
 				_deco(Vector3(x, top + 0.006, z), Vector3(0.12, 0.01, 5.0), LINE, null, false)
 			x += 3.0
+
+
+## MagicBurger (BurgerBar, GDD §30.4), facing east: its terrace up to the parking lot, and the
+## drive-through lane round the back. `at` is its middle, after K.
+func _magicburger(at: Vector2) -> void:
+	var b := BurgerBar.build(self, Vector3(at.x, 0, at.y), FACE_E)
+	b.name = "Burgers"
+	_fade_lights(b)
+	_taken.append(Rect2(at.x - 14.0, at.y - 16.0, 34.0, 32.0))
+	var counter := _counter("res://data/shops/magicburger.tres", Vector3(0, WALK_TOP, -2.5), BurgerBar.RED, b, 0.0, false)
+	(counter.get_child(1) as MeshInstance3D).material_override = BurgerBar.paint(BurgerBar.RED)
+	_box(Vector3(0, WALK_TOP - 0.15, 11.2), Vector3(16.8, 0.3, 12.6), PAVEMENT, b)
+	for x: float in [-5.4, 5.4]:  # the middle stays free: people meet there
+		for z: float in [8.2, 13.0]:
+			BurgerBar.terrace_table(b, Vector3(x, WALK_TOP, z))
+	# The lane: in on the north side, round the back, past the hatch (driver's side), out to the lot.
+	var lane: Array = []
+	for p: Vector2 in [Vector2(10.25, 21.4), Vector2(10.25, -8.0), Vector2(9.0, -9.25), Vector2(-9.0, -9.25), Vector2(-10.25, -8.0), Vector2(-10.25, 21.4)]:
+		lane.append(at + Vector2(p.y, -p.x))
+	look.street(lane, 5.0, ROAD_TOP + 0.1, false)
+	for arrow: Array in [[10.25, 12.0, PI], [10.25, -3.0, PI], [4.0, -9.25, -PI * 0.5], [-4.0, -9.25, -PI * 0.5], [-10.25, -5.0, 0.0], [-10.25, 12.0, 0.0]]:
+		_lane_arrow(b, Vector3(arrow[0], ROAD_TOP + 0.115, arrow[1]), arrow[2])
+	BurgerBar.letters(b, "Drive-through", Vector3(-7.04, 2.98, 0), 96, BurgerBar.YELLOW, -PI * 0.5)
+	BurgerBar.lane_menu(b, Vector3(13.2, 0, -1), -PI * 0.5 + 0.35)
+	var window := Marker3D.new()
+	window.name = "DriveThroughWindow"
+	window.position = Vector3(-10.25, 1.2, 0)
+	window.add_to_group("drive_through")
+	window.set_meta("shop", load("res://data/shops/magicburger.tres"))
+	b.add_child(window)
+
+
+## A MysticalEast (NightShop, GDD §30.4) with the blue drink machine. `at` is its middle, after K.
+func _mysticaleast(node_name: String, at: Vector2, rot_y: float) -> void:
+	var b := NightShop.build(self, Vector3(at.x, 0, at.y), rot_y, "blue")
+	b.name = node_name
+	_fade_lights(b)
+	_take(at, NightShop.SIZE, rot_y, 6.0)
+	var ahead := Vector2(sin(rot_y), cos(rot_y))
+	_take(at + ahead * 12.0, Vector2(18, 16), rot_y, 1.0)
+	var counter := _counter("res://data/shops/mysticaleast.tres", Vector3(0, WALK_TOP, -2.3), NightShop.PURPLE, b, 0.0, false)
+	(counter.get_child(1) as MeshInstance3D).material_override = NightShop.clean(NightShop.PURPLE)
+	_box(Vector3(0, WALK_TOP - 0.15, 6.5), Vector3(10, 0.3, 5.0), PAVEMENT, b)
+
+
+## Parking spaces, 3 m wide and 5 m deep, side by side along the rect: along x, or along z. With
+## `ground` they get their own paving (when they aren't on a parking lot).
+func _bays(r: Rect2, along_x: bool, ground: bool) -> void:
+	var c := r.get_center()
+	var top := ROAD_TOP + 0.1
+	if ground:
+		_lots.append(r)
+		_taken.append(r.grow(2.0))
+		if along_x:
+			look.street([Vector2(c.x, r.position.y), Vector2(c.x, r.end.y)], r.size.x, top - 0.005, false)
+		else:
+			look.street([Vector2(r.position.x, c.y), Vector2(r.end.x, c.y)], r.size.y, top - 0.005, false)
+	for i in int((r.size.x if along_x else r.size.y) / 3.0) + 1:
+		if along_x:
+			_deco(Vector3(r.position.x + i * 3.0, top + 0.012, c.y), Vector3(0.14, 0.01, r.size.y), LINE, null, false)
+		else:
+			_deco(Vector3(c.x, top + 0.012, r.position.y + i * 3.0), Vector3(r.size.x, 0.01, 0.14), LINE, null, false)
+
+
+func _lane_arrow(parent: Node3D, at: Vector3, rot_y: float) -> void:
+	var n := Node3D.new()
+	n.position = at
+	n.rotation.y = rot_y
+	parent.add_child(n)
+	_deco(Vector3(0, 0, -0.4), Vector3(0.25, 0.01, 1.4), LINE, n, false)
+	for side: float in [-1.0, 1.0]:
+		_deco(Vector3(side * 0.22, 0, 0.35), Vector3(0.18, 0.01, 0.8), LINE, n, false).rotation.y = side * deg_to_rad(40)
+
+
+## The special shops have many small lamps: they go out when you're far away.
+func _fade_lights(b: Node3D) -> void:
+	for l: Light3D in b.find_children("*", "Light3D", true, false):
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 45.0
+		l.distance_fade_length = 15.0
 
 
 ## A gas station: forecourt, canopy, two working pumps and a shop. Local +Z faces the road.
@@ -1198,26 +1276,18 @@ func _gas_station(center: Vector2, rot_y: float) -> void:
 
 ## West: the Inn, the OK neighbourhoods, the Workshop and the gas station on the road in.
 func _west() -> void:
-	_gas_station(Vector2(-385, 128), FACE_S)
-	# The Inn, at the roundabout end of the west road (walk in: the bar, and a room to rent).
+	_gas_station(Vector2(-232, 74), FACE_S)
+	# The Inn, on the corner of the market square (walk in: the bar, and a room to rent).
 	var size := Vector2(22, 16)
-	var inn := _shop("Inn", "Inn", Vector2(-110, 55), size, 7.0, PLASTER, ROOF, FACE_N, true)
+	var inn := _shop("Inn", "Inn", Vector2(-46, 25), size, 7.0, PLASTER, ROOF, FACE_E, true)
 	_counter("res://data/shops/inn_bar.tres", Vector3(-5, WALK_TOP, -5.5), WOOD, inn, 0.0, false)
 	for t: Vector3 in [Vector3(3, 0, 2), Vector3(7, 0, -3), Vector3(-4, 0, 3)]:
 		_table(t + Vector3(0, WALK_TOP, 0), inn)
 	_box(Vector3(5.5, WALK_TOP + 1.5, -4.0), Vector3(0.2, 3.0, 8.0), PLASTER.darkened(0.1), inn)  # the room's wall
 	var bed := _bed(Vector3(8.5, WALK_TOP, -5.5), inn)
 	bed.name = "InnBed"
-	# The OK neighbourhood along the west road (south side) and round the Workshop
-	# (none at -296: Weavers' Lane runs there).
-	for x: float in [-320.0, -272.0, -248.0, -224.0, -200.0, -176.0]:
-		var z := (_road_z_at("West", x * K) + 20.0) / K  # 20 m off the road, once squeezed
-		_house(Vector2(x, z), Vector2(10, 8), 4.0, [PLASTER, Color(0.75, 0.7, 0.62), Color(0.7, 0.62, 0.55)][int(x) % 3], FACE_N)
-	for z: float in [12.0, 34.0, 56.0]:
-		_house(Vector2(-252, z), Vector2(9, 8), 4.0, Color(0.75, 0.7, 0.62), FACE_E)
-		_house(Vector2(-218, z), Vector2(9, 8), 4.0, PLASTER, FACE_W)
 	# The Workshop (the Car Workshop), at the top of its lane.
-	var ws := _shop("Workshop", "Workshop", Vector2(-235, -34), Vector2(28, 16), 6.0, Color(0.55, 0.55, 0.58), SLATE, FACE_S, false)
+	var ws := _shop("Workshop", "Workshop", Vector2(-176, 1), Vector2(28, 16), 6.0, Color(0.55, 0.55, 0.58), SLATE, FACE_S, false)
 	_deco(Vector3(-6, 2.0, 8.05), Vector3(8, 4, 0.1), Color(0.4, 0.42, 0.45), ws)  # the big garage door
 	# A repair bay out front (Phase 24): park by it and pay.
 	var bay := RepairBay.new()
@@ -1234,13 +1304,13 @@ func _west() -> void:
 	_solid_box(bench, Vector3(1.6, 1.1, 0.7), Color(0.3, 0.5, 0.75))
 	ws.add_child(bench)
 	_sign("Workshop", Vector3(6.0, 2.0, 9.5), ws, 60)
-	_lot(-252, -218, -24, -10)
+	_lot(-189, -163, 11, 23)
 
 
 ## North-west: Knight Hall (walk in), the sparring field and the Park with its two ponds.
 func _knights() -> void:
 	var size := Vector2(36, 50)
-	var hq := _shop("KnightHall", "Knight Hall", Vector2(-180, -110), size, 10.0, DARK_STONE, SLATE, FACE_E, true, Color(0.9, 0.85, 0.75))
+	var hq := _shop("KnightHall", "Knight Hall", Vector2(-131, -62), size, 10.0, DARK_STONE, SLATE, FACE_E, true, Color(0.9, 0.85, 0.75))
 	# Shut from beat 10 on ("temporarily closed"), with a sign on the door; open again for Knights (Phase 23).
 	_venue_door(hq, "knight_hall", size)
 	var closed := Label3D.new()
@@ -1265,24 +1335,50 @@ func _knights() -> void:
 	_box(Vector3(12, WALK_TOP + 0.4, -22.6), Vector3(3.0, 0.8, 1.2), WOOD.darkened(0.2), hq)
 	for i in 4:
 		_box(Vector3(11.0 + i * 0.6, WALK_TOP + 0.85 + i * 0.05, -22.6), Vector3(0.4, 0.1 + i * 0.1, 0.5), Color(0.92, 0.9, 0.82), hq)
-	# The sparring field: a fenced dirt square.
-	var c := at(-262, -152)
-	_deco(Vector3(c.x, 0.01, c.y), Vector3(46, 0.02, 36), DIRT, null, false).material_override = WorldLook.material("dirt", 3.8, Color(0.5, 0.56, 0.56), true)
-	for edge: Array in [[Vector3(0, 0, -18), 46.0, 0.0], [Vector3(0, 0, 18), 46.0, 0.0], [Vector3(-23, 0, 0), 36.0, PI * 0.5], [Vector3(23, 0, 6), 24.0, PI * 0.5]]:
-		_box(Vector3(c.x, 0.55, c.y) + edge[0], Vector3(edge[1], 0.12, 0.12), WOOD, null, edge[2])
-	# The jousting lane (Phase 24): three dummies down the middle, west to east, for Knight cars.
+	_lot(-104, -93, -82, -42)  # the square in front of it
+	# The sparring field: a fenced dirt square, open to the street at the north end.
+	var c := Vector2(-187, -61)
+	_deco(Vector3(c.x, 0.01, c.y), Vector3(28, 0.02, 50), DIRT, null, false).material_override = WorldLook.material("dirt", 3.8, Color(0.5, 0.56, 0.56), true)
+	for edge: Array in [[Vector3(-9, 0, -25), 10.0, 0.0], [Vector3(9, 0, -25), 10.0, 0.0], [Vector3(0, 0, 25), 28.0, 0.0], [Vector3(-14, 0, 0), 50.0, PI * 0.5], [Vector3(14, 0, -15), 20.0, PI * 0.5], [Vector3(14, 0, 14), 22.0, PI * 0.5]]:
+		for y: float in [0.5, 0.95]:
+			_box(Vector3(c.x, y, c.y) + edge[0], Vector3(edge[1], 0.12, 0.12), WOOD, null, edge[2])
+		for i in int(float(edge[1]) / 4.0) + 1:  # posts
+			var p: Vector3 = edge[0] + Vector3(-float(edge[1]) * 0.5 + i * 4.0, 0, 0).rotated(Vector3.UP, edge[2])
+			_deco(Vector3(c.x, 0.6, c.y) + p, Vector3(0.18, 1.2, 0.18), WOOD.darkened(0.15), null)
+	# The jousting lane (Phase 24): three dummies down the middle, north to south, for Knight cars.
 	for i in 3:
 		var jd := JoustDummy.new()
 		jd.name = "JoustDummy%d" % i
-		jd.position = Vector3(c.x - 16.0 + i * 10.0, 0, c.y)
+		jd.position = Vector3(c.x, 0, c.y + 16.0 - i * 10.0)
+		jd.rotation.y = PI * 0.5
 		add_child(jd)
-	# The Park: grass, oaks and benches round its two ponds (real water: see PONDS).
-	for i in 50:
-		var p := at(_rng.randf_range(-450, -305), _rng.randf_range(-200, -30))
-		if water_distance(p) > 4.0 and inside_wall(p, 6.0):
-			_oaks.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.9, 1.4)), Vector3(p.x, 0, p.y)))
-	for b: Vector3 in [Vector3(-270, 0, -95), Vector3(-257, 0, -51), Vector3(-296, 0, -85)]:
-		_box(b + Vector3(0, 0.45, 0), Vector3(1.8, 0.1, 0.5), WOOD)
+	# The Park: grass, oaks and benches round its two ponds, with a path from end to end.
+	for r: Array in CityPlan.OPEN:
+		if r[0] != "park":
+			continue
+		var g: Rect2 = r[1]
+		for i in int(g.get_area() / 75.0):
+			var p := Vector2(_rng.randf_range(g.position.x, g.end.x), _rng.randf_range(g.position.y, g.end.y))
+			if water_distance(p) > 4.0 and inside_wall(p, 16.0) and not _in_a_road(p) and not Rect2(-250, 50, 36, 45).has_point(p) and absf(p.x - _park_way(p.y).x) > 3.0 \
+					and _oaks.all(func(t: Transform3D) -> bool: return Vector2(t.origin.x, t.origin.z).distance_to(p) > 6.0):
+				_oaks.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.9, 1.4)), Vector3(p.x, 0, p.y)))
+	var z := -66.0
+	while z < 44.0:
+		look.path(_park_way(z), _park_way(z + 3.6), 2.4)
+		z += 3.5
+	look.path(Vector2(-212.5, 34), Vector2(-203, 34), 2.4)
+	look.path(Vector2(-215.5, 0.5), Vector2(-203, 2.5), 2.4)
+	for b: Vector2 in [Vector2(-60, 1), Vector2(-14, 1), Vector2(8, -1), Vector2(22, 1), Vector2(40, -1)]:  # benches along it
+		var at := _park_way(b.x) + Vector2(2.2 * b.y, 0)
+		if water_distance(at) > 1.0:
+			_box(Vector3(at.x, 0.45, at.y), Vector3(0.5, 0.1, 1.8), WOOD)
+			for e: float in [-0.7, 0.7]:
+				_deco(Vector3(at.x, 0.2, at.y + e), Vector3(0.4, 0.4, 0.12), STONE, null)
+
+
+## The Park's winding path.
+static func _park_way(z: float) -> Vector2:
+	return Vector2(-218.0 + sin(z / 14.0) * 6.0, z)
 
 
 ## The Knight Hall's bar (Tessa's spot): a counter along the north wall with stools (building space).
@@ -1337,10 +1433,10 @@ func _knight_courtyard(hq: Node3D, size: Vector2, height: float) -> void:
 
 ## South-west: the shopping block round its big parking lot.
 func _shopping() -> void:
-	_lot(-165, -75, 125, 245)
+	_lot(-100, -56, 96, 148)
 	# The Arms Shop, with its gun range inside (walk in).
 	var size := Vector2(40, 16)
-	var arms := _shop("ArmsShop", "Arms Shop", Vector2(-125, 98), size, 6.0, DARK_STONE, SLATE, FACE_S, true)
+	var arms := _shop("ArmsShop", "Arms Shop", Vector2(-78, 81), size, 6.0, DARK_STONE, SLATE, FACE_S, true)
 	_box(Vector3(0, WALK_TOP + 0.55, 3.5), Vector3(8, 1.1, 0.8), WOOD.darkened(0.2), arms)  # counter
 	_box(Vector3(0, WALK_TOP + 1.5, -1.35), Vector3(14, 3.0, 0.1), Color(0.35, 0.32, 0.3), arms)  # gun rack, behind the counter
 	# The range: lanes along the back, from the left end, targets at the right end.
@@ -1357,17 +1453,13 @@ func _shopping() -> void:
 		n += 1
 	_sign("Range", Vector3(-12, 3.6, -1.38), arms, 60)
 	# The Clothes Shop (a front for now).
-	_shop("ClothesShop", "Clothes", Vector2(-45, 125), Vector2(26, 20), 5.0, PLASTER, ROOF, FACE_W, false)
+	_shop("ClothesShop", "Clothes", Vector2(-38, 106), Vector2(26, 20), 5.0, PLASTER, ROOF, FACE_W, false)
 	# Burgers: a MagicBurger (walk in).
-	var burgers := _shop("Burgers", "MagicBurger", Vector2(-195, 165), Vector2(14, 20), 4.5, Color(0.85, 0.75, 0.35), Color(0.75, 0.2, 0.12), FACE_E, true, Color(1.0, 0.85, 0.3))
-	_counter("res://data/shops/magicburger.tres", Vector3(0, WALK_TOP, -5.5), Color(0.75, 0.3, 0.15), burgers, 0.0, false)
-	for x: float in [-3.5, 3.5]:
-		_table(Vector3(x, WALK_TOP, 2.5), burgers, Color(0.8, 0.25, 0.2))
-	# The night shop: a MysticalEast (walk in).
-	var ns := _shop("NightShop", "MysticalEast", Vector2(-195, 215), Vector2(12, 10), 3.8, Color(0.35, 0.25, 0.5), Color(0.2, 0.15, 0.3), FACE_E, true, Color(0.75, 0.6, 1.0))
-	_counter("res://data/shops/mysticaleast.tres", Vector3(0, WALK_TOP, -2.0), Color(0.35, 0.2, 0.55), ns, 0.0, false)
+	_magicburger(Vector2(-121, 110))
+	# The night shop: a MysticalEast (walk in), with its parking spaces on the edge of the lot.
+	_mysticaleast("NightShop", Vector2(-113, 141), FACE_E)
 	# The Armour Shop (a front for now).
-	_shop("ArmourShop", "Armour", Vector2(-120, 272), Vector2(26, 12), 5.0, DARK_STONE, SLATE, FACE_N, false)
+	_shop("ArmourShop", "Armour", Vector2(-80, 162), Vector2(26, 12), 5.0, DARK_STONE, SLATE, FACE_N, false)
 
 
 ## South: the Hospital (walk in), Camelot Cuts, the Job Center, the Potion Seller and Wizard Guild.
@@ -1390,18 +1482,21 @@ func _south() -> void:
 		_box(Vector3(x, WALK_TOP + 0.45, -16.0), Vector3(1.0, 0.9, 0.7), Color(0.95, 0.92, 0.85), h)
 	_deco(Vector3(0, 6.6, size.y * 0.5 + 0.05), Vector3(1.0, 3.0, 0.1), Color(0.9, 0.2, 0.2), h, false)  # the red cross
 	_deco(Vector3(0, 6.6, size.y * 0.5 + 0.05), Vector3(3.0, 1.0, 0.1), Color(0.9, 0.2, 0.2), h, false)
-	_lot(5, 27, 100, 132)
-	_shop("CamelotCuts", "Camelot Cuts", Vector2(105, 92), Vector2(18, 14), 4.5, PLASTER, ROOF, FACE_N, false)
-	_shop("CityJobCenter", "Job Center", Vector2(105, 145), Vector2(22, 14), 4.5, Color(0.6, 0.65, 0.7), Color(0.3, 0.35, 0.4), FACE_S, false)
-	var potions := _shop("PotionSeller", "Potions", Vector2(55, 225), Vector2(20, 16), 5.0, Color(0.45, 0.6, 0.5), ROOF, FACE_N, false, Color(0.6, 1.0, 0.7))
+	for r: Array in CityPlan.OPEN:  # the small squares (the Knight Hall's is there already)
+		var g: Rect2 = r[1]
+		if r[0] == "plaza" and g.position.y > -40.0:
+			_lot(g.position.x, g.end.x, g.position.y, g.end.y)
+	_shop("CamelotCuts", "Camelot Cuts", Vector2(70, 84), Vector2(18, 14), 4.5, PLASTER, ROOF, FACE_W, false)
+	_shop("CityJobCenter", "Job Center", Vector2(80, 112), Vector2(22, 14), 4.5, Color(0.6, 0.65, 0.7), Color(0.3, 0.35, 0.4), FACE_S, false)
+	var potions := _shop("PotionSeller", "Potions", Vector2(30, 144), Vector2(20, 16), 5.0, Color(0.45, 0.6, 0.5), ROOF, FACE_N, false, Color(0.6, 1.0, 0.7))
 	_counter("res://data/shops/potion_seller.tres", Vector3(4.0, WALK_TOP, 9.2), Color(0.35, 0.5, 0.4), potions)  # a stall by the door (Phase 24)
 	# Wizard Guild (walk in): the hall downstairs, the Sanctum upstairs, and a tall tower out the back.
 	var wsize := Vector2(30, 30)
 	var robe := Color(0.35, 0.3, 0.55)
-	var w := _shop("WizardGuild", "Wizard Guild", Vector2(135, 235), wsize, 9.0, robe, Color(0.2, 0.18, 0.4), FACE_N, true, Color(0.75, 0.65, 1.0))
+	var w := _shop("WizardGuild", "Wizard Guild", Vector2(85, 159), wsize, 9.0, robe, Color(0.2, 0.18, 0.4), FACE_N, true, Color(0.75, 0.65, 1.0))
 	_cyl(Vector3(-10, 14.0, -19), 5.0, 5.5, 28.0, robe, w, true, 14)
 	_cyl(Vector3(-10, 31.0, -19), 0.0, 6.0, 6.0, Color(0.2, 0.18, 0.4), w, false, 14)
-	_take(at(135, 235) + Vector2(10, 19), Vector2(12, 12), 0.0, 2.0)
+	_take(Vector2(85, 159) + Vector2(10, 19), Vector2(12, 12), 0.0, 2.0)
 	for x: float in [-10.0, 10.0]:  # bookshelves
 		_box(Vector3(x, WALK_TOP + 1.5, -13.5), Vector3(7, 3.0, 1.0), WOOD.darkened(0.2), w)
 	_cyl(Vector3(0, WALK_TOP + 0.6, -6), 0.6, 0.8, 1.2, STONE, w, true)  # the pedestal and its orb
@@ -1494,18 +1589,18 @@ func _sanctum(w: Node3D) -> void:
 ## East: the Town Hall by the roundabout, the Greedy Goblin, the graveyard, a night shop and a
 ## gas station.
 func _east() -> void:
-	var th := _shop("TownHall", "Town Hall", Vector2(160, 10), Vector2(60, 44), 12.0, STONE, SLATE, FACE_W, false, Color(1, 0.9, 0.6))
+	var th := _shop("TownHall", "Town Hall", Vector2(66, 0), Vector2(60, 44), 12.0, STONE, SLATE, FACE_W, false, Color(1, 0.9, 0.6))
 	for x: float in [-18.0, -9.0, 9.0, 18.0]:  # columns along the front
 		_cyl(Vector3(x, 5.0, 24.0), 0.8, 0.9, 10.0, STONE.lightened(0.1), th, true)
 	_box(Vector3(0, 10.4, 24.0), Vector3(42, 0.8, 3.0), STONE, th)
 	_box(Vector3(0, 0.15, 25.5), Vector3(44, 0.3, 4.0), STONE.darkened(0.1), th)  # the steps
 	_cyl(Vector3(0, 23.0, 0), 4.0, 4.4, 22.0, STONE, th, false, 12)  # clock tower
 	_cyl(Vector3(0, 36.0, 0), 0.0, 4.8, 4.5, SLATE, th, false, 12)
-	_shop("GreedyGoblin", "Greedy Goblin", Vector2(165, -80), Vector2(22, 16), 5.5, Color(0.4, 0.55, 0.3), ROOF, FACE_W, false, Color(0.6, 1.0, 0.4))
-	_shop("NightShopEast", "MysticalEast", Vector2(325, -98), Vector2(14, 10), 3.8, Color(0.35, 0.25, 0.5), Color(0.2, 0.15, 0.3), FACE_S, false, Color(0.75, 0.6, 1.0))
-	_gas_station(Vector2(405, -100), FACE_S)
+	_shop("GreedyGoblin", "Greedy Goblin", Vector2(128, -80), Vector2(22, 16), 5.5, Color(0.4, 0.55, 0.3), ROOF, deg_to_rad(-143.5), false, Color(0.6, 1.0, 0.4))
+	_mysticaleast("NightShopEast", Vector2(204, -76), FACE_S)
+	_gas_station(Vector2(252, -71), FACE_S)
 	# The graveyard: a fence, rows of headstones and a crypt.
-	var g := Rect2(at(285, -195), Vector2(150, 64) * K)
+	var g := Rect2(176, -134, 78, 46)
 	for edge: Array in [[Vector3(g.get_center().x, 0, g.position.y), g.size.x, 0.0], [Vector3(g.position.x, 0, g.get_center().y), g.size.y, PI * 0.5], [Vector3(g.end.x, 0, g.get_center().y), g.size.y, PI * 0.5]]:
 		_box(edge[0] + Vector3(0, 0.8, 0), Vector3(edge[1], 1.6, 0.15), Color(0.15, 0.15, 0.17), null, edge[2])
 	for x: float in [g.position.x, g.get_center().x + 12.0]:  # the south fence, with a gate gap
@@ -1519,35 +1614,165 @@ func _east() -> void:
 				_box(Vector3(x, 0.5, z), Vector3(1.0, 1.0, 0.25), STONE.darkened(0.2))
 			x += 6.0
 		z += 7.0
-	_shop("Crypt", "", Vector2(g.get_center().x, g.position.y + 12.0) / K, Vector2(8, 8), 4.0, DARK_STONE, SLATE, FACE_S, false)
+	_shop("Crypt", "", Vector2(g.get_center().x, g.position.y + 8.0), Vector2(8, 8), 4.0, DARK_STONE, SLATE, FACE_S, false)
+	_doors.pop_back()  # its path runs straight to the gate
+	look.path(Vector2(g.get_center().x, g.position.y + 12.0), Vector2(g.get_center().x, g.end.y + 1.0), 2.4)
 
 
-## North: the Nice Neighbourhood between the north roads, and the Nightclub with its parking lot.
+## North: the nice houses round their gardens, and the Nightclub with its parking lot.
 func _north() -> void:
 	var colors := [PLASTER, Color(0.75, 0.8, 0.85), Color(0.9, 0.85, 0.75), PLASTER.darkened(0.1), Color(0.8, 0.72, 0.8)]
-	var spots := [[Vector2(-40, -80), FACE_E], [Vector2(40, -100), FACE_W],
-		[Vector2(-50, -135), FACE_E], [Vector2(-5, -128), FACE_N], [Vector2(45, -142), FACE_N]]
-	for i in spots.size():
-		var h := _house(spots[i][0], Vector2(16, 14), 7.0, colors[i], spots[i][1])
-		_box(Vector3(0, 0.5, 13.0), Vector3(20, 1.0, 0.4), Color(0.25, 0.4, 0.2), h)  # a hedge out front
-	for i in 18:
-		var p := Vector2(_rng.randf_range(-60, 60), _rng.randf_range(-155, -55))
-		var clear := true
-		if absf(p.x * K) < 26.0 and p.y * K > -76.0:
-			clear = false  # the market hall and belfry
-		for s: Array in spots:
-			if p.distance_to(s[0]) < 15.0:
-				clear = false
-		if clear:
-			_oaks.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), Vector3(p.x * K, 0, p.y * K)))
+	for i in CityPlan.VILLAS.size():
+		var v: Array = CityPlan.VILLAS[i]
+		var h := _house(v[0], v[1], 7.0, colors[i % colors.size()], v[2])
+		for x: float in [-4.6, 4.6]:  # a hedge out front, open at the door
+			_box(Vector3(x, 0.5, (v[1] as Vector2).y * 0.5 + 1.9), Vector3(5.6, 1.0, 0.6), Color(0.25, 0.4, 0.2), h)
+	for i in 60:  # trees in the shared gardens
+		var p := Vector2(_rng.randf_range(-58, 90), _rng.randf_range(-104, -36))
+		if _nice_ground(p) and _taken.all(func(r: Rect2) -> bool: return not r.has_point(p)) \
+				and _oaks.all(func(t: Transform3D) -> bool: return Vector2(t.origin.x, t.origin.z).distance_to(p) > 8.0):
+			_oaks.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), Vector3(p.x, 0, p.y)))
 	# The Nightclub (opens at night; a front for now) and its lot.
-	var club := _shop("Nightclub", "Nightclub", Vector2(110, -228), Vector2(28, 40), 9.0, Color(0.15, 0.12, 0.2), Color(0.1, 0.08, 0.12), FACE_W, false, Color(1.0, 0.4, 0.9))
+	var club := _shop("Nightclub", "Nightclub", Vector2(70, -139), Vector2(28, 40), 9.0, Color(0.15, 0.12, 0.2), Color(0.1, 0.08, 0.12), FACE_W, false, Color(1.0, 0.4, 0.9))
 	var neon := OmniLight3D.new()
 	neon.position = Vector3(0, 7.0, 22)
 	neon.light_color = Color(1.0, 0.3, 0.85)
 	neon.omni_range = 14.0
 	club.add_child(neon)
-	_lot(-100, 40, -262, -200)
+	_lot(-30, 32, -155, -117)
+	# Every marked parking space (the ones at the night shops have their own ground).
+	for b: Array in CityPlan.BAYS:
+		var r: Rect2 = b[0]
+		_bays(r, b[1], not _lots.any(func(l: Rect2) -> bool: return l.has_point(r.get_center())))
+
+
+## The nice houses' ground, between the two roads north and the market hall.
+func _nice_ground(p: Vector2) -> bool:
+	return p.y > -106.0 and p.y < -36.0 and p.x > -30.0 + (p.y + 32.0) * 0.5 + 7.0 and p.x < 32.0 - (p.y + 32.0) * 1.35 - 8.0
+
+
+const NEON := [Color(1.0, 0.25, 0.75), Color(0.45, 0.3, 1.0), Color(0.2, 0.8, 1.0)]
+
+
+## Round the Nightclub (no houses there, something nightclubby): a red carpet with ropes and neon
+## arches, two searchlights, palm trees of light and an open-air dance floor.
+func _nightlife() -> void:
+	_taken.append(CLUB_GROUND)
+	var party := NightLights.new()
+	party.name = "NightLights"
+	add_child(party)
+	var mats: Array = NEON.map(func(c: Color) -> StandardMaterial3D: return NightLights.glow(c, 2.2))
+	# The carpet, from the parking lot to the door.
+	_box(Vector3(40.9, WALK_TOP - 0.15, -139), Vector3(17.6, 0.3, 8.4), DARK_STONE.darkened(0.3))
+	_deco(Vector3(40.9, WALK_TOP + 0.012, -139), Vector3(17.4, 0.02, 4.6), Color(0.6, 0.05, 0.14), null, false)
+	for side: float in [-1.0, 1.0]:
+		var z := -139.0 + side * 3.1
+		for i in 6:
+			var x := 33.4 + i * 2.8
+			_deco(Vector3(x, WALK_TOP + 0.5, z), Vector3(0.1, 1.0, 0.1), Color(0.85, 0.7, 0.25), null, false)
+			if i == 5:
+				continue
+			for k in 4:  # a rope that hangs a little
+				var t := (k + 0.5) / 4.0
+				_deco(Vector3(x + t * 2.8, WALK_TOP + 0.92 - 0.26 * sin(t * PI), z), Vector3(0.74, 0.06, 0.06), Color(0.6, 0.05, 0.14), null, false).rotation.z = -cos(t * PI) * 0.3
+		_unseen_box(Vector3(40.4, WALK_TOP + 0.5, z), Vector3(14.0, 1.0, 0.1))
+	for i in 3:  # arches of light over it
+		var x := 35.0 + i * 5.0
+		for side: float in [-1.0, 1.0]:
+			_tube(Vector3(x, 1.9, -139.0 + side * 3.8), Vector3(0.16, 3.6, 0.16), mats[i])
+			_tube(Vector3(x, 4.45, -139.0 + side * 1.95), Vector3(0.16, 0.16, 4.15), mats[i]).rotation.x = side * 0.42
+			_unseen_box(Vector3(x, 1.9, -139.0 + side * 3.8), Vector3(0.2, 3.6, 0.2))
+	party.lamp(Vector3(40, 3.6, -139), NEON[0], 12.0)
+	# The searchlights, sweeping the sky at night.
+	for side: float in [-1.0, 1.0]:
+		var p := Vector3(45.5, 0, -139.0 + side * 8.0)
+		_cyl(p + Vector3(0, 0.45, 0), 0.8, 1.0, 0.9, DARK_STONE.darkened(0.4), null, true)
+		party.searchlight(p + Vector3(0, 1.0, 0), NEON[0] if side < 0.0 else NEON[2], side)
+	# Neon round the top and foot of the club itself.
+	var club: Node3D = get_node("Nightclub")
+	for y: float in [0.35, 8.6]:
+		for side: float in [-1.0, 1.0]:
+			_tube(Vector3(side * 14.12, y, 0), Vector3(0.1, 0.14, 40.2), mats[1], club)
+			if y > 1.0:
+				_tube(Vector3(0, y, side * 20.12), Vector3(28.2, 0.14, 0.1), mats[0], club)
+	for i in 4:  # tall bars of light by the door
+		for side: float in [-1.0, 1.0]:
+			_tube(Vector3(side * (5.5 + i * 2.2), 4.4, 20.14), Vector3(0.14, 6.4 - i * 1.1, 0.1), mats[(i + 1) % 3], club)
+	for i in CityPlan.PALMS.size():
+		_palm(CityPlan.PALMS[i], mats[i % 3], mats[(i + 1) % 3])
+	# The open-air dance floor: tiles that light up by turns, two speakers and a booth.
+	var f: Rect2 = CityPlan.DANCE_FLOOR
+	var c := f.get_center()
+	_box(Vector3(c.x, WALK_TOP - 0.15, c.y), Vector3(f.size.x + 1.0, 0.3, f.size.y + 1.0), DARK_STONE.darkened(0.45))
+	party.floor_tiles(f, WALK_TOP + 0.015, NEON)
+	for side: float in [-1.0, 1.0]:
+		_tube(Vector3(c.x, WALK_TOP + 0.03, c.y + side * (f.size.y * 0.5 + 0.35)), Vector3(f.size.x + 0.8, 0.06, 0.1), mats[0])
+		_tube(Vector3(c.x + side * (f.size.x * 0.5 + 0.35), WALK_TOP + 0.03, c.y), Vector3(0.1, 0.06, f.size.y + 0.8), mats[2])
+		var s := Vector3(c.x + side * 5.6, 0, f.end.y + 2.4)
+		_box(s + Vector3(0, 1.5, 0), Vector3(1.7, 3.0, 1.4), Color(0.07, 0.07, 0.09))  # a speaker
+		for y: float in [0.8, 2.0]:
+			_deco(s + Vector3(0, y, -0.72), Vector3(1.0, 1.0, 0.06), Color(0.2, 0.2, 0.24), null, false)
+			_tube(s + Vector3(0, y, -0.76), Vector3(0.3, 0.3, 0.04), mats[1])
+	_box(Vector3(c.x, 0.65, f.end.y + 2.4), Vector3(4.2, 1.3, 1.1), Color(0.1, 0.08, 0.14))  # the booth
+	_tube(Vector3(c.x, 1.0, f.end.y + 1.82), Vector3(4.0, 0.1, 0.06), mats[0])
+	_tube(Vector3(c.x, 0.4, f.end.y + 1.82), Vector3(4.0, 0.1, 0.06), mats[2])
+	party.lamp(Vector3(c.x, 3.5, c.y), NEON[1], 13.0)
+	# Sofas to sit out a song.
+	for p: Array in [[Vector3(30.0, 0, -169), FACE_E], [Vector3(52.0, 0, -169), FACE_W]]:
+		_box(p[0] + Vector3(0, 0.35, 0), Vector3(4.0, 0.7, 1.2), Color(0.45, 0.1, 0.35), null, p[1])
+		_tube(p[0] + Vector3(0, 0.08, 0), Vector3(4.2, 0.08, 1.4), mats[1]).rotation.y = p[1]
+
+
+func _unseen_box(at: Vector3, size: Vector3) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	_unseen(at, shape)
+
+
+## A bar of light.
+func _tube(at: Vector3, size: Vector3, mat: Material, parent: Node3D = null) -> MeshInstance3D:
+	var m := _deco(at, size, Color.WHITE, parent, false)
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return m
+
+
+## A palm tree with rings of light round its trunk.
+func _palm(at: Vector2, ring: Material, tip: Material) -> void:
+	var n := Node3D.new()
+	n.name = "Palm%d" % get_child_count()
+	n.position = Vector3(at.x, 0, at.y)
+	n.rotation.y = at.x * 1.7 + at.y
+	add_child(n)
+	for k in 5:
+		_cyl(Vector3(0.05 * k * k, 0.6 + k * 1.15, 0), 0.17, 0.24, 1.2, Color(0.42, 0.31, 0.2), n, k == 0, 8)
+		_tube(Vector3(0.05 * k * k, 1.15 + k * 1.15, 0), Vector3(0.5, 0.07, 0.5), ring, n)
+	for k in 8:
+		var leaf := Node3D.new()
+		leaf.position = Vector3(0.85, 6.1, 0)
+		leaf.rotation.y = k * TAU / 8.0
+		n.add_child(leaf)
+		_deco(Vector3(0.85, 0.2, 0), Vector3(1.8, 0.06, 0.5), Color(0.16, 0.42, 0.2), leaf, false).rotation.z = 0.25
+		_deco(Vector3(2.3, 0.02, 0), Vector3(1.5, 0.05, 0.34), Color(0.2, 0.5, 0.24), leaf, false).rotation.z = -0.5
+		_tube(Vector3(2.95, -0.36, 0), Vector3(0.12, 0.12, 0.12), tip, leaf)
+
+
+## A well with a little roof on each small square.
+func _wells() -> void:
+	for at: Vector2 in CityPlan.WELLS:
+		var w := Node3D.new()
+		w.name = "Well%d" % get_child_count()
+		w.position = Vector3(at.x, ROAD_TOP + 0.09, at.y)
+		add_child(w)
+		_cyl(Vector3(0, 0.45, 0), 1.1, 1.2, 0.9, STONE, w, true, 12)
+		_cyl(Vector3(0, 0.91, 0), 0.85, 0.85, 0.04, Color(0.08, 0.14, 0.18), w, false, 12)
+		for x: float in [-1.0, 1.0]:
+			_deco(Vector3(x, 1.7, 0), Vector3(0.16, 1.8, 0.16), WOOD, w)
+		_deco(Vector3(0, 2.2, 0), Vector3(2.0, 0.14, 0.14), WOOD.darkened(0.2), w)
+		_deco(Vector3(0, 1.75, 0), Vector3(0.04, 0.9, 0.04), PLASTER, w, false)
+		for side: float in [-1.0, 1.0]:
+			_deco(Vector3(0, 2.75, side * 0.5), Vector3(2.6, 0.1, 1.25), ROOF, w).rotation.x = side * 0.65
+		_take(at, Vector2(3, 3), 0.0, 1.0)
 
 
 ## The shady district behind its wall: beat-down and squatter houses, the illegal jobs center,
@@ -1568,31 +1793,38 @@ func _shady() -> void:
 	_box(Vector3(r.get_center().x, 2.5, bottom), Vector3(r.size.x, 5.0, 1.5), wall)
 	for z: float in [g0 - 1.5, g1 + 1.5]:
 		_box(Vector3(r.position.x, 3.5, z), Vector3(3.0, 7.0, 3.0), wall)  # gate towers
-	# Beat-down houses along the north side, squatter shacks along the south.
-	var shabby := [Color(0.5, 0.45, 0.4), Color(0.45, 0.42, 0.38), Color(0.55, 0.48, 0.38)]
-	for x: float in [270.0, 290.0, 352.0, 372.0, 392.0, 412.0, 432.0, 452.0]:
-		_house(Vector2(x, -32), Vector2(12, 9), 4.0, shabby[int(x) % 3], FACE_S)
-	for x: float in [270.0, 284.0, 352.0, 366.0, 380.0, 444.0, 456.0]:
-		var shack := _house(Vector2(x, 150), Vector2(8, 6), 3.0, shabby[int(x) % 3].darkened(0.15), FACE_N)
-		shack.rotation.y += _rng.randf_range(-0.12, 0.12)
-	_shop("IllegalJobs", "Jobs", Vector2(300, 20), Vector2(18, 12), 4.5, Color(0.42, 0.4, 0.36), SLATE, FACE_S, false)
+	# Rows of beat-down houses and shacks along the dirt streets.
+	var shabby := [Color(0.5, 0.45, 0.4), Color(0.45, 0.42, 0.38), Color(0.55, 0.48, 0.38), Color(0.42, 0.36, 0.3)]
+	for i in CityPlan.SHACKS.size():
+		var h: Array = CityPlan.SHACKS[i]
+		_house(h[0], h[1], 3.0 + 0.4 * ((i * 7) % 4), shabby[(i * 5) % shabby.size()], h[2])
+	# The yard with the fire barrel.
+	_cyl(Vector3(215, 0.5, 97.5), 0.42, 0.38, 1.0, Color(0.3, 0.2, 0.15), null, true, 10)
+	_tube(Vector3(215, 1.02, 97.5), Vector3(0.5, 0.1, 0.5), NightLights.glow(Color(1.0, 0.5, 0.12), 3.0))
+	var fire := OmniLight3D.new()
+	fire.position = Vector3(215, 1.8, 97.5)
+	fire.light_color = Color(1.0, 0.55, 0.2)
+	fire.omni_range = 11.0
+	add_child(fire)
+	for p: Array in [[Vector3(211.8, 0.25, 97), 1.2], [Vector3(217.6, 0.25, 99.4), -0.6], [Vector3(215.6, 0.25, 94.4), 0.1]]:
+		_box(p[0], Vector3(1.8, 0.5, 0.5), WOOD.darkened(0.3), null, p[1])
+	_shop("IllegalJobs", "Jobs", Vector2(214, 26), Vector2(18, 12), 4.5, Color(0.42, 0.4, 0.36), SLATE, FACE_S, false)
 	_shop("StrangePotions", "Strange Potions", STRANGE_POTIONS, Vector2(14, 10), 4.5, Color(0.3, 0.25, 0.32), Color(0.18, 0.12, 0.2), FACE_S, true, Color(0.7, 1.0, 0.5))
 	PotionShop.dress(get_node("StrangePotions"))
 	_counter("res://data/shops/strange_potions.tres", PotionShop.COUNTER_AT, Color(0.3, 0.2, 0.34), get_node("StrangePotions"), 0.0, false)
 	# The squat at the far end of the street (Granny's quest, GDD §32).
 	PotionShop.squat(_shop("Squat", "", SQUAT, Vector2(14, 10), 4.2, Color(0.45, 0.42, 0.38), SLATE, FACE_S, true))
 	# The Shady Inn (walk in): a grubby bar and two beds you can't use yet.
-	var inn := _shop("ShadyInn", "Shady Inn", Vector2(290, 100), Vector2(22, 16), 6.0, Color(0.48, 0.42, 0.34), ROOF.darkened(0.3), FACE_N, true)
+	var inn := _shop("ShadyInn", "Shady Inn", Vector2(206, 52), Vector2(22, 16), 6.0, Color(0.48, 0.42, 0.34), ROOF.darkened(0.3), FACE_N, true)
 	_counter("res://data/shops/shady_inn_bar.tres", Vector3(-5, WALK_TOP, -5.5), WOOD.darkened(0.3), inn, 0.0, false)
 	_table(Vector3(3, WALK_TOP, 2), inn, WOOD.darkened(0.3))
 	for x: float in [6.5, 9.0]:
 		_cot(Vector3(x, WALK_TOP, -5.5), inn, Color(0.6, 0.58, 0.5))
 	# A night shop.
-	var ns := _shop("ShadyNightShop", "MysticalEast", Vector2(355, 98), Vector2(12, 10), 3.8, Color(0.3, 0.22, 0.4), Color(0.2, 0.15, 0.3), FACE_N, true, Color(0.75, 0.6, 1.0))
-	_counter("res://data/shops/mysticaleast.tres", Vector3(0, WALK_TOP, -2.0), Color(0.35, 0.2, 0.55), ns, 0.0, false)
+	_mysticaleast("ShadyNightShop", Vector2(228, 49), FACE_N)
 	# The Gentleman's Club (walk in, opens at night): a stage with two poles, a bar and sofas.
 	var size := Vector2(30, 24)
-	var club := _shop("GentlemansClub", "Gentleman's Club", Vector2(420, 90), size, 7.0, Color(0.2, 0.1, 0.15), Color(0.12, 0.06, 0.1), FACE_N, true, Color(1.0, 0.35, 0.6))
+	var club := _shop("GentlemansClub", "Gentleman's Club", Vector2(264, 57), size, 7.0, Color(0.2, 0.1, 0.15), Color(0.12, 0.06, 0.1), FACE_N, true, Color(1.0, 0.35, 0.6))
 	_venue_door(club, "gentlemans_club", size)
 	_box(Vector3(0, WALK_TOP + 0.4, -7.5), Vector3(14, 0.8, 7), Color(0.35, 0.1, 0.2), club)  # the stage
 	for x: float in [-3.5, 3.5]:
@@ -1693,9 +1925,6 @@ func _dancer(i: int, list: Array = DANCERS) -> Dancer:
 
 # --- Filling the streets ------------------------------------------------------------------------------
 
-## Roads lined with ordinary buildings (houses, small shops) wherever there's room.
-const FILL_ROADS := ["West", "South", "SouthWest", "Avenue", "NorthWest", "NorthEast", "Top", "Keep", "East", "Cross", "WorkshopLane", "LotLane",
-	"Dyver", "BakersLane", "WeaversLane", RAMPARTS]
 const SMALL_SHOPS := ["Bakery", "Cobbler", "Candles", "Tailor", "Smithy", "Pawn Shop", "Butcher", "Books", "Herbs", "Pies", "Hats", "Lutes"]
 
 
@@ -1707,14 +1936,13 @@ func _take(center: Vector2, size: Vector2, rot_y: float, margin: float) -> void:
 	_taken.append(Rect2(center - half, half * 2.0))
 
 
-## Places that stay open: the Park, the sparring field, the graveyard, the Nice Neighbourhood's
-## gardens, the market square and the shady district (it has its own buildings).
+## Ground the plants stay off.
 func _open_spaces() -> void:
-	for r: Rect2 in [Rect2(-460, -210, 170, 190), Rect2(-290, -175, 60, 50), Rect2(280, -200, 160, 76),
-			Rect2(-75, -165, 150, 120), Rect2(-470, 130, 60, 76)]:
-		_taken.append(Rect2(r.position * K, r.size * K))
-	_taken.append(SQUARE.grow(4.0))
-	_taken.append(SHADY.grow(6.0))
+	for r: Array in CityPlan.OPEN:
+		if r[0] in ["lot", "plaza", "sand", "grave", "pit"]:
+			_taken.append(r[1])
+	_taken.append(SQUARE.grow(1.0))
+	_taken.append(SHADY.grow(2.0))
 
 
 ## A dirt path from each house's and landmark's door to the nearest road or parking lot in front
@@ -1758,61 +1986,12 @@ func _paths() -> void:
 const PATH_MAX := 45.0
 
 
-## Lines both sides of a road with buildings facing it, where there's room.
-func _fill(road_name: String) -> void:
-	for road: Array in roads():
-		if road[0] != road_name:
-			continue
-		# Along the straight pieces the road curves through (buildings that would stand on the curve
-		# are left out by _clear).
-		var pts: Array = []
-		for r: Array in ROADS:
-			if r[0] == road_name:
-				for p: Vector2 in r[1]:
-					pts.append(p * K)
-		if pts.is_empty():
-			pts = road[1]
-		var w: float = road[2]
-		var rows := 2 if w >= 8.0 else 1
-		for k in pts.size() - 1:
-			var a: Vector2 = pts[k]
-			var b: Vector2 = pts[k + 1]
-			var d := (b - a).normalized()
-			var placed: Array[Rect2] = []
-			for side: float in [-1.0, 1.0]:
-				var n := Vector2(-d.y, d.x) * side
-				for row in rows:
-					# A terrace: buildings side by side along the road, a small gap between. The second
-					# row stands behind the first, across a dirt lane it faces.
-					var back := w * 0.5 + 3.4 + row * (ROW_DEPTH + LANE_W)
-					var lane_from := INF
-					var lane_to := -INF
-					var ends := 0.5 if road_name == RAMPARTS else 6.0  # the ring has no ends
-					var t := ends
-					while t < a.distance_to(b) - ends:
-						var size := Vector2(_rng.randf_range(6.5, 10.0), _rng.randf_range(9.0, ROW_DEPTH))
-						var c := a + d * (t + size.x * 0.5) + n * (back + size.y * 0.5)
-						var rot := atan2(-n.x, -n.y)
-						# The second row needs its lane clear too.
-						var check_c := c - n * (LANE_W * 0.5 * row)
-						var check_size := size + Vector2(0, LANE_W * row)
-						var foot := _footprint(check_c, check_size, rot, 0.4)
-						if _clear(foot, c, size.y * 0.5 + 0.5, road_name):
-							_block(c, size, rot)
-							placed.append(_footprint(c, size, rot, 0.4))
-							lane_from = minf(lane_from, t)
-							lane_to = maxf(lane_to, t + size.x)
-						t += size.x  # wall to wall: a terrace
-					if row == 1 and lane_to > lane_from:
-						var mid := a + d * (lane_from + lane_to) * 0.5 + n * (back - LANE_W * 0.5)
-						var half := d * ((lane_to - lane_from) * 0.5 + 1.0)
-						look.path(mid - half, mid + half, LANE_W - 1.0)
-						placed.append(_footprint(mid, Vector2(lane_to - lane_from + 2.0, LANE_W), atan2(-n.x, -n.y), 0.0))
-			_taken.append_array(placed)
-
-
-const ROW_DEPTH := 12.0
-const LANE_W := 6.0
+## Twelve of the plan's terrace houses, from number `from` on.
+func _terraces(from: int) -> void:
+	for i in range(from, mini(from + 12, CityPlan.HOUSES.size())):
+		var h: Array = CityPlan.HOUSES[i]
+		_block(h[0], h[1], h[2])
+		_taken.append(_footprint(h[0], h[1], h[2], 0.6))
 
 
 ## The ground a building covers (its box turned by rot_y), grown by margin.
@@ -1876,6 +2055,7 @@ func _block(center: Vector2, size: Vector2, rot_y: float) -> void:
 	col.shape = shape
 	col.position.y = shape.size.y * 0.5
 	n.add_child(col)
+	n.set_meta("plot", size)
 	add_child(n)
 	var leans := look.house(n.transform, size, floors, _rng.randi() % CityLook.LOOKS)
 	if _rng.randf() < 0.25:
@@ -1942,7 +2122,7 @@ func _trees() -> void:
 		var z := outer.position.y
 		while z < outer.end.y:
 			var p := Vector2(x + _rng.randf_range(-3, 3), z + _rng.randf_range(-3, 3))
-			if not BOUNDS.grow(2.0).has_point(p) and _rng.randf() < 0.8 and absf(p.x - BOUNDS.position.x) > 4.0:
+			if not BOUNDS.grow(2.0).has_point(p) and _rng.randf() < 0.8 and absf(p.x - BOUNDS.position.x) > 4.0 and not _in_a_road(p):
 				_pines.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(1.0, 1.8)), Vector3(p.x, 0, p.y)))
 			z += 8.0
 		x += 8.0
@@ -2006,8 +2186,9 @@ func _verge(i: int) -> void:
 		var b: Vector2 = pts[k + 1]
 		var n := (b - a).normalized().orthogonal()
 		for t in int(a.distance_to(b) * 1.6):
-			var p := a.lerp(b, rng.randf()) + n * (float(road[2]) * 0.5 + 0.1 + 1.9 * pow(rng.randf(), 1.5)) * (1.0 if rng.randf() < 0.5 else -1.0)
-			if _wet(p) < 0.6 or SQUARE.grow(1.0).has_point(p) or not inside_wall(p, 3.0) or (_on_street(p) and _in_a_road(p)):
+			var p := a.lerp(b, rng.randf()) + n * (float(road[2]) * 0.5 + 0.1 + 1.2 * pow(rng.randf(), 1.5)) * (1.0 if rng.randf() < 0.5 else -1.0)
+			if _wet(p) < 0.6 or SQUARE.grow(1.0).has_point(p) or not inside_wall(p, 3.0) or (_on_street(p) and _in_a_road(p)) \
+					or _lots.any(func(r: Rect2) -> bool: return r.has_point(p)):
 				continue
 			grass.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.3, 0.65)), Vector3(p.x, -0.02, p.y)))
 	look.tufts(grass, [])
@@ -2022,27 +2203,38 @@ func _castle() -> void:
 func _lamps() -> void:
 	var n := 0
 	for road: Array in roads():
-		if road[3] != COBBLE or float(road[2]) < 8.0:
+		if road[3] != COBBLE or float(road[2]) < 6.0 or road[0] == RAMPARTS:
 			continue
 		var pts: Array = road[1]
+		var every := LAMP_EVERY if float(road[2]) >= 8.0 else LAMP_EVERY * 1.4
+		var walked := every * 0.5
 		var flip := 1.0
 		for k in pts.size() - 1:
 			var a: Vector2 = pts[k]
 			var b: Vector2 = pts[k + 1]
 			var d := (b - a).normalized()
-			var side := Vector2(-d.y, d.x) * (float(road[2]) * 0.5 + 1.4)
-			var t := 20.0
-			while t < a.distance_to(b) - 10.0:
+			var side := Vector2(-d.y, d.x) * (float(road[2]) * 0.5 + 0.75)
+			var t := 0.0
+			while t < a.distance_to(b):
 				var p := a + d * t + side * flip
-				if p.length() > ISLAND_R + 4.0 and inside_wall(p, 3.0) and _wet(p) > 2.0:
+				if walked >= every and _lamp_fits(p, road[0]):
 					var lamp := StreetLamp.new()
 					lamp.name = "Lamp%d" % n
 					lamp.style = StreetLamp.Style.TORCH
 					lamp.position = Vector3(p.x, 0, p.y)
 					add_child(lamp)
 					n += 1
-				flip = -flip
-				t += LAMP_EVERY
+					walked = 0.0
+					flip = -flip
+				t += 2.0
+				walked += 2.0
+
+
+## Not on another street, on a square or lot, in the water or in front of a door.
+func _lamp_fits(p: Vector2, road_name: String) -> bool:
+	return not _in_a_road(p, road_name) and not SQUARE.grow(2.0).has_point(p) and inside_wall(p, 3.0) and _wet(p) > 1.0 \
+			and not _lots.any(func(r: Rect2) -> bool: return r.grow(0.5).has_point(p)) \
+			and not _doors.any(func(q: Array) -> bool: return p.distance_to(q[0]) < 5.0)
 
 
 ## How many people walk about: townsfolk on the main streets, shady types behind the wall.
@@ -2063,7 +2255,7 @@ func _people() -> void:
 	var ring: Array = []
 	for i in 12:
 		var a := i * TAU / 12.0
-		ring.append(Vector2(sin(a), cos(a)) * (RING_R + 4.0))
+		ring.append(Vector2(sin(a), cos(a)) * (RING_R + 4.2))
 	ring.append(ring[0])
 	routes.append(ring)
 	routes.append(_beside("West", 3.6, 1.0))
@@ -2071,11 +2263,13 @@ func _people() -> void:
 	routes.append(_beside("South", 3.6, 1.0))
 	routes.append(_beside("Avenue", 3.6, -1.0))
 	routes.append(_beside("Top", 3.6, 1.0))
-	routes.append([at(-160, 130), at(-80, 130), at(-80, 240), at(-160, 240), at(-160, 130)])  # the lot
+	routes.append([Vector2(-97, 108), Vector2(-60, 108), Vector2(-60, 138), Vector2(-97, 138), Vector2(-97, 108)])  # the lot
+	for lane: String in ["Smiths", "Weavers", "Tanners", "Wizards", "TownLane", "a12", "a18"]:  # the back streets
+		routes.append(_beside(lane, 0.8, 1.0))
 	# Behind the wall.
 	var shady_routes := [
-		[at(268, 66), at(320, 66), at(400, 66), at(455, 66)],
-		[at(336, -20), at(336, 40), at(336, 100), at(336, 140)],
+		[Vector2(196, 37), Vector2(226, 37), Vector2(255, 37), Vector2(281, 37)],
+		[Vector2(238, -26), Vector2(238, 2), Vector2(238, 62), Vector2(238, 102)],
 	]
 	routes.append_array(shady_routes)
 
@@ -2173,17 +2367,3 @@ func _walker(n: NPC, route: Array) -> void:
 	for p: Vector2 in route:
 		points.append(to_global(Vector3(p.x, 0.05, p.y)))
 	_strollers.append([n, points, start, 1 if _rng.randf() < 0.5 else -1, _rng.randf_range(0.0, 6.0)])
-
-
-## The z of a road's centre line at x (for lining things up along it).
-func _road_z_at(road_name: String, x: float) -> float:
-	for road: Array in roads():
-		if road[0] != road_name:
-			continue
-		var pts: Array = road[1]
-		for k in pts.size() - 1:
-			var a: Vector2 = pts[k]
-			var b: Vector2 = pts[k + 1]
-			if (x - a.x) * (x - b.x) <= 0.0 and absf(b.x - a.x) > 0.01:
-				return lerpf(a.y, b.y, (x - a.x) / (b.x - a.x))
-	return 0.0

@@ -58,6 +58,14 @@ var reach: float = 3.0
 ## Where the driver's eyes are (the player hangs off this while driving).
 var seat: Node3D
 
+## On grass or dirt: the wheel shakes and it sounds rough.
+var off_road := false
+var _ground_look := 0.0
+var _honked := -10.0
+var _sound: CarSound
+## The name on the radio (Radio sets it).
+var station: Label3D
+
 var _steer: float = 0.0
 var _prev_velocity: Vector3 = Vector3.ZERO
 var _ignore_crash: float = 0.0
@@ -307,6 +315,15 @@ func _build_inside() -> void:
 	_warning = StandardMaterial3D.new()
 	_warning.albedo_color = Color(0.3, 0.05, 0.05)
 	_warning.emission = Color(1, 0.15, 0.1)
+	station = Label3D.new()
+	station.font_size = 24
+	station.pixel_size = 0.0011
+	station.modulate = Color(1.0, 0.72, 0.3)
+	station.outline_size = 0
+	station.position = Vector3(-0.1, 0.955, 0.318)
+	station.rotation.y = PI
+	station.text = ""
+	add_child(station)
 	light.material_override = _warning
 	light.position = Vector3(0.6, 0.92, 0.325)
 	add_child(light)
@@ -549,7 +566,10 @@ func interact(player: Node) -> void:
 func use_from_inside(player: Node) -> bool:
 	var window := drive_through_here()
 	if window == null:
-		return false
+		var who := someone_to_talk_to()
+		if who:
+			who.interact(player)
+		return who != null
 	var shop: ShopData = window.get_meta("shop")
 	if not OpeningHours.is_open(shop.venue):
 		_tell("Closed", player)
@@ -568,9 +588,49 @@ func drive_through_here() -> Node3D:
 	return null
 
 
+## Five times a second: are we on a road? (Only the big road and the open land count; towns are paved.)
+func _feel_ground(delta: float) -> void:
+	_ground_look -= delta
+	if _ground_look > 0.0:
+		return
+	_ground_look = 0.2
+	if driver == null or RoadRegion.in_town(global_position) or City.distance_to(global_position) < 5.0:
+		off_road = false
+		return
+	var here := RoadPath.local_of(global_position)
+	off_road = absf(here.y) > RoadPath.ROAD_HALF + 0.4 and absf(here.y) < RoadPath.HALF_WIDTH
+
+
+## H: the horn. Whoever minds (the road's events) hears it.
+func honk() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _honked < 0.9:
+		return
+	_honked = now
+	Sfx.play("horn", global_position + Vector3.UP)
+	get_tree().call_group("hears_horn", "hear_horn", self)
+
+
 ## What the HUD shows under the crosshair while you drive.
 func inside_prompt() -> String:
-	return "Order" if drive_through_here() != null else ""
+	if drive_through_here() != null:
+		return "Order"
+	var who := someone_to_talk_to()
+	return who.prompt if who else ""
+
+
+## Someone by the road you can talk to through the window, once you've stopped (the road's events).
+func someone_to_talk_to() -> NPC:
+	if absf(speed()) > 2.0:
+		return null
+	var best: NPC = null
+	var near := 8.0
+	for n: NPC in get_tree().get_nodes_in_group("car_talk"):
+		var d := n.global_position.distance_to(seat.global_position)
+		if d < near and n.can_interact(driver):
+			near = d
+			best = n
+	return best
 
 
 ## Where the driver steps out: the driver's door, or the other side if that's blocked.
@@ -606,6 +666,10 @@ func set_driver(d: Node3D) -> void:
 		_inside.visible = d != null
 	_hit_cooldown.clear()
 	if d:
+		if _sound == null:
+			_sound = CarSound.new()
+			_sound.car = self
+			add_child(_sound)
 		add_collision_exception_with(d)
 		brake = 0.0
 	else:
@@ -680,6 +744,7 @@ func _physics_process(delta: float) -> void:
 	_check_crash()
 	_self_right(delta)
 	var v := speed()
+	_feel_ground(delta)
 	if driver == null:
 		engine_force = 0.0
 		steering = move_toward(steering, 0.0, delta)
@@ -758,7 +823,8 @@ func _self_right(delta: float) -> void:
 
 func _update_inside(v: float) -> void:
 	if _wheel_pivot:
-		_wheel_pivot.rotation.y = -_steer * 4.0
+		var shake := sin(Time.get_ticks_msec() * 0.07) * 0.05 * clampf(absf(v) / 8.0, 0.0, 1.0) if off_road else 0.0
+		_wheel_pivot.rotation.y = -_steer * 4.0 + shake
 	if _speed_needle:
 		_speed_needle.rotation.z = lerpf(-2.2, 2.2, clampf(absf(v) / 50.0, 0.0, 1.0))
 	if _fuel_needle:

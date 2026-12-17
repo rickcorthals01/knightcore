@@ -61,6 +61,7 @@ static func _block(p: Node3D, at: Vector3, size: Vector3, mat: Material, solid: 
 	var m := WorldLook.mesh(p, WorldLook.slab(size), at, mat)
 	if solid:
 		_solid(p, at, size)
+		p.get_child(-1).set_meta("mat", mat)  # what your footsteps sound like (Footing)
 	return m
 
 

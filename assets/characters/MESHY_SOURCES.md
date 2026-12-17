@@ -44,3 +44,5 @@ Pictures 30 (5 tries), shapes 15 (3 tries), texture 10, rig 6, clips 9, hair 15.
 | hair/hair_sleek.glb | Long sleek hair with bangs | 01a26252-7833-75ef-aaea-34638c65bb3e |
 
 Every other clip (punches, block, sit, death...) is borrowed from the male body and retargeted on load (`CharacterModel._retarget`).
+
+`humblehero.glb` and `female.glb` are doll versions (2026-12-17), made by `tools/make_doll_body.py`. The Meshy originals, with the built-in underwear, are in git at commit 125b57d.

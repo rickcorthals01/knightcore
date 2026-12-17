@@ -495,6 +495,8 @@ See the [rough sketch](reference/smalltowne_sketch.jpg). It's a draft: keep the 
 
 ### 15.1b The City (layout sketch, 2026-12-11)
 
+The City was laid out again in §38.
+
 See the [rough City map](reference/city_map_rough.jpg). North is up. Like Smalltowne, it's a draft: keep the core idea and get creative with the rest.
 
 **The centre:** a big **roundabout** with the **Statue of the King** in the middle. The main roads leave it in every direction.
@@ -924,10 +926,10 @@ The pictures are in `reference/art` (only on your computer, they're other people
 - **Night shop, MysticalEast [Built in Smalltowne]** (`NightShop`):
   - **Outside:** a bright light in the dark. A glowing purple band with the name round the building, under a dark roof with turned-up corners. Big windows, a pink neon 24/7, one lit drink machine (just for looks), one bin that looks at you, posters, and a tall sign with an eye by the street.
   - **Inside:** narrow aisles between full shelves, strip lights on the ceiling (one of them flickers), cold green light. Behind the counter is what's really for sale: smokes, beer and energy drinks. The 32 products and the posters are made up and painted by `tools/make_shop_pictures.gd`.
-  - **One machine, one bin (your rule):** every MysticalEast gets one drink machine and one bin, never two. Smalltowne has the **purple** one, left of the door. The **blue** one (right of the door) is ready for other MysticalEasts.
-  - **The City's night shops [Planned]:** the same look, with the City redesigns. Parking spaces in front belong there too.
+  - **One machine, one bin (your rule):** every MysticalEast gets one drink machine and one bin, never two. Smalltowne has the **purple** one, left of the door. The City's shops have the **blue** one, right of the door.
+  - **The City's night shops [Built 2026-12-17]:** all three have the same look, with the **blue** machine and one bin. Claude's picks; overrule anything: the one in the north-east was a closed front and is open now; that one and the one by the big parking lot have six marked parking spaces in front; the one in the shady district has none, it stands on the dirt.
 - **MagicBurger [Built in Smalltowne]:** very bright and cheerful, by day and by night (`BurgerBar`). A wide red roof with a strip of light under its edge, green window frames, brown brick below, and big windows with a giant turning burger, drinks and fries. Our own sign: purple with yellow letters and stars, and a giant burger in a wizard's hat on the roof. Inside: red and cream floor tiles, red seats, a long counter, a kitchen and lit menu boards with only what they really sell. Outside: red and yellow parasols on the terrace, and a lit menu where you drive in. The place, the counter, the terrace and the drive-through lane are where they were.
-  - **The City's MagicBurger [Planned]:** the same look, with the City redesigns.
+  - **The City's MagicBurger [Built 2026-12-17]:** the same look, with a terrace up to the big parking lot. Claude's pick: it has a working drive-through too (a lane round the back), so you can get a Car Burger in the City.
 
 ## 31. The whole world: what connects and what's walled off (your map, 2026-12-16)
 
@@ -966,7 +968,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 7 | Goblin Forest - Orc Camps | Open (§33.1) | Stays |
 | 8 | Goblin Forest - Mud Swamps | Open (§33.2) | Stays |
 | 9 | Smalltowne east - magic race track, the elves | Barrier | Road east, with two small places on the way |
-| 10 | City - Knights HQ | No gate yet | New gate by the sparring field |
+| 10 | City - Knights HQ | No gate yet | Gate built by the sparring field (§38), shut for now |
 | 11 | City Keep road - King's Keep | Barrier | Up the hill |
 | 12 | City East road - Outskirts, Mountain Town, Mountain Peak | Barrier | One road north, zones against each other |
 | 13 | City Avenue - East Farms, then Subaruville | Barrier | Winding road |
@@ -1248,7 +1250,7 @@ Your quest, step by step (`Side Quest Hunters/Boar Hunt.txt`). Where it isn't yo
 |---|---|
 | 1. Hunt 20 boars anywhere | The bearded hunter at the lodge's fire asks you ("!"). Every class can do it. Boars and Tuskers count, wherever they are |
 | 2. Return | He walks off: he goes ahead to find where the trail ends |
-| 3. Trace the boar's steps | Footprints from the Broken Wood, behind the lodge, over the bridge to the Black Forest road. Then a patch of prints every 130 metres along the road, so you can **drive** after it, up Mountain Drive and down the road to the well. The marker shows the next patch |
+| 3. Trace the boar's steps | Footprints from the Broken Wood, behind the lodge, over the bridge to the Black Forest road. Then a patch of prints every 130 metres along the road, so you can **drive** after it, up Mountain Drive and down the road to the well. No marker on either trail: the prints show the way (your decision, 2026-12-17) |
 | 4. A boar has fallen into the well | It hangs over the edge, splashing. **Pull it out** with E; it slips back if you stop. (You don't go down into the water: the well stays shut) |
 | 5. Survive the wild boars | Three groups: 3, 4 and 5 boars, out of the bushes round the steps |
 | 6. Track it again | Wet, glowing footprints, past the giant flowers to the Stone Meadow |
@@ -1271,15 +1273,337 @@ Your quest, step by step (`Side Quest Hunters/Boar Hunt.txt`). Where it isn't yo
 **For you to decide:** the hunter's name, and his lines that aren't in your quest text (drafts in `data/dialogue/boar_hunt.dialogue`).
 
 
-## 37. Quest log [Planned for a future milestone; nothing built]
+## 37. Quest log (your decision, 2026-12-17) [Built 2026-12-17; the step lines wait for your OK]
 
-Your decision (2026-12-17): the game gets a quest log / quest menu. Everything below is a first proposal by Claude; overrule anything.
+![The quest log](quest_log.png)
 
-- **One menu, one key** (L), in the same style as the character screen.
-- **On the left, your quests in groups:** Story, Side quests, Boards (Hunters Lodge, Mana Well), Job, Dates. Finished quests go in their own list at the bottom.
-- **On the right, the quest you click:** who gave it, what happened so far, what to do now with the counter, and what you get for it.
-- **Track:** you choose which quests show on screen and get a marker. Now all of them show at once, which gets crowded with more quests.
-- **Quit** for jobs and board quests. The story and side quests can't be quit.
-- **Never shown:** quests you haven't found yet. At most "Someone in Smalltowne needs help", if you heard about it.
+Everything below is Claude's picks; overrule anything.
 
-**For you to decide:** a menu of its own or a page in the orb, how many quests you can track at once, and whether it shows rewards before you finish.
+### 37.1 What's wrong now
+- Every quest shows on screen at once, each with its own line and diamond. One quest like Granny's can already add four lines.
+- You can't look up who gave you a quest, what you did so far, or what you've finished.
+
+**Your list (2026-12-17):** active quests; an overview of completed quests; choose a primary quest for each type (main, side, jobs); track or untrack any quest, so its dot shows in the game and on the map.
+
+### 37.2 The menu
+- **L opens it**, in the same style as the character screen (C). It pauses the game. It isn't a page in the orb, because you only get the orb halfway through the story.
+- **Two tabs: Active and Completed.**
+- **Active,** on the left, in groups: Main (the story and class lessons), Side, Jobs (the Job Center and the quest boards), Dates. A group without quests doesn't show. Behind each name: how far you are.
+- **On the right, the quest you click:**
+  - who gave it to you, and where;
+  - **Now:** what to do, the counter, the place and how far it is;
+  - **So far:** the steps you've done, one short line each. Never what's still to come;
+  - **Reward:** silver for jobs and boards, because you see it when you take them. Main and side quests show "?" until you've finished them;
+  - the buttons **Track / Untrack** and **Primary**, and **Quit** for jobs and board quests (asks first). Main and side quests can't be quit.
+- **Completed:** story chapters and side quests, newest first. Click one to read its steps and what you got. Jobs and boards show how many you did (Hunters Lodge: 7).
+
+### 37.3 Track and primary
+- **Track = the dot.** A tracked quest has its dot in the game and on the map boards, in its colour: yellow main, blue side, grey jobs. Track as many as you like. In the list, the diamond in front of the name is filled when it's tracked.
+- **Primary = a white glow around the dot** (your pick), in the game, on the map boards and in the list, **and the words.** One main, one side and one job can be primary. Those three have their line at the top right of the screen, so it never gets longer than that.
+- **Making a quest primary also tracks it.** Untracking a primary quest takes it off the screen too; that type then has no primary until you pick one.
+- **A new quest is tracked by itself,** and becomes primary if its type has none yet. When a primary quest is finished, the newest tracked one of that type takes over.
+- **Always on screen:** a date you've planned (pink), and any quest that's in a fight or a countdown right now (the thugs, the wave at the Mana Well, the gongs).
+- **Board quests turn from blue to grey,** because they count as jobs now.
+- **The icons above people's heads don't change** (§27). They show for every quest, also on the map boards, so you can't miss one you don't track.
+- **No dot where the trail is the point** (your note on the Boar Hunt): the log then says "Follow the footprints" without a place or a distance.
+
+### 37.4 Messages on screen
+- **New quest:** its name, and under it "New quest. [L] Quests".
+- **Finished:** its name, and under it "Finished" with what you got.
+- Never during a talk, a fight or a dance: they wait until it's over.
+- You never see a quest you haven't found. The blue **!** is how you find them.
+
+### 37.5 The quests in it
+| Group | Quests |
+|---|---|
+| Main | The story chapter you're on, by its title, and your class lessons |
+| Side | Boar Hunt, Granny Smalltowne, The Tower of Bazel, Nedward the Foul, The Thunder Monks, Loverboy |
+| Jobs | The job you took at the Job Center, and the boards of the Hunters Lodge and the Mana Well (one each at a time) |
+| Dates | Each date you've planned: who, where, when |
+
+You only see your own class's quests. Each quest needs a short line per finished step ("You beat 20 boars"), about 80 in all. I draft them while building, you approve them, like the other story text.
+
+### 37.6 How it would be built (3 steps, each tested)
+1. **One list:** every quest reports itself in the same way: name, giver, step, counter, places, done. New quests (the Knights HQ) then fit in without extra work.
+2. **The menu, tracking and primary quests,** with the new lines on screen and the messages.
+3. **The step lines and the Completed tab.**
+
+**Old saves keep working.** What you did is already in the save, so finished quests show up too, only without the day. What you track and your primary quests are saved from then on.
+
+### 37.7 Built, and what I picked while building
+- All three steps are built. The real menu: [picture](quest_log_built.png). All the lines, for you to read: [quest_lines.md](quest_lines.md). In the game they're in `scripts/data/quest_info.gd`.
+- A quest with more jobs at once (Granny's) shows one of them on screen; the log shows them all.
+- The "New quest" message is only for story chapters and side quests. Jobs and board quests don't need it, because you pick those from a list yourself.
+- Class lessons only get their own entry when the story isn't already sending you to that lesson.
+- Dots for places in the same direction stand side by side, so you can read every distance.
+- "[Tab] 2 new" (the orb) moved to just above the hotbar: the quest lines needed its spot.
+
+### 37.8 Later
+- A reward line for XP (§35), and perhaps a page for it in the orb.
+- "Show on map" when there's a map you can open anywhere (§28).
+
+## 38. The City, laid out again (your request, 2026-12-17) [Built 2026-12-17]
+
+![The new plan](city_plan.png)
+
+**Your note:** too many empty open spaces and buildings in weird places. Keep the general layout and the important places, but think it through and make it work. Everything below is Claude's picks; overrule anything. Drawn and checked by `tools/draw_city_plan.js`.
+
+**Your notes on the first drawing (2026-12-17):** no house may overlap another building; some houses stood awkwardly; there was no opening for the road to the big **Knights HQ** out in the world (§31, join 10); and the houses by the west gas station weren't on any street. So: a seventh gate north-west, by the sparring field (shut until the HQ is built); those houses are gone and the Park is larger; every house has a street or a quay walkway at its door; houses only stand in straight rows of three or more (shacks: two), all fronts on one line, and every house is checked corner to corner against every other building, street and canal (0 overlaps). The game's own test repeats that check on the buildings as built. Every street is open where it meets a street, square or car park.
+
+**More of your notes (2026-12-17), all built:**
+- **No houses round the Nightclub.** Claude's picks instead: a red carpet with ropes under three neon arches, neon lines on the club, two searchlights that sweep the sky from the evening on, palm trees with rings of light, and an open-air dance floor with tiles that light up by turns, speakers, a booth and sofas. The searchlights show you the way to the club from anywhere in the City.
+- **The market has 17 stalls** (there were 6) with striped awnings, goods and a name. They're decoration; you can't buy there yet.
+- **Parking:** marked spaces in rows on every car park, with 13 cars parked in them. You can steal all of them.
+
+### 38.1 What's wrong now
+Measured on the City as it stands (2026-12-17, before this plan):
+
+| | Now | New plan |
+|---|---|---|
+| Size inside the wall | 720 x 536 m | 580 x 436 m (a third less ground) |
+| Ground covered by buildings | about 18% | about 25% |
+| Empty ground, over 12 m from any building and not a street or a place with a use | about 19% | about 11% |
+| Row houses | about 475 | 480 |
+
+- Houses stand in loose strips along the roads, with grass on all sides. There are no real blocks.
+- Important buildings stand alone in fields (Knight Hall, the Workshop, the shops, the Wizard Guild), and some sit far from the street they face.
+- The market square is open at its sides, so it doesn't feel like a square.
+- The shady district is one big dirt field with 7 buildings in it.
+
+### 38.2 The rules (from the research)
+1. **A place for every function.** A city starts from what people do there; each district gets a job and a look of its own. [Dimopoulos](https://www.gamedeveloper.com/design/a-beginner-s-guide-to-crafting-video-game-cities)
+2. **Three kinds of street.** Wide main streets guide you when you're lost, side streets hold the houses and small things to do, and lanes on foot are short cuts that reward looking around. Small streets run into bigger ones, and main streets never just stop. [Cheever](https://80.lv/articles/hidden-design-decisions-behind-believable-open-world-cities)
+3. **Streets like rooms.** Houses wall to wall on both sides, close to the street. A street feels closed in when the houses are about as high as the street is wide; past about 30 m wide that feeling is hard to get. ([enclosure](https://issuu.com/agpireland/docs/urbanroaddesignmanual/81))
+4. **No open ground without a job.** Every open spot is a square, garden, park, car park, yard or graveyard. What's left is back gardens inside the blocks.
+5. **Landmarks you can steer by.** The King, the belfry, the Knight Hall's towers and the wizards' tower stand where a main street or a square shows them off. Small squares with a well mark the crossings in between.
+6. **Edges you notice.** The canal, the shady wall and the city wall tell you that you've entered another part of town. (Paths, edges, districts, nodes and landmarks: [Lynch](https://en.wikipedia.org/wiki/The_Image_of_the_City).)
+7. **Doors face the street,** with parking close to each place you'd drive to.
+
+### 38.3 What stays
+- Every important building, in the same part of town as on your map, and at the size it has now (Knight Hall and the sparring field move a little closer together).
+- The King in the middle, the main roads and all six gates, plus the new Knights HQ gate, the canal (the Reie), the Park with its two ponds, the wall and the moat, and the Bruges look.
+- Insides don't change. MagicBurger and the night shops keep their new looks, parking and drive-through.
+
+### 38.4 What changes, by district
+- **Market square:** 72 x 64 m (was 90 x 80), closed in on all sides: the Market Hall north, the Town Hall right on the east side, the Inn on the corner and houses round the rest. Cars still drive round the King.
+- **Knights (north-west):** a small square in front of the Knight Hall, two ways in (a bridge over the canal from the main street, and a street up from the market square's west street), and the courtyard, sparring field and Park right behind it. New houses to its north.
+- **The Park (west):** larger, down past the gas station to the west road.
+- **Workshop lane (west):** the Workshop stands at the end of its own street of small houses. A second street runs from there over a bridge to the market square.
+- **Nice houses (north):** eight villas round one shared garden. The Nightclub and its car park have the ground north of them to themselves, with the party outside.
+- **Shopping (south-west):** the car park is smaller, and the Arms Shop, Clothes Shop, Armour Shop, MagicBurger and the night shop stand round it. It now has two ways in: straight on from the Avenue, and from the west.
+- **Hospital and wizards (south):** the Hospital, Camelot Cuts and the Job Center share a small square. The Wizard Guild gets its own square on the Avenue, next to the Potion Seller.
+- **Town lane (behind the Town Hall):** new, where there's mostly grass now: narrow lanes, houses and a small square with a well.
+- **Shady district:** smaller and much tighter: rows of shacks along dirt streets, a yard with a fire barrel, and still one gate.
+- **North-east:** the graveyard, with the night shop and the gas station in front of it on the road.
+- **South:** rows of houses with lanes between them, and a small square in Bakers' houses.
+
+### 38.5 How it would be built (3 steps, each tested and playable)
+1. **Streets and blocks:** the wall, canal, streets and squares, all important buildings in their new places, and the houses. Story spots, dates, parked cars, traffic, the street map and the teleport list move along.
+2. **Filling in:** done: wells, stalls, Park benches, the fire barrel yard, the Nightclub's ground. Still to do: back gardens, things along the canal, shop fronts on the main streets.
+3. **Checks:** every quest that passes through the City, driving, speed, and pictures at eye level by day and night.
+
+**Old saves:** if you saved inside the old City, you start at the west gate, so you don't wake up in a wall. Cars you left inside the City wait there too.
+
+### 38.6 Later, not in this plan
+People's days, new quests, new insides for closed buildings, and what's outside the shut gates.
+
+## 39. Making it play better (your request, 2026-12-17) [Research done; nothing built]
+
+The whole report, with sources: [RESEARCH_GAMEPLAY.md](RESEARCH_GAMEPLAY.md). In short, in the order I'd build it (Claude's picks; overrule anything):
+1. **Fights:** a tiny freeze when you hit, your arm stops in the target, first sounds. At most two enemies attack at a time. Three kinds of attack you can tell apart. Each kind of enemy asks for another move.
+2. **The road:** the view widens with speed, short funny events, a car radio.
+3. **XP and levels** (§35) with a choice every third level, and a small page at the end of each day.
+4. **Templars** who chase you when someone saw it (§7). Then fire, water and lightning that work on everything.
+5. **Whenever we touch those parts:** a twist in every job, girls who notice what you wear and do, tips only when you struggle.
+
+And: no bigger map for now, and let 3 friends play the first hour after step 1.
+
+## 40. The fights, worked out (your request, 2026-12-17) [Built 2026-12-17; the timings wait for your hands]
+
+![The fights](fight_plan.png)
+
+Everything below is Claude's picks; overrule anything. The research behind it: §39. The seconds are starting values; playing decides.
+
+### 40.1 What's wrong now
+- **Clicking wins.** A punch takes 0.42 s and the enemy stumbles for 0.45 s. One enemy that you keep punching never hits back.
+- **Groups do the opposite:** everybody swings whenever they like. Seven thugs can mean a swing every 0.3 s.
+- **All people fight the same:** one jab, always after 0.4 s. Animals give no warning you can see.
+- **A hit and a miss look the same,** and there's no sound.
+
+### 40.2 A hit you can feel
+- **Hit:** you and the target freeze for a moment, the rest of the world goes on. Punch 0.05 s, sword 0.08 s, heavy blow or knockout 0.12 s. Your arm or blade stops in the target.
+- **Miss:** your arm swings through, with only a whoosh. **Blocked:** it bounces back with a clang.
+- **The view** nudges a tiny bit along with your hit. No shaking. A setting turns it off.
+- **When you get hit,** a red edge shows on the side it came from.
+- **The last one standing** in a story fight goes down in slow motion, 0.3 s.
+
+### 40.3 The first sounds
+- The ElevenLabs sounds you picked (docs/SOUND.md): swings, punches, sword hits and blocks, parry, guard broken, knockout, Fireball, revolver, grunts.
+- An enemy grunts when you hit him; "ow" is rare (one hit in four at most, and on heavy blows). You make no sound yourself.
+- The warning before a heavy swing is a low grunt, at most once every 4 s. Stars have no sound. Drop a file with the right name in assets/audio and it plays by itself.
+- Each one sounds slightly different every time. The volume setting already exists.
+
+### 40.4 Who may attack
+- **At most two enemies attack you at the same time.** The others stay about 4 m away, circle, shout and swap in. A boss counts for two.
+- **At least 0.8 s between two swings at you** (two quick punches by the same one count as one). Altogether about one swing every 1.5 to 2 s.
+- **Later zones may have three:** the Orc Camps. **The very first fight** at the Tavern: one at a time.
+- **Nobody swings at you from behind without a shout first,** and that swing takes 0.4 s longer.
+- **Friends help:** enemies busy with EnergyKnight don't count for you.
+- Fewer swings, so each one hurts more: about 50% on top of now. Standing still has to cost you.
+
+### 40.5 Three attacks you can tell apart
+| | Warning | You see and hear | Damage | What you do |
+|---|---|---|---|---|
+| **Quick** | 0.5 s | Arm goes back | Normal | Block it or step away |
+| **Heavy** | 0.9 s | Arm far back, a grunt, a flash on the weapon | Double | Step back. Your fists only stop a little of it; a sword holds, but costs three times the Energy |
+| **Special** | 1.2 s | A glint on its head; it ducks, scrapes or lifts its arms: a charge, a jump, a shot | One and a half (a shot: normal) | Get out of its line |
+
+After an attack the enemy is open for a moment, and longest when it misses. That's when you hit.
+
+### 40.6 No more endless clicking
+- **Punches make someone stumble at most three times in a row.** Then they push through and swing back.
+- **Big ones** (orcs, tuskers, bosses) don't stop for punches while they wind up. A heavy blow, a parry or a Fireball does stop them.
+- **Stunned:** stars go round their head for 1.5 s. You get it with a parry, a broken guard, a Fireball on someone who's winding up, or when a charge hits a tree.
+- **Hit a stunned enemy:** double damage, and you get back 25 Energy (Knight) or 20 Mana (Wizard, Witch). Before you have a class: Energy. So going forward pays off.
+
+### 40.7 What each enemy wants from you
+| Enemy | How it fights | What works |
+|---|---|---|
+| **Goblin** | Quick, in a pack. Jumps back after every swing | Hit it when it lands |
+| **Orc** | Only slow, heavy swings. If he misses, he's off balance for 1 s longer | Step back, then hit |
+| **Templar** | Blocks a lot | A heavy blow, a Fireball, or three hits break his guard |
+| **Templar captain** (new: one in every group of four or more) | Three swings in a row, the last one heavy | Parry or wait for the last one |
+| **Thug** | Two quick punches, left and right | Block both, then hit |
+| **Wolf** | Circles you, ducks, jumps | Step aside |
+| **Boar** | Runs at you in a straight line | Let it run into a tree: stunned. The same trick beats the Giant Boar later |
+| **Tusker** | Like a boar, but hits from the front do half | Get behind it |
+| **Water elemental** | Shoots water you can see flying (now it hits at once) | Walk sideways, get close |
+| **Mildred** | The same, with her green bolts | Same |
+
+The other animals (spiders, snakes, leeches, crocodiles) get a clear warning first and their own trick later. Townspeople stay as they are.
+
+### 40.8 Fair for every class
+Parry, dodge and heavy blow stay Knight lessons. So **every attack can also be avoided by walking, and every enemy can be beaten without them:**
+
+| | What you have |
+|---|---|
+| **Before your class** | Block, step back, later Fireball and the revolver |
+| **Knight** | Parry, dodge, heavy blow: the best up close |
+| **Wizard** | Fireball stuns, Teleport and Blink get you out, Fire Stream keeps groups away |
+| **Witch** | Your spider keeps one attacker busy, Frenzy makes them fight each other, the blade finishes stunned ones |
+
+### 40.9 How it would be built (3 steps, each tested and playable)
+1. **Hits and sounds** (40.2, 40.3).
+2. **Turns, warnings and the end of clicking** (40.4 to 40.6). **Then you play it,** before anything else gets built on top.
+3. **The enemies** (40.7), people first, then animals.
+
+A test fights every kind of enemy with every class and measures how long it takes, how often you get hit and whether more than two ever attack. All story fights are played again by the tests.
+
+**To watch out for:** your other session is working on the arms and the sword in the same files. Its work has to be finished and saved first.
+
+### 40.10 Later
+Combos, a difficulty setting (one, two or three attackers), voices, and fighting from the car.
+
+### 40.11 The fight room (your request)
+- **F1 > Fight room** takes you to a walled yard high above the world. **F2** (or the board there) opens the menu: 25 enemies, 1 to 7 at a time, mixed as you like. The fight starts when you close it.
+- **All weapons and spells:** one button, whatever your class, with the Knight moves too. Click one to hold it, or use Q. Also in F1, for anywhere else. Nothing gets learned or saved.
+- Endless Health, endless Energy and Mana, refill, remove all.
+- Nothing counts there: no quests, no drops, no silver lost, no saving. "Leave" puts you back where you were.
+
+## 41. The road, worked out (your request, 2026-12-17) [Built 2026-12-17: speed, the first three events and the radio. Seven events to go]
+
+![The road](road_plan.png)
+
+![As built](road_built.png)
+
+The research behind it: §39. Everything below is Claude's picks; overrule anything. All lines are drafts for you to approve.
+
+### 41.1 What's wrong now
+- **Almost 4 minutes** from Smalltowne to the City in the starter car, and the only things that happen are traffic and animals.
+- **86 km/h looks slow:** the view never changes, and the car makes no sound.
+- **There are enough places.** The longest stretch without one is half a minute. So: no new places, but things that happen.
+
+### 41.2 Speed you can feel
+- **The view widens** as you go faster: up to 10 degrees more at top speed, 16 on a Car Burger. It eases in and out. A setting turns it off.
+- **Small shakes** of the steering wheel and mirror on grass and gravel. The view itself doesn't shake.
+- **Wind streaks** along the edges of the windscreen, only near top speed.
+- **Sound:** an engine that goes up and down with your speed, wind, tyres on grass, and a **horn on H**. You don't want to spend more ElevenLabs credits now, so I make these with a script; engine and wind are the easiest sounds to make that way. You listen first.
+- **The car doesn't get faster.** If 4 minutes still feels long after this, we look at that again.
+
+### 41.3 How events work
+- **At most one per drive,** and not on every drive: about two out of three. Never in the first 20 seconds of a drive, never during a story chapter that's in a hurry, and never two drives in a row the same one.
+- **You see it coming** from 120 m away, so you can brake. You can always drive on; that counts as an answer too.
+- **On foot** they happen too. The race needs a car.
+- **They remember you.** Most have a second and third visit with new lines. After the last one it's over, or it comes back now and then in short.
+- **No marker, no quest.** You run into them. The radio may mention it afterwards.
+- **You can talk, fight or honk.** Honking (H) does something in every event.
+
+### 41.4 The ten events
+| Event | What happens | What you can do | Second visit |
+|---|---|---|---|
+| **★ Goblin toll** | Two goblins and a plank across the road. "Two silver. It's a very new road." | Pay 2, refuse and fight, or drive through the plank | The price is 5 now: "plank repairs" |
+| **★ Snail crossing** | A giant snail crosses, very slowly. Cars queue; one driver has a picnic | Wait (he gives you a beer), go round, or push | It got 20 metres further. The picnic has a tent now |
+| **★ Hitchhiking wizard** | He wants a lift to the City and talks the whole way. He could teleport; he gets lonely | Give him a lift: an apple. "It used to be someone." | He brought a friend: the apple |
+| **Broken-down Templar** | Chad's Subaru is smoking. He insults your car while he asks for help | Help (repair it), insult him back, or steal it | Helped: he nods, very small. Stolen: he's on a bicycle |
+| **The race** | Someone pulls up beside you and revs. First to the next landmark | Race for 20 silver | A rematch for 40. He has a spoiler now, made of wood |
+| **Runaway horse** | A horse gallops past, a knight runs behind: "She does this when I sing!" | Stop the horse, or drive beside the knight and chat | He's singing again. The horse looks at you |
+| **Wedding in a ditch** | A carriage slid off the road. She wants to go on; he sees it as a sign | Pull it out, or drive one of them away | You meet whoever you drove off, at the bar |
+| **The lost delivery guy** | He has a MagicBurger for "the third tree on the left" | Point left, point right, or buy the burger for 5 silver | He found it. The tree didn't tip |
+| **Orc driving lesson** | A huge orc in a tiny car at walking pace. His goblin teacher is crying | Overtake, or honk: he panics and shoots into the trees | He passed. The goblin is in the back, praying |
+| **The fake dead man** | Someone lies "dead" on the road. Two friends hide behind a bush that's far too small | Walk up: a fight with 3 bandits. Honk: he gets up, annoyed, and lies down further on | The bush is bigger. Now there are four of them |
+
+### 41.5 The radio
+- **R** turns it on and goes to the next station; hold **R** to turn it off. The station's name is on the dashboard.
+- **What you get:** one short line at a time at the bottom of the screen, then a pause. No voices (§22), only a crackle between lines. Music can come later, when you make or buy some.
+- **You can read it while driving:** at most 10 words per line, and it stops when someone talks to you or a fight starts.
+- **Three stations:**
+
+| Station | Where and when | What it's like |
+|---|---|---|
+| **Energy FM** | Everywhere, all day | EnergyKnight hosts alone. He's also the only caller |
+| **Templar Radio** | From the gas station to the City | Very serious news about parking, exhaust pipes and you |
+| **Coven Radio** | The forest, at night | A witch reads the weather, curses and lost cats |
+
+- **It knows what you did:** beaten Templars, a race, the Giant Boar, your last date. That makes it worth listening to.
+- **Draft lines:**
+  - Energy FM: "You're listening to Energy FM. I'm EnergyKnight. Nobody stopped me."
+  - Energy FM: "First caller! Hello? ...It's me. Great show, me."
+  - Templar Radio: "A rookie beat four of our men. The men deny being there."
+  - Templar Radio: "Reminder: one exhaust pipe is a car. Four is a lifestyle."
+  - Coven Radio: "Tonight: fog. We made it ourselves."
+  - Coven Radio: "Found: one black cat. It says it was never lost."
+- **To start:** 25 lines for Energy FM and 12 for each of the others, plus 15 about things you did. I write them, you approve them.
+
+### 41.6 Small talk in the car
+When someone rides with you (the wizard, a date), they say something now and then: about the place you pass, how you drive, or a crash. Big news waits until you stand still.
+
+### 41.7 How it would be built (3 steps, each tested)
+1. **Speed:** the view, the streaks, the horn and the sounds.
+2. **Events:** how they come and go, with the three starred ones. You play those first; then the other seven.
+3. **Radio.**
+
+A test drives the road 50 times and checks: never more than one event, never in the way of the story, always seen in time, and always possible to pass. F1 gets a button for each event, so you can try them without driving around.
+
+### 41.8 How it was built
+- Honking: the toll costs 1 silver extra, the snail hides for 8 seconds, the wizard jumps and lands across the road.
+- The toll costs 2, then 5, then 9. Without silver you get 1 from them. Winning the fight gives 6.
+- The snail takes about 25 seconds by itself; pushing it goes faster. Wait 12 seconds and you get the beer.
+- The apple: +3 Mana a second for 5 minutes. Ignatius also goes to Smalltowne if you drive that way.
+- You talk to them through the car window once you've stopped.
+- The radio has no news about dates yet, and dates don't make small talk in the car yet (§41.6).
+- All lines: [road_lines.md](road_lines.md). F1 > Road starts any of the three. Test: drive_test.
+
+### 41.9 Later
+Music on the radio, events on the side roads and in the City, weather, and Templars who chase you (§39).
+
+## 42. Better menus (your request, 2026-12-17) [Research done; nothing built]
+
+The whole report, with sources: [RESEARCH_UI.md](RESEARCH_UI.md). Picture: [ui_idea.png](ui_idea.png). In the order I'd build it (Claude's picks; overrule anything):
+1. **Readable letters** for everything except titles, plus text size and plain letters in Options.
+2. **One look:** a worn gold frame, leather and stone slots instead of flat black.
+3. **Pictures** of items, buffs and spells, from our own 3D models.
+4. **A real bag** with slots, and the difference with what you wear in green and red.
+5. **All menus together** in tabs; the old keys keep working.
+6. Sound and small movements. 7. Controller and changing keys. 8. The orb as a real glass ball.
+
+The screen while you play stays as quiet as it is (§12).

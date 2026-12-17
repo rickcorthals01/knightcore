@@ -12,6 +12,10 @@ var gamepad_look_speed: float = 160.0
 var invert_y: bool = false
 var field_of_view: float = 75.0
 var head_bob: bool = true
+## The view moves a tiny bit along when you hit someone.
+var hit_nudge: bool = true
+## The view widens when you drive fast, with streaks of wind.
+var speed_view: bool = true
 ## false = hold the crouch key, true = press once to toggle.
 var toggle_crouch: bool = false
 ## 0..1
@@ -22,7 +26,7 @@ var fullscreen: bool = false
 var retro_look: bool = true
 
 
-const _KEYS := ["mouse_sensitivity", "gamepad_look_speed", "invert_y", "field_of_view", "head_bob", "toggle_crouch", "volume", "fullscreen", "retro_look"]
+const _KEYS := ["mouse_sensitivity", "gamepad_look_speed", "invert_y", "field_of_view", "head_bob", "hit_nudge", "speed_view", "toggle_crouch", "volume", "fullscreen", "retro_look"]
 
 
 func _ready() -> void:

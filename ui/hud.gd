@@ -49,6 +49,10 @@ func _ready() -> void:
 	_drunk_overlay.material = mat
 	_drunk_overlay.visible = false
 	root.add_child(_drunk_overlay)
+	speed_lines = SpeedLines.new()
+	root.add_child(speed_lines)
+	_edges = HurtEdges.new()
+	root.add_child(_edges)
 	_build_crosshair(root)
 	_build_player_panel(root)
 	_build_enemy_panel(root)
@@ -57,6 +61,7 @@ func _ready() -> void:
 	var tracker := QuestTracker.new()
 	tracker.name = "QuestTracker"
 	root.add_child(tracker)
+	add_child(QuestLog.new())  # L
 	Buffs.buffs_changed.connect(_rebuild_buffs)
 	Clock.stage_changed.connect(_on_stage_changed)
 	QuickSlots.slots_changed.connect(_rebuild_quick_slots)
@@ -64,6 +69,19 @@ func _ready() -> void:
 	_rebuild_quick_slots()
 	_last_day = Clock.day
 	_rebuild_buffs()
+
+
+var _edges: HurtEdges
+var speed_lines: SpeedLines
+
+
+## A red edge on the side a hit came from; amber: someone at your back is about to swing.
+func hurt_from(turn: float, heavy: bool = false) -> void:
+	_edges.show_from(turn, Color(0.75, 0.05, 0.03), 0.85 if heavy else 0.6)
+
+
+func warn_from(turn: float) -> void:
+	_edges.show_from(turn, Color(1.0, 0.65, 0.15), 0.7)
 
 
 func _process(delta: float) -> void:

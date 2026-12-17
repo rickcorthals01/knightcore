@@ -286,7 +286,7 @@ func drill(kind: String) -> bool:
 # --- Phase 24: Bossman Steve, Lance and Rollo ------------------------------------------------------
 
 ## Rollo waits out front, by where the Knight Subaru is parked (City space, before K).
-const ROLLO_SPOT := Vector3(-131, 0.3, -140)
+const ROLLO_SPOT := Vector3(-97.8, 0.3, -76.5)
 ## How close to Rollo the Subaru counts as "back at the Hall", metres.
 const SUBARU_HOME := 15.0
 
@@ -533,8 +533,8 @@ func _practise_drive() -> bool:
 
 ## Where the King's Keep will be (the King and his guards stand there until it's built from your
 ## reference photos), and where the Templar camp will be. City space, before K.
-const KEEP_SPOT := Vector3(200, 0.3, -280)
-const CAMP_SPOT := Vector3(-525, 0.3, 215)  # outside the west gate, by the road in
+const KEEP_SPOT := Vector3(154.5, 0.3, -222)
+const CAMP_SPOT := Vector3(-371.25, 0.3, 133.25)  # outside the west gate, by the road in
 ## How many Templars at the camp, and how close you have to be for the brawl to start (m).
 const CAMP_TEMPLARS := 20
 const CAMP_RANGE := 45.0
@@ -677,7 +677,7 @@ func _start_battle() -> void:
 	var c := camp_point()
 	_templars.clear()
 	for i in CAMP_TEMPLARS:
-		var t := People.templar()
+		var t := People.templar_captain() if i == 0 else People.templar()
 		world.add_child(t)
 		var a := TAU * float(i) / CAMP_TEMPLARS
 		t.global_position = c + Vector3(cos(a), 0, sin(a)) * (4.0 + float(i % 3) * 3.0) + Vector3.UP * 0.3

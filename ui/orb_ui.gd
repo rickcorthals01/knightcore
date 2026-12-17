@@ -37,12 +37,16 @@ func _ready() -> void:
 	layer = 10
 	_build()
 	_badge = UIStyle.label("", 13, UIStyle.GOLD)
-	_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_badge.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)  # above the hotbar
 	_badge.offset_left = -200
 	_badge.offset_right = -24
-	_badge.offset_top = 150
+	_badge.offset_top = -82
+	_badge.offset_bottom = -64
 	_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	add_child(_badge)
+	var under := CanvasLayer.new()  # below every menu
+	under.layer = 1
+	add_child(under)
+	under.add_child(_badge)
 	_root().visible = false
 	EventBus.story_flag_changed.connect(func(_f: String, _v: Variant) -> void: _refresh_badge())
 	_refresh_badge()

@@ -69,7 +69,7 @@ func _first_date() -> void:
 	await _finish_talk([2])
 	_check("a date: the park, this afternoon", Relationships.has_date("rosie") and Relationships.date_spot("rosie") == "park")
 	await _frames(3)
-	_check("  it's on the tracker", _tracker().date_text() == "Date: Rosie, the park, afternoon")
+	_check("  it's on the tracker", _tracker().date_text() == "Rosie, the park, afternoon")
 	_check("  with a marker on the bench", QuestManager.marker() != null and (QuestManager.marker() as Vector3).distance_to(_dates.spots.park[0]) < 0.5)
 	await _open_talk()
 	_check("  one date at a time", not "Ask her out" in _choice_labels())

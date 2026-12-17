@@ -61,6 +61,7 @@ func _box(center: Vector3, size: Vector3, color: Color, parent: Node3D = null, r
 	box.size = size
 	mesh.mesh = box
 	mesh.material_override = _material(color)
+	body.set_meta("mat", mesh.material_override)  # what your footsteps sound like (Footing)
 	body.add_child(mesh)
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()

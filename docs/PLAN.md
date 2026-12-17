@@ -298,10 +298,12 @@ Each phase starts with its own short design interview.
 
 ## Not in Milestone 1 (later)
 - Your notes (2026-12-12), fixes and ideas for later:
-  - The base body has shorts and a bra built in; it should be a smooth Ken-doll body (nothing explicit).
+  - (Done 2026-12-17) The base body had shorts and a bra built in; it is a smooth Ken-doll body now (nothing explicit).
+  - **Pixel censor icons (your idea, 2026-12-17, not built yet):** funny 2D pixelated icons over the sensitive areas when the player undresses or during a witches' dance. Male: a sword. Female: two cherries above, a tree leaf below. Not part of the model: the plain doll is the normal look.
   - (Fixed 2026-12-15) NPCs in the open world walked one way while their walk animation played another way.
   - Hairstyles and beards still don't fit the heads right.
   - The City is hard to find your way round: (signposts and map boards built 2026-12-16, GDD §28) finish designing it.
+  - ✅ The City, laid out again (built 2026-12-17, GDD §38). Still to do there: back gardens, things along the canal, shop fronts.
   - More quests in Smalltowne before you're sent off to the City (you're writing them).
   - Animation reference videos are in "Developer Text Folder/Video Animation References" for when animations are made in Blender.
 - **Your side quests (2026-12-15), in `Developer Text Folder/Side Quests`:** after Milestone 3.
@@ -331,7 +333,10 @@ Each phase starts with its own short design interview.
 - Car customisation and the Car Workshop [§11, §16]
 - The orb [§17]
 - **XP and levels** (your note, 2026-12-17): a future milestone, not started. First proposal in GDD §35.
-- **Quest log / quest menu** (your note, 2026-12-17): a future milestone, not started. First proposal in GDD §37.
+- [ ] **The road** (your request, 2026-12-17): speed, three events and the radio are built, GDD §41. Seven events to go, after you've played the first three. The lines wait for your OK (docs/road_lines.md).
+- [ ] **Better menus** (your request, 2026-12-17): researched, docs/RESEARCH_UI.md and GDD §42. Waits for your pick.
+- [x] **Fights** (your request, 2026-12-17): built, GDD §40. Still to do: you play them in the fight room (F1) and say what's too fast, too slow or too hard.
+- [x] **Quest log** (your design, 2026-12-17): built, GDD §37. Still to do: you read the step lines (docs/quest_lines.md).
 - Audio and music
 - NPC traffic
 - Corrupted gear and the Witch transformation (the female body exists now)

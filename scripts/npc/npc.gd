@@ -97,7 +97,6 @@ const RESOLVE_NAMES := ["Cowardly", "Assertive", "Defensive", "Aggressive"]
 ## Debug: show everyone's Resolve over their head.
 static var show_resolve: bool = false
 const ATTACK_RANGE := 1.7
-const WINDUP := 0.4
 ## Getting up: the stand-up clip, from this second, at this speed.
 const GET_UP_SKIP := 0.5
 const GET_UP_SPEED := 4.0
@@ -134,8 +133,39 @@ var _body: Node3D
 var _collision: CollisionShape3D
 var _ragdoll: Node3D
 var _timer: float = 0.0
-var _attack_cooldown: float = 1.0
-var _windup: float = 0.0
+## How it fights (GDD §40): warnings, swings and openings.
+var moves: FightMoves
+## Seconds until it wants to swing again.
+var next_attack: float = 1.0
+## "" = by who it is (FightMoves.STYLE_OF).
+var fight_style: String = ""
+## How many may attack you at once where this one fights.
+var crowd: int = Fights.AT_ONCE
+## Only for trying things out: beating it counts for nothing (the fight room).
+var practice := false
+## Sidling: it moves without turning that way.
+var facing_kept := false
+## How tall the animal stands (its body is squashed and stretched around this).
+var form_height: float = 1.0
+## The tiny stop when a hit lands.
+var _frozen: float = 0.0
+var _thawed_speed: float = 1.0
+var _stunned: float = 0.0
+var _stars: Node3D
+## Stumbles in a row: after STUMBLES he pushes through and swings back.
+var _stumbles: int = 0
+var _steady: float = 0.0
+var _last_hit: float = -100.0
+var _guard_hits: int = 0
+var _last_cry: float = -100.0
+## Blown off his feet in the middle of a swing: he gets up seeing stars.
+var _stars_after := false
+const STUMBLES := 3
+const STEADY_TIME := 1.6
+const STUN_TIME := 1.5
+const GUARD_HITS := 3
+## When the heavy swing ("slash") comes down, in seconds at normal speed.
+const SLASH_IMPACT := 0.84
 var _block_time: float = 0.0
 var _walk_cycle: float = 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -194,6 +224,7 @@ static var marked: NPC
 
 func _ready() -> void:
 	prompt = "Talk to " + display_name
+	moves = FightMoves.new(self)
 	health = max_health
 	_home = global_position
 	_home_rotation = global_rotation.y
@@ -273,6 +304,7 @@ func take_hit(hit: Hit) -> void:
 		_by_you = true
 	if hit.kind == "blade" and can_be_sacrificed():
 		can_die = true  # the sacrificial blade kills anyone
+	var from_you := hit.source != null and hit.source.is_in_group("player")
 	if state == State.DOWN:
 		# Down, but not out: hits still hurt (and can finish off an enemy).
 		if _ragdoll:
@@ -290,9 +322,30 @@ func take_hit(hit: Hit) -> void:
 			_timer = 20.0
 		return
 	var damage := hit.damage
-	if is_blocking and _facing(hit.source) and not hit.knockdown:
-		damage *= 1.0 - BLOCK_REDUCTION
+	var breaks := false
+	var was_warning := moves.is_warning()
+	if from_you:
+		if Fights.now() - _last_hit > 6.0:
+			_guard_hits = 0
+		_last_hit = Fights.now()
+	if is_stunned():
+		# Seeing stars: it hurts double, and you get something back.
+		if from_you:
+			damage *= 2.0
+			hit.finisher = true
+			_end_stun()
+	elif is_blocking and _facing(hit.source) and not hit.knockdown:
+		_guard_hits += 1
+		breaks = hit.heavy or hit.kind == "fire" or _guard_hits >= GUARD_HITS
+		if not hit.heavy:
+			damage *= 1.0 - BLOCK_REDUCTION
+		hit.blocked = not breaks
+	elif moves.style().get("armour", false) and _facing(hit.source) and hit.kind != "fire":
+		damage *= 0.5  # thick hide: get behind it
+		hit.blocked = true
 	health = maxf(0.0, health - damage)
+	if from_you and not hit.blocked:
+		cry(hit.heavy)
 	if sparring and health <= max_health * SPAR_FLOOR:
 		health = max_health * SPAR_FLOOR
 		_flash_hud_bar(hit)
@@ -310,7 +363,13 @@ func take_hit(hit: Hit) -> void:
 		if target == null or not is_instance_valid(target):
 			target = hit.source as Node3D
 	if health <= 0.0 or hit.knockdown:
+		_stars_after = was_warning and hit.kind == "fire" and health > 0.0
 		knock_down(hit.push)
+		return
+	if breaks:
+		stun()
+		hit.broke_guard = true
+		Sfx.play("guard_break", global_position + Vector3.UP)
 		return
 	if _frenzy > 0.0:
 		# Nothing stops them but being knocked down; they turn on whoever hit them.
@@ -322,16 +381,23 @@ func take_hit(hit: Hit) -> void:
 	# Allies are tough: enemy hits don't stagger them, or a crowd would never let them swing.
 	if team == "allies" and hit.kind == "enemy":
 		return
-	_windup = 0.0
-	_punch_time = 0.0
-	velocity += hit.push
+	if (team != "town" or _provoked) and not is_blocking and not hit.blocked and not _will_stumble(hit):
+		velocity += hit.push * 0.25
+		return  # he pushes through
 	if team == "town" and not sparring:
+		moves.cancel()
+		_punch_time = 0.0
+		velocity += hit.push
 		_react_to_hit(hit)
 		return
-	if not is_blocking:
-		state = State.STUMBLE
-		_timer = 0.45
-		_flee_from = hit.source.global_position if hit.source is Node3D else global_position - hit.push
+	if is_blocking or hit.blocked:
+		return
+	moves.cancel()
+	_punch_time = 0.0
+	velocity += hit.push
+	state = State.STUMBLE
+	_timer = 0.45
+	_flee_from = hit.source.global_position if hit.source is Node3D else global_position - hit.push
 
 
 ## How townsfolk react to being hit, by Resolve.
@@ -403,7 +469,8 @@ func calm_down() -> void:
 	target = null
 	aggressive = false
 	is_blocking = false
-	_windup = 0.0
+	moves.cancel()
+	_end_stun()
 	_punch_time = 0.0
 	if _provoked:
 		_provoked = false
@@ -437,7 +504,8 @@ func knock_down(push: Vector3) -> void:
 		_beaten = true
 		defeated.emit(self)
 	is_blocking = false
-	_windup = 0.0
+	moves.cancel()
+	_end_stun()
 	_punch_time = 0.0
 	_ragdoll = model.start_ragdoll(get_parent(), velocity, push)
 	# Hits on the ragdoll land on this person.
@@ -477,6 +545,11 @@ func _get_up() -> void:
 
 
 func _after_getting_up() -> void:
+	if _stars_after and team != "town" and health > 0.0:
+		_stars_after = false
+		state = State.FIGHT
+		stun()
+		return
 	if _leave_on_arrival and not (_beaten and retreat_when_beaten):
 		state = State.WALK_HOME
 		return
@@ -565,6 +638,19 @@ func _physics_process(delta: float) -> void:
 		if _stone <= 0.0:
 			_set_stone(false)
 		return
+	_steady = maxf(0.0, _steady - delta)
+	if _frozen > 0.0:
+		_frozen -= delta
+		if _frozen <= 0.0 and model and model.anim:
+			model.anim.speed_scale = _thawed_speed
+		if not is_down():
+			return
+	if _stunned > 0.0:
+		_stunned -= delta
+		if is_instance_valid(_stars):
+			_stars.rotation.y += delta * 5.0
+		if _stunned <= 0.0 or is_down():
+			_end_stun()
 	match state:
 		State.DEAD:
 			_timer -= delta
@@ -686,7 +772,7 @@ func _move(wanted: Vector3, delta: float, braking: float = 10.0) -> void:
 	velocity.z = flat.z
 	move_and_slide()
 	_step_up(wanted)
-	if wanted.length() > 0.2:
+	if wanted.length() > 0.2 and not facing_kept:
 		_face(global_position + wanted, delta)
 	_animate_walk(flat.length(), delta)
 
@@ -840,38 +926,17 @@ func _is_out(other: Node) -> bool:
 
 func _fight(delta: float) -> void:
 	if target == null or not is_instance_valid(target):
+		moves.cancel()
 		state = State.IDLE
 		return
-	var to := target.global_position - global_position
-	to.y = 0.0
-	var dist := to.length()
-	_face(target.global_position, delta)
 	# Blocking: hold it for a moment.
 	if _block_time > 0.0:
 		_block_time -= delta
 		is_blocking = _block_time > 0.0
+		_face(target.global_position, delta)
 		_move(Vector3.ZERO, delta)
 		return
-	if _windup > 0.0:
-		_windup -= delta
-		_move(Vector3.ZERO, delta)
-		if _windup <= 0.0:
-			_land_attack()
-		return
-	if dist > attack_range * 0.85:
-		var way := to.normalized()
-		_check_stuck(delta)  # someone in the way: step round them
-		if _detour_time > 0.0:
-			way = (way + way.cross(Vector3.UP) * _detour_side * 1.5).normalized()
-		_move(way * run_speed * 0.8, delta)
-	else:
-		_move(Vector3.ZERO, delta)
-		_attack_cooldown -= delta
-		if _attack_cooldown <= 0.0 and not _too_high(target):
-			_windup = WINDUP
-			_punch_time = WINDUP + 0.5
-			model.play("jab_right", 0.08, PUNCH_IMPACT / WINDUP, true)
-			_attack_cooldown = randf_range(1.1, 1.9)
+	moves.tick(delta)
 
 
 ## Far above or below: out of reach, except for bolts and spit.
@@ -879,37 +944,224 @@ func _too_high(who: Node3D) -> bool:
 	return absf(who.global_position.y - global_position.y) > 2.8 and bolt_color.a == 0.0 and not (form != "" and Forms.STATS[form].has("bolt"))
 
 
-func _land_attack() -> void:
+## A swing lands, if you're still there. False: a miss.
+func _land_attack(power: float = 1.0, what: String = "quick") -> bool:
 	if target == null or not is_instance_valid(target) or _is_out(target):
-		return
+		return false
 	var to := target.global_position - global_position
 	to.y = 0.0
-	if to.length() > attack_range + 0.3 or not _facing(target) or _too_high(target):
-		return
+	if what == "bolt":
+		_throw(power)
+		return false
 	if form != "":
-		_form_attack(to)
-		return
-	var hit := Hit.make(attack_damage, to.normalized() * 2.5, self, "enemy")
+		_lunge()
+	elif what != "quick" or _has_weapon():
+		Sfx.play("sword_swing", global_position + Vector3.UP, voice_pitch() * (0.8 if what == "heavy" else 1.0), -4.0)
+	if to.length() > attack_range + 0.3 or not _facing(target) or _too_high(target):
+		return false
+	var push := float(Forms.STATS[form].get("push", 2.5)) if form != "" else 2.5
+	hit_target(power, what, to.normalized() * push * (1.8 if what == "heavy" else 1.0))
+	return true
+
+
+func _has_weapon() -> bool:
+	return npc_id in ["templar", "orc", "goblin"]
+
+
+## The hit itself.
+func hit_target(power: float, what: String, push: Vector3) -> void:
+	var who := target
+	var hit := _make_hit(power, what, push)
+	hit.knockdown = form == "leadhead" and who is NPC
+	if form != "" and not who.is_in_group("player"):
+		var s: Dictionary = Forms.STATS[form]
+		if s.has("water"):
+			_splash(who.global_position + Vector3.UP, s.water)
+		elif s.has("bolt"):
+			_bolt(who.global_position + Vector3.UP, s.bolt)
+	elif bolt_color.a > 0.0 and not who.is_in_group("player"):
+		_bolt(who.global_position + Vector3.UP, bolt_color)
+	who.call("take_hit", hit)
+	if form == "succubus" and who is NPC and is_instance_valid(who):
+		(who as NPC).petrify(Forms.STONE_TIME)
+
+
+func _make_hit(power: float, what: String, push: Vector3) -> Hit:
+	var you := target.is_in_group("player") and not sparring
+	var hit := Hit.make(attack_damage * power * (Fights.HURT if you else 1.0), push, self, "enemy")
+	hit.heavy = what in ["heavy", "leap", "charge"]
+	hit.ranged = what == "bolt"
 	hit.nonlethal = sparring
-	if bolt_color.a > 0.0:
-		_bolt(target.global_position + Vector3.UP, bolt_color)
-	target.call("take_hit", hit)
+	return hit
+
+
+## Water, spit or a spell, thrown at you: you can see it coming.
+func _throw(power: float) -> void:
+	var to := (target.global_position - global_position) * Vector3(1, 0, 1)
+	var s: Dictionary = Forms.STATS[form] if form != "" else {}
+	var hit := _make_hit(power, "bolt", to.normalized() * float(s.get("push", 2.5)))
+	var wet := s.has("water")
+	Bolt.throw_at(self, target, hit, s.get("bolt", bolt_color), 0.24 * float(s.get("water", 1.0)), 9.0 if wet else 11.0, wet)
+
+
+func _lunge() -> void:
+	if not is_instance_valid(_form_node):
+		return
+	var lunge := _form_node.create_tween()
+	lunge.tween_property(_form_node, "position:z", -0.6, 0.07)
+	lunge.tween_property(_form_node, "position:z", 0.0, 0.22)
 
 
 ## Winding up a swing right now (a Knight can dodge it).
 func is_winding_up() -> bool:
-	return _windup > 0.0
+	return moves.is_warning() or moves.step == FightMoves.Step.RUSH
 
 
-## A Knight parried you: knocked off balance for a moment.
+## A Knight parried you: you see stars.
 func stagger() -> void:
-	if state != State.FIGHT:
+	stun()
+
+
+## Stars round the head: it does nothing for a moment, and the next hit does double.
+func stun(seconds: float = STUN_TIME) -> void:
+	if state != State.FIGHT and state != State.STUMBLE:
 		return
-	_windup = 0.0
+	moves.cancel()
 	_punch_time = 0.0
-	_attack_cooldown = maxf(_attack_cooldown, 1.2)
+	_block_time = 0.0
+	is_blocking = false
+	_guard_hits = 0
+	next_attack = maxf(next_attack, 0.5)
 	state = State.STUMBLE
-	_timer = 0.9
+	_timer = seconds
+	_after_stumble = "fight" if team == "town" else ""
+	_stunned = seconds
+	if not is_instance_valid(_stars):
+		_stars = Fights.stars(0.24 * size if form == "" else 0.42)
+		add_child(_stars)
+		_stars.position = Vector3(0, head_height() + (0.04 if form == "" else 0.12), 0.0 if form == "" else -0.4)
+	Sfx.play("stunned", global_position + Vector3.UP)
+
+
+func _end_stun() -> void:
+	_stunned = 0.0
+	if is_instance_valid(_stars):
+		_stars.queue_free()
+	_stars = null
+
+
+func is_stunned() -> bool:
+	return _stunned > 0.0
+
+
+func seconds_since_hit() -> float:
+	return Fights.now() - _last_hit
+
+
+## Does this hit knock him off balance? Big ones don't stop swinging for a punch, and after three stumbles
+## in a row anyone pushes through and swings back.
+func _will_stumble(hit: Hit) -> bool:
+	var light: bool = not hit.heavy and hit.kind in ["fist", "sword", "blade", "gun", "enemy"]
+	if light and moves.style().get("tough", false) and moves.is_busy() and not moves.is_open():
+		return false
+	if not light:
+		_stumbles = 0
+		return true
+	if _steady > 0.0:
+		return false
+	if hit.source == null or not hit.source.is_in_group("player"):
+		return true
+	if Fights.now() - _last_stumble > 1.3:
+		_stumbles = 0
+	_last_stumble = Fights.now()
+	_stumbles += 1
+	if _stumbles <= STUMBLES:
+		return true
+	_stumbles = 0
+	_steady = STEADY_TIME
+	next_attack = 0.0
+	if state == State.STUMBLE:
+		_timer = 0.0
+	return false
+
+
+var _last_stumble: float = -100.0
+
+
+## The tiny stop when something lands.
+func freeze(seconds: float) -> void:
+	if is_down() or model == null or model.anim == null:
+		return
+	if _frozen <= 0.0:
+		_thawed_speed = model.anim.speed_scale
+	_frozen = maxf(_frozen, seconds)
+	model.anim.speed_scale = 0.0
+
+
+func voice_pitch() -> float:
+	return clampf(1.0 + (1.0 - size) * 1.5, 0.6, 1.6)
+
+
+## Ow: on a heavy blow, and now and then on others. Never two people at once. Short grunts (hurt_man,
+## hurt_woman) take the other hits once those files exist.
+func cry(heavy: bool = false) -> void:
+	if form != "":
+		return
+	var t := Fights.now()
+	var who := "woman" if is_woman() else "man"
+	var at := global_position + Vector3.UP * 1.5
+	var quiet: bool = absf(t - _last_cry) > 3.0 and absf(t - _anyone_cried) > 1.0
+	if heavy or (quiet and randf() < 0.25):
+		_last_cry = t
+		_anyone_cried = t
+		Sfx.play("ow_" + who, at, voice_pitch(), -4.0)
+	elif Sfx.has("hurt_" + who) and absf(t - _anyone_cried) > 0.3:
+		_anyone_cried = t
+		Sfx.play("hurt_" + who, at, voice_pitch(), -4.0)
+
+
+static var _anyone_cried: float = -100.0
+static var _last_grunt: float = -100.0
+
+
+## A grunt before a heavy swing, or a shout behind your back.
+func grunt(always: bool = false) -> void:
+	if not always and absf(Fights.now() - _last_grunt) < 4.0:
+		return  # the glint on his weapon says it too
+	_last_grunt = Fights.now()
+	var sound := "growl" if form != "" else ("warning_woman" if is_woman() else "warning")
+	Sfx.play(sound, global_position + Vector3.UP * 1.3, voice_pitch())
+
+
+func head_height() -> float:
+	if form == "" or not is_instance_valid(_form_node):
+		return 1.8 * size
+	return _form_top
+
+
+var _form_top: float = 1.2
+
+
+## How far its body sticks out past a person's.
+func width() -> float:
+	return 0.0 if form == "" else clampf(attack_range * 0.2 - 0.3, 0.0, 0.5)
+
+
+## Where a warning glints: the weapon hand, or an animal's head.
+func weapon_point() -> Vector3:
+	if form != "" or model == null or model.skeleton == null:
+		return global_position - global_basis.z * 0.5 + Vector3.UP * head_height() * 0.75
+	var sk := model.skeleton
+	return sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorig_RightHand")).origin
+
+
+func heavy_impact() -> float:
+	return SLASH_IMPACT
+
+
+## After a heavy miss: his weapon is stuck in the ground.
+func hold_low() -> void:
+	model.hold("slash", SLASH_IMPACT + 0.12, 0.1)
 
 
 ## The player started an attack nearby: sometimes put the guard up.
@@ -918,9 +1170,9 @@ static var block_chance: float = 0.3
 
 
 func notice_attack(attacker: Node3D) -> void:
-	if state != State.FIGHT or target != attacker or _windup > 0.0:
+	if state != State.FIGHT or target != attacker or moves.is_busy() or _steady > 0.0:
 		return
-	if global_position.distance_to(attacker.global_position) < 3.0 and randf() < block_chance:
+	if global_position.distance_to(attacker.global_position) < 3.0 and randf() < block_chance * float(moves.style().guard):
 		_block_time = 0.8
 		is_blocking = true
 
@@ -979,7 +1231,7 @@ func start_spar() -> void:
 	health = max_health
 	target = get_tree().get_first_node_in_group("player")
 	state = State.FIGHT
-	_attack_cooldown = 1.0
+	next_attack = 1.0
 	add_to_group("fighters")
 
 
@@ -1000,7 +1252,8 @@ func _end_spar(player_won: bool, quiet: bool = false) -> void:
 	sparring = false
 	target = null
 	is_blocking = false
-	_windup = 0.0
+	moves.cancel()
+	_end_stun()
 	_punch_time = 0.0
 	state = State.IDLE
 	if team == "town":
@@ -1024,7 +1277,7 @@ func _animate_walk(speed: float, delta: float) -> void:
 		State.GETTING_UP:
 			return
 		State.STUMBLE:
-			model.play("hit", 0.08, 1.6)
+			model.play("hit", 0.08, 0.5 if is_stunned() else 1.6)
 			return
 	if is_blocking:
 		model.hold("block", 0.6)
@@ -1144,6 +1397,21 @@ func set_form(kind: String) -> void:
 	attack_damage = s.damage
 	run_speed = s.speed
 	attack_range = s.reach
+	form_height = _form_node.scale.y
+	_form_top = 0.9
+	for m: MeshInstance3D in _form_node.find_children("*", "MeshInstance3D", true, false):
+		var box := _form_node.transform * _in_form(m) * m.get_aabb()
+		_form_top = maxf(_form_top, box.end.y)
+
+
+## A piece's place inside the animal's body.
+func _in_form(m: Node3D) -> Transform3D:
+	var t := m.transform
+	var up := m.get_parent()
+	while up != _form_node and up is Node3D:
+		t = (up as Node3D).transform * t
+		up = up.get_parent()
+	return t
 
 
 ## Corruption: their true form comes out and fights for you, for a while.
@@ -1222,28 +1490,9 @@ func _form_down(push: Vector3) -> bool:
 		_form_node.rotation.z = PI
 		_form_node.position.y = 1.0 * _form_node.scale.y
 	defeated.emit(self)
-	if _by_you and team != "witch":
+	if _by_you and team != "witch" and not practice:
 		HubQuests.beaten(creature, get_tree().get_first_node_in_group("player"))
 	return true
-
-
-## What each body does when it strikes.
-func _form_attack(to: Vector3) -> void:
-	var s: Dictionary = Forms.STATS[form]
-	var hit := Hit.make(attack_damage, to.normalized() * float(s.get("push", 2.5)), self, "enemy")
-	hit.knockdown = form == "leadhead" and target is NPC
-	if s.has("water"):
-		_splash(target.global_position + Vector3.UP, s.water)
-	elif s.has("bolt"):
-		_bolt(target.global_position + Vector3.UP, s.bolt)
-	else:
-		var lunge := create_tween()
-		lunge.tween_property(_form_node, "position:z", -0.5, 0.08)
-		lunge.tween_property(_form_node, "position:z", 0.0, 0.2)
-	var who := target
-	who.call("take_hit", hit)
-	if form == "succubus" and who is NPC and is_instance_valid(who):
-		(who as NPC).petrify(Forms.STONE_TIME)
 
 
 ## A big gulp of water, thrown.
@@ -1288,7 +1537,7 @@ func petrify(seconds: float) -> void:
 	if is_down():
 		return
 	_stone = seconds
-	_windup = 0.0
+	moves.cancel()
 	_set_stone(true)
 
 

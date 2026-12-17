@@ -202,6 +202,29 @@ func _run() -> void:
 	_check("  puts you back on Mountain Drive, standing on the road (%.1f m off)" % p.global_position.distance_to(road_at), p.global_position.distance_to(road_at) < 2.0)
 	SaveSystem.delete_save(road_save)
 
+	# --- A save from before the City was laid out again (GDD §38): you and your car wait at the gate ---
+	var old_save := SaveSystem.save_to("", "manual")
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(old_save))
+	old.world.erase("city")
+	var inside := City.to_world(Vector3(66, 0.5, 0))  # in the middle of the new Town Hall
+	old.world.player.pos = [inside.x, inside.y, inside.z]
+	for e: Dictionary in old.world.cars:
+		if e.name == car_name:
+			e.pos = [inside.x, inside.y, inside.z]
+	var file := FileAccess.open(old_save, FileAccess.WRITE)
+	file.store_string(JSON.stringify(old))
+	file.close()
+	p = _player()
+	_check("loading a save from inside the old City", SaveSystem.load_save(old_save))
+	await _until(func() -> bool: return _town_ready() and _player() != p, 5.0)
+	await _frames(60)
+	p = _player()
+	var gate := City.gate_spot(6.0)
+	var left := get_tree().current_scene.find_child(car_name, true, false) as Car
+	_check("  you start at the west gate (%.1f m off)" % p.global_position.distance_to(gate), p.global_position.distance_to(gate) < 2.5)
+	_check("  with your car beside you (%.1f m)" % left.global_position.distance_to(gate), left.global_position.distance_to(gate) < 15.0)
+	SaveSystem.delete_save(old_save)
+
 	# --- Delete ---
 	SaveSystem.delete_save(path)
 	_check("deleting a save removes it", not FileAccess.file_exists(path) and SaveSystem.list_saves().filter(func(m: Dictionary) -> bool: return m.kind == "manual").is_empty())

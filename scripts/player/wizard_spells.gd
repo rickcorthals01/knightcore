@@ -313,7 +313,7 @@ func _spark(from: Vector3, to: Vector3) -> void:
 
 ## Frenzy: they go berserk. Needs a charged blade.
 func _cast_frenzy() -> void:
-	if not GameState.get_flag("blade_charged"):
+	if not GameState.get_flag("blade_charged") and not PlayerCombat.all_moves:
 		_hud().notify("Blade not charged")
 		return
 	var ray := _ray()

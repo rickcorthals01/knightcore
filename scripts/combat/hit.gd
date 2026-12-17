@@ -13,6 +13,14 @@ var knockdown: bool = false
 var nonlethal: bool = false
 ## "fist", "sword", "fire" or "enemy".
 var kind: String = ""
+## A heavy blow (yours or theirs): breaks a guard, and fists hardly stop it.
+var heavy: bool = false
+## Thrown or shot: blocking or parrying it does nothing to whoever sent it.
+var ranged: bool = false
+## What came of it: stopped by a guard or thick hide, broke the guard, or finished someone who saw stars.
+var blocked: bool = false
+var broke_guard: bool = false
+var finisher: bool = false
 
 
 static func make(damage_: float, push_: Vector3, source_: Node, kind_: String) -> Hit:

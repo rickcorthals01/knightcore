@@ -36,6 +36,19 @@ static func templar() -> NPC:
 	return n
 
 
+## Leads every group of four or more: three swings in a row, the last one heavy (GDD §40.7).
+static func templar_captain() -> NPC:
+	var n := templar()
+	n.display_name = "Templar Captain"
+	n.fight_style = "captain"
+	n.max_health = 100.0
+	n.size = 1.06
+	n.body_color = Color(0.62, 0.5, 0.18)  # gold over the blue
+	n.legs_color = Color(0.15, 0.25, 0.6)
+	n.feet_color = Color(0.62, 0.5, 0.18)
+	return n
+
+
 ## Tessa, a Knight trainee (the Knight Hall bar). Tsundere; smokes.
 static func tessa() -> NPC:
 	var n := NPC.new()

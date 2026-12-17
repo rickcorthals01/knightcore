@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "apple"
+display_name = "Apple"
+description = "+3/s Mana regen, 5 min"
+price = 2
+use_style = 2
+buff_id = "apple"
+use_time = 1.2
+icon_text = "App"
+icon_color = Color(0.8, 0.12, 0.1, 1)

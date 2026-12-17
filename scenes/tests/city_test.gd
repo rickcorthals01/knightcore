@@ -14,6 +14,7 @@ var _streamer: RegionStreamer
 
 func _ready() -> void:
 	Traffic.enabled = false  # the autopilot only follows the road
+	RoadEvents.enabled = false
 	GameState.set_flag("made_character", true)
 	GameState.set_flag("has_car_keys", true)
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
@@ -24,6 +25,7 @@ func _ready() -> void:
 	_streamer = _town.get_node("Regions")
 	await _frames(5)
 	await _loading()
+	_plan()
 	await _buildings()
 	await _shady()
 	await _people()
@@ -61,7 +63,7 @@ func _loading() -> void:
 	_check("the Statue of the King stands on the market square", _city().get_node_or_null("StatueOfTheKing") != null)
 	_check("...with the market hall and its belfry", _city().get_node_or_null("MarketHall") != null and _city().get_node_or_null("Belfry") != null)
 	var gates := _city().find_children("Gate*", "", false, false)
-	_check("the wall has a gate for every road out (%d)" % gates.size(), gates.size() == 6 and _city().get_node_or_null("GateWest") != null)
+	_check("the wall has a gate for every road out (%d)" % gates.size(), gates.size() == 7 and _city().get_node_or_null("GateWest") != null)
 	# Every landmark stands inside the wall and on dry ground, and so does every place you can go to.
 	var wet: Array = []
 	for b: Node in _city().find_children("*", "Node3D", true, false):
@@ -84,9 +86,107 @@ func _loading() -> void:
 	_check("every landmark and place is inside the wall and dry %s" % str(wet), wet.is_empty())
 
 
+## The plan, checked again in the game as it was built: no house or building overlaps another, none
+## stands on a street, in the water, in the wall or on a place that should be open, and every house
+## has a street at its door.
+func _plan() -> void:
+	var boxes: Array = []  # [name, corners, middle, reach]
+	for b: Node in _city().find_children("*", "Node3D", true, false):
+		var size := Vector2.ZERO
+		if b.has_meta("plot"):
+			size = b.get_meta("plot")
+		elif b.has_meta("size"):
+			size = b.get_meta("size")
+		else:
+			continue
+		var c: Array = []
+		for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var l := City.to_city((b as Node3D).to_global(Vector3(k.x * size.x, 0, k.y * size.y) * 0.5))
+			c.append(Vector2(l.x, l.z))
+		boxes.append([String(b.name), c, (c[0] + c[2]) * 0.5, size.length() * 0.5, b.has_meta("plot")])
+	var over: Array = []
+	for i in boxes.size():
+		for j in range(i + 1, boxes.size()):
+			if (boxes[i][2] as Vector2).distance_to(boxes[j][2]) < boxes[i][3] + boxes[j][3] and _overlap(boxes[i][1], boxes[j][1], 0.05):
+				over.append("%s and %s" % [boxes[i][0], boxes[j][0]])
+	_check("no building overlaps another (%d buildings checked) %s" % [boxes.size(), str(over.slice(0, 8))], over.is_empty() and boxes.size() > 450)
+	var bad: Array = []
+	var lost: Array = []
+	for b: Array in boxes:
+		var c: Array = b[1]
+		for i in 25:
+			var p: Vector2 = (c[0] as Vector2).lerp(c[1], (i % 5) / 4.0).lerp((c[3] as Vector2).lerp(c[2], (i % 5) / 4.0), floorf(i / 5.0) / 4.0)
+			if City._in_a_road(p.move_toward(b[2], 0.7)) or City.water_distance(p) < 0.3 or not City.inside_wall(p, 2.0) or City.SQUARE.has_point(p):
+				bad.append("%s at %s" % [b[0], (b[2] as Vector2).round()])
+				break
+		if b[4]:  # a terrace house: from its front door to the nearest street
+			var front: Vector2 = ((c[2] as Vector2) + c[3]) * 0.5
+			var out := front + (front - (b[2] as Vector2)).normalized() * 2.4
+			if not City._in_a_road(out) and not City.SQUARE.grow(1.0).has_point(out):
+				lost.append("%s at %s" % [b[0], (b[2] as Vector2).round()])
+	_check("none stands on a street, in the water, in the wall or on the square %s" % str(bad.slice(0, 8)), bad.is_empty())
+	_check("every house has a street at its door %s" % str(lost.slice(0, 8)), lost.is_empty())
+	var club := boxes.filter(func(b: Array) -> bool: return City.CLUB_GROUND.has_point(b[2]))
+	_check("only the Nightclub stands on its own ground %s" % str(club.map(func(b: Array) -> String: return b[0])), club.size() == 1)
+	_check("the market has its stalls (%d)" % _city().find_children("Stall*", "", false, false).size(), _city().find_children("Stall*", "", false, false).size() == CityPlan.STALLS.size())
+
+
+## Do two turned boxes overlap by more than `slack` metres?
+func _overlap(a: Array, b: Array, slack: float) -> bool:
+	for e: Array in [[a[0], a[1]], [a[1], a[2]], [b[0], b[1]], [b[1], b[2]]]:
+		var axis: Vector2 = ((e[1] as Vector2) - (e[0] as Vector2)).normalized()
+		var pa: Array = a.map(func(p: Vector2) -> float: return p.dot(axis))
+		var pb: Array = b.map(func(p: Vector2) -> float: return p.dot(axis))
+		if minf(pa.max(), pb.max()) - maxf(pa.min(), pb.min()) < slack:
+			return false
+	return true
+
+
+## Stop at MagicBurger's window and order; and the lane, the terrace's middle and the bays are free.
+func _burger_lane() -> void:
+	var b: Node3D = _city().get_node("Burgers")
+	var car: Car = null
+	for c: Node in get_tree().get_nodes_in_group("cars"):
+		if c is Car and (c as Car).name == "CityCarA":
+			car = c
+	_check("a car to try the drive-through with", car != null)
+	if car:
+		await _go(City.place("Burgers") + Vector3(0, 0.3, 0))
+		var home := car.global_transform
+		car.place(b.to_global(Vector3(-10.25, 0.3, -0.5)), b.global_rotation.y)
+		await _frames(30)
+		_check("stopped at the City's drive-through: 'Order'", car.inside_prompt() == "Order")
+		car.global_transform = home
+		await _frames(5)
+	var space := _player.get_world_3d().direct_space_state
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.2, 1.2, 2.2)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	var hit: Array = []
+	var spots: Array = []
+	for p: Vector2 in [Vector2(10.25, 19), Vector2(10.25, 8), Vector2(10.25, 0), Vector2(10.25, -9.25), Vector2(5, -9.25), Vector2(0, -9.25), Vector2(-5, -9.25), Vector2(-10.25, -9.25),
+			Vector2(-10.25, -4), Vector2(-10.25, 4), Vector2(-10.25, 12), Vector2(0, 8), Vector2(0, 14)]:
+		spots.append(b.to_global(Vector3(p.x, 1.0, p.y)))
+	for shop: Array in [["NightShop", [10.5, 12.0]], ["NightShopEast", [11.0, 13.0]]]:
+		for z: float in shop[1]:
+			for x: float in [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]:
+				spots.append((_city().get_node(shop[0]) as Node3D).to_global(Vector3(x, 1.0, z)))
+	for at: Vector3 in spots:
+		q.transform = Transform3D(b.global_basis, at)
+		for h: Dictionary in space.intersect_shape(q):
+			if h.collider != _player and not h.collider is NPC and not h.collider is Car:
+				hit.append("%s at %s" % [h.collider.name, City.to_city(at).round()])
+	for shop: String in ["Burgers", "NightShop", "NightShopEast", "ShadyNightShop"]:
+		var n: Node3D = _city().get_node(shop)
+		var on := _city()._taken.any(func(r: Rect2) -> bool: return r.has_point(Vector2(n.position.x, n.position.z)))
+		_check("no trees or bushes grow in %s" % shop, on)
+	_check("the lane, the terrace's middle and the parking spaces are free %s" % str(hit), hit.is_empty())
+
+
 func _buildings() -> void:
 	var c := _city()
-	for walk_in: Array in [["Hospital", ""], ["Inn", "InnBar"], ["ArmsShop", ""], ["Burgers", "MagicBurger"], ["NightShop", "MysticalEast"],
+	for walk_in: Array in [["Hospital", ""], ["Inn", "InnBar"], ["ArmsShop", ""], ["Burgers", "MagicBurger"], ["NightShop", "MysticalEast"], ["NightShopEast", "MysticalEast"], ["ShadyNightShop", "MysticalEast"],
 			["KnightHall", ""], ["WizardGuild", ""], ["GentlemansClub", "ClubBar"], ["ShadyInn", "ShadyInnBar"], ["StrangePotions", "StrangePotions"], ["Squat", ""]]:
 		var b := c.get_node_or_null(walk_in[0]) as Node3D
 		var ok := b != null
@@ -99,12 +199,13 @@ func _buildings() -> void:
 	_check("two gas stations with working pumps (%d pumps)" % pumps.size(), pumps.size() == 4)
 	for front: String in ["TownHall", "Nightclub", "GreedyGoblin", "CamelotCuts", "CityJobCenter", "PotionSeller", "ClothesShop", "ArmourShop", "Workshop", "IllegalJobs"]:
 		_check("front: " + front, c.get_node_or_null(front) != null)
+	await _burger_lane()
 	# The canals: a road crosses on a bridge; fall in and you wade (slowly) and can walk out.
-	await _go(Vector3(0, 1.0, 58))
+	await _go(Vector3(0, 1.0, 52))
 	await _frames(30)
 	var on_bridge := City.to_city(_player.global_position)
 	_check("the South road crosses the Reie on a bridge (y %.2f)" % on_bridge.y, on_bridge.y > -0.1 and _player.wading == 0)
-	await _go(Vector3(-60, 0.5, -5))
+	await _go(Vector3(-66, 0.5, 18))
 	await _frames(40)
 	var wet_at := City.to_city(_player.global_position)
 	_check("in the canal you're in the water (y %.2f), wading" % wet_at.y, wet_at.y < City.WATER_Y and _player.wading > 0)
@@ -113,10 +214,10 @@ func _buildings() -> void:
 	await _seconds(5.0)
 	Input.action_release("move_forward")
 	var out := City.to_city(_player.global_position)
-	_check("...and you can walk out up the bank (y %.2f, %.1f m east)" % [out.y, out.x + 60.0], out.y > -0.05 and _player.wading == 0 and out.x > -52.0)
+	_check("...and you can walk out up the bank (y %.2f, %.1f m east)" % [out.y, out.x + 66.0], out.y > -0.05 and _player.wading == 0 and out.x > -59.5)
 	# Walk into every walk-in building through its door (the Club at night; Knight Hall while it's open).
 	Clock.set_stage(Clock.Stage.NIGHT)
-	for walk_in: String in ["Hospital", "Inn", "ArmsShop", "Burgers", "NightShop", "KnightHall", "WizardGuild", "GentlemansClub", "ShadyInn", "ShadyNightShop", "StrangePotions", "Squat"]:
+	for walk_in: String in ["Hospital", "Inn", "ArmsShop", "Burgers", "NightShop", "NightShopEast", "KnightHall", "WizardGuild", "GentlemansClub", "ShadyInn", "ShadyNightShop", "StrangePotions", "Squat"]:
 		var b: Node3D = c.get_node(walk_in)
 		var size: Vector2 = b.get_meta("size")
 		var door := b.get_node_or_null("Door") as VenueDoor
@@ -217,7 +318,7 @@ func _drive_in() -> void:
 	var route: Array[Vector3] = []
 	for i in 30:  # the last of the road, then the west road's centre line (right-hand lane)
 		route.append(RoadPath.point(RoadPath.length() - 150.0 + i * 5.0, 2.0))
-	var west: Array = City.roads()[0][1]
+	var west: Array = City.street_line("West")
 	for k in west.size() - 1:
 		var a: Vector2 = west[k]
 		var b: Vector2 = west[k + 1]

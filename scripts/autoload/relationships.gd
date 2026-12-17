@@ -259,12 +259,15 @@ func date_cue(npc_id: String) -> String:
 
 ## The tracker line, e.g. "Date: Rosie, the park, afternoon".
 func date_text() -> String:
-	for npc_id: String in date:
-		var d := _date_info(npc_id)
-		if date_note != "":
-			return "Date: %s, %s" % [name_of(npc_id), date_note]
-		return "Date: %s, %s, %s" % [name_of(npc_id), d.where, Clock.stage_name(int(d.stage)).to_lower()]
-	return ""
+	return "Date: " + date_line(date.keys()[0]) if not date.is_empty() else ""
+
+
+## One date: "Rosie, the park, afternoon".
+func date_line(npc_id: String) -> String:
+	if date_note != "" and date.keys()[0] == npc_id:
+		return "%s, %s" % [name_of(npc_id), date_note]
+	var d := _date_info(npc_id)
+	return "%s, %s, %s" % [name_of(npc_id), d.where, Clock.stage_name(int(d.stage)).to_lower()]
 
 
 ## The date scene has started (her talk ran start_date) and not finished yet.

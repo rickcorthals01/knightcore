@@ -108,6 +108,10 @@ func _world_beyond() -> void:
 	traffic.name = "Traffic"
 	traffic.streamer = streamer
 	add_child(traffic)
+	var events := RoadEvents.new()
+	events.name = "RoadEvents"
+	events.streamer = streamer
+	add_child(events)
 	var wildlife := Wildlife.new()
 	wildlife.name = "Wildlife"
 	add_child(wildlife)

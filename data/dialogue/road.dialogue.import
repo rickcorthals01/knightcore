@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://e7k3rrug1gxx"
+path="res://.godot/imported/road.dialogue-2da967762a5fe9b4ebc64bee0a2c3004.tres"
+
+[deps]
+
+source_file="res://data/dialogue/road.dialogue"
+dest_files=["res://.godot/imported/road.dialogue-2da967762a5fe9b4ebc64bee0a2c3004.tres"]
+
+[params]
+
+defaults=true

@@ -177,7 +177,7 @@ func _jobs() -> void:
 	_talk.talk_to(clerk)
 	await _finish_talk([0])  # Goblin trouble
 	_check("took Goblin trouble", QuestManager.job_id == "goblin_trouble")
-	_check("  the tracker shows the job", _tracker().job_text().begins_with("Job: Beat goblins") and _tracker().job_text().ends_with("0/3"))
+	_check("  the tracker shows the job", _tracker().job_text().begins_with("Beat goblins") and _tracker().job_text().ends_with("0/3"))
 	var camp: Node3D = _town.get_node("JobGoblinCamp")
 	var goblins := _enemies("goblin").filter(func(n: NPC) -> bool: return n.global_position.distance_to(camp.global_position) < 8.0)
 	_check("  3 goblins at the camp", goblins.size() == 3)
@@ -663,7 +663,7 @@ func _beat_15() -> void:
 	for kind: String in ["parry", "dodge", "heavy"]:
 		Clock.day += 1
 		await _until(func() -> bool: return _tracker().objective_text().begins_with("Lesson: "), 4.0)
-		_check("next day: lesson %s" % kind, _tracker().objective_text().begins_with("Lesson: ") and _tracker().lesson_text() == "Lesson: EnergyKnight, Knight Hall")
+		_check("next day: lesson %s" % kind, _tracker().objective_text().begins_with("Lesson: ") and Training.lesson_text() == "Lesson: EnergyKnight, Knight Hall")
 		await _until(func() -> bool: return _story.ek.global_position.distance_to(kp.spot("ek_yard")[0]) < 1.0, 10.0)
 		_player.global_position = _story.ek.global_position + _story.ek.global_basis.z * 2.0 + Vector3(0, 0.3, 0)
 		await _until(func() -> bool: return _talk.is_talking(), 4.0)
@@ -805,12 +805,12 @@ func _drill_step(kind: String) -> void:
 		"block":
 			Input.action_press("block")
 		"parry":
-			if kp.pym._windup > 0.0 and kp.pym._windup < 0.12:
+			if kp.pym.moves.is_warning() and kp.pym.moves._time < 0.12:
 				Input.action_press("block")
-			elif kp.pym._windup <= 0.0:
+			elif not kp.pym.moves.is_warning():
 				Input.action_release("block")
 		"dodge":
-			if kp.pym._windup > 0.0:
+			if kp.pym.moves.is_warning():
 				c.dodge()
 		"heavy":
 			c._cooldown = 0.0

@@ -1,5 +1,56 @@
 # Changelog
 
+## 2026-12-17: the road
+- Driving feels faster: the view widens with your speed (Options: "Speed widens the view") and wind streaks past near top speed. The engine, the wind and rough ground make sounds.
+- H honks.
+- Things happen on the road to the City, on about two drives out of three: a goblin toll, a giant snail crossing and a wizard who wants a lift. They remember you.
+- Car radio: R for the next station, hold R for off. Energy FM everywhere, Templar Radio from the gas station on, Coven Radio in the forest at night. It knows some of what you did.
+- New item: Apple.
+- F1 > Road: start any of the three events.
+
+## 2026-12-17: the fights
+- At most two enemies attack you at once (three at the Orc Camps, one in your very first fight). The others circle and wait.
+- Three attacks you can tell apart: quick, heavy and special, each with its own warning. After it they're open for a moment.
+- Hits stop for a split second, your view moves along a tiny bit (Options: "Hits move the view"), and a guard makes your fist bounce back.
+- Clicking alone doesn't win any more: after three stumbles they push through. Orcs and bosses don't stop swinging for a punch.
+- Stars: a parry, a broken guard or a boar into a tree stuns. Your next hit does double and gives Energy or Mana back.
+- Every kind fights its own way. New: the Templar Captain, in groups of four or more. Water and spells fly now, so you can step aside.
+- Enemies hit about half as hard again, because there are fewer swings.
+- The first sounds in the game. A red edge shows where a hit came from; amber means someone behind you is about to swing.
+- F1 > Fight room: pick any enemy with F2, with all weapons and spells at one click.
+
+## 2026-12-17: the quest log
+- L opens it: Active and Completed, in groups (Main, Side, Jobs, Dates). Click a quest for who gave it, what to do now, what you've done so far and the reward.
+- Track or untrack any quest: its dot in the game and on the map boards.
+- One primary quest each for main, side and jobs: a white glow around its dot, and its line at the top right. Nothing else is listed there, except dates and fights.
+- A short message when you get or finish a story chapter or side quest.
+- Jobs and board quests can be quit from the log. Board quests have grey dots now, like jobs.
+- Old saves work: what you've finished is already under Completed.
+- "[Tab] 2 new" moved to just above the hotbar.
+
+## 2026-12-17: doll bodies and two-handed sword swings
+- Both base bodies are plain dolls now, ready to put clothes on: no built-in shorts, top or foot wraps, and nothing explicit. Painted muscles instead. Made by tools/make_doll_body.py from the Meshy originals.
+- The man's thighs no longer flare out above the knee.
+- New first-person moves from your own films: fists up, a right and a left punch, an open palm that pushes spells out, and drinking.
+- G: flip the bird. It's only for show; nobody reacts to it.
+- Your arms no longer end in mid-air when you reach out.
+- New sword animation from your own film: you hold the sword in both hands and swing from the right and the left in turn. Blocking holds the blade across in front of you. The motion is kept apart from the models (assets/characters/mocap), so it can be put on a new body.
+
+## 2026-12-17: the City, laid out again
+- The whole City has a new layout: a third less ground, hardly any empty fields, and 480 houses in real rows and blocks. Every house has a street at its door and none overlap.
+- Every important building is still in the same part of town. New: small squares with wells, a bigger Park with a path and benches, back streets, and rows of shacks in the shady district.
+- The market square is closed in on all sides and has 17 stalls.
+- The Nightclub has its own ground: red carpet, neon arches, searchlights at night, light-up palm trees and an open-air dance floor.
+- Car parks have rows of marked spaces, with 13 cars parked in them.
+- A seventh gate, north-west, for the road to the Knights HQ. It's shut for now.
+- Saves made inside the old City start at the west gate.
+- The layout comes from tools/draw_city_plan.js, which draws docs/city_plan.png and writes scripts/levels/city_plan.gd. The City test checks that nothing overlaps.
+
+## 2026-12-17: the City's MagicBurger and night shops
+- The City's MagicBurger has the bright look, outside and inside, with a terrace and a working drive-through (Car Burgers).
+- All three of the City's night shops have the glowing MysticalEast look. The north-eastern one is open now. Two have parking spaces in front.
+- No more grass growing on the City's parking lots and gas stations.
+
 ## 2026-12-17: the Boar Hunt
 - New side quest for every class, from the bearded hunter at the Hunters Lodge: 20 boars, a trail of footprints to the Mana Well, a boar to pull out of it, wild boars, 30 more in the Stone Meadow, and a boss.
 - The giant boar: make it run into a standing stone, then hit it while it's dizzy. Seven stones, each breaks once.

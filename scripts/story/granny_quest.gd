@@ -442,7 +442,7 @@ func _track() -> void:
 				at.append(mildred_at())
 		if to_shop:
 			at.append(shop_at())
-	QuestManager.set_side(lines, at, "granny")
+	QuestManager.set_quest("granny", lines, at, _is("gq_thugs_fight") and not _is("gq_thugs_beaten"))
 
 
 ## Who has an icon above their head: NPC -> "new" or "done" (QuestIcons).

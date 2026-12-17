@@ -445,6 +445,7 @@ func _appear(w: Array) -> void:
 	if kind != "party":
 		n.sight = 22.0 if String(w[0]).begins_with("front") else 17.0
 	n.slow_eyes = true
+	n.crowd = 3  # it's a war zone
 	n.add_to_group("orc_camp")
 	add_child(n)
 	var p: Vector2 = g[1] if kind == "chief" else _free_spot(g, i)

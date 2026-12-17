@@ -1,0 +1,167 @@
+# What happens on the road (GDD §41.4). DRAFT lines by Claude: rewrite freely.
+# The events start the cues; flags tell them what you chose (don't rename those).
+
+# --- Goblin toll: Grub and Nib ---
+
+~ toll_first
+Grub: Halt! This is a toll road. {{GameState.get_flag("toll_price")}} silver.
+=> toll_choice
+
+~ toll_choice
+- Pay [if PlayerStats.money >= GameState.get_flag("toll_price") /]
+	Grub: Pleasure doing business. Nib! Lift the business!
+	do GameState.set_flag("toll_answer", "paid")
+- Since when?
+	Nib: Since we found the plank.
+	Grub: It's a very new road.
+	=> toll_choice
+- I'm broke [if PlayerStats.money < GameState.get_flag("toll_price") /]
+	Grub: ...Nothing? At all?
+	Nib: Grub. This one's poorer than us.
+	Grub: Here. One silver. Don't tell anyone.
+	do GameState.set_flag("toll_answer", "poor")
+- No
+	do GameState.set_flag("toll_answer", "no")
+=> END
+
+~ toll_paid_before
+Grub: Our best customer! It's {{GameState.get_flag("toll_price")}} now. Plank repairs.
+- It wasn't broken
+	Nib: It had a splinter. I had the splinter.
+- Fine
+	Grub: See, Nib? Manners.
+=> toll_choice
+
+~ toll_broke_before
+Nib: It's YOU! The plank breaker!
+Grub: We mended it. That costs {{GameState.get_flag("toll_price")}} silver. Guess why.
+=> toll_choice
+
+~ toll_beat_before
+Grub: Our cousins worked this road. They said you hit people.
+Nib: So please pay {{GameState.get_flag("toll_price")}} silver. Gently.
+=> toll_choice
+
+~ toll_again
+Grub: Toll. {{GameState.get_flag("toll_price")}} silver. You know how planks work.
+=> toll_choice
+
+~ toll_after
+Grub: Drive safely! Or don't. It's not our road.
+=> END
+
+~ toll_broken
+Nib: We had ONE plank.
+=> END
+
+# --- The snail crossing: Barnaby ---
+
+~ snail_first
+Barnaby: Beautiful, isn't she? Left this morning. From the left.
+- How long will it take?
+	Barnaby: Where are you going that's better than this?
+- Can I push her?
+	Barnaby: Gently. With respect. Bumper to shell.
+- What's her name?
+	Barnaby: Lightning.
+Barnaby: Wait with me. There's beer when she gets there.
+=> END
+
+~ snail_second
+Barnaby: Twenty metres since last time! She's training.
+Barnaby: I brought a tent. My wife thinks I'm at work.
+- What's your work?
+	Barnaby: I sell fast cars.
+- Is she going somewhere?
+	Barnaby: We don't talk about the destination. It upsets her.
+=> END
+
+~ snail_again
+Barnaby: Welcome to Snailville. I'm the mayor. And the bakery.
+- How's Lightning?
+	Barnaby: She did a whole metre yesterday. There was a parade. I was in it.
+- Bye
+	Barnaby: Come back for the parade!
+=> END
+
+~ snail_done
+Barnaby: Did you SEE that? She just kept going!
+Barnaby: I'm not crying. Here. You've earned this.
+do GameState.set_flag("snail_beer")
+=> END
+
+~ snail_after
+Barnaby: Tomorrow she does it again. The other way.
+=> END
+
+# --- The hitchhiking wizard: Ignatius ---
+
+~ hitch_first
+Ignatius: Hello! Ignatius. Wizard. Are you going to {{GameState.get_flag("hitch_to")}}?
+- Get in
+	Ignatius: Wonderful! I'll talk the whole way.
+	do GameState.set_flag("hitch_answer", "yes")
+- Can't you teleport?
+	Ignatius: Of course. But then I'm just there. Alone. With the furniture.
+	- Get in
+		Ignatius: You won't regret it! They all say they do, but you won't!
+		do GameState.set_flag("hitch_answer", "yes")
+	- No
+		Ignatius: I understand. I'll stand here. In the weather.
+- No
+	Ignatius: That's fine. I'm very used to trees.
+=> END
+
+~ hitch_second
+Ignatius: You came back! And I brought a friend. This is Gerald.
+- That's an apple
+	Ignatius: He knows.
+- Hello, Gerald
+	Ignatius: He likes you. He doesn't like anyone.
+Ignatius: Two for {{GameState.get_flag("hitch_to")}}, please.
+- Get in
+	Ignatius: Gerald calls the window.
+	do GameState.set_flag("hitch_answer", "yes")
+- No
+	Ignatius: Gerald's disappointed. Look at him.
+=> END
+
+~ hitch_again
+Ignatius: {{GameState.get_flag("hitch_to")}}? I have eleven new stories. Nine are about moss.
+- Get in
+	Ignatius: I'll start with the moss.
+	do GameState.set_flag("hitch_answer", "yes")
+- Not today
+	Ignatius: The moss will wait. It's very good at that.
+=> END
+
+~ hitch_on_foot
+Ignatius: You're walking? Then we're both hitchhiking. One of us is bad at it.
+=> END
+
+~ hitch_there
+Ignatius: Here we are! Best trip I've had since I was a goose.
+Ignatius: I don't have silver. But I have this apple.
+- Thanks
+	Ignatius: It used to be someone. He's easy-going.
+- Is it... normal?
+	Ignatius: Compared to what? It used to be someone.
+do GameState.set_flag("hitch_gives")
+=> END
+
+~ hitch_there_gerald
+Ignatius: You kept the last one! Gerald, look! It's Martin!
+Ignatius: Here, have Gerald too. They should be together.
+do GameState.set_flag("hitch_gives")
+=> END
+
+~ hitch_there_eaten
+Ignatius: And how's Martin? The apple?
+- I ate him
+	Ignatius: ...All of him?
+	Ignatius: Well. He always wanted to travel.
+- He's fine
+	Ignatius: You have Martin in your teeth.
+Ignatius: Here, take Gerald. Chew slower this time.
+do GameState.set_flag("hitch_gives")
+=> END

@@ -251,7 +251,7 @@ func _beat_7() -> bool:
 	await _drive_to(car, Vector3(-50, 0, -55), 5.0)
 	await _drive_to(car, end, 10.0)
 	# Through the City: the west road to the roundabout, round it, south to the hospital's lot.
-	var way: Array = City.roads()[0][1].slice(1)
+	var way: Array = City.street_line("West").slice(1)
 	way.append_array([Vector2(-17, 19), Vector2(0, 32), Vector2(0, 86), Vector2(10, 86)])
 	for p: Vector2 in way:
 		await _drive_to(car, City.to_world(Vector3(p.x, 0, p.y)), 6.0)

@@ -13,13 +13,13 @@ const ROAD_FAR := 320.0
 const CITY_NEAR := 60.0
 const CITY_FAR := 240.0
 const GAP := 22.0  # metres between two when one appears
-## The City's loops: [road, from, to] (ROADS points, before K); each ends at the roundabout.
+## The City's loops: [road, from, to] (City positions); each ends at the market square.
 const LOOPS := [
-	[["NorthEast", Vector2(22, -22), Vector2(185, -150)], ["Top", Vector2(185, -150), Vector2(-110, -185)], ["NorthWest", Vector2(-110, -185), Vector2(-22, -22)]],
-	[["South", Vector2(0, 30), Vector2(0, 180)], ["Avenue", Vector2(0, 180), Vector2(230, 180)], ["Cross", Vector2(230, 180), Vector2(232, -85)],
-		["East", Vector2(232, -85), Vector2(185, -150)], ["NorthEast", Vector2(185, -150), Vector2(22, -22)]],
-	[["West", Vector2(-30, 6), Vector2(-290, 128)], ["WeaversLane", Vector2(-290, 128), Vector2(-292, 323)], ["SouthWest", Vector2(-292, 323), Vector2(0, 300)],
-		["South", Vector2(0, 300), Vector2(0, 30)]],
+	[["NorthEast", Vector2(32, -32), Vector2(140, -112)], ["Top", Vector2(140, -112), Vector2(-70, -112)], ["NorthWest", Vector2(-70, -112), Vector2(-30, -32)]],
+	[["South", Vector2(0, 32), Vector2(0, 126)], ["Avenue", Vector2(0, 126), Vector2(176, 126)], ["Cross", Vector2(176, 126), Vector2(176, -62)],
+		["East", Vector2(176, -62), Vector2(140, -112)], ["NorthEast", Vector2(140, -112), Vector2(32, -32)]],
+	[["West", Vector2(-36, 0), Vector2(-158, 76)], ["Weavers", Vector2(-158, 76), Vector2(-158, 215)], ["SouthWest", Vector2(-158, 217), Vector2(0, 208)],
+		["South", Vector2(0, 208), Vector2(0, 32)]],
 ]
 static var _loop_cache: Array[Curve3D] = []
 

@@ -215,12 +215,14 @@ func _first_person_checks() -> void:
 	await _frames(20)
 	var hand := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorig_LeftHand")).origin
 	var local := cam.global_transform.affine_inverse() * hand
-	_check("guard: your fist is in front of you, in view (%s)" % local, local.z < -0.15 and absf(local.y) < 0.4 and cam.is_position_in_frustum(hand))
+	# (In a 16:9 picture: without a window the test's own picture is square.)
+	var half := tan(deg_to_rad(cam.fov / 2.0))
+	_check("guard: your fist is in front of you, in view (%s)" % local, local.z < -0.15 and absf(local.y) < -local.z * half and absf(local.x) < -local.z * half * 16.0 / 9.0)
 	_check("the body casts no shadow (it's only arms)", arms.model.body_mesh().cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	arms.strike("jab_right", 0.1, 0.2)
+	arms.strike("fist_right", 0.1, 0.2)
 	await get_tree().create_timer(0.1).timeout
 	var r := cam.global_transform.affine_inverse() * (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorig_RightHand")).origin)
-	_check("a jab reaches out (%.2f m)" % -r.z, -r.z > 0.5)
+	_check("a punch reaches out (%.2f m)" % -r.z, -r.z > 0.45)
 	await get_tree().create_timer(0.4).timeout
 	_check("then back to the guard", not arms.is_busy())
 	_player.combat.set_process(false)

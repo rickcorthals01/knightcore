@@ -108,6 +108,8 @@ func why_cant_save() -> String:
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null:
 		return "Nowhere to save"
+	if FightRoom.is_open():
+		return "Not in the fight room"
 	if player.get("is_dead") or Sleeping.is_sleeping():
 		return "Not now"
 	if player.has_node("TalkUI") and player.get_node("TalkUI").is_talking():
@@ -233,7 +235,7 @@ func current_place(player: Node3D) -> String:
 
 
 func _world_data(player: Node3D) -> Dictionary:
-	var world := {}
+	var world := {"city": City.LAYOUT}
 	if player:
 		var car: Variant = player.get("car")
 		world["player"] = {
@@ -293,9 +295,12 @@ func apply_world(level: Node) -> void:
 	level.set_meta("loaded", true)
 	var world := pending_world
 	pending_world = {}
+	# The City was laid out again (GDD §38): what you left inside the old one can't stay where it was.
+	var old_city: bool = int(world.get("city", 1)) < City.LAYOUT
 	var cars_by_name := {}
 	for c: Car in level.get_tree().get_nodes_in_group("cars"):
 		cars_by_name[String(c.name)] = c
+	var moved := 0
 	for entry: Dictionary in world.get("cars", []):
 		var c: Car = cars_by_name.get(String(entry.get("name", "")))
 		if c == null and String(entry.get("name", "")).begins_with("TakenCar"):
@@ -311,12 +316,22 @@ func apply_world(level: Node) -> void:
 			c.upgrades[what] = int(entry.upgrades[what])
 		if entry.has("paint") and c.paint.to_html(false) != String(entry.paint):
 			c.repaint(Color(String(entry.paint)))
-		c.place(_vec(entry.get("pos"), c.global_position), float(entry.get("yaw", c.global_rotation.y)))
+		var at := _vec(entry.get("pos"), c.global_position)
+		if old_city and City.contains(at, 25.0):
+			if String(c.name).begins_with("City"):
+				continue  # it's in its own parking space already
+			c.place(City.gate_spot(-4.0 - 5.0 * moved), City.yaw() + PI * 0.5)
+			moved += 1
+			continue
+		c.place(at, float(entry.get("yaw", c.global_rotation.y)))
 	var player := level.get_node_or_null("Player") as Node3D
 	var p: Dictionary = world.get("player", {})
 	if player and not p.is_empty():
 		player.global_position = _vec(p.get("pos"), player.global_position)
 		player.rotation.y = float(p.get("yaw", 0.0))
+		if old_city and City.contains(player.global_position, 25.0):
+			player.global_position = City.gate_spot(6.0) + Vector3(0, 0.6, 0)
+			player.rotation.y = City.yaw() - PI * 0.5
 		var in_car := String(p.get("in_car", ""))
 		if in_car != "" and cars_by_name.has(in_car) and player.has_method("enter_car"):
 			player.call_deferred("enter_car", cars_by_name[in_car])

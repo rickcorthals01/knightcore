@@ -139,10 +139,7 @@ func _markers() -> void:
 		var p := spot(map.to_map(m.at))
 		if not Rect2(Vector2.ZERO, size).has_point(p):
 			continue  # somewhere else
-		var pts := PackedVector2Array([p + Vector2(0, -9), p + Vector2(9, 0), p + Vector2(0, 9), p + Vector2(-9, 0)])
-		draw_colored_polygon(pts, QuestTracker.MARKER_COLORS.get(m.kind, UIStyle.GOLD))
-		pts.append(pts[0])
-		draw_polyline(pts, INK, 2.0)
+		QuestTracker.diamond(self, p, m.kind, m.primary, true, 9.0, INK)
 	_quests()
 	if you:
 		var p := spot(map.to_map(you.global_position))

@@ -8,7 +8,8 @@ extends Node3D
 ## retargeted (same Mixamo bone names, different proportions).
 const BODIES := {
 	"male": {"file": "res://assets/characters/humblehero/humblehero.glb", "anims": "res://assets/characters/humblehero/anims/", "own": []},
-	"female": {"file": "res://assets/characters/female/female.glb", "anims": "res://assets/characters/female/anims/", "own": ["walk", "run", "flirt", "dance_1", "dance_2", "dance_3"], "fix_arms": true},
+	"female": {"file": "res://assets/characters/female/female.glb", "anims": "res://assets/characters/female/anims/", "own": ["walk", "run", "flirt", "dance_1", "dance_2", "dance_3", "sword_right", "sword_left", "sword_guard", "sword_block",
+		"fist_guard", "fist_right", "fist_left", "cast_guard", "cast", "bird", "drink_pov"], "fix_arms": true},
 }
 ## Clip name -> [file, loops].
 const CLIPS := {
@@ -20,7 +21,14 @@ const CLIPS := {
 	"flirt": ["flirt", true],
 	# Filmed dances (tools/mocap_to_clip.py); the woman's body only.
 	"dance_1": ["dance_1", true], "dance_2": ["dance_2", true], "dance_3": ["dance_3", true],
+	# Filmed two-handed sword swings (tools/mocap_sword.py), for your own arms.
+	"sword_right": ["sword_right", false], "sword_left": ["sword_left", false], "sword_guard": ["sword_guard", true],
+	"sword_block": ["sword_block", true],
+	# Posed from the filmed first-person videos (tools/pov_clips.py), for your own arms.
+	"fist_guard": ["fist_guard", true], "fist_right": ["fist_right", false], "fist_left": ["fist_left", false],
+	"cast_guard": ["cast_guard", true], "cast": ["cast", false], "bird": ["bird", false], "drink_pov": ["drink_pov", false],
 }
+const POV_CLIPS := ["fist_guard", "fist_right", "fist_left", "cast_guard", "cast", "bird", "drink_pov"]
 const HAIR := {
 	"none": "", "short": "res://assets/characters/hair/hair_short.glb",
 	"long": "res://assets/characters/hair/hair_long.glb", "mohawk": "res://assets/characters/hair/hair_mohawk.glb",
@@ -54,7 +62,7 @@ const RAGDOLL := {
 ## from there after. Bump BAKE_VERSION after changing how they're built (_prepare_shared,
 ## _build_library and what they call); CLIPS and BODIES changes are noticed by themselves.
 const BAKED_DIR := "res://assets/characters/baked/"
-const BAKE_VERSION := 1
+const BAKE_VERSION := 2
 
 ## Body name -> {"mesh": ArrayMesh with regions, "head_box": AABB, "library": AnimationLibrary}.
 static var _shared: Dictionary = {}
@@ -512,6 +520,8 @@ static func _build_library(body_name: String, sk: Skeleton3D) -> AnimationLibrar
 			a = _retarget(a, male_sk, sk)
 		a.loop_mode = Animation.LOOP_LINEAR if CLIPS[clip][1] else Animation.LOOP_NONE
 		_hold_extra_bones(a, sk)
+		if clip.begins_with("dance_") or clip.begins_with("sword_") or clip in POV_CLIPS:
+			_hold_still_bones(a, sk)
 		# (A dance sways over feet that stand still, so its hips keep their sideways movement.)
 		for t in (0 if clip.begins_with("dance_") else a.get_track_count()):
 			if a.track_get_type(t) == Animation.TYPE_POSITION_3D and str(a.track_get_path(t)).ends_with(":mixamorig_Hips"):
@@ -646,6 +656,18 @@ static func _hold_extra_bones(a: Animation, sk: Skeleton3D) -> void:
 		var pt := a.add_track(Animation.TYPE_POSITION_3D)
 		a.track_set_path(pt, NodePath(prefix + ":" + bone_name))
 		a.position_track_insert_key(pt, 0.0, rest.origin)
+
+
+## The import drops bones that never move in a clip, so they'd keep the turn the last clip left them
+## in. The filmed clips get those back, held at rest.
+static func _hold_still_bones(a: Animation, sk: Skeleton3D) -> void:
+	var prefix := str(a.track_get_path(0)).get_slice(":", 0)
+	for i in sk.get_bone_count():
+		var path := NodePath(prefix + ":" + sk.get_bone_name(i))
+		if a.find_track(path, Animation.TYPE_ROTATION_3D) < 0:
+			var t := a.add_track(Animation.TYPE_ROTATION_3D)
+			a.track_set_path(t, path)
+			a.rotation_track_insert_key(t, 0.0, sk.get_bone_rest(i).basis.get_rotation_quaternion())
 
 
 ## Moves a clip from one skeleton to another with the same bone names. Each bone turns the same

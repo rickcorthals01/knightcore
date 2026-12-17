@@ -219,34 +219,31 @@ func _hud() -> Node:
 func _track() -> void:
 	if GameState.player_class == GameState.PlayerClass.WITCH:
 		return  # hers are in LoverboyQuest
+	_report("tower", tower_active(), "The Tower of Bazel: take the scroll at the top", [scroll_at()])
+	var n := minds().size()
+	if not GameState.get_flag("sq_ned_met"):
+		_report("nedward", nedward_active(), "Nedward the Foul: talk to him", [nedward_at()])
+	elif n < MINDS:
+		_report("nedward", nedward_active(), "Nedward the Foul: read minds, %d/%d" % [n, MINDS], [])
+	else:
+		_report("nedward", nedward_active(), "Nedward the Foul: go back to him", [nedward_at()])
+	if not GameState.get_flag("sq_monks_met"):
+		_report("monks", monks_active(), "The Thunder Monks: talk to the Abbot", [abbot_at()])
+	elif gong_time > 0.0:
+		var left := range(RoadRegion.GONGS.size()).filter(func(i: int) -> bool: return not i in rung)
+		_report("monks", monks_active(), "The Thunder Monks: gongs %d/3, %d s" % [rung.size(), ceili(gong_time)],
+			left.map(func(i: int) -> Vector3: return monks_frame() * RoadRegion.GONGS[i]), true)
+	else:
+		_report("monks", monks_active(), "The Thunder Monks: ring 3 gongs in %d s" % int(GONG_TIME), [abbot_at()])
+
+
+func _report(id: String, on: bool, line: String, at: Array, urgent: bool = false) -> void:
 	var lines: Array[String] = []
-	var at: Array[Vector3] = []
-	if tower_active():
-		lines.append("The Tower of Bazel: take the scroll at the top")
-		at.append(scroll_at())
-	if nedward_active():
-		var n := minds().size()
-		if not GameState.get_flag("sq_ned_met"):
-			lines.append("Nedward the Foul: talk to him")
-			at.append(nedward_at())
-		elif n < MINDS:
-			lines.append("Nedward the Foul: read minds, %d/%d" % [n, MINDS])
-		else:
-			lines.append("Nedward the Foul: go back to him")
-			at.append(nedward_at())
-	if monks_active():
-		if not GameState.get_flag("sq_monks_met"):
-			lines.append("The Thunder Monks: talk to the Abbot")
-			at.append(abbot_at())
-		elif gong_time > 0.0:
-			lines.append("The Thunder Monks: gongs %d/3, %d s" % [rung.size(), ceili(gong_time)])
-			for i in RoadRegion.GONGS.size():
-				if not i in rung:
-					at.append(monks_frame() * RoadRegion.GONGS[i])
-		else:
-			lines.append("The Thunder Monks: ring 3 gongs in %d s" % int(GONG_TIME))
-			at.append(abbot_at())
-	QuestManager.set_side(lines, at)
+	var spots: Array[Vector3] = []
+	if on:
+		lines.append(line)
+		spots.assign(at)
+	QuestManager.set_quest(id, lines, spots, urgent)
 
 
 ## Who has an icon above their head: NPC -> "new" or "done" (QuestIcons).

@@ -30,6 +30,27 @@ func _ready() -> void:
 	scroll.add_child(col)
 	col.add_child(UIStyle.label("DEBUG  [F1] Close", 16, UIStyle.BAD))
 
+	col.add_child(UIStyle.header("Fights"))
+	var fights := _grid(col)
+	_button(fights, "Fight room", func() -> void:
+		visible = false
+		UIManager.close_menu(self)
+		FightRoom.enter(get_parent()))
+	_button(fights, "All weapons + spells", func() -> void:
+		PlayerCombat.all_moves = not PlayerCombat.all_moves
+		_say("All weapons and spells: press Q" if PlayerCombat.all_moves else "Back to your own"))
+
+	col.add_child(UIStyle.header("Road"))
+	var road := _grid(col)
+	for e: Array in [["toll", "Goblin toll"], ["snail", "Snail crossing"], ["hitch", "Hitchhiker"]]:
+		_button(road, e[1], func() -> void:
+			var events := get_tree().get_first_node_in_group("road_events") as RoadEvents
+			if events == null:
+				return
+			visible = false
+			UIManager.close_menu(self)
+			events.try_now(e[0], events.get_parent().get_node_or_null("StarterCar") as Car))
+
 	col.add_child(UIStyle.header("Add a buff"))
 	var ids := Database.buffs.keys()
 	ids.sort()

@@ -84,9 +84,8 @@ who(820, 880, "water elementals"); who(948, 1150, "Dragonkin"); who(447, 1345, "
 const LODGE = w["The Hunters Lodge"], WELL = w["The Mana Well"], on = (r, a) => a.map(([x, y]) => [0, 1].map(i => r[0][i] + (r[1][i] - r[0][i]) * x / 380 + (r[3][i] - r[0][i]) * y / 300));  // a spot on a hub's own map
 poly(w["Black Forest"], "#5f8a5c", "#2f4a2e"); poly(w["Mountain Start"], "#98ab78", "#2f4a2e"); poly(w["Mountain Drive"], "#aaa597", "#2f4a2e");
 poly(w.deep, "#4f7a50", "#2f4a2e"); poly(w.coven, "#6f5f80", "#2c2436"); poly(LODGE, "#6d9160", "#2f4a2e"); poly(WELL, "#86b3c4", "#2f4a5e"); poly(w.goblins, "#7fa36a", "#2f4a2e"); poly(w.orcs, "#a39684", "#3d342a"); poly([[-510, 387], [-50, 387], [-50, 807], [-510, 807]], "#8d8a6a", "#3a3a2a"); poly(w.town, "#b7cf8f", "#2f4a2e"); poly(w.city, "#cfc08d", "#4a3c22"); poly(w.city_wall, "#e8dcb8", "#4a3c22");
-for (const k of ["West", "South", "SouthWest", "Avenue", "Keep", "East", "NorthWest", "NorthEast", "Top"]) o.push(`<polyline points="${pts(w.city_roads[k])}" fill="none" stroke="#a98a5e" stroke-width="3"/>`);
+for (const k of ["West", "South", "SouthWest", "Avenue", "Keep", "East", "HQRoad", "NorthWest", "NorthEast", "Top"]) o.push(`<polyline points="${pts(w.city_roads[k])}" fill="none" stroke="#a98a5e" stroke-width="3"/>`);
 // Roads.
-const cw = w.city_wall.reduce((a, p) => Math.abs(p[1] + 4800) < Math.abs(a[1] + 4800) && p[0] < 1000 ? p : a, [0, 0]);
 const P = w.places;
 road(w.road.filter((_, i) => i % 6 == 0).concat([w.road.at(-1)]));
 road([w.road[17], [-230, -385], P["Coven"] ? w.coven_places["Witch cottage"] : [-281, -414]]);
@@ -96,7 +95,7 @@ const drive = w.road.reduce((a, p) => Math.hypot(p[0] - 43, p[1] + 3312) < Math.
 const DP = w.deep_places;
 road([w.road.reduce((a, p) => Math.hypot(p[0] - w.deep_gate[0], p[1] - w.deep_gate[1]) < Math.hypot(a[0] - w.deep_gate[0], a[1] - w.deep_gate[1]) ? p : a), w.deep_gate, ...w.deep_track]);
 road([[-690, -2540], [-780, -2560], [-890, -2540]], 1); road([[-1000, -2720], [-960, -2860], [-1010, -2980], [-1000, -3120]], 1);
-road([cw, ...U([[605, 612], [545, 590], [490, 551], [440, 625], [385, 662], [336, 654]])], 1);
+road([end("HQRoad"), ...U([[605, 612], [545, 590], [490, 551], [440, 625], [385, 662], [336, 654]])], 1);
 road([end("Keep"), [600, -5330], [480, -5700], [400, -5800]], 1);
 road([end("East"), off(0.33, 120)], 1); road([off(0.3, 385), off(0.3, 510)], 1); road([[1120, -6120], [1130, -6260]], 1);
 road([end("Avenue"), off(0.76, 110)], 1); road([...U([[918, 455], [942, 505], [912, 545], [945, 558], [985, 535], [1040, 499], [1058, 520], [1045, 580], [1052, 613]]), [2200, -4760]], 1);
@@ -128,7 +127,7 @@ text((w.deep[0][0] + w.deep[2][0]) / 2, Math.min(...w.deep.map(p => p[1])) - 30,
 text(-372, 150, "Goblin", 20, big); text(-210, 310, "Forest", 20, big); text(-790, 680, "Orc Camps", 20, big); text(-280, 600, "Mud Swamps", 18, big); text(-275, 740, "Witch's hut", 14);
 // Joins.
 mark(1, -95, -190, 1); mark(2, -155, -375, 1); mark(3, w.deep_gate[0] + 45, w.deep_gate[1], 1); mark(4, -765, -2555); mark(5, w.road.at(-1)[0] - 20, w.road.at(-1)[1] + 110, 1);
-mark(6, -100, 100, 1); mark(7, -540, 381, 1); mark(8, -280, 387, 1); mark(9, 220, -180); mark(10, cw[0] - 70, cw[1]); mark(11, end("Keep")[0] - 40, end("Keep")[1] - 60);
+mark(6, -100, 100, 1); mark(7, -540, 381, 1); mark(8, -280, 387, 1); mark(9, 220, -180); mark(10, end("HQRoad")[0] - 30, end("HQRoad")[1] - 60); mark(11, end("Keep")[0] - 40, end("Keep")[1] - 60);
 mark(12, ...end("East")); mark(13, ...end("Avenue")); mark(14, end("South")[0] + 40, end("South")[1]); mark(15, end("SouthWest")[0] + 40, end("SouthWest")[1]);
 mark(16, w.mana_road[2][0], w.mana_road[2][1], 1); mark(17, 2180, -3330, 2); mark(18, 2610, -3840, 2); mark(19, 2590, -2900, 2); mark(21, -225, -1780); mark(22, 1245, -1660); mark(23, 1470, -1370);
 mark(20, 2250, -1070, 2);

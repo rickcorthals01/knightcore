@@ -141,7 +141,7 @@ func _track() -> void:
 	_check("you can walk the whole trail", await _walk_way(l.land, BoarTracks.LODGE_WAY))
 	await _frames(40)
 	_check("you follow them to the road", BoarHunt.found() == BoarTracks.LODGE_WAY.size())
-	_check("the marker goes to the first patch along the road (%d m)" % _flat(_marker(), _player.global_position), _flat(_marker(), BoarTracks.road_spots()[0]) < 1.0)
+	_check("no marker: the prints show the way", QuestManager.side_targets.is_empty())
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
 	var spots := BoarTracks.road_spots()
 	var worst := 0.0
@@ -247,7 +247,7 @@ func _ambush() -> void:
 
 func _wet_trail() -> void:
 	await _frames(20)
-	_check("glowing prints", _well.find_child("BoarTracks*", true, false) != null)
+	_check("glowing prints, no marker", _well.find_child("BoarTracks*", true, false) != null and QuestManager.side_targets.is_empty())
 	if _dir != "":
 		await _put(_at(BoarTracks.WELL_WAY[2] + Vector2(-9, -2)))
 		_look(_at(BoarTracks.WELL_WAY[3], 0.6))

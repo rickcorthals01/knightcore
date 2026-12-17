@@ -12,6 +12,8 @@ func _ready() -> void:
 	_slider("Volume", "volume", 0.0, 1.0, 0.05)
 	_toggle("Invert look", "invert_y")
 	_toggle("Head bob", "head_bob")
+	_toggle("Hits move the view", "hit_nudge")
+	_toggle("Speed widens the view", "speed_view")
 	_toggle("Toggle crouch", "toggle_crouch")
 	_toggle("Retro look", "retro_look")
 	_toggle("Fullscreen", "fullscreen")

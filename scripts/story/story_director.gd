@@ -186,13 +186,17 @@ func _run() -> void:
 
 ## The tracker's title for the beat you're on (a class path's beats only for that class).
 func beat_title() -> String:
-	if beat() >= PATH_BEATS_FROM and GameState.player_class == GameState.PlayerClass.WITCH:
-		return WITCH_TITLES[mini(beat() - PATH_BEATS_FROM, WITCH_TITLES.size() - 1)]
-	if beat() >= PATH_BEATS_FROM and GameState.player_class == GameState.PlayerClass.WIZARD:
-		return WIZARD_TITLES[mini(beat() - PATH_BEATS_FROM, WIZARD_TITLES.size() - 1)]
-	if beat() >= PATH_BEATS_FROM and GameState.player_class != GameState.PlayerClass.KNIGHT:
+	return title_of(beat())
+
+
+static func title_of(b: int) -> String:
+	if b >= PATH_BEATS_FROM and GameState.player_class == GameState.PlayerClass.WITCH:
+		return WITCH_TITLES[mini(b - PATH_BEATS_FROM, WITCH_TITLES.size() - 1)]
+	if b >= PATH_BEATS_FROM and GameState.player_class == GameState.PlayerClass.WIZARD:
+		return WIZARD_TITLES[mini(b - PATH_BEATS_FROM, WIZARD_TITLES.size() - 1)]
+	if b >= PATH_BEATS_FROM and GameState.player_class != GameState.PlayerClass.KNIGHT:
 		return "To be continued"
-	return BEAT_TITLES[mini(beat(), BEAT_TITLES.size() - 1)]
+	return BEAT_TITLES[mini(b, BEAT_TITLES.size() - 1)]
 
 
 func _next_beat() -> void:
@@ -367,6 +371,7 @@ func _beat_4() -> void:
 			n.aggressive = false
 			n.stay_down_when_beaten = true
 			n.can_die = false
+			n.crowd = 1  # your very first fight: one at a time
 			town.add_child(n)
 			n.place_at(jc.to_global(Vector3(-2.3, 0.15, 0.6 + i * 1.3)), PI)
 			queue.append(n)
@@ -566,7 +571,7 @@ const PITCH_AT := 3
 const ROUND_LINES := ["First round! To the delivery guy!", "Second round! To silver!", "Third! To... the third one!",
 	"Fourth! Keep up, rookie!", "Last one! For now! Probably!"]
 ## The street fight's spots, by the Club (City space, after K): [you, EnergyKnight, the Templars...].
-const STREET := [Vector3(293, 0.3, 45), Vector3(295, 0.3, 48), Vector3(306, 0.3, 43), Vector3(308, 0.3, 47), Vector3(305, 0.3, 51)]
+const STREET := [Vector3(243, 0.3, 38), Vector3(245, 0.3, 40.5), Vector3(256, 0.3, 36), Vector3(258, 0.3, 39.5), Vector3(253.5, 0.3, 41.5)]
 
 var _street_templars: Array[NPC] = []
 var _street_beaten := 0
@@ -733,6 +738,7 @@ func _street_fight() -> void:
 	if player.knocked_out.is_connected(_street_setup):
 		player.knocked_out.disconnect(_street_setup)
 	player.knockout_only = false
+	Fights.last_one(get_tree())
 	_objective("Beat the Subaru Templars", "3/3")
 	if fight_pause > 0.0:
 		await _wait(fight_pause)
@@ -801,7 +807,7 @@ func _wake_in_shady_inn() -> void:
 		Buffs.add("hangover")  # the night always ends this way
 	if player.car:
 		player.exit_car()
-	_put_player(City.to_world(City.at3(Vector3(290, 0.3, 100))), 0.0)
+	_put_player(City.to_world(City.at3(Vector3(206, 0.3, 52))), 0.0)
 	var streamer := town.get_node_or_null("Regions")
 	if streamer:
 		streamer.update_now()
@@ -848,7 +854,7 @@ func _beat_10() -> void:
 
 
 ## Archibald's way from the Knight Hall: down the lane, over the square and out along the west road.
-const WIZARD_WALK := [Vector2(-146, -110), Vector2(-80, -108), Vector2(-24, -24), Vector2(-30, 6), Vector2(-110, 25), Vector2(-200, 70)]
+const WIZARD_WALK := [Vector2(-103.5, -62), Vector2(-98.5, -44), Vector2(-98.5, -20), Vector2(-38, -20), Vector2(-40, 1), Vector2(-62, 5), Vector2(-98, 25), Vector2(-150, 72)]
 const OUT_OF_SIGHT := 70.0
 
 var _walker: NPC
@@ -1318,6 +1324,7 @@ func _fight(enemies: Array, label: String) -> bool:
 			for n: Variant in enemies:
 				if is_instance_valid(n) and not n.is_down() and not n.aggressive and n.state != NPC.State.WALK_HOME:
 					n.aggressive = true  # picks the fight up again after you respawn
+	Fights.last_one(get_tree())
 	_clear_track()
 	_objective(label, "%d/%d" % [total, total])
 	if fight_pause > 0.0:
@@ -1328,7 +1335,7 @@ func _fight(enemies: Array, label: String) -> bool:
 func _spawn_templars(spots: Array, inside: bool) -> Array[NPC]:
 	var out: Array[NPC] = []
 	for i in 4:
-		var t := People.templar()
+		var t := People.templar_captain() if i == 3 else People.templar()
 		t.aggressive = false
 		town.add_child(t)
 		var at: Vector3 = spots[i % spots.size()]

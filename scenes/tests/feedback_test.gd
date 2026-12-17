@@ -219,7 +219,7 @@ func _tower() -> void:
 	await _frames(60)
 	_check("after Teleportation: the Tower, with a blue marker", QuestManager.side_lines.size() == 1 and QuestManager.side_lines[0].begins_with("The Tower of Bazel") \
 		and "side" in QuestManager.markers().map(func(m: Dictionary) -> String: return m.kind))
-	_check("  on the tracker", _tracker().side_text() == "\n".join(QuestManager.side_lines))
+	_check("  on the tracker", _tracker().side_text() == "Take the scroll at the top")
 	if _dir != "":
 		var back := _player.global_position
 		_player.global_position = RoadPath.point(RoadRegion.tower_s() - 34.0, 2.0) + Vector3(0, 0.5, 0)

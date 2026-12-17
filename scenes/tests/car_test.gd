@@ -17,6 +17,7 @@ func _ready() -> void:
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
 	Clock.day = 2
 	_stage(Clock.Stage.MIDDAY)
+	RoadEvents.enabled = false
 	_town = load("res://scenes/levels/smalltowne.tscn").instantiate()
 	add_child(_town)
 	_player = _town.get_node("Player")

@@ -13,6 +13,7 @@ var _streamer: RegionStreamer
 
 func _ready() -> void:
 	Traffic.enabled = false  # the autopilot only follows the road
+	RoadEvents.enabled = false
 	GameState.set_flag("made_character", true)
 	GameState.set_flag("has_car_keys", true)
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED

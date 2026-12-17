@@ -20,6 +20,7 @@ func _ready() -> void:
 	GameState.set_flag("has_car_keys", true)
 	Clock.process_mode = Node.PROCESS_MODE_DISABLED
 	Clock.set_stage(Clock.Stage.MIDDAY)
+	RoadEvents.enabled = false
 	_town = load("res://scenes/levels/smalltowne.tscn").instantiate()
 	add_child(_town)
 	_player = _town.get_node("Player")
@@ -139,6 +140,9 @@ func _city() -> void:
 	await _frames(30)
 	# Drive a car-sized box round every loop: nothing solid in the way.
 	var space := _player.get_world_3d().direct_space_state
+	var people: Array[RID] = []  # they walk on by themselves
+	for n: Node in get_tree().get_nodes_in_group("npcs"):
+		people.append((n as CollisionObject3D).get_rid())
 	var loops := Traffic.city_loops()
 	for i in loops.size():
 		var c := loops[i]
@@ -154,6 +158,7 @@ func _city() -> void:
 			d = d.normalized()
 			var p := c.sample_baked(s, true) + Vector3(-d.z, 0, d.x) * 1.8
 			var down := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.5, p + Vector3.DOWN * 4.0, 1)
+			down.exclude = people
 			var g := space.intersect_ray(down)
 			if g.is_empty() or absf(g.position.y - p.y) > 1.6:
 				hits.append("no ground at %s" % City.to_city(p).round())

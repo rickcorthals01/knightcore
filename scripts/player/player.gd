@@ -40,6 +40,9 @@ var is_crouching: bool = false
 ## How many bodies of water you're standing in (Water); wading slows you down.
 var wading := 0
 const WADE_SPEED := 0.5
+const Footing := preload("res://scripts/audio/footing.gd")
+## Metres between two footsteps: walking, sprinting, crouching.
+const STRIDES := [2.1, 2.9, 1.5]
 
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 @onready var _head: Node3D = $Head
@@ -73,6 +76,8 @@ var _drunk_amount: float = 0.0
 var _drunk_time: float = 0.0
 var _drunk_offset: Vector3 = Vector3.ZERO
 var _last_ground_position: Vector3
+var _stride := 0.0
+var _air_time := 0.0
 
 ## How strong the drunk effects are at each level (0 = sober, 5 = Wasted).
 const DRUNK_STRENGTH: Array[float] = [0.0, 0.12, 0.25, 0.45, 0.7, 1.0]
@@ -89,6 +94,7 @@ var fp_arms: FirstPersonArms
 var car: Car = null
 ## Where you were in the level before getting in (the car's parent).
 var _car_yaw: float = 0.0
+var radio: Radio
 
 
 func _ready() -> void:
@@ -102,6 +108,8 @@ func _ready() -> void:
 	fp_arms = FirstPersonArms.new()
 	fp_arms.name = "Body"
 	_arms.add_child(fp_arms)
+	radio = Radio.new()
+	add_child(radio)
 	creator = CharacterCreator.new()
 	creator.name = "CharacterCreator"
 	add_child(creator)
@@ -156,6 +164,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			use_quick_slot(i)
 			get_viewport().set_input_as_handled()
 			return
+	if car and event.is_action_pressed("horn") and not UIManager.is_menu_open():
+		car.honk()
+		return
 	if car and event.is_action_pressed("interact") and not UIManager.is_menu_open():
 		if not car.use_from_inside(self):
 			exit_car()
@@ -197,6 +208,7 @@ func _process(delta: float) -> void:
 		_rotate_view(stick * stick.length() * GameSettings.gamepad_look_speed * delta)
 	_update_arms(delta)
 	_update_interaction()
+	_update_speed_view(delta)
 	_update_drunk(delta)
 	_update_boar()
 
@@ -429,6 +441,8 @@ func use_quick_slot(slot: int) -> void:
 	is_using_item = true
 	await _play_use_motion(item)
 	var result := Consumption.consume(item_id)
+	if item_id == "energy_drink" and result != "vomit":
+		Sfx.play("energy_boost")
 	if result == "vomit":
 		await _vomit_and_black_out()
 	elif item_id == "boar_potion" and car:
@@ -468,13 +482,24 @@ func _play_use_motion(item: ItemData) -> void:
 	var held := _make_held_item(item)
 	_arms.visible = true  # (hidden while you drive)
 	fp_arms.left_hand.add_child(held)
-	fp_arms.act("drink", item.use_time)
+	fp_arms.act("drink_pov", item.use_time)
+	_use_sound(item)
 	if item.use_style == ItemData.UseStyle.SMOKE and GameState.get_flag("magic_lighter"):
 		_fingertip_flame(held)
 	await get_tree().create_timer(item.use_time, false).timeout
 	held.queue_free()
 	if car:
 		_arms.visible = false
+
+
+## A sip, a bite or a drag, as your hand reaches your mouth.
+const USE_SOUNDS := {ItemData.UseStyle.DRINK: "sip", ItemData.UseStyle.EAT: "burger_bite", ItemData.UseStyle.SMOKE: "smoke"}
+
+
+func _use_sound(item: ItemData) -> void:
+	await get_tree().create_timer(item.use_time * 0.4, false).timeout
+	if not is_dead:
+		Sfx.play(USE_SOUNDS.get(item.use_style, ""))
 
 
 ## Beat 12 on: a little flame from your fingertip lights the smoke (cosmetic). It sits at the
@@ -581,6 +606,21 @@ func _spray_vomit(effect: Dictionary) -> void:
 		await get_tree().create_timer(0.03).timeout
 
 
+# --- Speed (GDD §41.2) ---------------------------------------------------------------------------
+
+## Degrees wider at the starter car's top speed, and the most it gets (on a Car Burger).
+const WIDER := 10.0
+const WIDEST := 16.0
+var _speed_wide := 0.0
+
+
+func _update_speed_view(delta: float) -> void:
+	var fast := car.speed() / Car.MAX_SPEED if car and GameSettings.speed_view else 0.0
+	var want := clampf((fast - 0.25) / 0.75, 0.0, 1.6) * WIDER
+	_speed_wide = lerpf(_speed_wide, minf(want, WIDEST), clampf(delta * 2.5, 0.0, 1.0))
+	_hud.speed_lines.amount = move_toward(_hud.speed_lines.amount, clampf((fast - 0.8) / 0.35, 0.0, 1.0) if absf(_car_yaw) < 25.0 else 0.0, delta * 2.0)
+
+
 # --- Drunk camera ----------------------------------------------------------------
 
 func _update_drunk(delta: float) -> void:
@@ -593,7 +633,7 @@ func _update_drunk(delta: float) -> void:
 	var a := _drunk_amount
 	_camera.rotation.z = sin(_drunk_time * 0.9) * deg_to_rad(7.0) * a
 	_drunk_offset = Vector3(sin(_drunk_time * 0.7) * 0.06, sin(_drunk_time * 1.3) * 0.03, 0.0) * a
-	_camera.fov = GameSettings.field_of_view + sin(_drunk_time * 0.5) * 5.0 * a
+	_camera.fov = GameSettings.field_of_view + sin(_drunk_time * 0.5) * 5.0 * a + _speed_wide
 	_hud.set_drunk(a)
 	_hud.set_brewed(Buffs.has("brewed"))
 
@@ -607,6 +647,24 @@ func _count_walking() -> void:
 	_last_ground_position = global_position
 	if is_on_floor() and step.length() < 1.0:
 		Buffs.add_walked(step.length())
+		_count_stride(step.length())
+	_air_time = 0.0 if is_on_floor() else _air_time + get_physics_process_delta_time()
+
+
+## A footstep every stride, and one when you land. Water has no sound yet.
+func _count_stride(metres: float) -> void:
+	_stride += metres
+	var every: float = STRIDES[2] if is_crouching else (STRIDES[1] if is_sprinting else STRIDES[0])
+	if _air_time < 0.2 and _stride < every:
+		return
+	_stride = 0.0
+	if wading > 0 or is_dead:
+		return
+	# (Straight down: walking on a flat floor often counts as touching nothing.)
+	var down := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, global_position + Vector3.DOWN * 0.5, collision_mask, [get_rid()])
+	var floor_body := get_world_3d().direct_space_state.intersect_ray(down).get("collider") as Node
+	var loud := -8.0 if is_crouching else (2.0 if is_sprinting else 0.0)
+	Sfx.play(Footing.under(global_position, floor_body), Vector3.INF, 1.0, loud)
 
 
 # --- Getting hit and dying -------------------------------------------------------
@@ -616,6 +674,10 @@ func take_hit(hit: Hit) -> void:
 	if is_dead:
 		return
 	var damage := combat.absorb(hit)
+	if damage > 0.0 and hit.source is Node3D:
+		_hud.hurt_from(_turn_to((hit.source as Node3D).global_position), hit.heavy)
+	if damage > 0.0 and not hit.blocked:
+		Sfx.play("heavy_hit" if hit.heavy else "punch", Vector3.INF, 0.9)
 	if damage >= hit.damage:
 		# Not blocked: you feel it.
 		velocity += hit.push * 0.6
@@ -632,6 +694,31 @@ func take_hit(hit: Hit) -> void:
 				hit.source.player_lost_spar()
 			return
 	PlayerStats.take_damage(damage)
+
+
+var _nudge: Tween
+
+
+## Where something is from where you look: 0 ahead, PI behind, + to the right.
+func _turn_to(at: Vector3) -> float:
+	var to := at - global_position
+	return wrapf(global_rotation.y - atan2(-to.x, -to.z), -PI, PI)
+
+
+## Someone at your back is about to swing.
+func warned_of(who: Node3D) -> void:
+	_hud.warn_from(_turn_to(who.global_position))
+
+
+## The view moves a tiny bit along with your hit (Options: Hits move the view).
+func nudge(side: float) -> void:
+	if not GameSettings.hit_nudge:
+		return
+	if _nudge:
+		_nudge.kill()
+	_nudge = create_tween()
+	_nudge.tween_property(_camera, "rotation", Vector3(deg_to_rad(-0.5) * absf(side), deg_to_rad(0.7) * side, _camera.rotation.z), 0.03)
+	_nudge.tween_property(_camera, "rotation", Vector3(0.0, 0.0, _camera.rotation.z), 0.13)
 
 
 ## You drop, the screen fades, and you wake up in the Tavern bed 1 stage later, 20 silver poorer.
