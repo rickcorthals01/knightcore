@@ -23,6 +23,12 @@ func _ready() -> void:
 	await _road()
 	await _coven()
 	await _deep()
+	await _orcs()
+	await _goblins()
+	await _swamps()
+	await _hub("The Hunters Lodge", HuntersLodge.get_land(), HuntersLodge.entry())
+	await _hub("The Mana Well", ManaWell.get_land(), ManaWell.entry())
+	await _mana_road()
 	await _city()
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
@@ -118,8 +124,8 @@ func _smalltowne() -> void:
 	await _go(Vector3(0, 1, 20))
 	var flat := func(p: Vector2) -> Vector3: return Vector3(p.x, 0, p.y)
 	var r := Smalltowne.BOUNDS
-	# Open only along the north edge, up to where the road leaves.
-	_report("Smalltowne", _rect_probes(r, flat), func(p: Vector3) -> bool: return p.z < r.position.y + 1.0 and p.x < Smalltowne.NORTH_GAP_END + 1.0)
+	# Open only along the north edge, up to where the road leaves, and at the Goblin Forest's road.
+	_report("Smalltowne", _rect_probes(r, flat), func(p: Vector3) -> bool: return (p.z < r.position.y + 1.0 and p.x < Smalltowne.NORTH_GAP_END + 1.0) or _goblin_road(p))
 	_dump["town"] = _corners(r, flat)
 
 
@@ -164,7 +170,7 @@ func _road() -> void:
 					at += 2.0
 				probes.append(["s %d, %s" % [s, "left" if side < 0.0 else "right"], p, not stopped])
 			s += STEP
-		_report(zone[0], probes, func(p: Vector3) -> bool: return RoadPath.local_of(p).y < 0.0 and minf(absf(RoadPath.local_of(p).x - Coven.path_s()), absf(RoadPath.local_of(p).x - DeepForest.entry_s())) < 8.0)
+		_report(zone[0], probes, func(p: Vector3) -> bool: return (RoadPath.local_of(p).y > 0.0 and minf(absf(RoadPath.local_of(p).x - HuntersLodge.ROAD_S), absf(RoadPath.local_of(p).x - ManaRoad.FROM_S)) < 8.0) or RoadPath.local_of(p).y < 0.0 and minf(absf(RoadPath.local_of(p).x - Coven.path_s()), absf(RoadPath.local_of(p).x - DeepForest.entry_s())) < 8.0)
 		right.reverse()
 		_dump[zone[0]] = left + right
 
@@ -176,6 +182,94 @@ func _coven() -> void:
 	_report("The Creepy Path and the Coven", _rect_probes(r, flat), func(p: Vector3) -> bool: return p.distance_to(Coven.to_world(Vector3.ZERO)) < 8.0)
 	_dump["coven"] = _corners(r, flat)
 	_dump["coven_places"] = {"Witch cottage": _xz(Coven.door_step()), "Coven": _xz(Coven.to_world(Coven.HOUSE)), "Dancing Hill": _xz(Coven.to_world(Coven.HILL)), "Cave": _xz(Coven.cave_mouth())}
+
+
+func _orcs() -> void:
+	await _go(OrcCamp.entry() + Vector3.UP)
+	var r := OrcLand.BOUNDS
+	var flat := func(p: Vector2) -> Vector3: return OrcLand.level(p, 0.0)
+	var probes: Array = []
+	for q: Array in _rect_probes(r, flat):
+		var l := OrcLand.to_map(q[1])
+		var n := (l - l.clamp(r.position + Vector2.ONE, r.end - Vector2.ONE)).normalized()
+		var shut := true
+		for up: float in [2.0, 24.0]:
+			shut = shut and _walled(OrcLand.level(l - n * 3.0, up), OrcLand.level(l + n * 3.0, up))
+		probes.append([q[0], q[1], not shut])
+	_report("The Orc Camps", probes, _goblin_road)
+	_dump["orcs"] = _corners(r, flat)
+
+
+## Where the road goes from Smalltowne through the Goblin Forest to the orcs and the swamps.
+func _goblin_road(p: Vector3) -> bool:
+	for gate: Vector2 in [GoblinLand.TOWN_GATE, GoblinLand.ORC_GATE, Vector2(260, 340)]:
+		if GoblinLand.to_map(p).distance_to(gate) < GoblinLand.GAP + 2.0:
+			return true
+	return false
+
+
+func _goblins() -> void:
+	await _go(GoblinForest.entry())
+	var r := GoblinLand.BOUNDS
+	var flat := func(p: Vector2) -> Vector3: return GoblinLand.level(p, 0.0)
+	var probes: Array = []
+	for q: Array in _rect_probes(r, flat):
+		var l := GoblinLand.to_map(q[1])
+		var n := (l - l.clamp(r.position + Vector2.ONE, r.end - Vector2.ONE)).normalized()
+		var shut := true
+		for up: float in [2.0, 24.0]:
+			shut = shut and _walled(GoblinLand.level(l - n * 3.0, up), GoblinLand.level(l + n * 3.0, up))
+		probes.append([q[0], q[1], not shut])
+	_report("The Goblin Forest", probes, _goblin_road)
+	_dump["goblins"] = _corners(r, flat)
+
+
+func _swamps() -> void:
+	await _go(MudSwamps.entry())
+	var r := SwampLand.BOUNDS
+	var flat := func(p: Vector2) -> Vector3: return SwampLand.level(p, 0.0)
+	var probes: Array = []
+	for q: Array in _rect_probes(r, flat):
+		var l := SwampLand.to_map(q[1])
+		var n := (l - l.clamp(r.position + Vector2.ONE, r.end - Vector2.ONE)).normalized()
+		var shut := true
+		for up: float in [2.0, 24.0]:
+			shut = shut and _walled(SwampLand.level(l - n * 3.0, up), SwampLand.level(l + n * 3.0, up))
+		probes.append([q[0], q[1], not shut])
+	_report("The Mud Swamps", probes, _goblin_road)
+	_dump["swamps"] = _corners(r, flat)
+
+
+## A quest hub: shut on every side, but for the road that comes in (the gates inside are shut).
+func _hub(called: String, land: HubLand, entry: Vector3) -> void:
+	await _go(entry)
+	var r := HubLand.BOUNDS
+	var flat := func(p: Vector2) -> Vector3: return land.frame * Vector3(p.x, 0, p.y)
+	var probes: Array = []
+	for q: Array in _rect_probes(r, flat):
+		var l := land.to_map(q[1])
+		if land.on_road and l.x < 1.0:
+			continue  # the road's own wall
+		var n := (l - l.clamp(r.position + Vector2.ONE, r.end - Vector2.ONE)).normalized()
+		var shut := true
+		for up: float in [2.0, 24.0]:
+			shut = shut and _walled(flat.call(l - n * 3.0) + Vector3.UP * up, flat.call(l + n * 3.0) + Vector3.UP * up)
+		probes.append([q[0], q[1], not shut])
+	_report(called, probes, func(p: Vector3) -> bool: return not land.on_road and land.to_map(p).distance_to(Vector2(0, 177.6)) < 7.0)
+	_dump[called] = _corners(r, flat)
+
+
+func _mana_road() -> void:
+	await _go(ManaRoad.spot(ManaRoad.length() * 0.5, 0.0, 1.0))
+	var probes: Array = []
+	var t := 1.0
+	while t < ManaRoad.length():
+		for side: float in [-1.0, 1.0]:
+			var shut := _walled(ManaRoad.spot(t, (ManaRoad.WALL - 4.0) * side, 2.0), ManaRoad.spot(t, (ManaRoad.WALL + 4.0) * side, 2.0))
+			probes.append(["t %d, %s" % [t, "left" if side < 0.0 else "right"], ManaRoad.spot(t, ManaRoad.WALL * side), not shut])
+		t += STEP
+	_report("The road to the Mana Well", probes, func(_p: Vector3) -> bool: return false)
+	_dump["mana_road"] = range(0, int(ManaRoad.length()), 20).map(func(s: int) -> Variant: return _xz(ManaRoad.centre(s)))
 
 
 func _deep() -> void:

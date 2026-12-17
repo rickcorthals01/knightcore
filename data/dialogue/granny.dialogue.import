@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b1vf74kcs3x8k"
+path="res://.godot/imported/granny.dialogue-dec473d822d1cfbcd49aa95d6368ae09.tres"
+
+[deps]
+
+source_file="res://data/dialogue/granny.dialogue"
+dest_files=["res://.godot/imported/granny.dialogue-dec473d822d1cfbcd49aa95d6368ae09.tres"]
+
+[params]
+
+defaults=true

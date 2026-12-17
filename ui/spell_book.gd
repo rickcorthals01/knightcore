@@ -93,14 +93,14 @@ func refresh() -> void:
 			child.queue_free()
 	var cyc := c.cycle()
 	for w: String in c.available_weapons():
-		var b := UIStyle.button(PlayerCombat.WEAPON_NAMES.get(w, w))
+		var b := UIStyle.button(PlayerCombat.weapon_name(w))
 		b.name = "Known_" + w
 		b.disabled = w in cyc or cyc.size() >= PlayerCombat.CYCLE_SIZE
 		b.pressed.connect(add.bind(w))
 		_known_col.add_child(b)
 	for i in PlayerCombat.CYCLE_SIZE:
 		if i < cyc.size():
-			var b := UIStyle.button("%d. %s" % [i + 1, PlayerCombat.WEAPON_NAMES.get(cyc[i], cyc[i])])
+			var b := UIStyle.button("%d. %s" % [i + 1, PlayerCombat.weapon_name(cyc[i])])
 			b.name = "Slot_" + cyc[i]
 			b.tooltip_text = "Take out"
 			b.disabled = cyc.size() <= 1  # always something in your hands

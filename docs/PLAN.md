@@ -54,7 +54,7 @@
 - **Test:** equip and unequip test gear and watch the stats change; add test buffs with the debug menu, watch them tick down and expire.
 
 ## Phase 3: time and the day/night cycle ✅ built, waiting for your playtest
-- [x] **7 stages:** Sunrise → Morning → Midday → Afternoon → Evening → Night → Midnight, **10 real minutes each** (a 70-minute day). [§6]
+- [x] **7 stages:** Sunrise → Morning → Midday → Afternoon → Evening → Night → Midnight, **5 real minutes each** (a 35-minute day; it was 10 and 70 until 2026-12-16). [§6]
 - [x] Lighting, sky and fog change per stage
 - [x] Time display: a short notice when the stage changes ("Evening", "Day 2, Sunrise"), and the day and stage on the character screen. No clock on the HUD, to keep it quiet.
 - [x] **Sleeping** (a bed at the Tavern) skips **3 stages**; buff timers run forward by 30 minutes [§5.3, §6]
@@ -305,8 +305,16 @@ Each phase starts with its own short design interview.
   - More quests in Smalltowne before you're sent off to the City (you're writing them).
   - Animation reference videos are in "Developer Text Folder/Video Animation References" for when animations are made in Blender.
 - **Your side quests (2026-12-15), in `Developer Text Folder/Side Quests`:** after Milestone 3.
-  - **Granny Smallville:** ready to build. In Smalltowne ("Smallville" and "Smalltowne" are the same village). Waldo and Nancy's potion shop, three jobs (the thugs' supplies, the boar man, the delivery to a witch), illegal potions unlocked, Grandma's Knitted Sweater. Not for Witches.
+  - **Granny Smallville:** built (2026-12-16, GDD §32). In Smalltowne ("Smallville" and "Smalltowne" are the same village). Waldo and Nancy's potion shop, three jobs (the thugs' supplies, the boar man, the delivery to a witch), illegal potions unlocked, Grandma's Knitted Sweater. Not for Witches.
   - **Knights' Guild and Wizard Guild quest boards:** the files are still empty.
+  - **Boar Hunt:** built (2026-12-17, GDD §36.3).
+  - [x] **Hunters Lodge** (GDD §36.1): built 2026-12-17.
+  - [x] **Mana Well** (GDD §36.2), its road and the water elementals: built 2026-12-17.
+  - [x] **Boar Hunt** (GDD §36.3): built 2026-12-17, `boar_test`. The hunter's extra lines are drafts for your approval.
+  - **Smalltowne, GDD §34:** the square, Back Lane and the ways in are built (2026-12-16). People's days: not yet (your word).
+  - [x] **Orc Camps:** built (GDD §33.1).
+  - [x] **Goblin Forest:** built (GDD §33); Smalltowne's south-west road is open and goes through it to the Orc Camps.
+  - [x] **Mud Swamps:** built (GDD §33.2). Still open: who lives in the witch's hut.
   - **Witch side quests:** not finished yet, so not to be built for now (your note, 2026-12-15).
     - **Loverboy** is finished and built (2026-12-15, GDD §26). The other Witch side quests still wait.
 - **The Automans arc** (your text, updated 2026-12-15 with the Witch side): see GDD §24. Needs its own design round and phases.
@@ -322,6 +330,8 @@ Each phase starts with its own short design interview.
 - Successful dating and dates, girl types defined in full [§9]
 - Car customisation and the Car Workshop [§11, §16]
 - The orb [§17]
+- **XP and levels** (your note, 2026-12-17): a future milestone, not started. First proposal in GDD §35.
+- **Quest log / quest menu** (your note, 2026-12-17): a future milestone, not started. First proposal in GDD §37.
 - Audio and music
 - NPC traffic
 - Corrupted gear and the Witch transformation (the female body exists now)

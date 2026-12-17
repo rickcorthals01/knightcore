@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## The shop window: what the shop sells, the price, how many you have, and Buy.
-## Pauses the game while open. E or Esc closes it. Buy only.
+## Pauses the game while open. E or Esc closes it. Some shops buy too (ShopData.buys): then what you have
+## of it stands below, with Sell all.
 
 var _shop: ShopData
 var _in_car := false
@@ -79,6 +80,17 @@ func buy(item_id: String) -> bool:
 	return true
 
 
+## Sells all you have of it. Returns the silver.
+func sell(item_id: String) -> int:
+	var n := Inventory.count(item_id)
+	if n == 0 or not item_id in _shop.buys:
+		return 0
+	var silver := Database.get_item(item_id).price * n
+	Inventory.remove(item_id, n)
+	PlayerStats.earn(silver)
+	return silver
+
+
 func _refresh_if_open() -> void:
 	if visible and _shop:
 		_refresh()
@@ -89,7 +101,7 @@ func _refresh() -> void:
 	_purse.text = ModifierText.money(PlayerStats.money)
 	for child in _rows.get_children():
 		child.queue_free()
-	for item_id: String in _shop.stock + (_shop.car_stock if _in_car else ([] as Array[String])):
+	for item_id: String in _shop.for_sale(_in_car):
 		var item := Database.get_item(item_id)
 		if item == null:
 			continue
@@ -113,6 +125,27 @@ func _refresh() -> void:
 		b.disabled = not PlayerStats.can_afford(item.price)
 		b.tooltip_text = "Not enough silver" if b.disabled else ""
 		b.pressed.connect(func() -> void: buy(item_id))
+		row.add_child(b)
+	var yours: Array = _shop.buys.filter(func(id: String) -> bool: return Inventory.has(id))
+	if not _shop.buys.is_empty():
+		_rows.add_child(UIStyle.label("Sell", 15, UIStyle.GOLD))
+	if not _shop.buys.is_empty() and yours.is_empty():
+		_rows.add_child(UIStyle.label("Nothing to sell", 13, UIStyle.TEXT_DIM))
+	for item_id: String in yours:
+		var item := Database.get_item(item_id)
+		var n := Inventory.count(item_id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		_rows.add_child(row)
+		var called := UIStyle.label("%d %s" % [n, item.display_name], 15)
+		called.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(called)
+		var worth := UIStyle.label(ModifierText.money(item.price * n), 15, UIStyle.GOLD)
+		worth.custom_minimum_size.x = 90
+		worth.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(worth)
+		var b := UIStyle.button("Sell")
+		b.pressed.connect(func() -> void: sell(item_id))
 		row.add_child(b)
 
 

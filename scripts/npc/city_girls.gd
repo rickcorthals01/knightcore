@@ -61,7 +61,7 @@ func _fade_to_black(id: String) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	var hud: Node = player.get_node("HUD")
 	await hud.fade_out(1.2)
-	Clock.skip_stages(Clock.STAGE_COUNT - Clock.stage + Clock.Stage.MORNING)
+	Clock.skip_stages(Clock.STAGE_COUNT - Clock.stage + Clock.Stage.MORNING, true)
 	player.global_position = City.to_world(City.place("City Inn") + Vector3(0, 0.3, 0))
 	player.velocity = Vector3.ZERO
 	PlayerStats.energy = PlayerStats.max_energy

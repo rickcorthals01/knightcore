@@ -107,6 +107,9 @@ const HOSPITAL := Vector2(45, 115)
 
 ## The shady district, behind its wall (after K), with one gate on the west side at GATE_Z.
 const SHADY := Rect2(187.5, -37.5, 165, 161.25)
+## Two of its buildings (before K).
+const STRANGE_POTIONS := Vector2(368, 28)
+const SQUAT := Vector2(440, 26)
 const GATE_Z := 45.0
 const GATE_W := 12.0
 
@@ -1573,7 +1576,11 @@ func _shady() -> void:
 		var shack := _house(Vector2(x, 150), Vector2(8, 6), 3.0, shabby[int(x) % 3].darkened(0.15), FACE_N)
 		shack.rotation.y += _rng.randf_range(-0.12, 0.12)
 	_shop("IllegalJobs", "Jobs", Vector2(300, 20), Vector2(18, 12), 4.5, Color(0.42, 0.4, 0.36), SLATE, FACE_S, false)
-	_shop("StrangePotions", "Strange Potions", Vector2(368, 28), Vector2(14, 10), 4.5, Color(0.3, 0.25, 0.32), Color(0.18, 0.12, 0.2), FACE_S, false, Color(0.7, 1.0, 0.5))
+	_shop("StrangePotions", "Strange Potions", STRANGE_POTIONS, Vector2(14, 10), 4.5, Color(0.3, 0.25, 0.32), Color(0.18, 0.12, 0.2), FACE_S, true, Color(0.7, 1.0, 0.5))
+	PotionShop.dress(get_node("StrangePotions"))
+	_counter("res://data/shops/strange_potions.tres", PotionShop.COUNTER_AT, Color(0.3, 0.2, 0.34), get_node("StrangePotions"), 0.0, false)
+	# The squat at the far end of the street (Granny's quest, GDD §32).
+	PotionShop.squat(_shop("Squat", "", SQUAT, Vector2(14, 10), 4.2, Color(0.45, 0.42, 0.38), SLATE, FACE_S, true))
 	# The Shady Inn (walk in): a grubby bar and two beds you can't use yet.
 	var inn := _shop("ShadyInn", "Shady Inn", Vector2(290, 100), Vector2(22, 16), 6.0, Color(0.48, 0.42, 0.34), ROOF.darkened(0.3), FACE_N, true)
 	_counter("res://data/shops/shady_inn_bar.tres", Vector3(-5, WALK_TOP, -5.5), WOOD.darkened(0.3), inn, 0.0, false)
@@ -1679,6 +1686,7 @@ func _dancer(i: int, list: Array = DANCERS) -> Dancer:
 	d.body_color = spec[2]
 	d.legs_color = spec[3]
 	d.tip_lines.assign(spec[4])
+	d.dance = 1 + i % 3
 	d.add_to_group("dancers")
 	return d
 

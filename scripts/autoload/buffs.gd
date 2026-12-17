@@ -1,6 +1,6 @@
 extends Node
 ## Active buffs and debuffs. Timers run in real time, and pause when the game pauses.
-## Skipping time (sleep, blackout) calls advance() so timers run forward too.
+## Blacking out calls advance() so timers run forward too; sleeping calls sleep().
 
 ## A buff someone has, with its time left.
 class Active:
@@ -14,6 +14,12 @@ class Active:
 		return data.duration > 0.0
 
 ## Fires when a buff starts or ends (not every tick). PlayerStats recalculates on this.
+const WELL_RESTED := "well_rested"
+## What Well Rested does to the good effects of your other buffs.
+const RESTED_BOOST := 1.1
+## Smokes left after a sleep: too few to be Dizzy.
+const SMOKES_AFTER_SLEEP := 2
+
 signal buffs_changed
 signal buff_started(buff_id: String)
 signal buff_ended(buff_id: String)
@@ -23,6 +29,7 @@ var active: Array[Active] = []
 
 func _ready() -> void:
 	Clock.time_skipped.connect(advance)
+	Clock.slept.connect(sleep)
 
 
 func _process(delta: float) -> void:
@@ -46,6 +53,49 @@ func advance(seconds: float) -> void:
 			changed = true
 	if changed:
 		buffs_changed.emit()
+
+
+## A night's sleep. Buffs keep the time they had left. Debuffs go, except what you walk off (Fat), what
+## only the Hospital cures (Cancer) and what outlasts sleep. You wake up Well Rested.
+func sleep(seconds: float) -> void:
+	var hungover := count("beer") >= Consumption.HANGOVER_BEERS  # those beers turn into the Hangover
+	var smokes := 0
+	for b: Active in active.duplicate():
+		if b.data.managed or b.data.permanent or b.data.walk_distance > 0.0:
+			continue
+		if b.data.outlasts_sleep:
+			_tick(b, seconds)
+			continue
+		var gone := b.data.is_debuff or b.data.id == WELL_RESTED or (b.data.id == "beer" and hungover)
+		if b.data.id == "silk_road_smokes":
+			smokes += 1
+			gone = smokes > SMOKES_AFTER_SLEEP
+		if gone:
+			active.erase(b)
+			buff_ended.emit(b.data.id)
+	_start(WELL_RESTED)
+	buffs_changed.emit()
+
+
+## 1.1 while you're Well Rested, else 1.
+func boost() -> float:
+	return RESTED_BOOST if has(WELL_RESTED) else 1.0
+
+
+## What a buff does now, as [modifiers, multipliers]: Well Rested makes the good effects of buffs stronger.
+func effects(data: BuffData) -> Array:
+	var more := boost()
+	if data.is_debuff or more == 1.0:
+		return [data.modifiers, data.multipliers]
+	var mods := {}
+	for key: String in data.modifiers:
+		var v := float(data.modifiers[key])
+		mods[key] = v * more if v > 0.0 else v
+	var mults := {}
+	for key: String in data.multipliers:
+		var m := float(data.multipliers[key])
+		mults[key] = 1.0 + (m - 1.0) * more if m > 1.0 else m
+	return [mods, mults]
 
 
 func remove(b: Active) -> void:
@@ -125,7 +175,7 @@ func collect_modifiers() -> Array[Array]:
 		seen[b.data.id] = int(seen.get(b.data.id, 0)) + 1
 		if b.data.max_effective_stacks > 0 and seen[b.data.id] > b.data.max_effective_stacks:
 			continue
-		out.append([b.data.modifiers, b.data.multipliers])
+		out.append(effects(b.data))
 	return out
 
 

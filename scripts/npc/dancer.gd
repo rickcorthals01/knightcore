@@ -10,12 +10,17 @@ const BUFF := "charmed"
 ## Her lines when you tip (she cycles through them). PLACEHOLDER: rewrite freely.
 var tip_lines: Array[String] = []
 var _tip_line := 0
+## Which dance she does (dance_1 to dance_3).
+var dance := 1
 
 
 func _ready() -> void:
 	super()
 	prompt = "Tip %s" % ModifierText.money(TIP)
-	idle_clip = "flirt"
+	idle_clip = "dance_%d" % dance
+	# Somewhere in the middle, so two on the same dance aren't in step.
+	model.play(idle_clip, 0.0)
+	model.anim.seek(randf() * model.clip_length(idle_clip), true)
 
 
 func can_interact(_player: Node) -> bool:

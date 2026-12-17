@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wolf_coat"
+display_name = "Wolf Coat"
+price = 300
+slot = 3
+wear_color = Color(0.5, 0.5, 0.54, 1)
+long_sleeves = true
+modifiers = {"strength": 3.0, "max_health": 25.0}

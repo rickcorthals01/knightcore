@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "stolen_supplies"
+display_name = "Stolen Supplies"
+description = "For Waldo and Nancy. Do not open."
+icon_text = "Box"
+icon_color = Color(0.55, 0.4, 0.25, 1)

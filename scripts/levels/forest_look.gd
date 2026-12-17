@@ -389,7 +389,7 @@ func _process(_delta: float) -> void:
 	var at := cam.global_position
 	var l := RoadPath.local_of(at)
 	var here := RoadRegion.mix(l.x).x * smoothstep(70.0, 210.0, l.x) * (1.0 - smoothstep(RoadPath.HALF_WIDTH, RoadPath.HALF_WIDTH + 25.0, absf(l.y)))
-	here = maxf(here, DeepForest.depth(at))
+	here = maxf(here, maxf(HuntersLodge.depth(at), maxf(DeepForest.depth(at), GoblinLand.depth(at))))
 	if at.y < RoadPath.centre(l.x).y - 12.0:
 		here = 0.0  # under the ground (the cottage's basement)
 	DayNight.forest = here * (1.0 - DayNight.gloom)

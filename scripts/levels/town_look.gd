@@ -23,6 +23,15 @@ const HOUSES := {
 	"GasShop": [4.2, Color(0.7, 0.32, 0.24), Color(0.95, 0.92, 0.84)],
 	"Globbys": [4.6, Color(0.36, 0.46, 0.34), Color(0.72, 0.78, 0.6)],
 	"Barn": [5.2, Color(0.5, 0.4, 0.34), Color(0.72, 0.3, 0.22)],
+	"HomeVex": [4.4, Color(0.42, 0.34, 0.5), Color(0.8, 0.74, 0.84)],
+	"HomeSisters": [4.6, Color(0.36, 0.48, 0.62), Color(0.96, 0.9, 0.78)],
+	"HomeDaisy": [4.4, Color(0.5, 0.6, 0.34), Color(1.0, 0.93, 0.72)],
+	"HomeMerchant": [4.4, Color(0.74, 0.5, 0.26), Color(0.97, 0.86, 0.7)],
+	"HomePark": [4.2, Color(0.56, 0.4, 0.6), Color(0.96, 0.92, 0.88)],
+	"HomeGranny": [4.4, Color(0.72, 0.36, 0.28), Color(0.98, 0.88, 0.8)],
+	"HomeGerald": [4.0, Color(0.46, 0.54, 0.36), Color(0.88, 0.86, 0.74)],
+	"HomeFarmer": [4.4, Color(0.38, 0.48, 0.6), Color(0.96, 0.88, 0.68)],
+	"HomeCurtains": [4.6, Color(0.42, 0.34, 0.32), Color(0.78, 0.74, 0.7)],
 	"BreederHouse": [4.2, Color(0.6, 0.4, 0.28), Color(0.95, 0.9, 0.74)],
 }
 
@@ -165,6 +174,8 @@ func plants(roads: Array, houses: Array, ok: Callable) -> void:
 			var s := 1.0 if _rng.randf() < 0.5 else -1.0
 			var l := Vector3(_rng.randf_range(-0.5, 0.5) * size.x, 0, s * (size.y * 0.5 + _rng.randf_range(0.35, 1.1))) if across else \
 				Vector3(s * (size.x * 0.5 + _rng.randf_range(0.35, 1.1)), 0, _rng.randf_range(-0.5, 0.5) * size.y)
+			if across and s > 0.0:
+				l.z += h.get_meta("porch", 0.0)  # in front of the porch, not through it
 			var g := h.global_transform * l
 			if ok.call(Vector2(g.x, g.z), 0.2):
 				put.call(flowers if _rng.randf() < 0.4 else tufts, Vector2(g.x, g.z), _rng.randf_range(0.4, 0.8))

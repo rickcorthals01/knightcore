@@ -477,7 +477,7 @@ func top_speed() -> float:
 
 ## 1.5 while you drive on a Car Burger.
 func burger_boost() -> float:
-	return 1.5 if driver is Player and Buffs.has("car_burger") else 1.0
+	return 1.0 + 0.5 * Buffs.boost() if driver is Player and Buffs.has("car_burger") else 1.0
 
 
 ## How far this can be upgraded at a workshop ("globbys" or "workshop", the City's).

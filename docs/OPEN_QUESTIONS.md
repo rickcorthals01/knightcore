@@ -24,7 +24,7 @@ Questions marked **M1** block Milestone 1 (Smalltowne). Answer them whenever you
 - Stat point values, base regeneration, starting stats (Health 100, the rest 0), the character screen pausing the game, and the made-up buff names and descriptions: approved after Phase 2.
 - First person, a little arcade-y, with ragdolling enemies.
 - The player is customisable, and the same system dresses NPCs.
-- No XP or levels; you grow through lessons, spells, attacks and gear. WoW-style stats.
+- (Changed 2026-12-17: XP and levels come in a future milestone, GDD §35.) No XP or levels; you grow through lessons, spells, attacks and gear. WoW-style stats.
 - Stats: Health, Strength, Stamina, Intelligence, Charisma, Corruption. Energy starts at 200, Mana at 150.
 - Death in Smalltowne: respawn at the Tavern and lose 20 silver.
 - Punch anyone and ragdoll them; steal any car. The wanted system comes later.

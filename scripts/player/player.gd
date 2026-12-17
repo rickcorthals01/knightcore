@@ -77,6 +77,9 @@ var _last_ground_position: Vector3
 ## How strong the drunk effects are at each level (0 = sober, 5 = Wasted).
 const DRUNK_STRENGTH: Array[float] = [0.0, 0.12, 0.25, 0.45, 0.7, 1.0]
 const BREWED_SWAY := 0.4
+## As a boar (the Boar Potion): how tall you are, and your snout in view.
+const BOAR_HEIGHT := 1.0
+var _snout: Node3D
 const NIC_SWAY: Array[float] = [0.0, 0.35, 0.65]
 var creator: CharacterCreator
 var pause_menu: PauseMenu
@@ -195,6 +198,7 @@ func _process(delta: float) -> void:
 	_update_arms(delta)
 	_update_interaction()
 	_update_drunk(delta)
+	_update_boar()
 
 
 func _physics_process(delta: float) -> void:
@@ -303,6 +307,11 @@ func _update_crouch(delta: float) -> void:
 		wants = true
 	is_crouching = wants
 	var target := crouch_height if is_crouching else stand_height
+	if is_boar():
+		target = BOAR_HEIGHT
+	elif _current_height < crouch_height and not _can_stand():
+		is_crouching = true  # you turned back under something low
+		target = crouch_height
 	if not is_equal_approx(_current_height, target):
 		_current_height = move_toward(_current_height, target, crouch_transition_speed * delta)
 		_apply_height(_current_height)
@@ -389,6 +398,10 @@ func _update_interaction() -> void:
 		_looked_at = null
 		_hud.set_prompt(car.inside_prompt())
 		return
+	if is_boar():
+		_looked_at = null
+		_hud.set_prompt("")
+		return
 	var target: Node = null
 	var collider := _interact_ray.get_collider() if _interact_ray.is_colliding() else null
 	# Anything with interact() and a prompt: Interactables, and people (NPC).
@@ -408,7 +421,7 @@ func _update_interaction() -> void:
 ## Drinks, eats or smokes whatever is in quick slot 0-3, with the hand motion.
 func use_quick_slot(slot: int) -> void:
 	var item_id := QuickSlots.slots[slot]
-	if is_using_item or is_dead or combat.is_attacking or item_id == "" or not Inventory.has(item_id) or Sleeping.is_sleeping() or UIManager.is_menu_open():
+	if is_using_item or is_dead or is_boar() or combat.is_attacking or item_id == "" or not Inventory.has(item_id) or Sleeping.is_sleeping() or UIManager.is_menu_open():
 		return
 	var item := Database.get_item(item_id)
 	if item == null or item.use_style == ItemData.UseStyle.NONE:
@@ -418,7 +431,36 @@ func use_quick_slot(slot: int) -> void:
 	var result := Consumption.consume(item_id)
 	if result == "vomit":
 		await _vomit_and_black_out()
+	elif item_id == "boar_potion" and car:
+		exit_car()  # no hands
+	elif item_id == "instant_death":
+		_die_soon()
 	is_using_item = false
+
+
+## The Boar Potion: a boar for a minute. Fast, but no talking, hitting or using things.
+static func is_boar() -> bool:
+	return Buffs.has("boar_potion")
+
+
+func _update_boar() -> void:
+	var on := is_boar() and car == null
+	if on == (_snout != null):
+		return
+	if on:
+		_snout = Forms.snout()
+		_camera.add_child(_snout)
+	else:
+		_snout.queue_free()
+		_snout = null
+	_arms.visible = not on and not is_dead and (car == null or is_using_item)
+
+
+## Instant Death. "Well. There's a bit of a wait."
+func _die_soon() -> void:
+	await get_tree().create_timer(Database.get_buff("instant_death").duration, false).timeout
+	if not is_dead:
+		PlayerStats.take_damage(INF, true)
 
 
 ## Your left hand brings the item to your mouth (the drink clip, stretched to the use time).

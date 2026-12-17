@@ -19,19 +19,19 @@ if QuestManager.job_is_done()
 	Clerk: All done? Here's your {{QuestManager.job().pay}} silver.
 	do QuestManager.hand_in()
 Clerk: What can I do for you?
-- Goblin trouble (30 silver) [if QuestManager.can_take("goblin_trouble")]
+- Goblin trouble (30 silver) [if QuestManager.can_take("goblin_trouble") /]
 	Clerk: Goblins are camping in the east woods and stealing laundry. Beat up three of them.
 	do QuestManager.take_job("goblin_trouble")
-- Mushroom picking (20 silver) [if QuestManager.can_take("mushroom_picking")]
+- Mushroom picking (20 silver) [if QuestManager.can_take("mushroom_picking") /]
 	Clerk: MagicBurger needs mushrooms. Pick five in the south woods. Do not eat them.
 	do QuestManager.take_job("mushroom_picking")
-- Parcel for the gas station (15 silver) [if QuestManager.can_take("parcel_gas")]
+- Parcel for the gas station (15 silver) [if QuestManager.can_take("parcel_gas") /]
 	Clerk: Take this to the gas station. It's ticking. That's normal.
 	do QuestManager.take_job("parcel_gas")
-- Parcel for the horse breeder (25 silver) [if QuestManager.can_take("parcel_breeder")]
+- Parcel for the horse breeder (25 silver) [if QuestManager.can_take("parcel_breeder") /]
 	Clerk: For the horse breeder, out east. Smells like sugar cubes.
 	do QuestManager.take_job("parcel_breeder")
-- Quit my job [if QuestManager.job_id != "" and not QuestManager.job_is_done()]
+- Quit my job [if QuestManager.job_id != "" and not QuestManager.job_is_done() /]
 	do QuestManager.quit_job()
 	Clerk: Quitter.
 - Leave

@@ -1,0 +1,49 @@
+A camp of knight's is stationed just outside the goblin zone. Each one has a quest.
+'You there! You wish to help us brave knights with this goblin problem?'
+
+Knight1Male: The goblins have stolen livestock from our encampments, go to their boar pens and enact justice. Get the boars back while you can, as wel.
+Kill the goblins in the boar pens camp.
+Collect the 2 boars and bring them back.
+TURNIN> Boars! You did it! great success stranger! 
+REWARD> 10xp, 2 Burgers, 10 silver
+
+Knight2Male: The goblins have stolen my sword and armour! They ambushed our wagon a little further down the road. Can you go beat them up and take back my belongings?
+1. Go the goblins near the robbed wagon. Beat them up. 
+At 0 Health one of the goblins begs for his life. He will tell you where the sword and armor are. The sword was useless so we threw it in the Dump. The armor, though... Our chief has it, in the war camp a little further. 
+2. Find his belongings in the dump. (a broken sword will be poking out of the pile somewhere)
+3. Bring back the sword to the knights camp.
+Knight2Male: Some goblin chief has my armor? Impossible! Goblins don't even fit in there. We shouldn't get too hasty, that war camp is swarmed with goblins, we need to come up with a plan first. Good work, rookie.
+REWARD> 10xp, pack of smokes, 20 silver
+
+KnightFemale: There's an old watchtower in the east, I think we can get some good recon over the goblins camp that way. Climb to the top and report back.
+1. Climb to the top of the watchtower.
+2. Report back.
+So they've got a giant junk tower in their camp? Interesting. The war camp is even bigger than we thought. This will be tricky.
+REWARD> 10xp, 10 silver.
+
+Once you'e done all three, Knight2Male has a new quest:
+We're vastly outnumbered here, we need an advantage.
+There are glowing mushrooms not far from here, go gather them. 
+1. Gather 10 glowing mushrooms.
+2. Return.
+Great! We can create a powerful potion with this! One minute and ill have it.
+After 10 seconds his next quest pop up.
+
+There! potion done!
+Careful, though. It's strong stuff.
+
+(potion gives you +50% Movement speed, energy/mana regen, and all damage +40%, and stacks with other effects)
+
+Next quest pops up:
+1. With these potions we should have no trouble fighting the goblins. Meet me at the bridge not far from here, time to attack.
+2. Meet the knights at the toll bridge.
+3. You ready?
+Chaarge!
+
+4. kill all the goblins in Goblin Town. 
+
+
+
+
+
+

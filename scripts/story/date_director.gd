@@ -126,7 +126,7 @@ func _fade_to_black() -> void:
 	var hud := _hud()
 	await hud.fade_out(1.2)
 	var to_morning := Clock.STAGE_COUNT - Clock.stage + Clock.Stage.MORNING
-	Clock.skip_stages(to_morning)
+	Clock.skip_stages(to_morning, true)
 	if player.get("car"):
 		player.exit_car()
 	player.global_position = spots.cottage_you[0]

@@ -26,7 +26,11 @@ const HOURS := {
 	"globbys": DAYTIME,  # Globby's workshop
 	"gas_station": ALWAYS,
 	"potion_seller": DAYTIME,
+	"strange_potions": ALWAYS,  # things bubble at night too
 	"workshop": DAYTIME,
+	"hunters_shed": ALWAYS,  # at the Hunters Lodge
+	"bottle_cart": ALWAYS,  # at the Mana Well
+	"keepers_shelf": ALWAYS,
 	"guild_lessons": DAYTIME,
 	"nightclub": NIGHT_ONLY,
 	"gentlemans_club": NIGHT_ONLY,

@@ -348,7 +348,7 @@ func _beat_9() -> void:
 	var dancers := get_tree().get_nodes_in_group("dancers")
 	_check("4 dancers", dancers.size() == 4)
 	var d: Dancer = dancers[0]
-	_check("  dancing on the stage", d.global_position.y > club.global_position.y + 0.7 and d.idle_clip == "flirt")
+	_check("  dancing on the stage", d.global_position.y > club.global_position.y + 0.7 and d.idle_clip.begins_with("dance_") and d.model.current_clip == d.idle_clip)
 	PlayerStats.money = 12
 	var tips := d.tips()
 	d.interact(_player)
@@ -416,6 +416,21 @@ func _beat_10() -> void:
 	_check("he talks to you", _talk.is_talking())
 	await _finish_talk()
 	await _frames(10)
+	var him := _story._walker
+	_check("  he walks away, he doesn't vanish", is_instance_valid(him))
+	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	var from := him.global_position
+	var last := from
+	var jump := 0.0
+	for i in 60 * 200:  # follow him all the way
+		if not is_instance_valid(him):
+			break
+		jump = maxf(jump, last.distance_to(him.global_position))
+		last = him.global_position
+		_player.global_position = last + Vector3(0, 12, 0)
+		await get_tree().physics_frame
+	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	_check("  ...down the street and over the square (%d m)" % from.distance_to(last), not is_instance_valid(him) and from.distance_to(last) > 100.0 and jump < 1.0)
 	_check("  meet him at the Arms Shop (beat 11)", GameState.get_flag("b10_met") and int(GameState.get_flag("beat")) == 11)
 
 
@@ -547,7 +562,20 @@ func _beat_13() -> void:
 	OrbUI.reply("unknown")
 	_check("replying to the witch: a lead, but no class yet", GameState.get_flag("witch_lead") and GameState.player_class == GameState.PlayerClass.NONE)
 	_check("  and you can still choose", OrbUI.can_reply("archibald") and OrbUI.can_reply("energyknight"))
-	OrbUI.reply("energyknight")
+	orb.open()
+	orb._open_thread = "energyknight"
+	orb._fill()
+	orb._reply_row.get_node("Reply").pressed.emit()
+	await _frames(2)
+	var warning := orb._reply_row.find_child("Warning", true, false) as Label
+	_check("choosing a class warns you first", warning != null and "cannot be undone" in warning.text and "select Knight" in warning.text and GameState.player_class == GameState.PlayerClass.NONE)
+	orb._reply_row.find_child("No", true, false).pressed.emit()
+	await _frames(2)
+	_check("  NO: nothing chosen, and you can ask again", GameState.player_class == GameState.PlayerClass.NONE and orb._reply_row.has_node("Reply"))
+	orb._reply_row.get_node("Reply").pressed.emit()
+	await _frames(2)
+	orb._reply_row.find_child("Yes", true, false).pressed.emit()
+	orb.close()
 	_check("replying to EnergyKnight: you're a Knight", GameState.player_class == GameState.PlayerClass.KNIGHT)
 	_check("  for good", not OrbUI.can_reply("archibald"))
 	await _until(func() -> bool: return int(GameState.get_flag("beat")) == 14, 3.0)

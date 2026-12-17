@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "boar_potion"
+display_name = "Boar Potion"
+description = "You are a boar for 1 min. Fast. No hands."
+price = 25
+use_style = 1
+buff_id = "boar_potion"
+use_time = 1.0
+icon_text = "Boar"
+icon_color = Color(0.5, 0.33, 0.2, 1)

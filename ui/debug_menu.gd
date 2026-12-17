@@ -45,8 +45,8 @@ func _ready() -> void:
 	col.add_child(_time_label)
 	grid = _grid(col)
 	_button(grid, "+1 min", func() -> void: Clock.skip(60.0))
-	_button(grid, "+10 min (1 stage)", func() -> void: Clock.skip_stages(1))
-	_button(grid, "+30 min (3 stages)", func() -> void: Clock.skip_stages(3))
+	_button(grid, "+1 stage", func() -> void: Clock.skip_stages(1))
+	_button(grid, "+3 stages", func() -> void: Clock.skip_stages(3))
 	_button(grid, "Clock speed x1 / x60", _toggle_clock_speed)
 
 	col.add_child(UIStyle.header("Food and vices"))

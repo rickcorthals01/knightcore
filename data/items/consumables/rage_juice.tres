@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rage_juice"
+display_name = "Rage Juice"
+description = "+25 Strength, -10 Charisma, 2 min."
+price = 15
+use_style = 1
+buff_id = "rage_juice"
+use_time = 1.0
+icon_text = "Rage"
+icon_color = Color(0.85, 0.15, 0.1, 1)

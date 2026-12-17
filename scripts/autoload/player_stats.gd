@@ -55,6 +55,10 @@ var move_speed_multiplier: float = 1.0
 var damage_reduction: float = 0.0
 var melee_damage_multiplier: float = 1.0
 var spell_damage_multiplier: float = 1.0
+## The revolver's, on top of the spell damage (Hunter's Armor).
+var gun_damage_multiplier: float = 1.0
+## What jobs and quests pay you, times this (Grandma's Knitted Sweater).
+var reward_multiplier: float = 1.0
 ## Where each stat's value comes from, for the character screen: {stat: {"gear": x, "buffs": y}}.
 var breakdown: Dictionary = {}
 
@@ -101,7 +105,7 @@ func recalculate() -> void:
 	var stamina := get_stat("stamina")
 	var intelligence := get_stat("intelligence")
 
-	max_health = maxf(MIN_MAX_HEALTH, (get_stat("health") + stamina * HEALTH_PER_STAMINA) * m.call("max_health"))
+	max_health = maxf(MIN_MAX_HEALTH, (get_stat("health") + stamina * HEALTH_PER_STAMINA + flat.call("max_health")) * m.call("max_health"))
 	max_energy = maxf(1.0, (BASE_MAX_ENERGY + stamina * ENERGY_PER_STAMINA + flat.call("max_energy")) * m.call("max_energy"))
 	max_mana = maxf(0.0, (BASE_MAX_MANA + intelligence * MANA_PER_INTELLIGENCE + flat.call("max_mana")) * m.call("max_mana"))
 	energy_regen = maxf(0.0, (BASE_ENERGY_REGEN + stamina * ENERGY_REGEN_PER_STAMINA + flat.call("energy_regen")) * m.call("energy_regen"))
@@ -111,6 +115,9 @@ func recalculate() -> void:
 	damage_reduction = clampf(stamina * DAMAGE_REDUCTION_PER_STAMINA, 0.0, MAX_DAMAGE_REDUCTION)
 	melee_damage_multiplier = maxf(0.0, 1.0 + get_stat("strength") * MELEE_DAMAGE_PER_STRENGTH)
 	spell_damage_multiplier = maxf(0.0, 1.0 + intelligence * SPELL_DAMAGE_PER_INTELLIGENCE)
+
+	gun_damage_multiplier = maxf(0.0, m.call("gun_damage"))
+	reward_multiplier = maxf(0.0, m.call("quest_silver"))
 
 	# A lower maximum cuts the current value; a higher one leaves it to regenerate.
 	health = minf(health, max_health)
@@ -125,9 +132,15 @@ func refill() -> void:
 	mana = max_mana
 
 
-## Spends Energy, clamped at 0. Returns false if there was none left to spend.
 func earn(silver: int) -> void:
 	money += silver
+
+
+## Pay for a job or a quest, with any bonus you wear. Returns what you got.
+func earn_reward(silver: int) -> int:
+	var paid := roundi(silver * reward_multiplier)
+	earn(paid)
+	return paid
 
 
 func can_afford(silver: int) -> bool:
@@ -142,6 +155,7 @@ func spend(silver: int) -> bool:
 	return true
 
 
+## Spends Energy, clamped at 0. Returns false if there was none left to spend.
 func use_energy(amount: float) -> bool:
 	if energy <= 0.0:
 		return false

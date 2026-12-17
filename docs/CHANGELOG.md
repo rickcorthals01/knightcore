@@ -1,6 +1,89 @@
 # Changelog
 
-## 2026-12-16: the burger, MagicBurger and the night shop
+## 2026-12-17: the Boar Hunt
+- New side quest for every class, from the bearded hunter at the Hunters Lodge: 20 boars, a trail of footprints to the Mana Well, a boar to pull out of it, wild boars, 30 more in the Stone Meadow, and a boss.
+- The giant boar: make it run into a standing stone, then hit it while it's dizzy. Seven stones, each breaks once.
+- If you go down at the well or against the giant boar, you wake up beside the hunter and try again.
+- New weapon: the Giant Boar Tusk, for every class. New at the Pelt Shed: Hunter's Armor, +25% gun damage.
+- The giant boar's head goes on the trophy wall.
+- All boars have a new body instead of boxes, and the Stone Meadow's stones stand on the ground.
+- Fixed: "+Max Health" on the Boar Boots and the Wolf Coat didn't do anything.
+- New test: boar_test.
+
+## 2026-12-17: the dancers dance
+- Three looping dances for the female body, captured from a filmed dance. Every dancer in the Club, the Witch Club and Loverboy's show uses them; the heart gesture is now only for tips.
+- The captured motion is kept in assets/characters/mocap, so the dances can be made again for another model (tools/mocap_to_clip.py).
+- Before release: get permission for the filmed dance or capture our own.
+
+## 2026-12-17: sleep, hangovers and the class choice
+- Your buffs last through sleep, and most debuffs are gone when you wake up.
+- New buff after sleeping: Well Rested, all buff effects +10% for 15 minutes.
+- A Hangover lasts 5 minutes instead of 30.
+- Archibald walks away after telling you to meet him at the Arms Shop, instead of vanishing. After the shooting lesson he stays at the range until you've left.
+- Choosing Knight or Wizard on your orb asks first: this choice cannot be undone, YES or NO.
+- Fixed: an error when you left the game world while a zone was still being built.
+
+## 2026-12-17: the Mana Well
+- New road down from Mountain Drive, about 850 m, to a huge round well on the shore of Lake Sally.
+- Drink from the well and your Mana is full, once per part of the day. At Night its light goes up into the sky, so you can see it from far away.
+- Where the well runs over, everything grew too big: flowers, mushrooms and two snails.
+- New enemies: water elementals in three sizes. They throw water that pushes you back, and fall apart into a puddle.
+- The Keeper lives in a giant mushroom with a free bed and buys mana drops. A bottle cart sells well water.
+- A quest board with its own quests; a lodge quest can run beside it.
+- The world map shows the Hunters Lodge and the Mana Well as built.
+- New test: well_test. The border test checks both places and the new road too.
+
+## 2026-12-17: the Hunters Lodge
+- New zone, right off the Black Forest road: a big log cabin with a fireplace, three free beds and a trophy wall that fills up with what you've beaten.
+- A quest board with three quests a day. One at a time; the counter is on your screen.
+- The pelt shed buys pelts and tusks, and sells better things after 5 and 15 quests.
+- Hunting grounds in the woods round it: boars, angry boars, wolves, deer that run from you, and tuskers, big old boars with long tusks. They come back a while after you beat them.
+- Four high seats you can climb, a shooting range and a kennel with dogs you can pet.
+- Fixed: enemies who fight up close could hit you when you stood far above them.
+- New test: lodge_test.
+
+## 2026-12-17: the Mud Swamps
+- New zone south of the Goblin Forest: no roads, signs or people. You find your way by the ground, the animals and the landmarks: the Leaning Tree (you can climb it), the Ribs, the Split Rock and the Purple Hollow.
+- Deep water swallows you and puts you back where you last stood firm; mud slows you down. Herons show where you can wade.
+- Crocodiles, snakes, leeches and boars, and harmless frogs, herons, beavers, magpies and the Old Turtle, whose back is a bridge.
+- A witch's hut on an island in the far south. Nobody's home yet.
+- The mist is thick in the Morning; at Night the deep water glows.
+- Goblins and animals who are strolling now notice you when you come near.
+- The world map has the Hunter and the new mob zones.
+- New test: swamp_test. The border test checks the swamps too.
+
+## 2026-12-17: the Goblin Forest
+- The closed road out of Smalltowne is open: it goes into the Goblin Forest and on to the Orc Camps.
+- Goblin Town, with the Junk Tower, a market and a fighting pit; a river with a toll bridge, a fallen giant tree and stepping stones; two loops round it all.
+- Along the paths: the knights' camp (a free bed), a robbed wagon, glowing mushrooms, a watchtower you can climb, a waterfall with a cave and a treasure, boar pens, woodcutters, a war camp and the dump.
+- The gas station's trees and leaves are green instead of autumn.
+- New test: goblin_test. The border test checks the Goblin Forest and both roads too.
+
+## 2026-12-16: the Orc Camps
+- New zone: a grey, foggy battlefield with trenches and wrecks, a mud ditch with three crossings, and the Orc Fort in a ruined castle, with a giant wooden statue of the chief.
+- Orcs and goblins fight each other there. Catapults throw rocks at the road until you beat the orcs on their hill.
+- War beasts, the War Chief on Skull Hill, and the friendly Party Orcs with a free bed.
+- New test: orc_test. The border test checks the Orc Camps too.
+
+## 2026-12-16: Smalltowne grows
+- The square has a tall wizard statue in a fountain with running water, five new houses round it, three market stalls and a notice board.
+- Back Lane: a new lane behind the Tavern with homes, vegetable gardens and chickens, round to the forest path.
+- A town gate on the path from the starting hill, with fewer trees in the way.
+- A wheat field with a scarecrow on the way to the horse breeder, and a goblin warning post on the closed road.
+- The goblin camp for jobs is further into the east woods.
+
+## 2026-12-16: shorter days
+- Each part of the day lasts 5 minutes instead of 10, so a day takes 35 minutes. Food, drinks and potions last as long as before, and sleeping still clears a Hangover.
+
+## 2026-12-16: Granny's quest
+- New side quest for Knights and Wizards: Granny, in Smalltowne's park, hasn't heard from her grandchildren (GDD §32). Three jobs for Waldo and Nancy, in any order: seven thugs, a boar who used to be a tax man, and a delivery to a witch.
+- Strange Potions in the City's shady district is a shop you can walk into. After the quest it also sells Rage Juice, Big Brain Brew, Boar Potion and Instant Death.
+- Grandma's Knitted Sweater: +10 Strength or Intelligence, -1 Charisma, 50% more silver from jobs and quests.
+- Fixed: the job clerk's menu showed every job, also the ones you couldn't take, with a bit of code behind the name.
+- New test: granny_test.
+
+## 2026-12-16: the burger, MagicBurger, the night shop and the gas station
+- Smalltowne's gas station is now Last Stop: a low wooden shop, new pumps, a tall double lamp with beams of light, and green trees (`GasStation`, GDD §30.4).
 - Smalltowne's MysticalEast has its own look: glowing outside, narrow packed aisles and cold green light inside (`NightShop`, GDD §30.4).
 - Smalltowne's MagicBurger has its own bright look, outside and inside, with a giant burger in a wizard's hat on the roof (`BurgerBar`, GDD §30.4).
 - The Magic Burger and the Car Burger are a real burger in your hand, made in Blender (`tools/make_burger.py`, GDD §30.4).

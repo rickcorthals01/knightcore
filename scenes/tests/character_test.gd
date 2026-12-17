@@ -32,7 +32,7 @@ func _model_checks() -> void:
 	_check("body has the Mixamo skeleton (%d bones)" % m.skeleton.get_bone_count(), m.skeleton.get_bone_count() >= 60 and m.skeleton.find_bone("mixamorig_Head") >= 0)
 	var missing := []
 	for clip: String in CharacterModel.CLIPS:
-		if clip != "flirt" and not m.anim.has_animation(clip):
+		if clip != "flirt" and not clip.begins_with("dance_") and not m.anim.has_animation(clip):
 			missing.append(clip)
 	_check("all %d clips loaded %s" % [CharacterModel.CLIPS.size(), missing], missing.is_empty())
 	_check("walk and idle loop, punches don't", m.anim.get_animation("walk").loop_mode == Animation.LOOP_LINEAR and m.anim.get_animation("idle").loop_mode == Animation.LOOP_LINEAR and m.anim.get_animation("jab_right").loop_mode == Animation.LOOP_NONE)

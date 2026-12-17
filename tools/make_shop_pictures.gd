@@ -54,6 +54,7 @@ func _initialize() -> void:
 	for i in POSTERS.size():
 		_poster(posters, 48 * i, POSTERS[i])
 	posters.save_png(ProjectSettings.globalize_path(OUT + "posters.png"))
+	_pump()
 	print("shop pictures painted")
 	quit()
 
@@ -105,3 +106,29 @@ func _poster(im: Image, x0: int, p: Array) -> void:
 			im.set_pixel(x0 + x, y, c)
 	_pic(im, p[0], Vector2i(x0 + 9, 11), 3, Color(p[3]), Color(p[4]))
 	im.fill_rect(Rect2i(x0 + 5, 47, 38, 12), Color(p[3]))
+
+
+## The front of a gas pump: a screen with numbers, four buttons, and the Dragon flame.
+func _pump() -> void:
+	var im := Image.create(40, 64, false, Image.FORMAT_RGB8)
+	for y in 64:
+		for x in 40:
+			im.set_pixel(x, y, Color("0c2f6e").lerp(Color("071b45"), floorf(y / 8.0) / 8.0))
+	im.fill_rect(Rect2i(5, 4, 30, 14), Color("04101f"))
+	im.fill_rect(Rect2i(6, 5, 28, 12), Color("1f6f86"))
+	for row in 2:  # numbers you can nearly read
+		for i in 5:
+			im.fill_rect(Rect2i(9 + i * 5, 7 + row * 5, 3, 3), Color("c8fff2"))
+			im.set_pixel(10 + i * 5, 8 + row * 5, Color("1f6f86"))
+	for i in 4:
+		im.fill_rect(Rect2i(5 + i * 8, 22, 6, 8), [Color("e8e2d0"), Color("2f9ad8"), Color("d8372a"), Color("f2b632")][i])
+		im.fill_rect(Rect2i(5 + i * 8, 29, 6, 1), Color("04101f"))
+	for i in 3:
+		im.fill_rect(Rect2i(5 + i * 4, 33, 3, 2), Color("8fb4e0"))
+	im.fill_rect(Rect2i(26, 33, 9, 2), Color("04101f"))
+	_pic(im, "flame", Vector2i(10, 38), 2, Color("ff7a1c"), Color("ffe14a"))
+	for i in 40:
+		im.set_pixel(i, 60, Color("f2b632"))
+	for p: Rect2i in [Rect2i(0, 0, 40, 1), Rect2i(0, 63, 40, 1), Rect2i(0, 0, 1, 64), Rect2i(39, 0, 1, 64)]:
+		im.fill_rect(p, Color("04101f"))
+	im.save_png(ProjectSettings.globalize_path(OUT + "pump.png"))

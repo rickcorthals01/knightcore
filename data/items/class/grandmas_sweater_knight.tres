@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "grandmas_sweater_knight"
+display_name = "Grandma's Knitted Sweater"
+description = "Grandma's blessing. Itchy."
+slot = 3
+wear_color = Color(0.62, 0.2, 0.38, 1)
+long_sleeves = true
+allowed_classes = Array[int]([1])
+modifiers = {"charisma": -1.0, "strength": 10.0}
+multipliers = {"quest_silver": 1.5}
+price = 0

@@ -54,6 +54,11 @@ enum Resolve { COWARDLY, ASSERTIVE, DEFENSIVE, AGGRESSIVE }
 ## Body size (goblins are small, orcs big). Placeholder until their own models.
 @export var size: float = 1.0
 
+## Enemies of different sides here fight each other as well as you ("orcs" and "goblins" in no man's land).
+@export var feud: String = ""
+## Looks round for someone to fight a few times a second instead of every moment (for big crowds).
+var slow_eyes: bool = false
+
 const KNOCKED_OUT_TIME := 4.0
 const FLEE_TIME := 4.0
 ## Runners stop this far from you.
@@ -104,6 +109,10 @@ const SPAR_FLOOR := 0.2  # Sparring stops at 20% Health.
 
 var prompt: String = "Talk"
 var reach: float = 2.5
+## Someone who turned into an animal and still talks (Boris).
+var talks_in_form: bool = false
+## Throws magic instead of punches, in this colour (set attack_range too). Alpha 0 = punches.
+var bolt_color: Color = Color(0, 0, 0, 0)
 ## The clip they play standing still ("flirt" for the Club's dancers).
 var idle_clip: String = "idle"
 var health: float = 100.0
@@ -176,6 +185,8 @@ var sight: float = 25.0
 var _corrupted: float = 0.0
 var _before_form: Dictionary = {}
 var _form_node: Node3D
+## You hit it, so beating it counts for you (HubQuests).
+var _by_you := false
 var _stone: float = 0.0
 ## Who you last hit: your minions go for them.
 static var marked: NPC
@@ -225,7 +236,7 @@ func _ready() -> void:
 func can_interact(_player: Node) -> bool:
 	if state == State.IDLE and StoryDirector.is_asked(self):
 		return true  # the story waits for them, so they always have time for you
-	return state == State.IDLE and not controlled and not sparring and not _provoked and form == "" and _frenzy <= 0.0
+	return state == State.IDLE and not controlled and not sparring and not _provoked and (form == "" or talks_in_form) and _frenzy <= 0.0
 
 
 func interact(player: Node) -> void:
@@ -259,6 +270,7 @@ func take_hit(hit: Hit) -> void:
 		if team == "witch":
 			return  # your own minion
 		marked = self
+		_by_you = true
 	if hit.kind == "blade" and can_be_sacrificed():
 		can_die = true  # the sacrificial blade kills anyone
 	if state == State.DOWN:
@@ -727,7 +739,7 @@ func _facing(other: Node) -> bool:
 # --- Fighting ----------------------------------------------------------------------------------
 
 ## Picks who to fight.
-func _think(_delta: float) -> void:
+func _think(delta: float) -> void:
 	if team == "witch" and is_instance_valid(marked) and marked != target and not marked.is_down() and is_hostile_to(marked):
 		target = marked
 	if target and is_instance_valid(target) and not _is_out(target):
@@ -737,6 +749,12 @@ func _think(_delta: float) -> void:
 	if _provoked:
 		calm_down()
 	if aggressive or sparring or _frenzy > 0.0:
+		if slow_eyes and _frenzy <= 0.0:
+			_scan_timer -= delta
+			if _scan_timer > 0.0:
+				state = State.IDLE
+				return
+			_scan_timer = randf_range(0.25, 0.4)
 		target = _nearest_enemy()
 	state = State.FIGHT if target else State.IDLE
 
@@ -802,6 +820,8 @@ func is_hostile_to(other: Node) -> bool:
 		if not other is NPC or other_team == "witch" or (other as NPC).story_person:
 			return false
 		return other_team in ["hostile", "templars"] or other == marked or (other as NPC)._provoked
+	if feud != "" and other is NPC and (other as NPC).feud not in ["", feud]:
+		return true
 	match team:
 		"templars":
 			return other_team == "player" or other_team == "allies" or other_team == "witch"
@@ -847,11 +867,16 @@ func _fight(delta: float) -> void:
 	else:
 		_move(Vector3.ZERO, delta)
 		_attack_cooldown -= delta
-		if _attack_cooldown <= 0.0:
+		if _attack_cooldown <= 0.0 and not _too_high(target):
 			_windup = WINDUP
 			_punch_time = WINDUP + 0.5
 			model.play("jab_right", 0.08, PUNCH_IMPACT / WINDUP, true)
 			_attack_cooldown = randf_range(1.1, 1.9)
+
+
+## Far above or below: out of reach, except for bolts and spit.
+func _too_high(who: Node3D) -> bool:
+	return absf(who.global_position.y - global_position.y) > 2.8 and bolt_color.a == 0.0 and not (form != "" and Forms.STATS[form].has("bolt"))
 
 
 func _land_attack() -> void:
@@ -859,13 +884,15 @@ func _land_attack() -> void:
 		return
 	var to := target.global_position - global_position
 	to.y = 0.0
-	if to.length() > attack_range + 0.3 or not _facing(target):
+	if to.length() > attack_range + 0.3 or not _facing(target) or _too_high(target):
 		return
 	if form != "":
 		_form_attack(to)
 		return
 	var hit := Hit.make(attack_damage, to.normalized() * 2.5, self, "enemy")
 	hit.nonlethal = sparring
+	if bolt_color.a > 0.0:
+		_bolt(target.global_position + Vector3.UP, bolt_color)
 	target.call("take_hit", hit)
 
 
@@ -1189,18 +1216,25 @@ func _form_down(push: Vector3) -> bool:
 	target = null
 	remove_from_group("fighters")
 	_collision.set_deferred("disabled", true)
-	_form_node.rotation.z = PI
-	_form_node.position.y = 1.0 * _form_node.scale.y
+	if Forms.STATS[creature].has("water"):  # falls apart into a puddle
+		create_tween().tween_property(_form_node, "scale", _form_node.scale * Vector3(1.7, 0.05, 1.7), 0.35).set_trans(Tween.TRANS_QUAD)
+	else:
+		_form_node.rotation.z = PI
+		_form_node.position.y = 1.0 * _form_node.scale.y
 	defeated.emit(self)
+	if _by_you and team != "witch":
+		HubQuests.beaten(creature, get_tree().get_first_node_in_group("player"))
 	return true
 
 
 ## What each body does when it strikes.
 func _form_attack(to: Vector3) -> void:
 	var s: Dictionary = Forms.STATS[form]
-	var hit := Hit.make(attack_damage, to.normalized() * 2.5, self, "enemy")
+	var hit := Hit.make(attack_damage, to.normalized() * float(s.get("push", 2.5)), self, "enemy")
 	hit.knockdown = form == "leadhead" and target is NPC
-	if s.has("bolt"):
+	if s.has("water"):
+		_splash(target.global_position + Vector3.UP, s.water)
+	elif s.has("bolt"):
 		_bolt(target.global_position + Vector3.UP, s.bolt)
 	else:
 		var lunge := create_tween()
@@ -1210,6 +1244,25 @@ func _form_attack(to: Vector3) -> void:
 	who.call("take_hit", hit)
 	if form == "succubus" and who is NPC and is_instance_valid(who):
 		(who as NPC).petrify(Forms.STONE_TIME)
+
+
+## A big gulp of water, thrown.
+func _splash(to: Vector3, size: float) -> void:
+	for i in 5:
+		var drop := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = (0.26 - i * 0.03) * size
+		ball.height = ball.radius * 2.0
+		ball.radial_segments = 8
+		ball.rings = 5
+		drop.mesh = ball
+		drop.material_override = OrcKit.glow(Color(0.35, 0.78, 1.0), 0.4)
+		get_parent().add_child(drop)
+		drop.global_position = global_position + Vector3.UP * 1.3 * size
+		var t := drop.create_tween()
+		t.tween_property(drop, "global_position", to + Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3), randf_range(-0.3, 0.3)), 0.16 + i * 0.035)
+		t.tween_property(drop, "scale", Vector3.ONE * 0.05, 0.12)
+		t.tween_callback(drop.queue_free)
 
 
 ## A spit or a spell: a bright line for a moment.

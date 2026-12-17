@@ -5,6 +5,9 @@ extends CharacterBody3D
 
 const SPEED := 1.2
 
+## Set roam to keep it within that many metres of home (the ones on Back Lane).
+var home := Vector3.ZERO
+var roam := 0.0
 var _turn_timer := 0.0
 var _dir := Vector3.FORWARD
 
@@ -48,6 +51,9 @@ func _physics_process(delta: float) -> void:
 	if _turn_timer <= 0.0:
 		_turn_timer = randf_range(1.0, 3.0)
 		_dir = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * (0.0 if randf() < 0.3 else 1.0)
+		var back := (home - global_position) * Vector3(1, 0, 1)
+		if roam > 0.0 and back.length() > roam:
+			_dir = back.normalized()
 		if _dir != Vector3.ZERO:
 			global_rotation.y = atan2(_dir.x, _dir.z)
 	velocity.x = _dir.x * SPEED

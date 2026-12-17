@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/buff_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "instant_death"
+display_name = "Instant Death"
+description = ""
+is_debuff = true
+duration = 4.0
+modifiers = {}
+multipliers = {}
+max_effective_stacks = 1
+follow_up_id = ""
+icon_text = "RIP"
+icon_color = Color(0.35, 0.95, 0.3, 1)

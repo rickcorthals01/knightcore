@@ -9,7 +9,7 @@ var _stats_col: VBoxContainer
 var _buffs_col: VBoxContainer
 var _time_label: Label
 var _preview: CharacterPreview
-## Wait (skip 10 minutes, one stage of the day): asks first, so it can't be spammed.
+## Wait (skip one stage of the day): asks first, so it can't be spammed.
 var wait_button: Button
 var _ask: PanelContainer
 var _ask_text: Label
@@ -299,7 +299,10 @@ func _fill_buffs() -> void:
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_label)
 		row.add_child(UIStyle.label(time_left, 12, UIStyle.TEXT_DIM))
-		var effects := ModifierText.lines(data.modifiers, data.multipliers)
+		var now := Buffs.effects(data)
+		var effects := ModifierText.lines(now[0], now[1])
+		if data.id == Buffs.WELL_RESTED:
+			effects.append("+10% Buff effects")
 		var note := ""
 		if data.max_effective_stacks > 0 and g.count > data.max_effective_stacks:
 			note = "  (only %d count)" % data.max_effective_stacks
@@ -357,7 +360,7 @@ func ask_wait() -> void:
 	_ask.visible = true
 
 
-## Yes: 10 minutes go by (one stage of the day).
+## Yes: one stage of the day goes by.
 func answer_wait(yes: bool) -> void:
 	_ask.visible = false
 	if yes:

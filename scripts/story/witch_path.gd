@@ -294,7 +294,7 @@ func _ritual() -> void:
 	var creator: CharacterCreator = director.player.creator
 	creator.open_female()
 	await creator.finished
-	Clock.skip_stages(Clock.STAGE_COUNT - Clock.stage + Clock.Stage.MORNING)
+	Clock.skip_stages(Clock.STAGE_COUNT - Clock.stage + Clock.Stage.MORNING, true)
 	GameState.set_flag("wc_ritual_done")
 	GameState.set_flag("witch_maiden")
 	director._put_player(Coven.inside_point(Vector2(2.6, 2.0)), Coven.to_door_yaw())

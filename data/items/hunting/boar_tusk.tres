@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "boar_tusk"
+display_name = "Boar Tusk"
+price = 6
+icon_text = "Tsk"
+icon_color = Color(0.9, 0.87, 0.75, 1)

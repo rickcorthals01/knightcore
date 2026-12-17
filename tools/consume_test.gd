@@ -50,7 +50,7 @@ func _reset() -> void:
 
 func _sleep() -> void:
 	E.going_to_sleep.emit()
-	C.skip_stages(3)
+	C.skip_stages(3, true)
 	E.woke_up.emit()
 
 
@@ -120,7 +120,7 @@ func _test_vomit_and_blackout() -> void:
 	Con.black_out()
 	_check("blackout: same day, 2 stages later (Morning -> Afternoon)", C.day == 1 and C.stage == C.Stage.AFTERNOON)
 	_check("you wake with a Hangover", B.has("hangover"))
-	_check("the Hangover has its full 30 minutes", is_equal_approx(B.active[B.active.size() - 1].remaining, 1800.0))
+	_check("the Hangover lasts 5 minutes", is_equal_approx(B.active[B.active.size() - 1].remaining, 300.0))
 	_check("Hangover halves max Energy (Fat doesn't touch it)", is_equal_approx(S.max_energy, 100.0))
 
 
@@ -144,12 +144,12 @@ func _test_hangover_from_sleep() -> void:
 	I.add("beer", 10)
 	_drink(4)
 	_sleep()
-	_check("sleeping with 4 beers: no Hangover", not B.has("hangover"))
+	_check("sleeping with 4 beers: no Hangover, and still 4 beers", not B.has("hangover") and B.count("beer") == 4)
 	B.clear()
 	_drink(5)
 	_sleep()
 	_check("sleeping with 5 beers: Hangover", B.has("hangover"))
-	_check("...and the beers wore off while you slept", B.count("beer") == 0)
+	_check("...and the beers are gone", B.count("beer") == 0)
 
 
 func _test_overeating() -> void:
@@ -167,6 +167,7 @@ func _test_overeating() -> void:
 	_check("Filled: 30% slower", is_equal_approx(S.move_speed_multiplier, 0.7))
 	_sleep()
 	_check("sleeping while Filled: you wake up Fat", B.has("fat"))
+	B.remove_all("magic_burger")
 	_check("Fat: 15% slower, -5/s Energy regen", is_equal_approx(S.move_speed_multiplier, 0.85) and is_equal_approx(S.energy_regen, 10.0))
 	B.add_walked(499.0)
 	_check("499 m walked: still Fat", B.has("fat"))

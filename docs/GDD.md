@@ -37,7 +37,7 @@ Wake up at the tavern → eat or buy supplies (buffs) → take a job at the Job 
 **Long-term loop:**
 Earn silver → buy gear and better cars → learn lessons, spells and attacks → date more girls → progress your class story → reach your class ending.
 
-There are **no XP or levels**. You grow through lessons, spells, class attacks and gear (§5).
+You grow through lessons, spells, class attacks and gear (§5). **XP and levels come later, in a future milestone** (your decision, 2026-12-17; it was "no XP or levels" before): §35.
 
 ## 4. Player character
 
@@ -110,7 +110,11 @@ Consumables and actions give **timed modifiers**, each with a duration, to stats
 - The general rule: food heals; energy drinks help Energy. Cigarettes trade Stamina for Charisma. Beer trades Charisma for Strength and gives Energy and Mana regeneration and drunk bonuses at a risk. Flirting and dating boost Mana.
 - **Buff durations are in real minutes.**
 - **Every consumable counts as its own buff.** Two burgers are 2 buffs, and every beer is a buff. This matters for vomiting (§5.4).
-- **Skipped time counts.** Sleeping (30 minutes) and blacking out (20 minutes) run every buff and debuff timer forward by the skipped time. Anything that would have run out in that time is gone when you wake; anything longer keeps going.
+- **Sleep is good for you (your change, 2026-12-17).** Your buffs last through sleep, with the time they had left. Most debuffs are gone when you wake up. You also get **Well Rested: all buff effects +10%**.
+  - Claude's picks, overrule anything: Well Rested lasts 15 minutes, and sleeping again starts it over. It makes only the good effects stronger, not the bad ones (a beer's -1 Charisma stays -1).
+  - Debuffs that stay: Fat (you walk it off), Cancer (the Hospital) and a Wizard's Drained (it lasts a day, and the night counts).
+  - 5 beers or more turn into the Hangover. Of your smokes, 2 stay, so you're never Dizzy when you wake up.
+- **Blacking out** (counts as 20 minutes) does run every buff and debuff timer forward.
 - There are **no need meters**: no hunger, nicotine or buzz bars. Food and vices are buffs only.
 - **Money:** silver and gold, where **100 silver = 1 gold**.
 - **You start with 0 silver.** You've got to get a job.
@@ -150,7 +154,7 @@ Each beer also gives +1 Strength and -1 Charisma, up to 5 beers (changed 2026-12
 
 **Blacking out:** you wake up in the same spot, **two time stages later** (§6).
 
-**Hangover:** if you vomit, or go to sleep, with a beer count of **5 or more**, you wake up with a **Hangover** debuff for **30 minutes**:
+**Hangover:** if you vomit, or go to sleep, with a beer count of **5 or more**, you wake up with a **Hangover** debuff for **5 minutes** (your change, 2026-12-17; it was 30):
 - Max Energy halved
 - Energy regeneration −5/s
 
@@ -169,9 +173,9 @@ Burgers stack like beer does. Each burger is a 10-minute buff, and your **burger
 
 ## 6. Time
 
-- **Waiting (decided 2026-12-12):** "Wait" on the character screen skips 10 minutes (one stage) after a Yes/No question. Night and Midnight can't be skipped: you sleep or wait them out for real. Not in a fight, while talking or while driving fast.
+- **Waiting (decided 2026-12-12):** "Wait" on the character screen skips one stage (5 minutes) after a Yes/No question. Night and Midnight can't be skipped: you sleep or wait them out for real. Not in a fight, while talking or while driving fast.
 - **Day/night cycle in 7 stages:** Sunrise → Morning → Midday → Afternoon → Evening → Night → Midnight.
-- **Each stage lasts 10 real minutes**, so a full day is 70 real minutes. A 10-minute buff lasts about one stage.
+- **Each stage lasts 5 real minutes** (your change, 2026-12-16; it was 10), so a full day is 35 real minutes. A 10-minute buff lasts about two stages.
 - **Sleeping** moves time forward **3 stages**. **Blacking out** moves it forward **2 stages**.
 - A new game starts on day 1, in the Morning. Sleeping refills Health, Energy and Mana, and works at any time of day.
 - The HUD has no clock. When the stage changes, its name shows briefly near the top of the screen; the character screen shows the day and stage.
@@ -620,7 +624,7 @@ You get the orb in beat 12. It works as the game's phone and menu: calls and tex
 | 10 | The Knight's Guild is closed; a wizard offers an alternative and says to meet at the Arms Shop | |
 | 11 | Arms Shop: gun basics and the infinite-magic-bullets spell (needs Mana) | Guns |
 | 12 | Night at the Wizard's Guild: the brew, Fireball at a dummy, lighting a cigarette with magic, the Orb Room, and receiving your **personal orb** | Orb |
-| 13 | The class choice by text: the Knight friend, the Wizard and the mysterious witch each text you. Replying to one locks your class | **Class split** |
+| 13 | The class choice by text: the Knight friend, the Wizard and the mysterious witch each text you. Replying to the Knight or the Wizard locks your class; it warns you first: "This choice cannot be undone", YES or NO (your change, 2026-12-17) | **Class split** |
 
 **Decided for Phase 16 (2026-12-11):** the hospital pays **100 silver** for the potions. A **nurse at the reception desk** takes them (a short hand-written talk) and tells you about the hospital respawn and its bill. The potions can't break on the way. Beat 7 ends when you walk into the hospital (by car or on foot); beat 8 ends when she pays you.
 
@@ -913,7 +917,10 @@ What's in them, and what the City takes from each:
 The pictures are in `reference/art` (only on your computer, they're other people's work). No real brands: every name, logo and poster is our own.
 
 - **The burger [Built]:** eight-sided buns with sesame, lettuce, tomato, cheese with hanging corners and a patty, painted in big pixels. Made in Blender by `tools/make_burger.py`. You hold it when you eat a Magic Burger or a Car Burger.
-- **Gas station [Planned]:** a low wooden shop with a shingle roof, a lit blue sign and a red door. A tall post with two lamps and visible light beams, two pumps on a concrete island, fallen leaves, a pumpkin and cans on the ground. Orange and purple evening sky, pine trees behind it.
+- **Gas station, Last Stop [Built in Smalltowne]** (`GasStation`):
+  - **The shop:** low and wooden, with a shingle roof that sags a little, a lit blue sign, a red door that stands open, a bench, an ice box and pumpkins. Inside it's warm wood under two green lamps, with smokes, beer and crisps behind the counter.
+  - **The yard:** two pumps on a concrete island (a made-up brand with a dragon's flame), and a tall post with two lamps. From the Evening until Sunrise they shine beams of light, with moths in them. Green trees stand round it and a few loose green leaves lie on the yard (no autumn: your note, 2026-12-17).
+  - **Mountain Start and the City's gas stations [Planned]:** the same look later. They keep their old look for now.
 - **Night shop, MysticalEast [Built in Smalltowne]** (`NightShop`):
   - **Outside:** a bright light in the dark. A glowing purple band with the name round the building, under a dark roof with turned-up corners. Big windows, a pink neon 24/7, one lit drink machine (just for looks), one bin that looks at you, posters, and a tall sign with an eye by the street.
   - **Inside:** narrow aisles between full shelves, strip lights on the ceiling (one of them flickers), cold green light. Behind the counter is what's really for sale: smokes, beer and energy drinks. The 32 products and the posters are made up and painted by `tools/make_shop_pictures.gd`.
@@ -936,10 +943,16 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 - **Mermaid Waterfalls** are on the coast, up the beach from the Beach.
 - **Mountain Town** sits between the City Outskirts and the Mountain Peak.
 - **Past Subaruville:** Subaru Mountain, and the desert with the **Automan Outpost**. Go in by the road, or sneak in through the **Secret Tunnels**.
-- **King's Keep, Goblin Forest, Orc Camps and Mud Swamps** stay where they were.
+- **King's Keep, Goblin Forest, Orc Camps and Mud Swamps** stay where they were. (Built a little closer to Smalltowne, so you don't walk an empty road: §33.)
 - **The Gnome Wizard** lives on the east side of the Black Forest road. A path runs from there to the **Gnomes**, in the middle of the wild forest. From the Gnomes, one path goes north to the Tower of Bazel and one south-east to the elves.
 - **Lake Sally, the Grand Lake** (your fourth map, 2026-12-16): a big lake (about 1,150 by 830 m) against the west side of Wizard Town, between Mountain Drive, South Farms and the Mana Well. The old wizard town stands under the water (side quest "Sally"); people who want to find it wait on the planks by the shore. It replaces the "steep drop" there.
 - **Mob zones** (your fourth map): 14 places off the roads where mobs keep coming back, so you can **farm** them. Mostly animals, or mobs that belong to that area. **Which mobs goes where: you decide later.**
+- **Your fifth map (2026-12-17):**
+  - **The Hunter** lives in the mob zone east of the Black Forest road, between the Deep Black Forest and the Coven, with a short road to the house. From there a path goes on to the Gnomes. This is the Hunters Lodge of the Boar Hunt (design: §36).
+  - **Boars** live round the Hunter and south of the Gnomes.
+  - **Water elementals** live on the south shore of Lake Sally, along the road from the Mana Well to Wizard Town.
+  - **Dragonkin** live west of the Dragonfields.
+  - Six more mob zones without a name yet: one along that same road (south side), two on the way to the Tower of Bazel, one south of the Dragonfields and two by the elves. So there are 22 zones now.
 - **The cool location** could be about **elves** (your idea, not final).
 
 | # | Join | Now | Plan |
@@ -949,15 +962,16 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 3 | Black Forest - Deep Black Forest (Great Oak, pond, wolves, druids, goblin camp) | Open (§30.2) | Stays |
 | 4 | Mountain Start - Beach, then Mermaid Waterfalls | Barrier | Beach Drive, then a path up the coast |
 | 5 | Mountain Drive - City west gate | Open | Stays |
-| 6 | Smalltowne south-west - Goblin Forest | Barrier | Opens with the goblins |
-| 7, 8 | Goblin Forest - Orc Camps, Mud Swamps | Not built | Paths south |
+| 6 | Smalltowne south-west - Goblin Forest | Open (§33) | Stays |
+| 7 | Goblin Forest - Orc Camps | Open (§33.1) | Stays |
+| 8 | Goblin Forest - Mud Swamps | Open (§33.2) | Stays |
 | 9 | Smalltowne east - magic race track, the elves | Barrier | Road east, with two small places on the way |
 | 10 | City - Knights HQ | No gate yet | New gate by the sparring field |
 | 11 | City Keep road - King's Keep | Barrier | Up the hill |
 | 12 | City East road - Outskirts, Mountain Town, Mountain Peak | Barrier | One road north, zones against each other |
 | 13 | City Avenue - East Farms, then Subaruville | Barrier | Winding road |
 | 14, 15 | City South and South-West roads - South Farms | Barriers | A loop through the farms |
-| 16 | Mountain Drive - Mana Well, then the Tower of Bazel | Nothing there | New turn-off |
+| 16 | Mountain Drive - Mana Well, then the Tower of Bazel | Open to the Mana Well (2026-12-17); shut beyond it | The Tower road opens when the Tower is built |
 | 17 | Mana Well - Wizard Town | Not built | **Gate** |
 | 18 | South Farms - Wizard Town | Not built | **Gate** |
 | 19 | Wizard Town - Dragonfields | Not built | **Gate** |
@@ -965,6 +979,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 21 | Black Forest - Gnome Wizard, then the Gnomes | Nothing there | New turn-off, then a forest path |
 | 22 | Gnomes - Tower of Bazel | Not built | Forest path |
 | 23 | Gnomes - the elves | Not built | Forest path |
+| - | Black Forest - the Hunter, then the Gnomes | Open to the Hunters Lodge (2026-12-17); shut beyond it | A forest path to the Gnomes (your fifth map) |
 
 **When the gates open [Proposed, Claude's picks; overrule anything]:**
 - **Wizard Town (17, 18):** after the first training quests at the Wizard's Guild in the City (as decided on 2026-12-11). Knights and witches get in later through the main story.
@@ -972,8 +987,299 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 
 **The gates still hold:** the gnome paths reach the Tower, the Mana Well and the elves, but every way into Wizard Town and the Dragonfields still goes through 17 to 20.
 
-**[Open]** Whether the cool location becomes elves, who the Gnome Wizard is and what they and the Gnomes want, which mobs live in the 14 mob zones and what they drop, what the two small places on the road east are, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
+**[Open]** Whether the cool location becomes elves, who the Gnome Wizard is and what they and the Gnomes want, which mobs live in the mob zones without a name and what they drop, what the two small places on the road east are, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
 
 **Walled off, for good:** everything else. [Proposed] You never see an invisible wall: each edge gets something that looks like a reason. Thick trees and rocks in the forests, cliffs along Beach Drive, rock on one side and a drop on the other along Mountain Drive, deep swamp and sea in the south and west. Where a road will open later, there's a gate or a barrier.
 
 **Checked:** `borders_test` walks round every built border. It found holes on the steep parts of Mountain Drive and behind the Thunder Monks, where the invisible walls floated above the ground; fixed.
+
+## 32. Granny Smallville (2026-12-16) [Built, lines approved]
+
+Your quest from `Side Quests Smallville-City/Granny Smallville.txt`. Claude's picks are marked; overrule anything. All lines: `data/dialogue/granny.dialogue`.
+
+1. **Granny** sits on a bench in Smalltowne's park, knitting (pick). She hasn't heard from her grandchildren since they moved to the City. Offered to Knights and Wizards, once you have your class (pick: the sweater depends on it). Witches only get a short chat.
+2. **Waldo and Nancy** own **Strange Potions** in the City's shady district (pick: that building is already there; it becomes a shop you can walk into). Before you've helped them they only sell the Mana Potion and deny everything.
+3. **Three jobs, in any order** (all three can run at the same time):
+   - **The stolen supplies (30 silver):** beat 7 thugs in their squat at the end of the shady street (pick), take the box, bring it back.
+   - **The unhappy customer (30 silver):** **Boris** (pick) is a boar in the forest outside the City walls. Give him the potion; he's furious; get another one at the shop; turn him back; report.
+   - **The delivery (50 silver):** bring the potion of instant death to the witch **Mildred** (pick), among the trees of the Black Forest. She pays, then attacks. Win and report.
+4. **They thank you** and the illegal potions go on sale.
+5. **Back to Granny:** **Grandma's Knitted Sweater**. -1 Charisma; +10 Strength for a Knight or +10 Intelligence for a Wizard; Grandma's blessing: 50% more silver from jobs and quests while you wear it. Chest slot (pick).
+
+- **The illegal potions (picks; your text doesn't name any):**
+  - **Rage Juice**, 15 silver: +25 Strength, -10 Charisma for 2 minutes.
+  - **Big Brain Brew**, 15 silver: +25 Intelligence, -10 Strength for 2 minutes.
+  - **Boar Potion**, 25 silver: you're a boar for 1 minute. Much faster, but you can't talk, hit or use things.
+  - **Instant Death**, 50 silver: it does what it says. To you. You wake up in the Hospital.
+- **If you go down** in a fight, you wake up in the Hospital and can try again (pick).
+- **The seven thugs** come at you three at a time; the rest watch until it's their turn (pick). Lose or run away and all seven are back.
+- **Mildred** throws magic. If she beats you or you run, she waits for you and has a line for it.
+- **Quest icons:** blue, as for all side quests (§27). You always talk first (§29).
+- **Code:** `GrannyQuest` (the quest), `PotionShop` (the shop and the squat), test `granny_test`.
+
+## 33. The Goblin Forest (2026-12-17) [Built; details are Claude's picks]
+
+The map: [goblin_forest_map.png](goblin_forest_map.png), redraw with `node tools/draw_goblin_map.js` (writes an svg). 440 by 340 m, like the Deep Black Forest. Overrule anything.
+
+- **In and out:** in from Smalltowne (north-east, join 6); out to the Orc Camps (south-west, 7) and the Mud Swamps (south, 8). The orcs' gate is open; the one to the swamps is shut until those are built.
+- **Goblin Town** in the middle, with the **Junk Tower** (a tall tower of stolen things) you can see from far away. A market and a fighting pit. Three ways in: the east gate, the west gate and a hole in the fence.
+- **A river** with three crossings: the toll bridge, a fallen giant tree and stepping stones.
+- **Two loops** round the town, so you never have to walk back the same way. It gets harder from north-east to south-west.
+- **Places:** Knights' camp (safe, §10), robbed wagon, glowing mushrooms, old watchtower, waterfall cave, boar pens, woodcutters, war camp, the dump.
+
+**Built (2026-12-17), with the Black Forest's trees and textures.** Claude's picks; overrule anything:
+- **Where it lies:** right against Smalltowne's west side. The road that was closed now goes straight in, so there's no empty road between them. The Orc Camps moved along and start where the goblins' road ends. On the world map it was drawn a little further away.
+- **Who's there:** 47 goblins in 9 groups. Easy near Smalltowne (2 at the toll bridge, 4 at the mushrooms), medium in the middle (5 at the boar pens, 5 woodcutters, 19 in Goblin Town), hard in the war camp (10 Goblin Warriors: 55 Health, hit for 8). Plus 4 boars. They work like the orcs: there while you're near, back after you've been away.
+- **Knights' camp:** 3 friendly knights and a free bed. Their lines are **drafts for you to approve** (`KNIGHT_LINES` in `goblin_forest.gd`). The camp's story still needs its own talk (§10).
+- **Waterfall cave:** a chest with 150 silver, once.
+- **Old watchtower:** 23 m high; you can walk up and look over the trees.
+- **Nothing to do yet** at the market, the fighting pit and the toll (the bar stands open): those wait for quests.
+- **Code:** `scripts/levels/goblin_forest.gd`, `goblin_land.gd` (the land), `goblin_places.gd` (the places), `goblin_look.gd`, `scripts/npc/crowd.gd` (groups of people), `scripts/world/treasure_chest.gd`. Test: `goblin_test`.
+
+### 33.1 The Orc Camps (2026-12-16) [Built; details are Claude's picks]
+
+The map: [orc_camp_map.png](orc_camp_map.png), redraw with `node tools/draw_orc_map.js` (writes an svg). 460 by 380 m. Same ideas as the Goblin Forest, but a muddy warzone: the orcs break everything, their own things too. Overrule anything.
+
+- **In and out:** one way in, from the Goblin Forest (north-east, join 7). Rocks all round the edge.
+- **No man's land** comes first: trenches, stakes, craters and wrecks. Goblins and orcs fight each other here, so you can join in or sneak past.
+- **Catapult hill** throws rocks at the road. Beat the orcs there and it stops.
+- **The big ditch:** a river of mud with three crossings: the drawbridge, a fallen siege tower and loose planks.
+- **The Orc Fort** in the middle, with **the Big Orc**: a giant wooden statue of their chief that you see from far away. They keep smashing it and building it again; one arm lies on the ground. Three ways in: the gate, the breach (a hole they made themselves) and the drain.
+- **Two loops** round the fort, meeting at **Skull Hill** in the south-west, where the **War Chief** (boss) is. It gets harder from north-east to south-west.
+- **Party Orcs** in the south-east, from your quest `Side Quests Orcs/Purp.txt`. Friendly; the only green spot; a safe place to rest.
+- **The black altar**, at the end of a hidden trail: for the item you need from the orc camp in "War with the Dark".
+- **Other places:** burnt village, war beasts, prison cages, mud wrestling.
+
+**Built (2026-12-16), in the look of your three pictures:** grey ash land, heavy fog, tall pointed rocks, split dead trees, crows, reeds and pale pools, and a ruined castle that the orcs patched up with logs. Numbers to change as you like:
+- **Getting there:** through the Goblin Forest; its road goes on into the camps.
+- **Who's there:** 49 orcs, 5 goblins, 3 war beasts (150 Health, hit for 16), the War Chief (480 Health, hits for 20) and 6 Party Orcs. Groups only exist while you're near. Who you killed comes back after you've been away.
+- **Catapults:** a rock every 7 to 11 seconds while you're on the roads in no man's land. A dark spot shows where it lands; 22 damage. Beat the 4 orcs on the hill and it stops.
+- **Party Orcs:** a free bed in the blue tent. Their lines are **drafts for you to approve** (`PARTY_LINES` in `orc_camp.gd`).
+- **Nothing to do yet** at the black altar, the cages and the mud ring: those wait for quests.
+- **Code:** `scripts/levels/orc_camp.gd`, `orc_land.gd` (the land), `orc_places.gd` (the buildings), `orc_look.gd`, `orc_kit.gd`, `orc_catapult.gd`, `scripts/npc/orc_people.gd`. Test: `orc_test`.
+
+### 33.2 The Mud Swamps (2026-12-17) [Built; details are Claude's picks]
+
+The map: [mud_swamps_map.png](mud_swamps_map.png), redraw with `node tools/draw_swamp_map.js` (writes an svg; it also checks that you can reach every place without deep water). 460 by 420 m, south of the Goblin Forest (join 8). Your words: a more open area, hard to navigate, only animals, a witch's hut in the very south, no roads. Overrule anything.
+
+**A different idea behind it.** The goblins and orcs have a town in the middle, with roads, gates and loops that lead you there. The swamps don't lead you. Nobody lives here, so nothing was made for you: no roads, signs, gates or fences. You find your own way by looking at three things:
+- **The ground.** Firm ground is light green and dry. Wet mud with reeds slows you down. Deep water is dark: you sink, lose some Health and are back where you last stood firm.
+- **The animals.** Herons only stand where you can wade. Fireflies hang over deep water. Frogs sing, and go silent when something dangerous is near.
+- **The landmarks.** From each one you can see the next: the **Leaning Tree** (climb it to look round), the **Ribs** (the bones of something huge) and the **Split Rock**. All of them point south, to the Purple Hollow.
+
+**The land:**
+- The goblins' river comes in at the top and falls apart into slow streams and six lakes. You cross water about three times on the way to the hut, and each time there is more than one way over.
+- **Crossings nobody built:** seven shallow spots, a beaver dam, and the **Old Turtle**: a giant turtle whose back is a bridge. Some days it lies somewhere else.
+- **It gets darker to the south.** The north is open and green, with few trees. The south is your picture: big trunks, purple leaves overhead, blue-green mist, and water with glowing purple and orange veins.
+- **The Purple Hollow:** a pool under a roof of purple leaves, the last place before the hut. From there, roots just under the water lead to the hut.
+- **The witch's hut** stands alone on an island in the last lake. The green light in its window is the only light made by a person.
+
+**Time of day changes the way.** In the Morning the mist is thick and you can't see the landmarks. At Midday you see far. At Night it's dark, but the veins glow, so deep water is easiest to see then.
+
+**Only animals:** boars at their wallow (5), snakes (4), leeches in the mire (6), crocodiles (4, the dangerous ones: they stay in deep water and can only grab you near it), and harmless frogs, herons, beavers, magpies and the turtle. Most leave you alone if you stay off their spot.
+
+**A reason to look round:** the magpies' nest in the far south-east is full of stolen shiny things (silver, once).
+
+**How it works now (built):**
+- Deep water costs 10 Health, but it never kills you. Mud makes you walk slower.
+- The Old Turtle lies in the stream; every third day it lies out in the crocodiles' lake. It only moves when you're far away.
+- Crocodiles only come for you when you're in or right by their water. Snakes and leeches only if you come within 9 m.
+- The game has no sound yet, so the frogs puff up their throats and say "ribbit" above their heads. Pairs of frogs sit near the crocodiles, snakes and leeches; when they're silent, look out.
+- The magpies' nest has 120 silver, once. Knocking at the hut says "Nobody's home."
+- The goblins' gate stands open, with their sign "Too muddy."
+- **Code:** `scripts/levels/mud_swamps.gd`, `swamp_land.gd` (the land), `swamp_places.gd` (landmarks), `swamp_look.gd`, `swamp_life.gd` (the rules), `scripts/world/swamp_critter.gd`, `swamp_bird.gd`, `old_turtle.gd`. Test: `swamp_test`.
+
+**For you to decide:** who the witch is, and what she wants. Until then her light is on and nobody's home.
+
+## 34. Smalltowne: how to make the town better (2026-12-16) [Steps A, C and D built; people's days not yet]
+
+**Built (2026-12-16, your go):** the statue and fountain in one (about 14 m), 9 homes with shut doors (the one by the park can become yours later), 3 market stalls and a notice board (only to look at for now), Back Lane with gardens and 4 chickens, the town gate with fewer trees in the view from the hill, the field with the scarecrow (somewhere else every day), the goblin warning post, and the house with the closed curtains where someone peeks out. The goblin camp for jobs moved from (70, 34) to (100, 40), away from Back Lane. Code: `scripts/levels/town_places.gd`.
+
+**Not built yet, on your word:** people's days. Also still to do: the other small things (E) and the town remembers (F).
+
+The map: [smalltowne_ideas.png](smalltowne_ideas.png) (pink is new), redraw with `node tools/draw_smalltowne_ideas.js`. Your own layout stays as it is.
+
+**What works:** the roundabout, three shops you recognise at once by colour and shape, the warm night light, the blossom park, the signposts.
+
+**What's missing (measured in the game):**
+- **The square is open.** About 53 m across with walls 4 to 7 m high, and buildings on only about a quarter of its edge.
+- **Hardly anyone lives there:** 16 people and 2 homes (Rosie, the horse breeder).
+- **Nobody goes anywhere.** Everyone stands on the same spot, day and night.
+- **Every road is a dead end from the square;** no way round except the drive-through.
+- **The middle is weak.** The fountain and statue stand side by side, still in the plain test look, and are lower than the Tavern.
+- **No first view.** From the starting hill the trees hide most of the town. The dirt path to the horse breeder is about 60 m of nothing.
+
+**Plan, biggest win first:**
+1. **The square:** one tall centrepiece (statue and fountain in one, about 12 m), 5 small houses in the gaps, 3 market stalls.
+2. **People with a day:** morning at the fountain and the stalls, midday at MagicBurger, evening in the Tavern, night at home with the lights on. Quest people stay easy to find.
+3. **Back Lane:** a crooked lane with 4 homes and vegetable gardens, so there's a loop.
+4. **The ways in:** a clear view and a town gate from the hill, a field with a scarecrow, a goblin warning post.
+5. **The town remembers:** after big story moments people say something new and small things change.
+
+### 34.1 Smalltowne worked out further [Claude's picks; overrule anything; nothing built]
+
+**Who lives where** (names on the map): Vex next to MysticalEast; two sisters (the Townswomen) on the other side of it; Daisy by the Job Center; the Merchant behind the stalls; Granny, Old Gerald and the Farmer on Back Lane; and one house with closed curtains, where someone peeks out when you walk past. Who that is stays open, for a later quest. Greta keeps living in the Tavern.
+
+**A day in Smalltowne** (a day part lasts 5 minutes):
+
+| Who | Morning | Midday, afternoon | Evening | Night |
+|---|---|---|---|---|
+| Granny | bench, knitting | bench, knitting | at home, lights on | asleep |
+| Old Gerald | fountain | park bench, next to Granny | Tavern | asleep |
+| Rosie | park | park | Tavern | asleep |
+| Daisy | asleep (late riser) | MagicBurger terrace | fountain | asleep |
+| Vex | asleep | at home | MysticalEast | MysticalEast |
+| Farmer | gardens | gardens | Tavern | asleep |
+| Merchant | stalls | stalls | Tavern | asleep |
+| Sisters | stalls | Job Center queue | MagicBurger | asleep |
+
+- **Rules:** quest people and dates go before the routine. Someone with a quest for you waits at their usual spot, and the map shows them. People never vanish in front of you.
+- **Good news:** the City's people already stroll about, so most of the code exists (`NPC.stroll_to`).
+
+**Not all on one spot, not all in the Tavern** (your remark, 2026-12-16). The table above is only where people *like* to be:
+- **Places have separate spots:** each stool, bench seat, stall side and fountain edge holds one person. Taken means you pick another spot or another place.
+- **Places can be full:** at most 3 townspeople in the Tavern, besides the staff.
+- **Everyone has 2 or 3 choices per part of the day,** picked again each day, with a favourite. So one evening Gerald is in the Tavern, the next on his porch.
+- **They keep moving:** every 1 to 2 minutes they do something else nearby (sit, look at a stall, chat with someone, get a burger, stroll a round).
+- **The evening is spread out:** Tavern, MagicBurger terrace, fountain, porches on Back Lane, MysticalEast, park. At night most people are at home; only Vex and one or two others are out.
+
+**Your own home (your decision, 2026-12-16): not yet.** The small house by the park does get built, with a shut door and no "for sale" sign, so it can become your home later. Idea for then: 300 silver, sleep for free, store things, hang up trophies from quests.
+
+**Small things to do:**
+- **Notice board** by the Tavern: small side quests from the neighbours.
+- **Fountain:** throw in 1 silver and make a wish. Usually nothing happens. Sometimes it does.
+- **Arm wrestling** in the Tavern, for silver. Strength helps; beer doesn't.
+- **Chickens** on Back Lane. Hit one and the whole town is angry with you for the rest of the day.
+- **A town cat** that follows you if you feed it, and sleeps somewhere else every day.
+- **The scarecrow** stands somewhere else every day. Nobody ever mentions it.
+- **Market day** every fifth day: more stalls, music, and everybody on the square.
+
+**The town remembers:**
+
+| After | What changes |
+|---|---|
+| The Tavern fight (beat 3) | A broken chair on the wall, with a sign saying who did it |
+| The horses (beat 5) | Flowers on the paddock gate |
+| You get the car (beat 6) | People come and look at it when you park on the square |
+| The class choice (beat 13) | Gerald is scared of you as a Witch, unimpressed as a Wizard, and salutes you as a Knight |
+| Granny's quest | The statue wears a knitted scarf |
+| The Goblin Forest opens | The warning post gets a second, bigger warning |
+
+**Build order:** A the square; B people's days; C Back Lane and your home; D the ways in; E the small things; F the town remembers. New lines get drafted for your approval first.
+
+
+## 35. XP and levels [Planned for a future milestone; nothing built]
+
+Your decision (2026-12-17): the game gets XP and levels. Everything below is a first proposal by Claude; overrule anything.
+
+- **You get XP for** finished quests (the most), beaten enemies, jobs, lessons, and finding a new place for the first time.
+- **A level gives** a little more Health and one point to put in a stat you choose. Lessons, spells and gear stay the main way to grow, so levels support them and don't replace them.
+- **The mob zones get a level range** (§31), so the map shows where to go next: boars round the Hunter are easy, Dragonkin are hard. This also makes farming worth it.
+- **Enemies far below your level** give almost no XP.
+- **You never lose XP or a level.** Not by dying, not by changing.
+- **On screen:** a thin bar at the bottom, and "Level 5" when you get there.
+
+**For you to decide:** the highest level, whether the main story needs certain levels, and whether gear does.
+
+
+## 36. The quest hubs: the Hunters Lodge and the Mana Well (2026-12-17) [Approved by you; both are built]
+
+Two small zones, 380 by 300 m each, where you pick up quests and farm what lives around them. Maps: [hunters_lodge_map.png](hunters_lodge_map.png) and [mana_well_map.png](mana_well_map.png), redraw with `node tools/draw_hub_maps.js` (writes svgs). Overrule anything.
+
+**How a hub works (the same for both):**
+- **A safe middle:** a quest board, someone who buys what you bring, a free bed and parking. No mobs come there.
+- **Hunting grounds around it,** each less than a minute's walk from the board, from easy to hard. There's no path to them (your change, 2026-12-17): you walk through the woods, and a signpost by the board points the way to each.
+- **The board** has three quests at a time, new ones every day: "Beat 8 boars" and so on. You can do them as often as they come up. The counter shows on screen.
+- **Mobs come back** about two minutes after you beat a group, but never while you're looking at the spot or standing close to it.
+- **Two ways to earn:** silver for the quest, and the things mobs drop (pelts, tusks, mana drops), which you sell at the hub.
+- **You become a regular:** after 5 and 15 finished quests the hub sells you better things.
+- **Later, with XP (§35):** these are the first two farming spots; the lodge for low levels, the well for higher ones.
+
+### 36.1 The Hunters Lodge [Built 2026-12-17]
+
+- **Where:** right against the east side of the Black Forest road, so there's no empty road to it. The road goes on to the Gnomes; it's closed there until they're built.
+- **The lodge:** a big, warm log cabin with giant antlers over the door, and smoke you can see above the trees. Inside: a fireplace, a long table, beds and a **trophy wall**. The wall starts almost empty and fills up with what you have beaten. After the Boar Hunt the giant boar's head hangs there.
+- **The yard:** the hunt board, a campfire with hunters round it, a **shooting range** (guns are the hunters' thing), a **dog kennel** and the **pelt shed**, where you sell pelts and tusks.
+- **The grounds:**
+
+| Ground | Animals | How hard |
+|---|---|---|
+| Acorn Oaks | 6 boars, who only fight back | Easy |
+| The Wallow | 6 angry boars, who come for you | Medium |
+| Wolf Rocks | 5 wolves and their den, across the stream | Medium |
+| The Broken Wood | 4 big tuskers; they knocked the trees over | Hard |
+| In the east | Deer. They only run away: practice for your gun | Harmless |
+
+- **High seats:** four wooden towers you can climb. Boars can't reach you, so you can shoot from there. Wolves wait at the bottom.
+- **As built (Claude's picks):** seven quests take turns on the board: 8 boars (45 silver), 12 boars (75), 5 wolves (50), 3 tuskers (80), 2 deer (40), bring 5 boar pelts (70) or 4 wolf pelts (85). You can have one at a time, and each one once a day.
+- **What you can sell at the pelt shed:** boar pelt 8 silver, boar tusk 6, deer pelt 10, wolf pelt 14, big tusk 22. It sells Hunter's Stew (15 silver: +3 Health a second and +2 Strength for 5 minutes), Boar Boots after 5 quests (120) and a Wolf Coat after 15 (300).
+- **Trophies:** deer 3, wolf 5, boar 10, tusker 5, crocodile 1, swamp snake 5. The big empty plaque in the middle is for the giant boar.
+- **Waiting for you:** the hunters have no names yet and their lines are drafts (`hunters_lodge.gd`, HUNTERS).
+
+### 36.2 The Mana Well [Built 2026-12-17]
+
+- **Where:** on the crossing of three roads: Mountain Drive, the Tower of Bazel, and Wizard Town (gate shut, join 17). From Mountain Drive you drive about 850 m down, with Lake Sally and the Tower in view all the way.
+- **The well:** a huge round well on stone steps, with standing stones round it and light coming out. At Night the light goes straight up into the sky, so you can find it from far away. The road goes round it.
+- **What it does:** press E to drink: your Mana is full. Once per part of the day. The keeper's sign says "One sip each."
+- **Why "one sip":** mana water makes things grow. Wherever it runs over, the flowers, mushrooms and snails are **giant**. So you see for yourself what happens to a boar that drinks too much, before the fight starts.
+- **The Keeper** lives in a giant mushroom with a spare bed, looks after the board and buys mana drops. The **bottle cart** sells mana water to take with you.
+- **The planks** in the lake: the people waiting to find the old town (side quest "Sally") stand here.
+- **The grounds:**
+
+| Ground | Who | How hard |
+|---|---|---|
+| Drowned Meadow | 6 small water elementals | Easy |
+| The Shallows | 6 water elementals | Medium |
+| Stone Meadow | 8 boars | Medium |
+| The Spill | 3 big water elementals; they drank from the well | Hard |
+
+- **Water elementals:** made of water, with things from the lake floating inside them (a boot, a fish, a traffic cone). They throw water that pushes you back. Beaten, they fall apart into a puddle. Magic and guns use Mana and the well gives it back, so this is the place for both.
+
+- **As built (Claude's picks):** six quests take turns on the board: 6 small elementals (50 silver), 6 water elementals (80), 12 elementals of any size (110), 2 big ones (100), 8 boars (50), bring 6 mana drops (80). You can have one quest from the lodge and one from the well at the same time.
+- **What you sell and buy:** the Keeper pays 7 silver for a mana drop and 25 for a big one. The bottle cart sells Well Water (20 silver: Mana comes back faster for 5 minutes) and Mana Potions, Rain Boots after 5 quests (140) and the Keeper's Cloak after 15 (340).
+- **The gates** to Wizard Town and the Tower of Bazel are shut.
+- **Waiting for you:** the Keeper has no name yet, and the Keeper's and the bottle seller's lines are drafts (`mana_well.gd`, KEEPER and SELLER). Nobody stands on the planks yet; that comes with the Sally quest.
+
+### 36.3 The Boar Hunt on these maps [Built 2026-12-17]
+
+Your quest, step by step (`Side Quest Hunters/Boar Hunt.txt`). Where it isn't your text, it's Claude's pick; overrule anything.
+
+| Your step | What you do |
+|---|---|
+| 1. Hunt 20 boars anywhere | The bearded hunter at the lodge's fire asks you ("!"). Every class can do it. Boars and Tuskers count, wherever they are |
+| 2. Return | He walks off: he goes ahead to find where the trail ends |
+| 3. Trace the boar's steps | Footprints from the Broken Wood, behind the lodge, over the bridge to the Black Forest road. Then a patch of prints every 130 metres along the road, so you can **drive** after it, up Mountain Drive and down the road to the well. The marker shows the next patch |
+| 4. A boar has fallen into the well | It hangs over the edge, splashing. **Pull it out** with E; it slips back if you stop. (You don't go down into the water: the well stays shut) |
+| 5. Survive the wild boars | Three groups: 3, 4 and 5 boars, out of the bushes round the steps |
+| 6. Track it again | Wet, glowing footprints, past the giant flowers to the Stone Meadow |
+| 7-8. Cull 30 boars | In the Stone Meadow, about 8 at a time. Your count stays if you leave |
+| 9. Turn in the quest | The hunter waits at the edge of the meadow |
+| 10. Boss fight | See below |
+| 11. The tusk, and the armour | You take the tusk from the boar. The Hunter's Armor is for sale at the lodge from then on |
+
+**The special boar** is white and bigger than the rest. After its drink it glows blue, and in the meadow you see it grow.
+
+**The giant boar** is about 4 metres high. It scrapes the ground for a second, then charges in a straight line. Its hide is thick: your hits do a quarter of their damage. Get a standing stone between you and it runs into it: the stone breaks, the boar is **dizzy** for 7 seconds, and your hits do full damage. Each of the seven stones breaks once. No stones left: it gets tired after each charge instead, so you can always win. It can't be frenzied, turned to stone or knocked over.
+
+**If you go down** at the well or against the giant boar, you wake up beside the hunter and try again: no bill, no trip back.
+
+**Rewards:**
+- **Giant Boar Tusk**: a melee weapon for **every class**. Slower than a sword, hits harder (36 against 25), reaches further and throws people back. A Knight's moves work with it.
+- **Hunter's Armor** (chest), 400 silver at the Pelt Shed: +25% gun damage, +20 Max Health.
+- 100 silver, and the giant boar's head on the trophy wall.
+
+**For you to decide:** the hunter's name, and his lines that aren't in your quest text (drafts in `data/dialogue/boar_hunt.dialogue`).
+
+
+## 37. Quest log [Planned for a future milestone; nothing built]
+
+Your decision (2026-12-17): the game gets a quest log / quest menu. Everything below is a first proposal by Claude; overrule anything.
+
+- **One menu, one key** (L), in the same style as the character screen.
+- **On the left, your quests in groups:** Story, Side quests, Boards (Hunters Lodge, Mana Well), Job, Dates. Finished quests go in their own list at the bottom.
+- **On the right, the quest you click:** who gave it, what happened so far, what to do now with the counter, and what you get for it.
+- **Track:** you choose which quests show on screen and get a marker. Now all of them show at once, which gets crowded with more quests.
+- **Quit** for jobs and board quests. The story and side quests can't be quit.
+- **Never shown:** quests you haven't found yet. At most "Someone in Smalltowne needs help", if you heard about it.
+
+**For you to decide:** a menu of its own or a page in the orb, how many quests you can track at once, and whether it shows rewards before you finish.

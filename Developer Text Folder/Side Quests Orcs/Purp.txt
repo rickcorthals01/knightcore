@@ -41,7 +41,7 @@ Watch the orcs create the purp juice
 And
 4. Party with them.
 Drinking the purp juice turns everything into nighttime with a purple glow, you feel a little dizzy and chilled out. 
-Your mana regeneration is off the charts tho! but you feel very slow. + 150% mana generation for the duration of the potion. (2 min)
+Your mana regeneration is off the charts tho! but you feel very slow. + 150% mana generation for the duration of the potion. (2 min), the skybox also changes: the moon has a crazy face!
 
 5. Wake up in the orc camp.
 'Dat was a great party bro.'

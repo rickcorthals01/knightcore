@@ -87,7 +87,7 @@ func _loading() -> void:
 func _buildings() -> void:
 	var c := _city()
 	for walk_in: Array in [["Hospital", ""], ["Inn", "InnBar"], ["ArmsShop", ""], ["Burgers", "MagicBurger"], ["NightShop", "MysticalEast"],
-			["KnightHall", ""], ["WizardGuild", ""], ["GentlemansClub", "ClubBar"], ["ShadyInn", "ShadyInnBar"]]:
+			["KnightHall", ""], ["WizardGuild", ""], ["GentlemansClub", "ClubBar"], ["ShadyInn", "ShadyInnBar"], ["StrangePotions", "StrangePotions"], ["Squat", ""]]:
 		var b := c.get_node_or_null(walk_in[0]) as Node3D
 		var ok := b != null
 		if ok and walk_in[1] != "":
@@ -97,7 +97,7 @@ func _buildings() -> void:
 	_check("the Inn has a room to rent", c.get_node("Inn").get_node_or_null("InnBed") != null)
 	var pumps := c.find_children("*", "FuelPump", true, false)
 	_check("two gas stations with working pumps (%d pumps)" % pumps.size(), pumps.size() == 4)
-	for front: String in ["TownHall", "Nightclub", "GreedyGoblin", "CamelotCuts", "CityJobCenter", "PotionSeller", "ClothesShop", "ArmourShop", "Workshop", "StrangePotions", "IllegalJobs"]:
+	for front: String in ["TownHall", "Nightclub", "GreedyGoblin", "CamelotCuts", "CityJobCenter", "PotionSeller", "ClothesShop", "ArmourShop", "Workshop", "IllegalJobs"]:
 		_check("front: " + front, c.get_node_or_null(front) != null)
 	# The canals: a road crosses on a bridge; fall in and you wade (slowly) and can walk out.
 	await _go(Vector3(0, 1.0, 58))
@@ -116,7 +116,7 @@ func _buildings() -> void:
 	_check("...and you can walk out up the bank (y %.2f, %.1f m east)" % [out.y, out.x + 60.0], out.y > -0.05 and _player.wading == 0 and out.x > -52.0)
 	# Walk into every walk-in building through its door (the Club at night; Knight Hall while it's open).
 	Clock.set_stage(Clock.Stage.NIGHT)
-	for walk_in: String in ["Hospital", "Inn", "ArmsShop", "Burgers", "NightShop", "KnightHall", "WizardGuild", "GentlemansClub", "ShadyInn", "ShadyNightShop"]:
+	for walk_in: String in ["Hospital", "Inn", "ArmsShop", "Burgers", "NightShop", "KnightHall", "WizardGuild", "GentlemansClub", "ShadyInn", "ShadyNightShop", "StrangePotions", "Squat"]:
 		var b: Node3D = c.get_node(walk_in)
 		var size: Vector2 = b.get_meta("size")
 		var door := b.get_node_or_null("Door") as VenueDoor

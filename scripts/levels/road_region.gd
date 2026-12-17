@@ -72,6 +72,10 @@ static func _n(s: float, u: float) -> float:
 	return _land_noise.get_noise_2d(s, u)
 
 
+static func _mana_near(s: float) -> float:
+	return absf(s - ManaRoad.FROM_S)
+
+
 ## Height of the land at s along the road and u across it (world y).
 static func height(s: float, u: float) -> float:
 	var road_y := RoadPath.centre(s).y
@@ -94,6 +98,9 @@ static func height(s: float, u: float) -> float:
 	if u < 0.0:
 		y = lerpf(road_y - 0.02, y, smoothstep(5.0, 11.0, absf(s - _creepy_s())))
 		y = lerpf(road_y - 0.02, y, smoothstep(5.0, 11.0, absf(s - _deep_s())))  # and for the Deep Black Forest
+	else:
+		y = lerpf(road_y - 0.02, y, smoothstep(6.0, 13.0, absf(s - HuntersLodge.ROAD_S)))  # and on the right for the Hunters Lodge
+		y = lerpf(road_y - 0.02 - ManaRoad.drop(a), y, smoothstep(8.0, 36.0, _mana_near(s)))  # and the road down to the Mana Well
 	for p: Dictionary in spots():  # level ground round the pretty places, and the beds of their ponds
 		if absf(s - p.s) < 34.0 and u * p.side > 0.0:
 			var d := Vector2(s - p.s, u - p.u).length()
@@ -164,6 +171,20 @@ static func nedward_s() -> float:
 static func spot_frame(s: float, u: float) -> Transform3D:
 	var f := RoadPath.forward(s)
 	return Transform3D(Basis(Vector3.UP, atan2(-f.x, -f.z)), RoadPath.point(s, u))
+
+
+## Granny's quest (GDD §32): the clearing where Mildred waits for her delivery, and the little wood just
+## outside the City walls where Boris lives.
+const MILDRED_U := 25.0
+const BORIS_U := -27.0
+
+
+static func mildred_s() -> float:
+	return _creepy_s() + 70.0
+
+
+static func boris_s() -> float:
+	return RoadPath.length() - 92.0
 
 
 static var _deep_cache := -1.0
@@ -300,6 +321,13 @@ func _row(s: float) -> Array:
 			# Just under the town's own ground at its edge, well under it further in.
 			p.y = -0.4 if TOWN.grow(-9.0).has_point(Vector2(p.x, p.z)) else minf(p.y, -0.03)
 		row.append([p, Vector2(u, s), land])
+	if m.z > 0.02:  # on the mountain: down to the plain, for who looks at it from below
+		var last: Vector3 = row[-1][0]
+		var fall := maxf(last.y - FLOOR_Y, 0.1)
+		var out := RoadPath.right(s) * fall * 0.35
+		row.append([Vector3(last.x + out.x, FLOOR_Y, last.z + out.z), Vector2(reach_r + fall, s), land])
+	else:
+		row.append([row[-1][0], Vector2(reach_r, s), land])
 	return row
 
 
@@ -489,8 +517,8 @@ func _kept_clear(p: Vector3) -> bool:
 ## Rocks and guard rails, row by row.
 func _extras(s0: float, s1: float, i: int) -> void:
 	var m := mix(s0)
-	# Guard rail on the drop side of the mountain road.
-	if m.z > 0.4:
+	# Guard rail on the drop side of the mountain road (not where the road to the Mana Well leaves).
+	if m.z > 0.4 and minf(_mana_near(s0), _mana_near(s1)) > 6.5:
 		var a := RoadPath.point(s0, 5.2)
 		var b := RoadPath.point(s1, 5.2)
 		a.y = height(s0, 5.0)
@@ -517,16 +545,17 @@ func _walls() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Edges"
 	# The ways out on the left, to the Coven and the Deep Black Forest: gaps just as wide as their tracks.
-	var gaps := [_creepy_s(), _deep_s()]
+	# And on the right, to the Hunters Lodge. [where, side]
+	var gaps := [[_creepy_s(), -1.0], [_deep_s(), -1.0], [HuntersLodge.ROAD_S, 1.0], [ManaRoad.FROM_S, 1.0]]
 	var s := s_from
 	while s < s_to:
 		var s1 := minf(s + 24.0, s_to)
-		for g: float in gaps:
-			for cut: float in [g - WAY_OUT, g + WAY_OUT]:
+		for g: Array in gaps:
+			for cut: float in [float(g[0]) - WAY_OUT, float(g[0]) + WAY_OUT]:
 				if cut > s + 0.01 and cut < s1:
 					s1 = cut
 		for side: float in [-1.0, 1.0]:
-			if side < 0.0 and gaps.any(func(g: float) -> bool: return absf((s + s1) * 0.5 - g) < WAY_OUT):
+			if gaps.any(func(g: Array) -> bool: return side == g[1] and absf((s + s1) * 0.5 - float(g[0])) < WAY_OUT):
 				continue
 			var u := minf(reach(s, side), reach(s1, side)) * side
 			var a := RoadPath.point(s, u)
@@ -582,6 +611,10 @@ func _places() -> void:
 		_turn_off(cp, "Creepy Path")
 	if _deep_s() >= s_from and _deep_s() < s_to:
 		_turn_off(_deep_s(), "Deep Black Forest")
+	if HuntersLodge.ROAD_S >= s_from and HuntersLodge.ROAD_S < s_to:
+		_turn_off(HuntersLodge.ROAD_S, "Hunters Lodge", 1.0, 6.4)
+	if ManaRoad.FROM_S >= s_from and ManaRoad.FROM_S < s_to:
+		_turn_off(ManaRoad.FROM_S, "Mana Well", 1.0, 6.8, true)
 	var gs := RoadPath.s_at(RoadPath.stretched(RoadPath.GAS_STATION_AT))
 	if gs >= s_from and gs < s_to:
 		_gas_station(gs + 25.0)
@@ -590,29 +623,38 @@ func _places() -> void:
 		_tower()
 	if monks_s() >= s_from and monks_s() < s_to:
 		_monks()
+	if mildred_s() >= s_from and mildred_s() < s_to:
+		_keep.append([_flat_at(mildred_s(), MILDRED_U), 5.5])
+	if boris_s() >= s_from and boris_s() < s_to:
+		_boar_wood()
 	if s_to >= RoadPath.length() - 0.01:
 		_city_end()
 		_nedwards_hut()
 
 
-## An open track off the road's left side, with a lantern: the Creepy Path out to the Coven's area
-## (Phase 27), and the one into the Deep Black Forest.
-func _turn_off(s: float, label: String) -> void:
-	var r := -RoadPath.right(s)
+## An open track off one side of the road (-1 left, 1 right), with a lantern: the Creepy Path out to the
+## Coven's area (Phase 27), the one into the Deep Black Forest, and the road to the Hunters Lodge.
+func _turn_off(s: float, label: String, side: float = -1.0, width: float = 3.2, down := false) -> void:
+	var r := RoadPath.right(s) * side
 	var start := RoadPath.centre(s) + r * (RoadPath.ROAD_HALF - 0.5)
 	var length := RoadPath.HALF_WIDTH - RoadPath.ROAD_HALF + 1.0
 	var mid := start + r * length * 0.5
 	mid.y = RoadPath.centre(s).y + 0.03 - 0.15
-	var strip := _box(mid, Vector3(3.2, 0.3, length), Color(0.42, 0.33, 0.22))
-	strip.rotation.y = atan2(r.x, r.z)
-	(strip.get_child(0) as Node3D).visible = false  # drawn on the land
-	_paths.append([Vector2(start.x, start.z), Vector2(start.x, start.z) + Vector2(r.x, r.z) * (length + 2.0)])
+	if not down:
+		var strip := _box(mid, Vector3(width, 0.3, length), Color(0.42, 0.33, 0.22))
+		strip.rotation.y = atan2(r.x, r.z)
+		(strip.get_child(0) as Node3D).visible = false  # drawn on the land
+	var lanes: Array = [0.0] if width < 4.0 else [-1.7, 0.0, 1.7]  # a wide track is drawn as three beside each other
+	var f := RoadPath.forward(s)
+	for lane: float in lanes:
+		var from := Vector2(start.x, start.z) + Vector2(f.x, f.z) * lane
+		_paths.append([from, from + Vector2(r.x, r.z) * (length + 2.0)])
 	var lamp := StreetLamp.new()
 	lamp.style = StreetLamp.Style.LANTERN
-	lamp.position = start + r * 4.5 - RoadPath.forward(s) * 3.2
+	lamp.position = start + r * 4.5 - f * (1.6 + width * 0.5)
 	lamp.position.y = RoadPath.centre(s).y
 	add_child(lamp)
-	var sign_at := start + r * 3.0 + RoadPath.forward(s) * 3.0 + Vector3(0, 2.2, 0)
+	var sign_at := start + r * 3.0 + f * (1.4 + width * 0.5) + Vector3(0, 2.2, 0)
 	sign_at.y = RoadPath.centre(s).y + 2.2
 	var label3d := _sign(label, sign_at, null, 110)
 	label3d.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -751,6 +793,38 @@ func _monks() -> void:
 	_box(Vector3(-8, 4.3, 0), Vector3(10, 0.5, 9), Color(0.25, 0.3, 0.4), m)
 	_box(Vector3(-8, 4.9, 0), Vector3(6, 0.7, 5), Color(0.25, 0.3, 0.4), m)
 	_sign("Thunder Monks", Vector3(-2.9, 4.3, 0), m, 110, Color(1, 0.95, 0.8), PI * 0.5)
+
+
+static func _flat_at(s: float, u: float) -> Vector2:
+	var p := RoadPath.point(s, u)
+	return Vector2(p.x, p.z)
+
+
+## Boris's home: a ring of trees round a mud puddle.
+func _boar_wood() -> void:
+	_keep.append([_flat_at(boris_s(), BORIS_U), 5.5])
+	for i in 34:
+		var a := i * 2.4
+		var far := 7.0 + (i % 5) * 2.4
+		var s := boris_s() + cos(a) * far
+		var u := BORIS_U + sin(a) * far
+		if u > -13.0:
+			continue
+		var p := RoadPath.point(s, u)
+		p.y = height(s, u) - 0.2
+		_tall.append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * (0.6 + (i % 4) * 0.12)), p))
+	var mud := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 2.2
+	disc.bottom_radius = 2.2
+	disc.height = 0.06
+	disc.radial_segments = 14
+	mud.mesh = disc
+	mud.material_override = WorldLook.material("dirt", 2.0, Color(0.5, 0.38, 0.28))
+	var at := RoadPath.point(boris_s() + 1.5, BORIS_U - 2.0)
+	at.y = height(boris_s() + 1.5, BORIS_U - 2.0) - 0.015
+	mud.position = at
+	add_child(mud)
 
 
 ## Nedward the Foul's hut, just outside the City walls.

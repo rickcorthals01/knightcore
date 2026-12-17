@@ -1,0 +1,107 @@
+# The Boar Hunt (2026-12-17, GDD §36.3). The hunter's lines from your quest text are as you wrote them;
+# the others are DRAFTS by Claude, for your approval. Which part plays when: scripts/story/boar_hunt.gd.
+
+# --- At the lodge's fire ---
+
+~ hunt_offer
+Hunter: The hunters have started a boar hunt. You in?
+- I'm in
+	Hunter: Good. Hunt 20 boars. Anywhere. They're not picky about where, so neither are we.
+	do GameState.set_flag("boar_hunt", "hunt")
+- What did the boars do?
+	Hunter: They ate my tent. I was in it.
+	- I'm in
+		Hunter: Good. Hunt 20 boars. Anywhere. Bring back my pillow if you find it.
+		do GameState.set_flag("boar_hunt", "hunt")
+	- Not now
+		Hunter: Fine. I'll be here. Without a tent.
+- Not now
+	Hunter: Suit yourself. The boars will wait. They're very patient. That's what makes them creepy.
+=> END
+
+~ hunt_waiting
+% Hunter: Not 20 yet. I can count to 20. I've checked.
+% Hunter: The Wallow is full of them. So is the swamp. So was my tent.
+=> END
+
+~ hunt_return
+Hunter: That's great! We got track of a very special boar, come along and track it!
+- What's special about it?
+	Hunter: It's white. And it looked at me like it knew my name.
+- Where do I start?
+	Hunter: Where else? Behind the lodge. Nobody looked there. We're hunters, not detectives.
+Hunter: Its footprints start at the Broken Wood. I'll go ahead and see where they end.
+do GameState.set_flag("boar_hunt", "track")
+=> END
+
+~ idle
+Hunter: Follow the footprints!
+=> END
+
+# --- At the Mana Well ---
+
+~ track
+Hunter: Look in the well!
+=> END
+
+~ rescue
+Hunter: A boar has fallen into the well, help it out!
+- Can't you do it?
+	Hunter: I've got a bad back. And it's a boar.
+- We were hunting it
+	Hunter: Not in the drinking water!
+=> END
+
+~ ambush
+Hunter: Behind you! And there! And there!
+=> END
+
+~ trail
+Hunter: You helped it out, but it got scared and ran away. Its feet are still wet. Follow the glow!
+=> END
+
+# --- In the Stone Meadow ---
+
+~ meadow
+Hunter: The traces end here... But there's way too many boars around for my liking. Cull them!
+- How many?
+	Hunter: 30 should do it. After that I run out of fingers again.
+- Are you going to help?
+	Hunter: I'm helping right now. This is me helping.
+do GameState.set_flag("boar_hunt", "cull")
+=> END
+
+~ cull_waiting
+% Hunter: More! I can still see one. And that one. And those.
+% Hunter: You're doing great. I'm holding the stone.
+=> END
+
+~ cull_done
+Hunter: Great, that's the last of them. Now we can finally... Wait, do you hear that?
+- Hear what?
+	Hunter: Merlin's beard!
+- That's just my stomach
+	Hunter: No, that's... Merlin's beard!
+do GameState.set_flag("boar_hunt", "boss")
+=> END
+
+~ boss
+Hunter: Get behind a stone! Not this one, this one is mine!
+=> END
+
+~ beaten
+Hunter: You killed the giant boar. Take its tusk as a trophy.
+- What happened to it?
+	Hunter: It drank from the well. One sip each, the sign says. Boars can't read.
+- I'll take two
+	Hunter: One. The other one is stuck. I tried.
+do GameState.set_flag("boar_hunt", "tusk")
+=> END
+
+~ tusk
+Hunter: Go on, take it. It won't bite. Not any more.
+=> END
+
+~ done
+Hunter: Feel free to return to the hunters lodge soon. We will be making a lot of pelts out of this one.
+=> END

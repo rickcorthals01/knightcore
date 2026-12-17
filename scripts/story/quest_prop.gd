@@ -4,6 +4,9 @@ extends Interactable
 
 signal used
 
+## Nothing to do with it yet.
+var locked := false
+
 
 static func make(text: String, size: Vector3, color: Color) -> QuestProp:
 	var p := QuestProp.new()
@@ -24,6 +27,10 @@ static func make(text: String, size: Vector3, color: Color) -> QuestProp:
 	col.shape = shape
 	p.add_child(col)
 	return p
+
+
+func can_interact(_player: Node) -> bool:
+	return not locked
 
 
 func interact(_player: Node) -> void:

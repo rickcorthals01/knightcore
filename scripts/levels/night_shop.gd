@@ -19,13 +19,6 @@ const PINK := Color(1.0, 0.32, 0.66)
 const STEEL := Color(0.6, 0.64, 0.66)
 const PALE := Color(0.86, 1.0, 0.94)
 
-const GOODS := preload("res://assets/textures/shop/goods.png")
-const POSTERS := preload("res://assets/textures/shop/posters.png")
-## The labels of what's really for sale (tools/make_shop_pictures.gd).
-const SMOKES := 0
-const BEER := 1
-const ENERGY := 2
-
 
 ## The drink machines: [side of the door, label on the cans, colour, its light].
 const MACHINES := {
@@ -117,39 +110,6 @@ static func _front(b: Node3D, machine: Array) -> void:
 		_lamp(b, l[0], l[1], l[2], l[3])
 
 
-static func _lamp(p: Node3D, at: Vector3, far: float, power: float, color: Color) -> OmniLight3D:
-	var l := OmniLight3D.new()
-	l.position = at
-	l.omni_range = far
-	l.light_energy = power
-	l.light_color = color
-	p.add_child(l)
-	return l
-
-
-## Glowing letters with a soft edge in the same colour.
-static func neon(p: Node3D, text: String, at: Vector3, size: int, color: Color, rot_y: float = 0.0) -> void:
-	var l := letters(p, text, at, size, color.lightened(0.55), rot_y)
-	l.outline_size = size / 4
-	l.outline_modulate = Color(color, 0.75)
-
-
-static func poster(p: Node3D, at: Vector3, which: int, rot_y: float, tall: float) -> void:
-	var m := QuadMesh.new()
-	m.size = Vector2(tall * 0.75, tall)
-	var key := "poster%d" % which
-	if not WorldLook._materials.has(key):
-		var mat := StandardMaterial3D.new()
-		mat.albedo_texture = POSTERS
-		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-		mat.uv1_scale = Vector3(0.25, 1, 1)
-		mat.uv1_offset = Vector3(0.25 * which, 0, 0)
-		mat.roughness = 1.0
-		mat.set_meta("merge_shared", true)
-		WorldLook._materials[key] = mat
-	WorldLook.mesh(p, m, at, WorldLook._materials[key], Vector3(0, rot_y, 0))
-
-
 ## A drink machine: lit, full of cans. Just for looks.
 static func _drink_machine(b: Node3D, at: Vector3, label: int, color: Color) -> void:
 	var m := Node3D.new()
@@ -221,114 +181,7 @@ static func _pole_sign(b: Node3D, at: Vector3) -> void:
 	_lamp(n, Vector3(0, 3.6, 1.2), 6.0, 0.9, Color(0.75, 0.6, 1.0))
 
 
-# --- Products ---
-
-static func _goods() -> SurfaceTool:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	return st
-
-
-static func _put_goods(p: Node3D, st: SurfaceTool, lit: bool = false) -> void:
-	var key := "goods%s" % lit
-	if not WorldLook._materials.has(key):
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = GOODS
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-		m.roughness = 1.0
-		m.set_meta("merge_shared", true)
-		if lit:
-			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		WorldLook._materials[key] = m
-	st.index()
-	var mi := WorldLook.mesh(p, st.commit(), Vector3.ZERO, WorldLook._materials[key])
-	mi.visibility_range_end = 60.0
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-## One side of a product. p: top left, top right, bottom right, bottom left, seen from outside.
-static func _side(st: SurfaceTool, t: Transform3D, p: Array, label: int, part: Rect2 = Rect2(0, 0, 1, 1)) -> void:
-	var n := (t.basis * ((p[2] - p[0]) as Vector3).cross(p[1] - p[0])).normalized()
-	var at := Vector2(label % 8, label / 8)
-	var uv: Array = [part.position, Vector2(part.end.x, part.position.y), part.end, Vector2(part.position.x, part.end.y)]
-	for i: int in [0, 1, 2, 0, 2, 3]:
-		st.set_normal(n)
-		st.set_uv((at + (uv[i] as Vector2) * 0.96 + Vector2.ONE * 0.02) / Vector2(8, 4))
-		st.add_vertex(t * (p[i] as Vector3))
-
-
-## A box standing on t, its label to +Z.
-static func _pack(st: SurfaceTool, t: Transform3D, s: Vector3, label: int) -> void:
-	var x := s.x * 0.5
-	var z := s.z * 0.5
-	var y := s.y
-	_side(st, t, [Vector3(-x, y, z), Vector3(x, y, z), Vector3(x, 0, z), Vector3(-x, 0, z)], label)
-	_side(st, t, [Vector3(x, y, z), Vector3(x, y, -z), Vector3(x, 0, -z), Vector3(x, 0, z)], label, Rect2(0.0, 0, 0.12, 1))
-	_side(st, t, [Vector3(-x, y, -z), Vector3(-x, y, z), Vector3(-x, 0, z), Vector3(-x, 0, -z)], label, Rect2(0.0, 0, 0.12, 1))
-	_side(st, t, [Vector3(-x, y, -z), Vector3(x, y, -z), Vector3(x, y, z), Vector3(-x, y, z)], label, Rect2(0.1, 0.02, 0.8, 0.1))
-
-
-static func _can(st: SurfaceTool, t: Transform3D, r: float, tall: float, label: int) -> void:
-	for i in 6:
-		var a0 := PI * (1.0 - i / 3.0) + PI * 0.5 - PI
-		var a1 := a0 - PI / 3.0
-		a0 += PI * 0.5
-		a1 += PI * 0.5
-		var p0 := Vector3(cos(a0) * r, 0, sin(a0) * r)
-		var p1 := Vector3(cos(a1) * r, 0, sin(a1) * r)
-		var up := Vector3(0, tall, 0)
-		_side(st, t, [p0 + up, p1 + up, p1, p0], label, Rect2(float(i % 3) / 3.0, 0, 1.0 / 3.0, 1))
-		_side(st, t, [up, p1 + up, p0 + up, up], label, Rect2(0.4, 0.02, 0.1, 0.05))
-
-
-## A row of products `long` metres wide on a shelf `room` metres high, standing on t.
-static func _row(st: SurfaceTool, t: Transform3D, long: float, room: float, rng: RandomNumberGenerator) -> void:
-	var x := -long * 0.5 + 0.04
-	while x < long * 0.5 - 0.12:
-		var label := rng.randi_range(0, 31)
-		var kind := rng.randi_range(0, 3)
-		var wide := [0.1, 0.13, 0.17, 0.21][rng.randi_range(0, 3)] as float if kind > 0 else 0.13
-		var tall := minf(wide * rng.randf_range(1.0, 1.7), room - 0.06)
-		for i in rng.randi_range(2, 5):  # a few of the same next to each other
-			if x + wide > long * 0.5 - 0.02:
-				break
-			if rng.randf() < 0.05:  # sold
-				x += wide + 0.02
-				continue
-			var at := t * Transform3D(Basis(Vector3.UP, rng.randf_range(-0.1, 0.1)), Vector3(x + wide * 0.5, 0, rng.randf_range(-0.03, 0.03)))
-			if kind == 0:
-				_can(st, at, 0.06, minf(0.18, room - 0.04), label)
-				if room > 0.42:
-					_can(st, at.translated_local(Vector3(0, 0.185, 0)), 0.06, 0.18, label)
-			else:
-				_pack(st, at, Vector3(wide, tall, 0.2), label)
-				if tall * 2.0 < room - 0.06 and rng.randf() < 0.85:
-					_pack(st, at.translated_local(Vector3(0, tall + 0.005, 0)), Vector3(wide, tall, 0.2), label)
-			x += wide + 0.015
-		x += 0.02
-
-
 # --- Inside ---
-
-## Shelves with one open side (+Z of the turn): boards, price strips and products.
-static func _shelves(b: Node3D, st: SurfaceTool, at: Vector3, rot_y: float, long: float, tall: float, rng: RandomNumberGenerator) -> void:
-	var n := Node3D.new()
-	n.position = at
-	n.rotation.y = rot_y
-	b.add_child(n)
-	var metal := clean(Color(0.5, 0.56, 0.54))
-	_block(n, Vector3(0, tall * 0.5, -0.24), Vector3(long, tall, 0.04), clean(Color(0.3, 0.35, 0.34)))
-	for s: float in [-1.0, 1.0]:
-		_block(n, Vector3(s * long * 0.5, tall * 0.5, 0.0), Vector3(0.04, tall, 0.5), metal)
-	var floors := roundi((tall - 0.12) / 0.42)
-	var room := (tall - 0.12) / floors
-	for i in floors:
-		var y := 0.12 + room * i
-		_block(n, Vector3(0, y - 0.02, 0.01), Vector3(long, 0.04, 0.48), metal)
-		_block(n, Vector3(0, y - 0.025, 0.26), Vector3(long, 0.06, 0.02), clean(Color(0.93, 0.95, 0.85)))
-		_row(st, n.transform * Transform3D(Basis(), Vector3(0, y, 0.1)), long - 0.06, room - 0.04, rng)
-	_solid(n, Vector3(0, tall * 0.5, 0), Vector3(long, tall, 0.52))
-
 
 static func _inside(b: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()

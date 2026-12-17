@@ -5,7 +5,7 @@ extends RefCounted
 
 const TEX := "res://assets/textures/world/%s.png"
 const GROUND := preload("res://assets/shaders/world_ground.gdshader")
-const MAX_LINES := 24
+const MAX_LINES := 48
 
 static var _materials: Dictionary = {}
 static var _leaves: Dictionary = {}

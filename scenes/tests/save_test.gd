@@ -86,7 +86,7 @@ func _run() -> void:
 	PlayerStats.money = 123
 	Inventory.add("crisps", 3)
 	Clock.day = 4
-	var spot := Vector3(10, 0.2, 30)
+	var spot := Vector3(0, 0.2, 42)  # on the path, in the open
 	p.global_position = spot
 	p.rotation.y = 1.0
 	var car: Car = get_tree().get_nodes_in_group("cars")[0]

@@ -29,3 +29,5 @@ extends Resource
 @export var managed: bool = false
 ## Nothing takes it away but the game itself: not vomiting, not sleep (Cancer).
 @export var permanent: bool = false
+## A debuff that sleep doesn't take away: its timer just runs on while you sleep.
+@export var outlasts_sleep: bool = false

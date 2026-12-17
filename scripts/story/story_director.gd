@@ -36,7 +36,11 @@ const STORY_FLAGS := ["beat", "b1_talked", "b1_won_race", "b1_done", "b2_wait", 
 	"witch_locked", "wc_in", "wc_kicked", "wc_agreed", "wc_fight", "wc_bundle", "wc_midnight", "wc_ritual_done", "wc_awake",
 	"witch_maiden", "witch_full", "wd_danced", "wd_slept", "wf_lesson", "wf_charged", "wf_cast", "wf_done", "ws_done", "ws_slept", "blade_charged", "spell_frenzy",
 	"wm_lesson", "wm_done", "wm_cast", "spell_summon", "brood_dead", "wr_lesson", "wr_used", "wr_done", "spell_corruption", "blade_corrupted", "wl_done",
-	"lq_started", "spell_mind_control", "lq_met", "lq_paid_meeting", "lq_delivered", "lq_paid_women", "lq_day", "lq_women", "lq_checked", "lq_fight", "lq_beaten", "lq_looted", "lq_free", "lq_done"]
+	"lq_started", "spell_mind_control", "lq_met", "lq_paid_meeting", "lq_delivered", "lq_paid_women", "lq_day", "lq_women", "lq_checked", "lq_fight", "lq_beaten", "lq_looted", "lq_free", "lq_done",
+	"gq_started", "gq_met", "gq_thugs", "gq_thugs_fight", "gq_thugs_beaten", "gq_thugs_box", "gq_thugs_done", "gq_thugs_done_paid",
+	"gq_boar", "gq_boar_human", "gq_boar_angry", "gq_boar_second", "gq_boar_back", "gq_boar_done", "gq_boar_done_paid",
+	"gq_delivery", "gq_witch_fight", "gq_witch_paid", "gq_witch_beaten", "gq_delivery_done", "gq_delivery_done_paid",
+	"gq_thanks", "gq_potions_told", "gq_done", "gq_sweater"]
 
 ## A breather after you finish a step, before the next objective or talk pops up.
 static var step_pause: float = 1.5
@@ -70,6 +74,8 @@ var wizard_path: WizardPath
 var witch_path: WitchPath
 var wizard_quests: WizardQuests
 var loverboy_quest: LoverboyQuest
+var granny_quest: GrannyQuest
+var boar_hunt: BoarHunt
 var quest_icons: QuestIcons
 ## Who the main quest needs you to talk to, and their icon: "new" (!), "done" (X) or "" (none).
 var marked: NPC
@@ -106,6 +112,14 @@ func _ready() -> void:
 	loverboy_quest.name = "LoverboyQuest"
 	loverboy_quest.director = self
 	add_child(loverboy_quest)
+	granny_quest = GrannyQuest.new()
+	granny_quest.name = "GrannyQuest"
+	granny_quest.director = self
+	add_child(granny_quest)
+	boar_hunt = BoarHunt.new()
+	boar_hunt.name = "BoarHunt"
+	boar_hunt.director = self
+	add_child(boar_hunt)
 	quest_icons = QuestIcons.new()
 	quest_icons.name = "QuestIcons"
 	quest_icons.director = self
@@ -252,7 +266,7 @@ func _beat_1() -> void:
 func _beat_2() -> void:
 	_ensure_ek()
 	if ek.global_position.distance_to(_tavern_spot("ek")) > 3.0:
-		_walk_path(ek, [RACE_PATH[-1], Vector3(20, 0.15, 9), TAVERN_DOOR + Vector3(-2.0, 0, 0), TAVERN_DOOR + Vector3(3.0, 0, 0), _tavern_spot("ek")], _tavern_yaw(PI))
+		_walk_path(ek, [RACE_PATH[-1], Vector3(1, 0.15, 18), Vector3(11.5, 0.15, 13.0), Vector3(20, 0.15, 9), TAVERN_DOOR + Vector3(-2.0, 0, 0), TAVERN_DOOR + Vector3(3.0, 0, 0), _tavern_spot("ek")], _tavern_yaw(PI))
 	ek.dialogue_cue = "tavern_wait"
 	_objective("Look around Smalltowne", "Meet EnergyKnight at the Tavern in the evening")
 	_track_point(TAVERN_DOOR)
@@ -780,7 +794,7 @@ func _wake_in_shady_inn() -> void:
 	ek = null
 	_clear_track()
 	EventBus.going_to_sleep.emit()
-	Clock.skip_stages((Clock.STAGE_COUNT - Clock.stage + Clock.Stage.MORNING) % Clock.STAGE_COUNT)
+	Clock.skip_stages((Clock.STAGE_COUNT - Clock.stage + Clock.Stage.MORNING) % Clock.STAGE_COUNT, true)
 	PlayerStats.refill()
 	EventBus.woke_up.emit()
 	if not Buffs.has("hangover"):
@@ -828,8 +842,29 @@ func _beat_10() -> void:
 				return false):
 			return
 	if wizard and is_instance_valid(wizard):
-		wizard.dialogue_cue = "idle"
+		_walk_off(wizard, WIZARD_WALK.map(func(p: Vector2) -> Vector3: return City.to_world(City.at3(Vector3(p.x, 0.1, p.y)))))
+		wizard = null  # the one at the Arms Shop comes once he's out of sight
 	_next_beat()
+
+
+## Archibald's way from the Knight Hall: down the lane, over the square and out along the west road.
+const WIZARD_WALK := [Vector2(-146, -110), Vector2(-80, -108), Vector2(-24, -24), Vector2(-30, 6), Vector2(-110, 25), Vector2(-200, 70)]
+const OUT_OF_SIGHT := 70.0
+
+var _walker: NPC
+
+
+## Someone walks away, and is gone once they're there or you've lost sight of them.
+func _walk_off(npc: NPC, points: Array) -> void:
+	_walker = npc
+	npc.dialogue_cue = "idle"
+	_walk_path(npc, points)
+	while is_inside_tree() and is_instance_valid(npc) and npc.is_inside_tree():
+		var to: Vector3 = points[-1] - npc.global_position
+		if Vector2(to.x, to.z).length() < 1.5 or npc.global_position.distance_to(player.global_position) > OUT_OF_SIGHT:
+			npc.queue_free()
+			return
+		await get_tree().physics_frame
 
 
 func _beat_11() -> void:
@@ -896,7 +931,7 @@ func _city_wizard() -> NPC:
 ## Archibald at the gun range, by the shooting booths (null while the City isn't there).
 func _range_wizard() -> NPC:
 	var arms := _city_building("ArmsShop")
-	if arms == null or _city_wizard() == null:
+	if arms == null or is_instance_valid(_walker) or _city_wizard() == null:
 		return null
 	if wizard.get_meta("spot", "") != "range":
 		wizard.set_meta("spot", "range")
@@ -1013,6 +1048,8 @@ func _hq_wizard_outside() -> void:
 	var hq := _city_building("WizardGuild")
 	if hq == null or _city_wizard() == null:
 		return
+	if wizard.get_meta("spot", "") == "range" and player.global_position.distance_to(wizard.global_position) < OUT_OF_SIGHT:
+		return  # he stays at the range till you've left
 	if wizard.get_meta("spot", "") != "hq_door":
 		wizard.set_meta("spot", "hq_door")
 		wizard.dialogue_cue = "hq_outside"
@@ -1443,7 +1480,8 @@ static func setup_beat(n: int, path: int = GameState.PlayerClass.KNIGHT) -> void
 		for slot: int in Equipment.slots.keys():
 			if Equipment.slots[slot] == item:
 				Equipment.slots.erase(slot)
-	for item: String in ["wizard_hat", "witch_hat", "sacrificial_blade", "coven_robe", "coven_skirt", "coven_boots", "broodmother_veil", "spider_fang", "blacked_out_shades"]:
+	for item: String in ["wizard_hat", "witch_hat", "sacrificial_blade", "coven_robe", "coven_skirt", "coven_boots", "broodmother_veil", "spider_fang", "blacked_out_shades",
+			"grandmas_sweater_knight", "grandmas_sweater_wizard", "stolen_supplies", "cure_potion", "strong_boar_potion", "death_delivery", "mildreds_money", "giant_boar_tusk", "hunters_armor"]:
 		Inventory.remove(item, Inventory.count(item))
 		for slot: int in Equipment.slots.keys():
 			if Equipment.slots[slot] == item:

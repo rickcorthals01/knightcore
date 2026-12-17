@@ -28,6 +28,8 @@ var _reply_row: HBoxContainer
 var _title: Label
 var _badge: Label
 var _open_thread := ""
+## The thread whose class choice is being asked about (YES or NO), "" = none.
+var _asking := ""
 
 
 func _ready() -> void:
@@ -110,6 +112,7 @@ func open() -> void:
 
 
 func close() -> void:
+	_asking = ""
 	_root().visible = false
 	UIManager.close_menu(self)
 	_refresh_badge()
@@ -195,6 +198,7 @@ func _fill() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(func() -> void:
 			_open_thread = t[0]
+			_asking = ""
 			_fill())
 		_list.add_child(b)
 	for t: Array in threads:
@@ -209,11 +213,42 @@ func _fill() -> void:
 			for line: String in t[5]:
 				_messages.add_child(_bubble(line, false))
 		elif can_reply(t[0]):
+			if _asking == t[0]:
+				_ask(t)
+				continue
 			var b := UIStyle.button("Reply: " + String(t[4]))
+			b.name = "Reply"
 			b.pressed.connect(func() -> void:
-				reply(t[0])
+				if t[6] in ["wizard", "knight"]:
+					_asking = t[0]
+				else:
+					reply(t[0])
 				_fill())
 			_reply_row.add_child(b)
+
+
+## Choosing a class is for good, so it asks first.
+func _ask(t: Array) -> void:
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 8)
+	_reply_row.add_child(box)
+	var warning := UIStyle.label("This choice cannot be undone. Are you sure you want to select %s as your class?" % String(t[6]).capitalize(), 15, UIStyle.BAD)
+	warning.name = "Warning"
+	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(warning)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	for yes: bool in [true, false]:
+		var b := UIStyle.button("YES" if yes else "NO")
+		b.name = "Yes" if yes else "No"
+		b.pressed.connect(func() -> void:
+			_asking = ""
+			if yes:
+				reply(t[0])
+			_fill())
+		row.add_child(b)
 
 
 func _bubble(text: String, mine: bool) -> Label:

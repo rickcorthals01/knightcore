@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ShopData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shop_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "keepers_shelf"
+display_name = "The Keeper"
+venue = "keepers_shelf"
+buys = Array[String](["mana_drop", "big_mana_drop"])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ShopData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shop_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hunters_shed"
+display_name = "Pelt Shed"
+venue = "hunters_shed"
+stock = Array[String](["hunters_stew"])
+later_stock = {
+"boar_hunt_done": ["hunters_armor"],
+"lodge_regular": ["boar_boots"],
+"lodge_friend": ["wolf_coat"]
+}
+buys = Array[String](["boar_pelt", "boar_tusk", "big_tusk", "wolf_pelt", "deer_pelt"])

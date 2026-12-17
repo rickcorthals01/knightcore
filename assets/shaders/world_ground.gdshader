@@ -6,8 +6,8 @@ render_mode specular_disabled;
 uniform sampler2D grass_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D path_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D dirt_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform vec4 lines[24];  // x1, z1, x2, z2
-uniform vec2 kinds[24];  // width, dirt (1) or stone (0)
+uniform vec4 lines[48];  // x1, z1, x2, z2
+uniform vec2 kinds[48];  // width, dirt (1) or stone (0)
 uniform int line_count = 0;
 uniform vec3 grass_tint = vec3(1.0);
 uniform vec3 stone_tint = vec3(1.0);

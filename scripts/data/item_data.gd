@@ -27,6 +27,13 @@ enum Slot { NONE, HEAD, HANDS, CHEST, LEGS, BELT, BOOTS, WEAPON }
 ## Chest items: also cover the forearms.
 @export var long_sleeves: bool = false
 
+@export_group("Weapon")
+## Weapons that aren't a plain sword: damage, reach (m), push and seconds between swings. 0 = a sword's.
+@export var weapon_damage: float = 0.0
+@export var weapon_reach: float = 0.0
+@export var weapon_push: float = 0.0
+@export var weapon_cooldown: float = 0.0
+
 @export_group("Consumable")
 enum UseStyle { NONE, DRINK, EAT, SMOKE }
 ## How your hand uses it. NONE = can't be used (gear, quest items).

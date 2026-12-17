@@ -328,7 +328,7 @@ static func loverboy() -> NPC:
 static func club_recruit(i: int, shown: String, women: Array) -> NPC:
 	var n := named("recruit_%d" % i, shown, {"body": 1, "hair": 3 + i, "hair_color": 1 + i, "face": i}, Color(0.9, 0.6, 0.3), Color(0.2, 0.18, 0.25), "res://data/dialogue/loverboy.dialogue")
 	wear_recruit_look(n, i, women)
-	n.idle_clip = "flirt"
+	n.idle_clip = "dance_%d" % (1 + i % 3)
 	return n
 
 
@@ -336,6 +336,82 @@ static func wear_recruit_look(n: NPC, i: int, women: Array) -> void:
 	if i < women.size():
 		n.look = str_to_var(women[i].look)
 		n.body_color = Color.html(women[i].color)
+
+
+## Granny Smalltowne, on her bench in the park, knitting (GDD §32).
+static func granny() -> NPC:
+	var n := named("granny", "Granny", {"body": 1, "hair": 2, "hair_color": 5, "face": 0}, Color(0.62, 0.45, 0.6), Color(0.4, 0.36, 0.42), GRANNY_LINES)
+	n.idle_clip = "sit"
+	return n
+
+
+const GRANNY_LINES := "res://data/dialogue/granny.dialogue"
+
+
+## Her grandchildren, of Strange Potions. Waldo is the one with the burnt eyebrows.
+static func waldo() -> NPC:
+	var n := named("waldo", "Waldo", {"body": 0, "hair": 1, "hair_color": 3, "beard": 2, "beard_color": 3, "face": 1}, Color(0.35, 0.5, 0.28), Color(0.25, 0.22, 0.2), GRANNY_LINES)
+	return n
+
+
+static func nancy() -> NPC:
+	var n := named("nancy", "Nancy", {"body": 1, "hair": 4, "hair_color": 3, "face": 1}, Color(0.5, 0.28, 0.6), Color(0.2, 0.18, 0.25), GRANNY_LINES)
+	return n
+
+
+## Goggles pushed up on the forehead. Once they're in the level: they go on the head bone.
+static func goggles(n: NPC, glass: Color) -> void:
+	var sk := n.model.skeleton
+	var on := BoneAttachment3D.new()
+	on.name = "Goggles"
+	on.bone_name = "mixamorig_Head"
+	sk.add_child(on)
+	var rest := sk.get_bone_global_rest(sk.find_bone("mixamorig_Head"))
+	var head := n.model._head_box
+	var front := Vector3(head.get_center().x, head.position.y + head.size.y * 0.76, head.end.z)
+	for p: Array in [[Vector3(head.size.x * 0.95, 0.03, 0.03), Vector3(0, 0, -0.02), Color(0.2, 0.14, 0.1)], [Vector3(0.065, 0.05, 0.04), Vector3(-0.042, 0, 0), glass], [Vector3(0.065, 0.05, 0.04), Vector3(0.042, 0, 0), glass]]:
+		var m := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = p[0]
+		m.mesh = box
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = p[2]
+		m.material_override = mat
+		m.transform = rest.affine_inverse() * Transform3D(Basis(), front + p[1])
+		on.add_child(m)
+
+
+## The seven thugs in the squat. The first one does the talking.
+static func squat_thug(i: int) -> NPC:
+	var n := named("squat_thug", "Thug", {"hair": [0, 1, 2][i % 3], "hair_color": i % 4, "beard": (i + 1) % 3, "beard_color": i % 4, "face": i % 3}, Color.from_hsv(fmod(i * 0.17, 1.0), 0.3, 0.32), Color(0.16, 0.15, 0.15), GRANNY_LINES if i == 0 else "")
+	n.dialogue_cue = "thugs_start"
+	n.max_health = 45.0
+	n.attack_damage = 5.0
+	n.one_liners.assign([["We pay rent in fear."], ["I'm not a thug. I'm between jobs.", "Nice boots. Are they taken?"], ["Don't sit on the box. That's the boss's chair."]][i % 3])
+	return n
+
+
+## Boris the tax man: as the boar he'd rather be, or as himself (plain shorts and a vest).
+static func boris(as_boar: bool) -> NPC:
+	var n := named("boris", "Boar" if as_boar else "Boris", {"body": 0, "hair": 0, "hair_color": 1, "beard": 2, "beard_color": 1, "face": 0}, Color(0.85, 0.82, 0.76), Color(0.72, 0.7, 0.66), GRANNY_LINES)
+	n.feet_color = Color(0, 0, 0, 0)
+	if as_boar:
+		n.creature = "boar"
+		n.talks_in_form = true
+	return n
+
+
+## Mildred, who ordered a bottle of death. She throws magic.
+static func mildred() -> NPC:
+	var n := named("mildred", "Mildred", {"body": 1, "hair": 4, "hair_color": 4, "face": 0}, Color(0.16, 0.26, 0.2), Color(0.1, 0.1, 0.12), GRANNY_LINES)
+	_wizard_hat(n, Color(0.1, 0.16, 0.12))
+	for part: Node3D in n.get_children():
+		part.position.y -= 0.09  # down on her head
+	n.max_health = 170.0
+	n.attack_damage = 11.0
+	n.attack_range = 8.0
+	n.bolt_color = Color(0.5, 1.0, 0.35)
+	return n
 
 
 static func nedward() -> NPC:
@@ -436,10 +512,10 @@ static func coven_witch(id: String) -> NPC:
 
 
 ## A giant spider, or the Broodmother (Phase 29).
-## A forest animal: wolves come for you, boars only fight back.
+## A forest animal: wolves and tuskers come for you, boars only fight back, deer run (see HubZone).
 static func animal(kind: String) -> NPC:
 	var n := spider(kind)
-	if kind == "boar":
+	if kind in ["boar", "deer"]:
 		n.team = "animals"
 		n.aggressive = false
 	n.sight = 18.0

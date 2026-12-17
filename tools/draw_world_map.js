@@ -3,6 +3,7 @@
 //   node tools/draw_world_map.js
 const fs = require("fs"), path = require("path");
 const w = JSON.parse(fs.readFileSync(path.join(__dirname, "world_shapes.json")));
+const big_ = 'font-weight="700"';
 const X0 = -2000, Z0 = -7050, S = 0.25, W = 1500, H = 2190;
 const X = x => +((x - X0) * S).toFixed(1), Y = z => +((z - Z0) * S).toFixed(1);
 const pts = a => a.map(p => X(p[0]) + "," + Y(p[1])).join(" ");
@@ -35,9 +36,6 @@ o.push(`<path d="M${W} ${Y(-6080)} C${X(3760)} ${Y(-6060)} ${X(3640)} ${Y(-5560)
 text(3680, -5000, "Desert", 26, 'fill="#7a5a26" font-style="italic"');
 zone(-1210, -2720, 320, 340, "Beach", "#efdca0");
 zone(-1330, -3420, 430, 300, "Mermaid|Waterfalls", "#8fc9c6");
-zone(-820, 270, 500, 400, "Goblin Forest", "#9dba85");
-zone(-1330, 730, 560, 470, "Orc Camps", "#cfae84");
-zone(-700, 800, 680, 420, "Mud Swamps", "#a9a47c");
 zone(-880, -4880, 460, 460, "Knights HQ", "#c3c8d8");
 zone(-200, -6130, 600, 480, "King's Keep", "#d9c48e");
 const A = w.city.reduce((a, p) => p[1] < a[1] ? p : a), B = w.city.reduce((a, p) => p[0] > a[0] ? p : a);  // the City's north side
@@ -55,7 +53,6 @@ zone(2940, -5200, 380, 360, "Automan|Outpost", "#d99f5c");
 zone(2940, -4830, 380, 290, "Secret|Tunnels", "#a98f72");
 shape(U([[939, 624], [1029, 629], [1007, 765], [920, 759], [875, 745], [893, 675]]), [1800, -4470], "South Farms", "#dfd596");
 zone(2230, -3790, 600, 700, "Wizard Town", "#b394d6", "a city of magic,|with the Wizard|Academy inside");
-zone(890, -3290, 280, 280, "Mana|Well", "#9fc4e8");
 zone(1170, -2550, 350, 320, "Tower|of Bazel", "#b9a6c9");
 shape(U([[1104, 1285], [1117, 1277], [1190, 1278], [1232, 1298], [1244, 1335], [1230, 1342], [1104, 1346]]), [2590, -2250], "Dragonfields", "#a864a8");
 zone(1930, -1030, 620, 240, "Elves", "#a8d3ae", "idea, to be designed");
@@ -74,17 +71,27 @@ const MOBS = [
   [[368, 1553], [385, 1585], [408, 1597], [405, 1622], [370, 1622], [354, 1605], [358, 1575]], [[712, 1165], [729, 1175], [722, 1200], [690, 1238], [673, 1220], [685, 1185]], [[690, 1298], [706, 1307], [750, 1308], [752, 1338], [725, 1354], [680, 1350], [664, 1325], [668, 1305]]];
 const MOB = 'fill-opacity=".16" stroke="#c8322f" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"';
 for (const m of MOBS) loop(V(m), "#c8322f", MOB);
+// Rick's fifth drawing (2026-12-17): more mob zones, and the hunter.
+const MOBS2 = [
+  [[733, 851], [800, 860], [870, 862], [926, 847], [926, 868], [880, 890], [820, 893], [750, 884], [728, 868]], [[745, 918], [830, 918], [880, 908], [938, 880], [932, 905], [905, 928], [850, 932], [748, 936]],
+  [[652, 943], [668, 942], [667, 985], [680, 1035], [708, 1068], [706, 1084], [685, 1084], [655, 1055], [642, 1010], [642, 965]], [[717, 932], [730, 932], [731, 965], [722, 1020], [706, 1018], [706, 970]],
+  [[912, 1035], [960, 1024], [1030, 1022], [1032, 1056], [990, 1064], [980, 1085], [982, 1130], [1000, 1138], [1000, 1185], [970, 1213], [920, 1180], [930, 1090], [914, 1060]], [[1036, 1134], [1094, 1134], [1087, 1160], [1088, 1195], [1048, 1212], [1036, 1170]],
+  [[905, 1260], [952, 1256], [965, 1300], [965, 1340], [940, 1362], [908, 1356], [862, 1305], [870, 1290]], [[1060, 1385], [1094, 1386], [1096, 1430], [1070, 1470], [1035, 1477], [988, 1470], [984, 1446], [1042, 1442], [1058, 1420]]];
+for (const m of MOBS2) loop(V(m), "#c8322f", MOB);
+const RED = 'font-style="italic" fill="#a3221f"', who = (x, y, s) => text(...V([[x, y]])[0], s, 14, RED);
+who(820, 880, "water elementals"); who(948, 1150, "Dragonkin"); who(447, 1345, "boars"); who(722, 1335, "boars");
 // What's built.
+const LODGE = w["The Hunters Lodge"], WELL = w["The Mana Well"], on = (r, a) => a.map(([x, y]) => [0, 1].map(i => r[0][i] + (r[1][i] - r[0][i]) * x / 380 + (r[3][i] - r[0][i]) * y / 300));  // a spot on a hub's own map
 poly(w["Black Forest"], "#5f8a5c", "#2f4a2e"); poly(w["Mountain Start"], "#98ab78", "#2f4a2e"); poly(w["Mountain Drive"], "#aaa597", "#2f4a2e");
-poly(w.deep, "#4f7a50", "#2f4a2e"); poly(w.coven, "#6f5f80", "#2c2436"); poly(w.town, "#b7cf8f", "#2f4a2e"); poly(w.city, "#cfc08d", "#4a3c22"); poly(w.city_wall, "#e8dcb8", "#4a3c22");
+poly(w.deep, "#4f7a50", "#2f4a2e"); poly(w.coven, "#6f5f80", "#2c2436"); poly(LODGE, "#6d9160", "#2f4a2e"); poly(WELL, "#86b3c4", "#2f4a5e"); poly(w.goblins, "#7fa36a", "#2f4a2e"); poly(w.orcs, "#a39684", "#3d342a"); poly([[-510, 387], [-50, 387], [-50, 807], [-510, 807]], "#8d8a6a", "#3a3a2a"); poly(w.town, "#b7cf8f", "#2f4a2e"); poly(w.city, "#cfc08d", "#4a3c22"); poly(w.city_wall, "#e8dcb8", "#4a3c22");
 for (const k of ["West", "South", "SouthWest", "Avenue", "Keep", "East", "NorthWest", "NorthEast", "Top"]) o.push(`<polyline points="${pts(w.city_roads[k])}" fill="none" stroke="#a98a5e" stroke-width="3"/>`);
 // Roads.
 const cw = w.city_wall.reduce((a, p) => Math.abs(p[1] + 4800) < Math.abs(a[1] + 4800) && p[0] < 1000 ? p : a, [0, 0]);
 const P = w.places;
 road(w.road.filter((_, i) => i % 6 == 0).concat([w.road.at(-1)]));
 road([w.road[17], [-230, -385], P["Coven"] ? w.coven_places["Witch cottage"] : [-281, -414]]);
-road([[-105, 105], [-230, 240], [-320, 330]], 1);
-road([[-760, 640], [-800, 690], [-850, 730]], 1); road([[-530, 670], [-510, 735], [-490, 800]], 1);
+road([[-14,14],[-78,78],[-100,100],[-125,107],[-160,129],[-202,147],[-250,185],[-288,212],[-335,227],[-382,243],[-415,269],[-462,315],[-518,365],[-540,381],[-560,389],[-592,409],[-628,435],[-662,463],[-692,487],[-724,507],[-756,525],[-794,547],[-834,571],[-868,595],[-896,619],[-922,643]]);  // through the Goblin Forest to the Orc Camps
+
 const drive = w.road.reduce((a, p) => Math.hypot(p[0] - 43, p[1] + 3312) < Math.hypot(a[0] - 43, a[1] + 3312) ? p : a);
 const DP = w.deep_places;
 road([w.road.reduce((a, p) => Math.hypot(p[0] - w.deep_gate[0], p[1] - w.deep_gate[1]) < Math.hypot(a[0] - w.deep_gate[0], a[1] - w.deep_gate[1]) ? p : a), w.deep_gate, ...w.deep_track]);
@@ -96,8 +103,8 @@ road([end("Avenue"), off(0.76, 110)], 1); road([...U([[918, 455], [942, 505], [9
 road([[2450, -4950], [2450, -5140]], 1); road([[2640, -4950], [2740, -5040], [2940, -5010]], 1); road([[2700, -4740], [2820, -4710], [2940, -4700]], 1);
 road([end("South"), U([[902, 659]])[0]], 1); road([end("SouthWest"), U([[880, 730]])[0]], 1);
 road([...U([[1013, 720], [1110, 725], [1190, 750], [1204, 790], [1180, 850]]), [2610, -3790]], 1);
-road([drive, ...U([[520, 1065], [620, 1082]]), [890, -3190]], 1); road([[1170, -3150], ...U([[850, 1082], [930, 1086], [985, 1060]]), [2230, -3330]], 1);
-road([[1040, -3010], ...U([[727, 1190]]), [1070, -2480], [1170, -2440]], 1);
+road([...w.mana_road.filter((_, i) => i % 3 == 0), ...on(WELL, [[40, 176], [134, 156], [190, 150], [256, 148], [340, 126], [378, 116]])]); road([[1262, -3174], ...U([[850, 1082], [930, 1086], [985, 1060]]), [2230, -3330]], 1);
+road(on(WELL, [[190, 150], [190, 268], [196, 298]])); road([[1077, -2988], ...U([[727, 1190]]), [1070, -2480], [1170, -2440]], 1);
 road([[2600, -3090], [2580, -2740], [2620, -2376]], 1);
 road([[130, -80], [230, -190], [340, -260]], 1); road([[490, -270], [580, -310], [660, -240], [780, -230]], 1);
 road([[860, -290], ...U([[713, 1830], [712, 1805], [696, 1797], [725, 1783], [773, 1778], [775, 1790], [767, 1815], [785, 1828], [850, 1825], [930, 1805], [938, 1795], [915, 1783], [878, 1780], [868, 1797], [845, 1798], [822, 1783], [835, 1762], [870, 1755], [980, 1748], [1050, 1730], [1069, 1717]]), [2180, -790]], 1);
@@ -105,6 +112,8 @@ road([[2250, -1010], [2330, -1280], [2230, -1560], [2460, -1830], [2440, -2128]]
 road([[220, -1785], ...V([[580, 1201], [635, 1220], [668, 1255]]), [1100, -1490]], 1);
 road([[1235, -1580], ...V([[760, 1230], [743, 1180], [764, 1130]]), [1330, -2230]], 1);
 road([[1370, -1440], ...V([[790, 1300], [835, 1313], [850, 1340], [878, 1353]]), [1940, -1010]], 1);
+road([w.road[45], ...on(LODGE, [[8, 220], [70, 196], [150, 174], [232, 160], [330, 130], [376, 124]])]); road([on(LODGE, [[384, 123]])[0], ...V([[580, 1346], [640, 1342], [690, 1334], [712, 1318], [724, 1298]])], 1);
+text(...on(LODGE, [[190, 80]])[0], "Hunters|Lodge", 18, big_); text(...on(WELL, [[190, 70]])[0], "Mana Well", 18, big_);
 // Names.
 const big = 'font-weight="700"';
 text(330, 260, "Smalltowne", 24, big); text(1090, -4880, "The City", 30, big);
@@ -116,15 +125,16 @@ text(1900, -330, "Magic race track", 20, 'font-weight="600"'); text(410, -385, "
 for (const k in DP) o.push(`<circle cx="${X(DP[k][0])}" cy="${Y(DP[k][1])}" r="5" fill="#f2e8d0"/>`);
 text((w.deep[0][0] + w.deep[2][0]) / 2, Math.max(...w.deep.map(p => p[1])) + 75, "Great Oak, Glowing Pond|Wolf den, Druid Rave|Goblin Camp", 15);
 text((w.deep[0][0] + w.deep[2][0]) / 2, Math.min(...w.deep.map(p => p[1])) - 30, "Deep Black Forest", 19, 'font-weight="700"');
+text(-372, 150, "Goblin", 20, big); text(-210, 310, "Forest", 20, big); text(-790, 680, "Orc Camps", 20, big); text(-280, 600, "Mud Swamps", 18, big); text(-275, 740, "Witch's hut", 14);
 // Joins.
 mark(1, -95, -190, 1); mark(2, -155, -375, 1); mark(3, w.deep_gate[0] + 45, w.deep_gate[1], 1); mark(4, -765, -2555); mark(5, w.road.at(-1)[0] - 20, w.road.at(-1)[1] + 110, 1);
-mark(6, -150, 165); mark(7, -800, 690); mark(8, -510, 735); mark(9, 220, -180); mark(10, cw[0] - 70, cw[1]); mark(11, end("Keep")[0] - 40, end("Keep")[1] - 60);
+mark(6, -100, 100, 1); mark(7, -540, 381, 1); mark(8, -280, 387, 1); mark(9, 220, -180); mark(10, cw[0] - 70, cw[1]); mark(11, end("Keep")[0] - 40, end("Keep")[1] - 60);
 mark(12, ...end("East")); mark(13, ...end("Avenue")); mark(14, end("South")[0] + 40, end("South")[1]); mark(15, end("SouthWest")[0] + 40, end("SouthWest")[1]);
-mark(16, drive[0] + 110, drive[1] + 60); mark(17, 2180, -3330, 2); mark(18, 2610, -3840, 2); mark(19, 2590, -2900, 2); mark(21, -225, -1780); mark(22, 1245, -1660); mark(23, 1470, -1370);
+mark(16, w.mana_road[2][0], w.mana_road[2][1], 1); mark(17, 2180, -3330, 2); mark(18, 2610, -3840, 2); mark(19, 2590, -2900, 2); mark(21, -225, -1780); mark(22, 1245, -1660); mark(23, 1470, -1370);
 mark(20, 2250, -1070, 2);
 // What closes the edges.
-edge(-560, -630, "thick trees, rocks"); edge(-360, 1290, "deep swamp"); edge(500, 560, "thick forest, hills"); edge(-650, -3560, "cliffs");
-edge(-60, -3900, "mountainside"); edge(1740, -6660, "snow and|sheer rock"); edge(2060, -5560, "rice fields,|hills"); edge(3230, -3400, "steep hills"); edge(-650, -4350, "mountains"); edge(3230, -2240, "scorched rock"); edge(700, -1500, "wild forest, hills");
+edge(-560, -630, "thick trees, rocks"); edge(-290, 880, "deep swamp"); edge(500, 560, "thick forest, hills"); edge(-650, -3560, "cliffs");
+edge(-60, -3900, "mountainside"); edge(1740, -6660, "snow and|sheer rock"); edge(2060, -5560, "rice fields,|hills"); edge(3230, -3400, "steep hills"); edge(-650, -4350, "mountains"); edge(3230, -2240, "scorched rock"); edge(720, -1560, "wild forest, hills");
 // Title and legend.
 o.push(`<text x="850" y="1795" font-size="40" font-weight="700">The world of Knightcore</text>`);
 const L = 1825, row = (i, svg, s) => o.push(`<g transform="translate(850 ${L + i * 37})">${svg}<text x="64" y="20" font-size="19">${s}</text></g>`);

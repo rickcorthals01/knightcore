@@ -21,6 +21,7 @@ func _ready() -> void:
 	Buffs.add("silk_road_smokes")
 	Buffs.add("magic_burger")
 	Buffs.add("energy_drink")
+	Buffs.add("well_rested")
 	Buffs.add("hangover")
 	Buffs.advance(83.0)
 	PlayerStats.take_damage(30.0, true)
@@ -51,6 +52,10 @@ func _ready() -> void:
 	orb._fill()
 	await _frames(5)
 	_shot(out + "/orb_knight.png")
+	orb._asking = "energyknight"
+	orb._fill()
+	await _frames(5)
+	_shot(out + "/orb_sure.png")
 	orb.close()
 	Buffs.add("brewed")
 	await _frames(240)

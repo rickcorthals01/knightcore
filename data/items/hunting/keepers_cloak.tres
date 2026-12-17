@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "keepers_cloak"
+display_name = "Keeper's Cloak"
+price = 340
+slot = 3
+wear_color = Color(0.16, 0.32, 0.5, 1)
+long_sleeves = true
+modifiers = {"intelligence": 3.0, "max_mana": 50.0}

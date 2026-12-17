@@ -71,7 +71,7 @@ func wanted() -> Dictionary:
 				out[n] = "job_done"
 			elif QuestManager.job_id == "" and GameState.get_flag("jobs_open"):
 				out[n] = "job_new"
-	for side: Dictionary in [director.wizard_quests.icons(), director.loverboy_quest.icons()]:
+	for side: Dictionary in [director.wizard_quests.icons(), director.loverboy_quest.icons(), director.granny_quest.icons(), director.boar_hunt.icons()]:
 		for n: NPC in side:
 			out[n] = "side_" + side[n]
 	var m := director.marked

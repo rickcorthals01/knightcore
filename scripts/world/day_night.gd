@@ -60,6 +60,20 @@ static var safe := 0.0
 static var forest := 0.0
 ## How far into the City you are (0 to 1): clear purple-blue nights with the castle against the sky. CityLook sets it.
 static var city := 0.0
+## How far into the Orc Camps you are (0 to 1): a grey sky and thick fog, day and night. OrcLook sets it.
+static var ash := 0.0
+## How far into the Mud Swamps you are, and how purple it is there (0 to 1). SwampLook sets them.
+static var swamp := 0.0
+static var swamp_purple := 0.0
+static var _mist := 0.0
+## Fog in the swamps at each stage: thickest in the morning, gone at midday.
+const SWAMP_MIST := [0.02, 0.028, 0.0042, 0.006, 0.01, 0.0085, 0.0085]
+const SWAMP_DAY := Color(0.5, 0.64, 0.6)
+const SWAMP_NIGHT := Color(0.06, 0.1, 0.17)
+const HOLLOW_DAY := Color(0.36, 0.33, 0.5)
+const HOLLOW_NIGHT := Color(0.11, 0.07, 0.2)
+const ASH_FOG := Color(0.42, 0.43, 0.42)
+const ASH_NIGHT := Color(0.085, 0.09, 0.115)
 const CITY_NIGHT := Color(0.3, 0.2, 0.58)
 const FOREST_FOG := Color(0.17, 0.3, 0.27)
 const SAFE_NIGHT := Color(0.1, 0.19, 0.29)
@@ -89,12 +103,18 @@ func _ready() -> void:
 		env.ssao_intensity = 1.6
 		env.ssao_light_affect = 0.15
 		env.adjustment_enabled = true
+		env.ambient_light_energy *= lerpf(1.0, 1.35, ash)
 		env.adjustment_saturation = 1.12
 		env.adjustment_contrast = 1.06
 
 
 func _process(_delta: float) -> void:
 	apply(Clock.day_position())
+
+
+## How thick the swamps' mist is now (0 to 1).
+static func mist() -> float:
+	return smoothstep(0.004, 0.028, _mist)
 
 
 ## Applies the look for a point in the day (0.0 = start of Sunrise, 7.0 = end of Midnight).
@@ -119,7 +139,8 @@ func apply(position: float) -> void:
 		_place_moon(to_sun)
 		sun.global_basis = Basis.looking_at(-to_sun, Vector3.UP)
 		sun.light_color = (a.light as Color).lerp(b.light, t)
-		sun.light_energy = lerpf(a.energy, b.energy, t) * lerpf(1.0, lerpf(0.6, 3.4, night), gloom) * lerpf(1.0, lerpf(0.85, 1.5, night), forest) * lerpf(1.0, 2.4, city * night)
+		sun.light_energy = lerpf(a.energy, b.energy, t) * lerpf(1.0, lerpf(0.6, 3.4, night), gloom) * lerpf(1.0, lerpf(0.85, 1.5, night), forest) * lerpf(1.0, 2.4, city * night) * lerpf(1.0, lerpf(0.55, 1.1, night), ash)
+		sun.light_color = sun.light_color.lerp(Color(0.8, 0.82, 0.84), ash * 0.75 * (1.0 - night))
 
 	if world_environment and world_environment.environment:
 		var env := world_environment.environment
@@ -128,14 +149,19 @@ func apply(position: float) -> void:
 		horizon = horizon.lerp(FOREST_FOG, haze * 0.8).lerp(GLOOM_FOG, forest * night * 0.7)
 		var dusk := (1.0 - t if i == Clock.Stage.EVENING else 0.0) + (t if i + 1 == Clock.Stage.EVENING else 0.0)
 		horizon = horizon.lerp(CITY_NIGHT, city * (night * 0.85 + dusk * 0.5))
+		var grey := ASH_FOG.lerp(ASH_NIGHT, night) * lerpf(1.0, 0.8, dusk)
+		horizon = horizon.lerp(grey, ash)
+		_mist = lerpf(SWAMP_MIST[i], SWAMP_MIST[(i + 1) % Clock.STAGE_COUNT], t)
+		var marsh := SWAMP_DAY.lerp(SWAMP_NIGHT, night).lerp(HOLLOW_DAY.lerp(HOLLOW_NIGHT, night), swamp_purple * 0.85) * lerpf(1.0, 0.8, dusk)
+		horizon = horizon.lerp(marsh, swamp * 0.85)
 		var sky_mat := env.sky.sky_material as ProceduralSkyMaterial if env.sky else null
 		if sky_mat:
-			sky_mat.sky_top_color = (a.sky_top as Color).lerp(b.sky_top, t)
+			sky_mat.sky_top_color = (a.sky_top as Color).lerp(b.sky_top, t).lerp(grey * 0.62, ash).lerp(marsh * 0.8, swamp * (0.45 + 0.35 * swamp_purple))
 			sky_mat.sky_horizon_color = horizon
 			sky_mat.ground_horizon_color = horizon
-			sky_mat.ground_bottom_color = (a.ground as Color).lerp(b.ground, t)
+			sky_mat.ground_bottom_color = (a.ground as Color).lerp(b.ground, t).lerp(horizon, swamp)  # (from high up you see under the horizon)
 			sky_mat.sky_cover = CLOUDS
-			sky_mat.sky_cover_modulate = Color(0.55, 0.55, 0.55).lerp(Color(0.2, 0.15, 0.62), night)
+			sky_mat.sky_cover_modulate = Color(0.55, 0.55, 0.55).lerp(Color(0.2, 0.15, 0.62), night).lerp(grey * 0.75, ash)
 		env.ambient_light_energy = lerpf(a.ambient, b.ambient, t) * lerpf(1.0, 1.9, gloom * night) * lerpf(1.0, 3.2, safe * night) * lerpf(1.0, 2.4, city * night)
 		# In the City the shade is greyer than the sky, so stone looks like stone.
 		env.ambient_light_color = Color(0.62, 0.6, 0.56).lerp(Color(0.42, 0.4, 0.62), night)
@@ -145,6 +171,9 @@ func apply(position: float) -> void:
 		env.fog_density *= lerpf(1.0, 0.5, safe * night)
 		env.fog_density = lerpf(env.fog_density, 0.0009, city)
 		env.fog_density += 0.009 * haze + 0.002 * forest
+		env.fog_density = lerpf(env.fog_density, 0.0135, ash)
+		env.fog_density = lerpf(env.fog_density, _mist + 0.006 * swamp_purple, swamp)
+		env.adjustment_saturation = lerpf(1.12, 0.92, ash)
 
 
 func _make_moon() -> void:
@@ -187,7 +216,7 @@ func _place_moon(to_sun: Vector3) -> void:
 	if _moon == null:
 		return
 	var cam := get_viewport().get_camera_3d()
-	_moon.visible = night > 0.02 and cam != null
+	_moon.visible = night > 0.02 and cam != null and ash < 0.5
 	if _moon.visible:
 		_moon.global_position = cam.global_position + to_sun * minf(cam.far * 0.9, 900.0)
 		(_moon.material_override as StandardMaterial3D).albedo_color.a = smoothstep(0.0, 0.8, night)

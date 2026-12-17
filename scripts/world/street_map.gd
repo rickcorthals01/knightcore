@@ -142,8 +142,8 @@ func spot_by(at: Vector2, free: Callable, room: float = 1.3) -> Vector2:
 
 
 ## What a signpost at p says: [[name, direction (flat)]], the nearest places each way, at most
-## `most`, and always `always` (a place's name).
-func arrows(p: Vector2, most: int = 6, always: String = "") -> Array:
+## `most`, and always `always` (a place's name, or a list of them).
+func arrows(p: Vector2, most: int = 6, always: Variant = "") -> Array:
 	var found: Array = []
 	for pl: Array in places:
 		var to: Vector2 = pl[1]
@@ -161,14 +161,15 @@ func arrows(p: Vector2, most: int = 6, always: String = "") -> Array:
 	found = found.filter(func(f: Array) -> bool: return f[2] > 12.0)
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
 	var out: Array = []
+	var must: Array = always if always is Array else [always]
 	for pass_no in 2:  # first two each way, the second time none: only what must be there
 		for f: Array in found:
 			if out.any(func(o: Array) -> bool: return o[0] == f[0]):  # (the nearest of two night shops)
 				continue
 			if pass_no == 1:
-				if f[0] == always:
+				if f[0] in must:
 					if out.size() >= most:
-						out.pop_back()
+						out.pop_at(-mini(must.size(), out.size()))
 					out.append(f)
 				continue
 			var same := out.filter(func(o: Array) -> bool: return o[1].dot(f[1]) > 0.8).size()

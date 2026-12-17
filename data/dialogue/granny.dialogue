@@ -1,0 +1,255 @@
+# Granny, Waldo and Nancy, and their three jobs (2026-12-16, GDD §32). Approved. Which part plays when:
+# scripts/story/granny_quest.gd.
+
+# --- Granny, in Smalltowne's park ---
+
+~ granny_idle
+% Granny: Hello, dear. You look thin. Are you eating?
+% Granny: Knit one, purl two. Or was it the other way round? Oh well. It's a hat now.
+=> END
+
+~ granny_witch
+Granny: Oh, a witch! How lovely. My sister was a witch. We don't talk about it. Neither does she, she's a toad.
+=> END
+
+~ granny_offer
+Granny: Excuse me, dear. Have you been to the City?
+- I have. Why?
+	Granny: My grandchildren moved there. Waldo and Nancy. Such clever little things. Always in my cupboards.
+- Do I look like I've been to the City?
+	Granny: You smell like it, dear.
+	Granny: My grandchildren moved there. Waldo and Nancy. Such clever little things. Always in my cupboards.
+Granny: They promised to write every week. That was two years ago. I haven't heard a thing.
+- I'll go and see how they are
+	Granny: Would you? Oh, you're an angel. They have a little shop, I believe. Something with drinks.
+	Granny: Tell them Granny isn't angry. Just disappointed. No, tell them I'm angry.
+	do GameState.set_flag("gq_started")
+- Not now
+	Granny: Of course, dear. I'll just sit here. Alone. With my knitting.
+=> END
+
+~ granny_waiting
+% Granny: Any news, dear? No? That's all right. I'll knit another sleeve.
+% Granny: Waldo is the one with the burnt eyebrows. Nancy is the one who burnt them.
+=> END
+
+~ granny_done
+Granny: You're back! Did you find them? Are they eating?
+- They're doing all right. They have their own shop.
+	Granny: Their own shop! And what do they sell?
+	- Drinks. Very strong drinks.
+		Granny: Just like their grandfather. He had a very strong drink once. We never found the roof.
+	- You'd be proud. They use your recipes.
+		Granny: My recipes? Which ones? Not the green one. ...It's the green one, isn't it?
+- They say sorry for not writing.
+	Granny: No they don't. But it's sweet of you to lie.
+Granny: Oh, that's great news! I knitted this sweater, but I think you should have it!
+Granny: It's a bit itchy. That's the love.
+do GameState.set_flag("gq_done")
+=> END
+
+~ granny_after
+% Granny: It looks wonderful on you, dear. Don't wash it. Ever.
+% Granny: They wrote to me! One line. "Granny, how long do you boil the toad?" So thoughtful.
+=> END
+
+# --- Strange Potions: before you can be trusted ---
+
+~ shop_stranger
+Waldo: Welcome to Strange Potions! Completely normal potions!
+- Do you sell illegal potions?
+	Nancy: *nervous laughter* Illegal potions?! We'd never sell those!
+	Waldo: We only sell legal potions. Have a look!
+- Why is that one screaming?
+	Nancy: It's fresh.
+- Bye
+=> END
+
+~ shop_meet
+Waldo: Welcome to Strange Potions! Completely normal pot...
+- Your grandma sent me
+	Nancy: GRANNY?! Is she here? Waldo, hide the green one!
+	Waldo: Which green one?!
+	- She's at home. She hasn't heard from you in two years.
+		Waldo: Two years? We were going to write. Then there was the explosion. And the other one.
+	- She says she's angry
+		Nancy: Oh no. Is she "I'm not angry" angry, or angry angry?
+Nancy: All right. You're family now, so here's the truth. We sell illegal potions.
+Waldo: Very illegal. Our best recipes are from the weird stuff Granny used to make. She called it soup.
+Nancy: Now that you're here, could you do a few things for us? We can't leave the shop. Things bubble.
+do GameState.set_flag("gq_met")
+=> shop_jobs
+
+~ shop_jobs
+Waldo: What'll it be?
+- The stolen supplies [if not GameState.get_flag("gq_thugs") /]
+	Nancy: Some thugs broke in and stole our supplies. They're holed up in a squat at the end of this street.
+	Waldo: Seven of them. Beat them up and bring our box back. Thirty silver.
+	Nancy: Don't open it. If it's already open, don't breathe.
+	do GameState.set_flag("gq_thugs")
+- The unhappy customer [if not GameState.get_flag("gq_boar") /]
+	Waldo: A customer drank a transformation potion. He turned himself into a boar.
+	- Isn't that what it's for?
+		Nancy: For ten minutes. Not for ever. He didn't read the label.
+		Waldo: There is no label.
+	- Poor man
+		Nancy: Poor us! He might ask for his money back!
+	Nancy: He ran into the forest outside the City walls. Give him this, it turns him back. Thirty silver.
+	do GameState.set_flag("gq_boar")
+- The delivery [if not GameState.get_flag("gq_delivery") /]
+	Nancy: Delivery for a witch in the Black Forest. She's waiting for you among the trees. Outsiders aren't allowed in their Coven.
+	- What's in the bottle?
+		Waldo: Instant death.
+		- Instant?
+			Waldo: Well. There's a bit of a wait. Four seconds. We're working on it.
+	- Is she nice?
+		Nancy: She ordered a bottle of death. So, medium.
+	Waldo: She pays you, you bring us the money, and fifty of it is yours.
+	do GameState.set_flag("gq_delivery")
+- Bye
+	Nancy: Don't lick the door handle.
+=> END
+
+~ shop_busy
+% Nancy: Still busy? Us too. Waldo's hand is blue again.
+% Waldo: Don't mind the smoke. Mind the purple smoke.
+=> END
+
+# --- A. The stolen supplies ---
+
+~ thugs_start
+Thug: Oi! This is a private squat! We stole it fair and square!
+- I'm here for the box
+	Thug: What box? ...THAT box? That's our chair!
+- Nice place
+	Thug: Thanks, we... HEY! Get out!
+do GameState.set_flag("gq_thugs_fight")
+=> END
+
+~ thugs_handin
+Nancy: You got the box! Is it still ticking?
+- No
+	Waldo: Oh, good. Wait. It was supposed to be ticking.
+- Yes
+	Waldo: Oh, good. We were worried it had stopped.
+Nancy: Thirty silver. You've earned it.
+do GameState.set_flag("gq_thugs_done")
+=> END
+
+# --- B. The boar ---
+
+~ boar_first
+Boar: Oink.
+- Are you the customer?
+	Boar: Oink.
+- Are you just a boar?
+	Boar: Offended oink.
+- Give him the potion
+	do GameState.set_flag("gq_boar_human")
+=> END
+
+~ boar_human
+Boris: What... hands? HANDS?! Oh no. No, no, no. Look at me! Where are my tusks?
+- You're welcome!
+	Boris: Welcome?! I WANTED to be a boar!
+- You're naked
+	Boris: I was naked all week and nobody minded!
+Boris: Do you know what it's like? I had mud. I had acorns. I had a family, they were just getting used to me!
+Boris: Before that I did taxes. TAXES!
+Boris: Get another potion and turn me back this instant!
+do GameState.set_flag("gq_boar_angry")
+=> END
+
+~ boar_human_wait
+% Boris: Well? Where is it? I'm getting taller by the minute!
+% Boris: I tried eating an acorn just now. It was horrible. It used to be the best part of my day.
+=> END
+
+~ boar_shop
+Waldo: And? Is he happy?
+- He wants to be a boar again
+	Nancy: Again? On purpose?
+	Waldo: Our first happy customer! Nancy, write that on the window!
+- He cried. He's a tax man.
+	Nancy: Oh. Oh, the poor thing. Boar it is.
+Nancy: Here. Double strength. Tell him there's no way back after this one.
+do GameState.set_flag("gq_boar_second")
+=> END
+
+~ boar_again
+Boris: Is that it? Is that the one? Give it here!
+- There's no way back after this one
+	Boris: Promise?
+- What about your job?
+	Boris: Tell them I'm in a meeting. For ever.
+Boris: Goodbye, stranger. If you ever need a boar... OINK!
+do GameState.set_flag("gq_boar_back")
+=> END
+
+~ boar_after
+% Boar: Happy oink.
+=> END
+
+~ boar_handin
+Nancy: So he's a boar again, for ever, and he's happy?
+- Happier than any of us
+	Waldo: Maybe we should all be boars.
+	Nancy: You nearly are, Waldo.
+Nancy: Thirty silver. And he left a tip! It's... it's an acorn.
+do GameState.set_flag("gq_boar_done")
+=> END
+
+# --- C. The delivery ---
+
+~ witch_meet
+Mildred: Psst. Over here. Are you the delivery?
+- Strange Potions, one instant death
+	Mildred: Say it louder, they can't hear you in the City.
+- Who's it for?
+	Mildred: My neighbour. Her cat looks at me.
+Mildred: Ah, lovely. Nice colour. Here's your money, all of it. I'm an honest witch.
+Mildred: Now, there's just one problem. You've seen my face.
+- I'm very bad with faces
+	Mildred: That's sweet. No.
+- You could wear a mask next time
+	Mildred: Oh, that's clever. I'll do that next time. But this is this time.
+Mildred: And if you're dead, I get my money back! Nothing personal, dear!
+do GameState.set_flag("gq_witch_fight")
+=> END
+
+# (after she beat you once)
+~ witch_again
+Mildred: You again? I thought I'd finished you. Hold still this time, dear.
+do GameState.set_flag("gq_witch_fight")
+=> END
+
+~ witch_handin
+Waldo: You're alive! I mean, how did it go?
+- She tried to kill me!
+	Nancy: Again? She did that to the last one too.
+	- The last one?!
+		Waldo: Nice lad. Anyway!
+- She won't be ordering again
+	Nancy: Oh no, she had a loyalty card!
+Nancy: Fifty silver, as promised. And a free tissue, you've got a bit of witch on you.
+do GameState.set_flag("gq_delivery_done")
+=> END
+
+# --- All three done ---
+
+~ shop_thanks
+Waldo: Thanks, stranger! You helped us a lot.
+Nancy: You can tell Grandma we're doing all right. Feel free to come by here any time for a potion as well.
+- The legal ones?
+	Waldo: *nervous laughter* ...The other ones.
+- Will you write to her now?
+	Nancy: We'll write. We have a question about a toad anyway.
+Nancy: I'm sure she'll reward you greatly if you bring her good news!
+do GameState.set_flag("gq_thanks")
+=> END
+
+~ shop_friend
+% Waldo: Our favourite customer! You still have all your fingers!
+% Nancy: Everything on that shelf is illegal. The shelf too.
+% Waldo: Buy two, and we'll tell you what's in the first one.
+=> END

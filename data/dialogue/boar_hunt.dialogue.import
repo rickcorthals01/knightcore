@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://qn3b3qryair"
+path="res://.godot/imported/boar_hunt.dialogue-7a109257145507f597e52b3bb02b2bb5.tres"
+
+[deps]
+
+source_file="res://data/dialogue/boar_hunt.dialogue"
+dest_files=["res://.godot/imported/boar_hunt.dialogue-7a109257145507f597e52b3bb02b2bb5.tres"]
+
+[params]
+
+defaults=true

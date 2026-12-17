@@ -4,13 +4,14 @@ extends GreyBoxLevel
 ## North is -Z, east is +X. Compass angles: 0 = north, 90 = east, 180 = south, 270 = west.
 ##
 ## Layout (see docs/reference/smalltowne_sketch.jpg):
-##   centre      roundabout with the fountain and the wizard statue
+##   centre      roundabout with the wizard statue in its fountain
 ##   north       MagicBurger, terrace, drive-through lane around it
 ##   north-east  road to the Job Center; a dirt path on east to the horse breeder
 ##   east        the Tavern (bar downstairs, rooms upstairs)
 ##   west        MysticalEast (24/7 nightshop)
 ##   south-west  the park; the main road out (closed for now)
 ##   south       forest path to the starting hill
+##   south-east  Back Lane: homes and gardens, round to the forest path (TownPlaces)
 ##   north-west  road past Globby's workshop and the gas station (closed further on)
 
 const ISLAND_R := 8.0  # the fountain island
@@ -22,6 +23,7 @@ const WALK_TOP := 0.15
 const PATH_TOP := 0.03
 ## Map bounds (x from, x to, z from, z to). Forest fills the edges.
 const BOUNDS := Rect2(-100, -95, 250, 240)
+const WEST_GAP := Vector2(94, 106)  # from z to z, on the west side
 ## The north map edge is open from its west end to here: the road to the City leaves through it.
 const NORTH_GAP_END := -28.0
 
@@ -63,6 +65,7 @@ func _ready() -> void:
 	_job_center()
 	_park()
 	_rosie_cottage()
+	_new_places()
 	_nw_road_sites()
 	_horse_breeder()
 	_starting_hill()
@@ -133,17 +136,19 @@ func _signs() -> void:
 			m.places.append([b[0], _door_of(b)])
 	var out := RoadPath.centre(20.0)
 	m.places.append(["The City", Vector2(out.x, out.z)])
+	m.places.append(["Goblin Forest", Vector2(-99, 99)])
 	var park := get_node("Park") as Node3D
 	m.places.append(["Park", Vector2(park.position.x, park.position.z)])
 	m.areas.append(["Park", Rect2(-15, 21, 12, 20), Color(0.6, 0.72, 0.45)])
 	m.areas.append(["To the City", Rect2(dir(315).x * 108.0, dir(315).z * 108.0, 0, 0), Color.WHITE])
+	m.areas.append(["To the Goblin Forest", Rect2(-92, 92, 0, 0), Color.WHITE])
 	street_map = m
 	var all := m.places
 	var south := m.roads.filter(func(r: Array) -> bool: return is_zero_approx(r[1][0].x) and r[1][0].y > 0.0)
 	var arrive: Vector2 = south[0][1][0] if not south.is_empty() else Vector2(0, RING_R)
 	_put_signs(m.junctions(14.0), [arrive], func(p: Vector2) -> bool: return p.length() > RING_R, func(p: Vector2) -> Array:
 		m.places = all
-		return m.arrows(p, 6, "The City"))
+		return m.arrows(p, 6, ["The City", "Goblin Forest"] if p.x < 0.0 and p.y > 0.0 else "The City"))
 	m.places = all
 
 
@@ -289,6 +294,9 @@ func _keep_clear(node: Node3D, size: Vector2, margin: float = 3.0) -> void:
 
 
 func _blocked(p: Vector2) -> bool:
+	# You can see the town from the starting hill.
+	if p.y > 45.0 and p.y < 108.0 and absf(p.x) < 4.0 + (108.0 - p.y) * 0.32:
+		return true
 	for s: Array in _keep_segs:
 		if Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < s[2]:
 			return true
@@ -375,7 +383,9 @@ func _ground() -> void:
 	_box(Vector3(c.x, -0.5, c.y), Vector3(BOUNDS.size.x, 1, BOUNDS.size.y), GRASS).get_child(0).set("visible", false)  # TownLook draws it
 	# Invisible walls at the map edge (the forest hides them).
 	for side: Array in [
-		[Vector3(BOUNDS.position.x, 10, c.y), Vector3(1, 20, BOUNDS.size.y)],
+		# West, with a gap where the road goes into the Goblin Forest.
+		[Vector3(BOUNDS.position.x, 10, (BOUNDS.position.y + WEST_GAP.x) * 0.5), Vector3(1, 20, WEST_GAP.x - BOUNDS.position.y)],
+		[Vector3(BOUNDS.position.x, 10, (WEST_GAP.y + BOUNDS.end.y) * 0.5), Vector3(1, 20, BOUNDS.end.y - WEST_GAP.y)],
 		[Vector3(BOUNDS.end.x, 10, c.y), Vector3(1, 20, BOUNDS.size.y)],
 		# North, with a gap where the road to the City leaves (x -100 to -28).
 		[Vector3((NORTH_GAP_END + BOUNDS.end.x) * 0.5, 10, BOUNDS.position.y), Vector3(BOUNDS.end.x - NORTH_GAP_END, 20, 1)],
@@ -398,31 +408,10 @@ func _roundabout() -> void:
 	# Pavement around it, with gaps where the roads and the forest path leave.
 	for seg: Array in [[63.0, 172.0], [188.0, 207.0], [243.0, 297.0], [333.0, 387.0]]:
 		_ring(RING_R, WALK_R, WALK_TOP, seg[0], seg[1], PAVEMENT)
-	# The island: grass, a kerb, the fountain and the wizard statue.
+	# The island: grass, a kerb, and the wizard statue in its fountain.
 	_disc(Vector3.ZERO, ISLAND_R, 0.3, 0.6, GRASS.lightened(0.05))
 	_ring(ISLAND_R - 0.4, ISLAND_R, 0.35, 0.0, 360.0, STONE)
-	# Fountain (west half of the island).
-	var f := Vector3(-2.5, 0, -1.0)
-	_cyl(f + Vector3(0, 0.65, 0), 3.0, 3.1, 0.7, STONE, null, true, 24)
-	_cyl(f + Vector3(0, 0.98, 0), 2.75, 2.75, 0.05, Color(0.3, 0.55, 0.85), null, false, 24)
-	_cyl(f + Vector3(0, 1.6, 0), 0.35, 0.45, 1.3, STONE)
-	_cyl(f + Vector3(0, 2.3, 0), 1.0, 0.2, 0.25, STONE)
-	_cyl(f + Vector3(0, 2.6, 0), 0.08, 0.08, 0.6, Color(0.55, 0.75, 1.0))
-	# The wizard statue (east half), on a pedestal, staff raised.
-	var s := Node3D.new()
-	s.name = "WizardStatue"
-	s.position = Vector3(3.2, 0.3, 2.0)
-	s.rotation.y = deg_to_rad(-30)  # Faces the forest path, where you arrive.
-	add_child(s)
-	_box(Vector3(0, 0.8, 0), Vector3(1.8, 1.6, 1.8), STONE.darkened(0.15), s)
-	var stone := STONE
-	_cyl(Vector3(0, 2.7, 0), 0.3, 0.8, 2.2, stone, s)  # robe
-	_cyl(Vector3(0, 4.0, 0), 0.22, 0.28, 0.45, stone, s)  # head
-	_cyl(Vector3(0, 4.25, 0), 0.65, 0.65, 0.06, stone, s, false, 16)  # hat brim
-	_cyl(Vector3(0, 4.75, 0), 0.0, 0.4, 1.0, stone, s)  # hat
-	_cyl(Vector3(0, 3.55, 0.25), 0.05, 0.25, 0.7, stone, s)  # beard
-	_cyl(Vector3(0.7, 3.4, 0.1), 0.05, 0.05, 2.8, stone, s)  # staff
-	_cyl(Vector3(0.7, 4.9, 0.1), 0.2, 0.2, 0.3, Color(0.5, 0.75, 1.0), s)  # orb on the staff
+	TownPlaces.fountain(self)
 	_place("Roundabout", Vector3(0, 0.25, 16.5), 0.0)
 
 
@@ -445,9 +434,8 @@ func _roads() -> void:
 	_road(90, 0, 97, 3.0, DIRT, PATH_TOP, Vector3(37, 0, -30))
 	_deco(Vector3(134, 0.4, -30), Vector3(0.9, 0.8, 7.0), WOOD.darkened(0.25))  # fallen log
 	_barrier(90, 96, 4.0, Vector3(37, 0, -30))
-	# South-west: the main road out, closed for now.
-	_road(225, 12, 112, ROAD_W, ASPHALT, ROAD_TOP)
-	_barrier(225, 100, ROAD_W + 2.0)
+	# South-west: the main road out. At the edge of town it goes on as the Goblin Forest's dirt road.
+	_road(225, 12, 139, ROAD_W, ASPHALT, ROAD_TOP)
 	# South: the forest path to the starting hill.
 	_road(180, RING_R, 92, 3.0, DIRT, PATH_TOP)
 
@@ -588,6 +576,19 @@ func _park() -> void:
 	_place("Park", Vector3(-9, 0.15, 22), 180.0)
 
 
+## The parts added on 2026-12-16 (GDD §34).
+func _new_places() -> void:
+	TownPlaces.homes(self)
+	TownPlaces.back_lane(self)
+	TownPlaces.stall(self, Vector3(6.8, 0, 20.8), PI + 0.32, Color(0.8, 0.25, 0.2), 0)
+	TownPlaces.stall(self, Vector3(12.0, 0, 18.6), PI + 0.58, Color(0.25, 0.45, 0.68), 1)
+	TownPlaces.stall(self, Vector3(-19.6, 0, 8.6), PI * 0.5 + 0.42, Color(0.88, 0.62, 0.16), 2)
+	TownPlaces.notice_board(self, Vector3(19.4, 0, -2.4), -PI * 0.5 + 0.2)
+	TownPlaces.gate(self, 66.0)
+	TownPlaces.field(self, Vector3(68, 0, -42))
+	TownPlaces.goblin_post(self, dir(225) * 85.0 + dir(135) * 8.0, -2.75)
+
+
 ## Rosie's cottage, just south of the park, its door facing the park.
 func _rosie_cottage() -> void:
 	var size := Vector2(8, 7)
@@ -635,7 +636,7 @@ func _nw_road_sites() -> void:
 	site.position = dir(315) * 55.0
 	site.rotation.y = -deg_to_rad(315)  # local -Z runs out of town, +X is the right-hand side
 	add_child(site)
-	# Gas station: forecourt, canopy, pumps, a small shop (closed until Phase 10).
+	# Gas station: the yard, two pumps under the lamp, the shop (GDD §30.4).
 	var gas := Node3D.new()
 	gas.name = "GasStation"
 	gas.position = Vector3(-11, 0, 0)
@@ -644,22 +645,12 @@ func _nw_road_sites() -> void:
 	var yard := _flat_point(gas, Vector3.ZERO)
 	_draw(_box(Vector3(0, ROAD_TOP - 0.15, 0), Vector3(20, 0.3, 20), ASPHALT, gas), yard, yard, 23.0)
 	_keep_clear(gas, Vector2(36, 26))
-	for p: Vector3 in [Vector3(-6, 0, -6.5), Vector3(6, 0, -6.5), Vector3(-6, 0, 6.5), Vector3(6, 0, 6.5)]:
-		_box(p + Vector3(0, 2.3, 0), Vector3(0.4, 4.6, 0.4), Color(0.85, 0.85, 0.85), gas)
-	_box(Vector3(0, 4.75, 0), Vector3(13, 0.3, 15), Color(0.85, 0.25, 0.2), gas)
-	_sign("Gas", Vector3(6.55, 4.75, 0), gas, 120, Color(1, 1, 1), PI * 0.5)
-	for z: float in [-2.5, 2.5]:
-		_pump(Vector3(0, 0, z), gas)
-		_box(Vector3(0, 0.1, z), Vector3(1.2, 0.2, 2.2), STONE, gas)
-	var shop := _building("GasShop", Vector3.ZERO, Vector2(10, 7), 3.5, Color(0.85, 0.85, 0.8), Color(0.85, 0.25, 0.2), 0.0, 0.0, 1.8)
-	remove_child(shop)
-	gas.add_child(shop)
-	shop.position = Vector3(-15, 0, 0)
-	shop.rotation.y = PI * 0.5  # front faces the road
-	_sign("Shop", Vector3(0, 3.2, 3.74), shop, 90)
-	_counter("res://data/shops/gas_station.tres", Vector3(0, WALK_TOP, -1.8), Color(0.85, 0.25, 0.2), shop)
-	for x: float in [-3.6, 3.6]:  # shelves
-		_box(Vector3(x, WALK_TOP + 0.8, 0.3), Vector3(1.0, 1.6, 3.0), Color(0.6, 0.6, 0.62), shop)
+	GasStation.island(gas, 2.5)
+	GasStation.leaves(gas, Vector3(-3, 0.045, 0), Vector2(38, 32))
+	var shop := GasStation.shop(gas, Vector3(-15, 0, 0), PI * 0.5)  # front faces the road
+	var counter := _counter("res://data/shops/gas_station.tres", Vector3(0, WALK_TOP, -1.8), GasStation.RED, shop, 0.0, false)
+	(counter.get_child(1) as MeshInstance3D).material_override = GasStation.clean(GasStation.RED.darkened(0.2))
+	GasStation.trees(gas, [[-21.5, -6.0, 0.95], [-22.0, 5.0, 1.1], [-14.0, 12.5, 0.85], [-8.0, -14.5, 0.9]])
 	_place("Gas station", site.to_global(Vector3(-4, 0.15, 0)), 315.0 - 90.0)
 	# Globby's workshop: a yard and a garage with a wide door.
 	var size := Vector2(12, 10)
@@ -794,7 +785,7 @@ func _lamps() -> void:
 	var spots: Array[Vector3] = []
 	for a: float in [90.0, 120.0, 150.0, 200.0, 260.0, 285.0, 345.0, 15.0]:
 		spots.append(dir(a) * (WALK_R - 1.2))
-	for road: Array in [[315.0, 30.0, 100.0], [225.0, 30.0, 96.0]]:
+	for road: Array in [[315.0, 30.0, 100.0], [225.0, 30.0, 128.0]]:
 		var r: float = road[1]
 		var side := dir(road[0] + 90.0) * (ROAD_W * 0.5 + 1.2)
 		var flip := 1.0
@@ -840,7 +831,7 @@ func _people() -> void:
 		[Vector3(28.0, ROAD_TOP, -36.0), 0.0],  # queuing outside the Job Center
 		[Vector3(-14.0, WALK_TOP, 9.5), -PI * 0.3],  # pavement, south-west
 		[Vector3(19.0, WALK_TOP, 2.0), PI * 0.5],  # outside the Tavern
-		[site_point(Vector3(-21.5, 0.05, 3)), 0.0],  # at the gas station, by the shop
+		[site_point(Vector3(-21.5, WALK_TOP, 3)), 0.0],  # at the gas station, by the shop
 	]
 	for i in spots.size():
 		var n := People.townsperson(i)
@@ -943,7 +934,7 @@ func _story_people() -> void:
 ## Where Job Center jobs happen: a goblin camp in the east woods, mushrooms in the south woods,
 ## and two drop-off points. Clearings are kept free of trees.
 func _job_places() -> void:
-	var camp := Vector3(70, 0, 34)
+	var camp := Vector3(100, 0, 40)  # well away from Back Lane
 	_keep_circles.append([Vector2(camp.x, camp.z), 9.0])
 	_place("Job goblin camp", camp + Vector3(0, 0.1, 0))
 	get_node("Jobgoblincamp").name = "JobGoblinCamp"
@@ -956,7 +947,7 @@ func _job_places() -> void:
 	_keep_circles.append([Vector2(shrooms.x, shrooms.z), 10.0])
 	_place("Job mushrooms", shrooms + Vector3(0, 0.1, 0))
 	get_node("Jobmushrooms").name = "JobMushrooms"
-	_drop_point("JobDropGasStation", "Gas station drop-off", site_point(Vector3(-20.5, WALK_TOP, 3.0)))
+	_drop_point("JobDropGasStation", "Gas station drop-off", site_point(Vector3(-21.5, WALK_TOP, 1.6)))
 	_drop_point("JobDropBreeder", "Breeder drop-off", Vector3(124, WALK_TOP, -38.8))
 
 

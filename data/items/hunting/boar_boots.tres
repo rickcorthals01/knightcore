@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "boar_boots"
+display_name = "Boar Boots"
+price = 120
+slot = 6
+wear_color = Color(0.33, 0.21, 0.13, 1)
+modifiers = {"stamina": 2.0, "max_health": 10.0}

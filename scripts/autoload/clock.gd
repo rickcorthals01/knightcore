@@ -1,5 +1,5 @@
 extends Node
-## The day/night cycle: 7 stages of 10 real minutes each, so a full day is 70 minutes.
+## The day/night cycle: 7 stages of 5 real minutes each, so a full day is 35 minutes (was 10 and 70 until 2026-12-16).
 ## Sunrise > Morning > Midday > Afternoon > Evening > Night > Midnight > (next day) Sunrise.
 ## The clock pauses whenever the game pauses (menus).
 
@@ -7,12 +7,16 @@ signal stage_changed(stage: int)
 signal day_started(day: int)
 ## Time jumped forward (sleeping, blacking out). Buffs listen so their timers jump too.
 signal time_skipped(seconds: float)
+## Time jumped forward because you slept: buffs wait for you, most debuffs go (Buffs.sleep).
+signal slept(seconds: float)
 
 enum Stage { SUNRISE, MORNING, MIDDAY, AFTERNOON, EVENING, NIGHT, MIDNIGHT }
 
 const STAGE_COUNT := 7
 ## Real seconds per stage.
-const STAGE_LENGTH := 600.0
+const STAGE_LENGTH := 300.0
+## Skipping a stage (blacking out) runs buff timers forward this much.
+const SKIP_BUFF_TIME := 600.0
 const STAGE_NAMES: Array[String] = ["Sunrise", "Morning", "Midday", "Afternoon", "Evening", "Night", "Midnight"]
 
 var day: int = 1
@@ -20,7 +24,7 @@ var day: int = 1
 var stage: Stage = Stage.MORNING
 ## Seconds spent in the current stage so far.
 var stage_time: float = 0.0
-## Debug only: makes the clock run faster (60 = a stage passes in 10 seconds). Doesn't affect buffs.
+## Debug only: makes the clock run faster (60 = a stage passes in 5 seconds). Doesn't affect buffs.
 var speed: float = 1.0
 
 
@@ -35,8 +39,9 @@ func skip(seconds: float) -> void:
 
 
 ## Jumps forward a number of whole stages (sleeping: 3, blacking out: 2).
-func skip_stages(count: int) -> void:
-	skip(count * STAGE_LENGTH)
+func skip_stages(count: int, asleep: bool = false) -> void:
+	_run(count * STAGE_LENGTH)
+	(slept if asleep else time_skipped).emit(count * SKIP_BUFF_TIME)
 
 
 func stage_name(s: int = stage) -> String:

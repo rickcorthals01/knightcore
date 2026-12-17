@@ -25,6 +25,8 @@ var has_date_target: bool = false
 ## Side quests: their markers (blue) and tracker lines. The quest's own director sets them.
 var side_targets: Array[Vector3] = []
 var side_lines: Array[String] = []
+## Who set what: more than one side quest can run at the same time. {source: [lines, targets]}
+var _sides: Dictionary = {}
 ## Job id -> times handed in.
 var jobs_done: Dictionary = {}
 
@@ -51,8 +53,14 @@ func clear_story() -> void:
 	set_story("", "")
 
 
-func set_side(lines: Array[String], at: Array[Vector3]) -> void:
-	side_targets = at
+## One quest's lines and markers (source: each side quest script its own), added to the others'.
+func set_side(new_lines: Array[String], at: Array[Vector3], source: String = "class") -> void:
+	_sides[source] = [new_lines, at]
+	side_targets = []
+	var lines: Array[String] = []
+	for s: String in _sides:
+		lines.append_array(_sides[s][0])
+		side_targets.append_array(_sides[s][1])
 	if lines != side_lines:
 		side_lines = lines
 		changed.emit()
@@ -103,10 +111,10 @@ func hand_in() -> int:
 		return 0
 	if j.kind == JobData.Kind.COLLECT:
 		Inventory.remove(j.item_id, j.count)
-	PlayerStats.earn(j.pay)
+	var paid := PlayerStats.earn_reward(j.pay)
 	jobs_done[j.id] = int(jobs_done.get(j.id, 0)) + 1
 	_end_job(j)
-	return j.pay
+	return paid
 
 
 func quit_job() -> void:
@@ -186,6 +194,7 @@ func from_save_data(data: Dictionary) -> void:
 	has_story_target = false
 	side_targets = []
 	side_lines = []
+	_sides.clear()
 	has_job_target = false
 	changed.emit()
 

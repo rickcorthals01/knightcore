@@ -18,6 +18,8 @@ const LABELS := {
 	"health_regen": "Health regen",
 	"move_speed": "Movement speed",
 	"car_speed": "Car speed",
+	"gun_damage": "Gun damage",
+	"quest_silver": "Silver from jobs and quests",
 }
 const PER_SECOND := ["energy_regen", "mana_regen", "health_regen"]
 

@@ -28,11 +28,45 @@ const COVEN_FREE := 500.0
 var deep: DeepForest
 const DEEP_LOAD := 260.0
 const DEEP_FREE := 420.0
+## The Orc Camps (GDD §33.1), while you're near them.
+var orcs: OrcCamp
+const ORCS_LOAD := 260.0
+const ORCS_FREE := 420.0
+## The Goblin Forest (GDD §33), right behind Smalltowne's west side.
+var goblins: GoblinForest
+const GOBLINS_LOAD := 95.0
+const GOBLINS_FREE := 220.0
+## The Mud Swamps (GDD §33.2), south of the Goblin Forest.
+var swamps: MudSwamps
+const SWAMPS_LOAD := 110.0
+const SWAMPS_FREE := 220.0
+## The Hunters Lodge (GDD §36.1), on the right of the Black Forest road.
+var lodge: HuntersLodge
+const LODGE_LOAD := 240.0
+const LODGE_FREE := 400.0
+## The Mana Well (GDD §36.2) and the road to it from Mountain Drive.
+var well: ManaWell
+var mana_road: ManaRoad
+const WELL_LOAD := 280.0
+const WELL_FREE := 440.0
+const MANA_ROAD_LOAD := 360.0
+const MANA_ROAD_FREE := 560.0
 var _timer := 0.0
 
 
 func _ready() -> void:
 	add_to_group("region_streamer")
+	# So the debug menu can get you in while they aren't loaded.
+	for w: Array in [["Goblin Forest", GoblinForest.entry(), GoblinForest.ENTRY_YAW], ["Orc Camps", OrcCamp.entry(), OrcCamp.ENTRY_YAW], ["Mud Swamps", MudSwamps.entry(), MudSwamps.ENTRY_YAW],
+			["Hunters Lodge", HuntersLodge.entry(), HuntersLodge.entry_yaw()], ["Mana Well road", ManaWell.entry(), ManaWell.entry_yaw()]]:
+		var way_in := Marker3D.new()
+		way_in.name = (w[0] as String).replace(" ", "")
+		way_in.set_meta("label", w[0])
+		way_in.position = w[1]
+		way_in.rotation.y = w[2]
+		way_in.add_to_group("places")
+		get_parent().add_child.call_deferred(way_in)
+	get_parent().add_child.call_deferred(ManaBeam.new())
 	var fe := RoadPath.forest_end()
 	var me := RoadPath.mountain_start_end()
 	_specs = [
@@ -78,6 +112,12 @@ func update_now() -> void:
 	_update_city(at, in_city)
 	_update_coven(at)
 	_update_deep(at)
+	_update_orcs(at)
+	_update_goblins(at)
+	_update_swamps(at)
+	_update_lodge(at)
+	_update_well(at)
+	HubQuests.show_all()
 	_hold_cars()
 	if in_city:
 		if city and city.ready_to_use and at.y < City.frame().origin.y - 10.0:
@@ -87,6 +127,26 @@ func update_now() -> void:
 	elif DeepForest.contains(at):
 		if deep and deep.ready_to_use and at.y < DeepForest.frame().origin.y - 12.0:
 			_rescue(player)
+	elif HuntersLodge.get_land().contains(at):
+		if lodge and lodge.ready_to_use and at.y < HuntersLodge.get_land().frame.origin.y - 14.0:
+			_put(player, HuntersLodge.entry(), HuntersLodge.entry_yaw() + PI)
+	elif ManaWell.get_land().contains(at):
+		if well and well.ready_to_use and at.y < ManaWell.get_land().frame.origin.y - 9.0:
+			_put(player, ManaWell.entry(), ManaWell.entry_yaw() + PI)
+	elif ManaRoad.contains(at):
+		var l := ManaRoad.local_of(at)
+		if mana_road and mana_road.ready_to_use and at.y < ManaRoad.height(l.x, l.y) - 8.0:
+			var f := ManaRoad.forward(l.x)
+			_put(player, ManaRoad.spot(l.x, 1.5, 1.0), atan2(f.x, f.z))
+	elif OrcLand.contains(at):
+		if orcs and orcs.ready_to_use and at.y < OrcLand.ORIGIN.y - 14.0:
+			_put(player, OrcCamp.entry(), OrcCamp.ENTRY_YAW + PI)
+	elif GoblinLand.contains(at) and not in_town:
+		if goblins and goblins.ready_to_use and at.y < GoblinLand.ORIGIN.y - 14.0:
+			_put(player, GoblinForest.entry(), GoblinForest.ENTRY_YAW + PI)
+	elif SwampLand.contains(at):
+		if swamps and swamps.ready_to_use and at.y < SwampLand.ORIGIN.y - 14.0:
+			_put(player, MudSwamps.entry(), MudSwamps.ENTRY_YAW + PI)
 	elif at.y < FALL_LIMIT or (not in_town and absf(here.y) < RoadPath.HALF_WIDTH and ground_ready_at(at) and at.y < RoadRegion.height_at(at) - 8.0):
 		_rescue(player)
 
@@ -144,6 +204,137 @@ func _update_deep(at: Vector3) -> void:
 		deep = null
 
 
+func _update_orcs(at: Vector3) -> void:
+	var gap := OrcLand.distance_to(at)
+	if OrcLand.contains(at, 1.0) and (orcs == null or not orcs.ready_to_use):
+		if orcs:
+			orcs.queue_free()
+		orcs = _new_orcs()
+		await orcs.build(false)
+	elif orcs == null and gap < ORCS_LOAD:
+		orcs = _new_orcs()
+		orcs.build(true)
+	elif orcs and gap > ORCS_FREE:
+		orcs.queue_free()
+		orcs = null
+
+
+func _update_goblins(at: Vector3) -> void:
+	var gap := GoblinLand.distance_to(at)
+	if GoblinLand.contains(at, 1.0) and (goblins == null or not goblins.ready_to_use):
+		if goblins:
+			goblins.queue_free()
+		goblins = _new_goblins()
+		await goblins.build(false)
+	elif goblins == null and gap < GOBLINS_LOAD:
+		goblins = _new_goblins()
+		goblins.build(true)
+	elif goblins and gap > GOBLINS_FREE:
+		goblins.queue_free()
+		goblins = null
+
+
+func _update_swamps(at: Vector3) -> void:
+	var gap := SwampLand.distance_to(at)
+	if SwampLand.contains(at, 1.0) and (swamps == null or not swamps.ready_to_use):
+		if swamps:
+			swamps.queue_free()
+		swamps = _new_swamps()
+		await swamps.build(false)
+	elif swamps == null and gap < SWAMPS_LOAD:
+		swamps = _new_swamps()
+		swamps.build(true)
+	elif swamps and gap > SWAMPS_FREE:
+		swamps.queue_free()
+		swamps = null
+
+
+func _update_lodge(at: Vector3) -> void:
+	var land := HuntersLodge.get_land()
+	var gap := land.distance_to(at)
+	if gap < 25.0 and land.contains(at, 1.0) and (lodge == null or not lodge.ready_to_use):
+		if lodge:
+			lodge.queue_free()
+		lodge = _new_lodge()
+		await lodge.build(false)
+	elif lodge == null and gap < LODGE_LOAD:
+		lodge = _new_lodge()
+		lodge.build(true)
+	elif lodge and gap > LODGE_FREE:
+		lodge.queue_free()
+		lodge = null
+
+
+func _update_well(at: Vector3) -> void:
+	var land := ManaWell.get_land()
+	var road_gap := ManaRoad.distance_to(at)
+	if road_gap < ManaRoad.HALF + 2.0 and ManaRoad.contains(at, 1.0) and (mana_road == null or not mana_road.ready_to_use):
+		if mana_road:
+			mana_road.queue_free()
+		mana_road = _new_mana_road()
+		await mana_road.build(false)
+	elif mana_road == null and road_gap < MANA_ROAD_LOAD:
+		mana_road = _new_mana_road()
+		mana_road.build(true)
+	elif mana_road and road_gap > MANA_ROAD_FREE:
+		mana_road.queue_free()
+		mana_road = null
+	var gap := land.distance_to(at)
+	if land.contains(at, 1.0) and (well == null or not well.ready_to_use):
+		if well:
+			well.queue_free()
+		well = _new_well()
+		await well.build(false)
+	elif well == null and gap < WELL_LOAD:
+		well = _new_well()
+		well.build(true)
+	elif well and gap > WELL_FREE:
+		well.queue_free()
+		well = null
+
+
+func _new_mana_road() -> ManaRoad:
+	var r := ManaRoad.new()
+	r.name = "ManaRoad"
+	get_parent().add_child(r)
+	return r
+
+
+func _new_well() -> ManaWell:
+	var w := ManaWell.new()
+	w.name = "ManaWell"
+	get_parent().add_child(w)
+	return w
+
+
+func _new_lodge() -> HuntersLodge:
+	var l := HuntersLodge.new()
+	l.name = "HuntersLodge"
+	get_parent().add_child(l)
+	return l
+
+
+func _new_swamps() -> MudSwamps:
+	var m := MudSwamps.new()
+	m.name = "MudSwamps"
+	get_parent().add_child(m)
+	return m
+
+
+func _new_goblins() -> GoblinForest:
+	var g := GoblinForest.new()
+	g.name = "GoblinForest"
+	get_parent().add_child(g)
+	return g
+
+
+func _new_orcs() -> OrcCamp:
+	var o := OrcCamp.new()
+	o.name = "OrcCamp"
+	get_parent().add_child(o)
+	return o
+
+
 func _new_deep() -> DeepForest:
 	var d := DeepForest.new()
 	d.name = "DeepForest"
@@ -166,6 +357,18 @@ func ground_ready_at(p: Vector3) -> bool:
 		return coven != null and coven.ready_to_use
 	if DeepForest.contains(p, 1.0):
 		return deep != null and deep.ready_to_use
+	if HuntersLodge.get_land().contains(p):
+		return lodge != null and lodge.ready_to_use
+	if ManaWell.get_land().contains(p):
+		return well != null and well.ready_to_use
+	if ManaRoad.contains(p):
+		return mana_road != null and mana_road.ready_to_use
+	if OrcLand.contains(p, 1.0):
+		return orcs != null and orcs.ready_to_use
+	if GoblinLand.contains(p, 1.0):
+		return goblins != null and goblins.ready_to_use
+	if SwampLand.contains(p, 1.0):
+		return swamps != null and swamps.ready_to_use
 	if City.contains(p, 2.0):
 		return city != null and city.ready_to_use
 	var l := RoadPath.local_of(p)

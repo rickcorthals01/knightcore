@@ -85,6 +85,8 @@ var _player: CharacterBody3D
 var _camera: Camera3D
 var _arms: FirstPersonArms
 var _held: Node3D
+## The weapon item it shows (you can put on another one).
+var _held_item: String = ""
 var _cooldown: float = 0.0
 var _guard_broken: float = 0.0
 var _left_next: bool = false
@@ -126,10 +128,10 @@ func setup(player: CharacterBody3D, camera: Camera3D, arms: FirstPersonArms) -> 
 	add_child(spells)
 
 
-## What you can fight with right now: fists always, the sword if you wear one, Fireball once learned.
+## What you can fight with right now: fists always, the weapon you wear, Fireball once learned.
 func available_weapons() -> Array[String]:
 	var out: Array[String] = ["fists"]
-	if Equipment.get_equipped(ItemData.Slot.WEAPON) != null and GameState.player_class == GameState.PlayerClass.KNIGHT:
+	if Equipment.get_equipped(ItemData.Slot.WEAPON) != null:
 		out.append("sword")
 	if Inventory.has("sacrificial_blade") and GameState.player_class == GameState.PlayerClass.WITCH:
 		out.append("blade")
@@ -182,7 +184,19 @@ func learned(w: String) -> void:
 func switch_weapon() -> void:
 	var list := cycle()
 	set_weapon(list[(list.find(weapon) + 1) % list.size()])
-	_player.get_node("HUD").notify(WEAPON_NAMES[weapon])
+	_player.get_node("HUD").notify(weapon_name(weapon))
+
+
+static func weapon_name(w: String) -> String:
+	var worn := Equipment.get_equipped(ItemData.Slot.WEAPON)
+	return worn.display_name if w == "sword" and worn and worn.weapon_damage > 0.0 else WEAPON_NAMES.get(w, w)
+
+
+## The worn weapon's own number, or a plain sword's.
+static func _worn(what: String, plain: float) -> float:
+	var worn := Equipment.get_equipped(ItemData.Slot.WEAPON)
+	var own: float = worn.get(what) if worn else 0.0
+	return own if own > 0.0 else plain
 
 
 func set_weapon(w: String) -> void:
@@ -192,7 +206,8 @@ func set_weapon(w: String) -> void:
 		_held = null
 	match weapon:
 		"sword":
-			_held = _make_sword()
+			_held_item = Equipment.slots.get(ItemData.Slot.WEAPON, "")
+			_held = _make_tusk() if _held_item == "giant_boar_tusk" else _make_sword()
 		"blade":
 			_held = _make_blade()
 		"fireball":
@@ -206,7 +221,7 @@ func set_weapon(w: String) -> void:
 
 
 func _can_fight() -> bool:
-	return _player.is_mouse_captured() and not UIManager.is_menu_open() and not _player.is_using_item and _player.car == null \
+	return not Player.is_boar() and _player.is_mouse_captured() and not UIManager.is_menu_open() and not _player.is_using_item and _player.car == null \
 		and not _player.is_dead and not Sleeping.is_sleeping()
 
 
@@ -254,6 +269,8 @@ func _process(delta: float) -> void:
 	_guard_broken = maxf(0.0, _guard_broken - delta)
 	if not weapon in cycle():
 		set_weapon(cycle()[0])  # Took the sword off, or it left the cycle.
+	elif weapon == "sword" and _held_item != Equipment.slots.get(ItemData.Slot.WEAPON, ""):
+		set_weapon("sword")
 	_dodge_time = maxf(0.0, _dodge_time - delta)
 	_dodge_safe = maxf(0.0, _dodge_safe - delta)
 	_dodge_cooldown = maxf(0.0, _dodge_cooldown - delta)
@@ -293,7 +310,7 @@ func attack() -> void:
 				_player.get_node("HUD").notify("No Energy")
 				return
 			PlayerStats.use_energy(SWORD_ENERGY)
-			_cooldown = SWORD_COOLDOWN
+			_cooldown = _worn("weapon_cooldown", SWORD_COOLDOWN)
 			_warn_fighters()
 			await _swing()
 		"blade":
@@ -334,8 +351,8 @@ func _punch() -> void:
 
 func _swing() -> void:
 	is_attacking = true
-	await _arms.strike("slash", SLASH_WINDUP, SLASH_RECOVER)
-	_melee_hit(SWORD_REACH, SWORD_DAMAGE, SWORD_PUSH, "sword")
+	await _arms.strike("slash", SLASH_WINDUP * _worn("weapon_cooldown", SWORD_COOLDOWN) / SWORD_COOLDOWN, SLASH_RECOVER)
+	_melee_hit(_worn("weapon_reach", SWORD_REACH), _worn("weapon_damage", SWORD_DAMAGE), _worn("weapon_push", SWORD_PUSH), "sword")
 	await get_tree().create_timer(SLASH_RECOVER * 0.9, false).timeout
 	is_attacking = false
 
@@ -394,7 +411,7 @@ func _shoot() -> void:
 		end = ray.position
 		var target: Object = Hit.target_of(ray.collider)
 		if target and target.has_method("take_hit"):
-			var hit := Hit.make(GUN_DAMAGE * PlayerStats.spell_damage_multiplier, dir * GUN_PUSH, _player, "gun")
+			var hit := Hit.make(GUN_DAMAGE * PlayerStats.spell_damage_multiplier * PlayerStats.gun_damage_multiplier, dir * GUN_PUSH, _player, "gun")
 			hit.nonlethal = target is NPC and (target as NPC).sparring
 			target.call("take_hit", hit)
 	var muzzle := _held.to_global(Vector3(0, 0.035, -0.23)) if _held else from + dir * 0.5
@@ -563,6 +580,20 @@ func _make_sword() -> Node3D:
 	return sword
 
 
+## The Giant Boar Tusk: held by its root, wrapped in leather.
+func _make_tusk() -> Node3D:
+	var tusk := Node3D.new()
+	tusk.name = "Held"
+	tusk.scale = Vector3.ONE * 0.62
+	var k := OrcKit.new(tusk, "Tusk")
+	k.bent([Vector3(0, -0.1, 0), Vector3(0, 0.22, -0.01), Vector3(0.0, 0.52, -0.08), Vector3(0.0, 0.78, -0.24), Vector3(0.0, 0.94, -0.46)], [0.05, 0.068, 0.06, 0.04, 0.0], "bone", 9)
+	k.log_(Vector3(0, -0.12, 0), Vector3(0, 0.1, -0.005), 0.06, "hide", 0.07, 9)
+	k.done()
+	for m: MeshInstance3D in tusk.get_children():
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return tusk
+
+
 func _make_blade() -> Node3D:
 	var blade := _make_sword()
 	blade.scale = Vector3(0.6, 0.28, 0.6)
@@ -643,8 +674,8 @@ func heavy_attack() -> void:
 	is_attacking = true
 	var sword := weapon == "sword"
 	await _arms.strike("slash" if sword else "jab_right", SLASH_WINDUP * 1.5, SLASH_RECOVER)
-	var target := _melee_hit(SWORD_REACH if sword else FIST_REACH, (SWORD_DAMAGE if sword else FIST_DAMAGE) * HEAVY_MULTIPLIER,
-		(SWORD_PUSH if sword else FIST_PUSH) * 1.5, weapon if sword else "fist", randf() < heavy_knockdown_chance)
+	var target := _melee_hit(_worn("weapon_reach", SWORD_REACH) if sword else FIST_REACH, (_worn("weapon_damage", SWORD_DAMAGE) if sword else FIST_DAMAGE) * HEAVY_MULTIPLIER,
+		(_worn("weapon_push", SWORD_PUSH) if sword else FIST_PUSH) * 1.5, weapon if sword else "fist", randf() < heavy_knockdown_chance)
 	if target:
 		heavy_landed.emit(target)
 	await get_tree().create_timer(SLASH_RECOVER, false).timeout

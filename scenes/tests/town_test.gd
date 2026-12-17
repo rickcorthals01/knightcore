@@ -28,6 +28,7 @@ func _ready() -> void:
 	_exclude.append(_player.get_rid())
 	_places()
 	_buildings()
+	_new_places()
 	_people()
 	Clock.day = 2
 	_refresh_doors()
@@ -52,8 +53,8 @@ func _places() -> void:
 			var hit := _ray(m.global_position + Vector3.UP * 0.5, m.global_position + Vector3.DOWN * 1.5)
 			_check("  %s stands on the ground" % p, not hit.is_empty())
 	_check("player starts on the ground at the south of town", _player.is_on_floor() and _player.global_position.z > 18.0)
-	_check("road closed: south-west and the east path (north-west goes on to the City)", _town.find_children("RoadClosed*", "", false, false).size() == 2)
-	_check("the map edge is walled", _town.find_children("MapEdge*", "", false, false).size() == 4)
+	_check("road closed: only the east path (the others go on to the City and the Goblin Forest)", _town.find_children("RoadClosed*", "", false, false).size() == 1)
+	_check("the map edge is walled", _town.find_children("MapEdge*", "", false, false).size() == 5)
 
 
 func _buildings() -> void:
@@ -86,7 +87,49 @@ func _buildings() -> void:
 		_check("  you can't go through the night shop's %s" % w[0], not _ray(ns.to_global(w[1]), ns.to_global(w[2])).is_empty())
 	for x: float in [-2.9, 2.9]:
 		_check("  you can walk down the side aisle", _ray(ns.to_global(Vector3(x, 1.0, 3.3)), ns.to_global(Vector3(x, 1.0, -1.5))).is_empty())
+	# The new gas station.
+	var gas: Node3D = _town.get_node("NorthWestRoad/GasStation")
+	var gs: Node3D = gas.get_node("GasShop")
+	for x: float in [-1.5, 5.0]:
+		_check("  you can't go through the gas station's window", not _ray(gs.to_global(Vector3(x, 1.8, 6)), gs.to_global(Vector3(x, 1.8, 2.8))).is_empty())
+	_check("  you can walk in by the red door", _ray(gs.to_global(Vector3(2.6, 1.0, 6)), gs.to_global(Vector3(2.6, 1.0, -1.0))).is_empty())
+	_check("  two pumps", gas.find_children("Pump*", "FuelPump", false, false).size() == 2)
+	var light: Node3D = gas.get_node("DoubleLamp").find_children("*", "SpotLight3D", true, false)[0]
+	var was := Clock.stage
+	var seen: Array = []
+	for s: int in [Clock.Stage.AFTERNOON, Clock.Stage.NIGHT]:
+		Clock.set_stage(s)
+		light.get_parent().refresh()
+		seen.append(light.is_visible_in_tree())
+	_check("  the tall lamp is off by day and on at night", seen == [false, true])
+	Clock.set_stage(was)
 	_check("the wizard statue stands in the roundabout", (_town.get_node("WizardStatue") as Node3D).global_position.length() < 8.0)
+
+
+## The parts of GDD §34: homes, stalls, gate, field, warning post, chickens.
+func _new_places() -> void:
+	for h: Array in TownPlaces.HOMES:
+		var b: Node3D = _town.get_node_or_null(NodePath(h[0]))
+		_check("home: %s" % h[0], b != null)
+		if b:
+			var z: float = h[2].y * 0.5
+			_check("  its door is shut", not _ray(b.to_global(Vector3(0, 1.4, z + 2.0)), b.to_global(Vector3(0, 1.4, z - 1.0))).is_empty())
+			_check("  nothing stands in front of it", _ray(b.to_global(Vector3(0, 1.4, z + 3.5)), b.to_global(Vector3(0, 1.4, z + 0.3))).is_empty())
+	for n: String in ["Stall0", "Stall1", "Stall2", "NoticeBoard", "TownGate", "GoblinPost", "ChickenCoop"]:
+		_check("new: %s" % n, _town.has_node(n))
+	_check("4 chickens on Back Lane, near home", range(4).all(func(i: int) -> bool:
+		var c: Chicken = _town.get_node("LaneChicken%d" % i)
+		return c.global_position.distance_to(c.home) < 6.0 and c.global_position.y > -0.2))
+	var crow: Node3D = _town.get_node("Scarecrow")
+	var spots := {}
+	for d in 5:
+		Clock.day = d + 1
+		Clock.day_started.emit(Clock.day)
+		spots[crow.position] = true
+	_check("the scarecrow stands somewhere else every day", spots.size() == 5)
+	Clock.day = 1
+	_check("all roads fit on the drawn ground (%d)" % _town._drawn.size(), _town._drawn.size() <= WorldLook.MAX_LINES)
+	_check("the goblin camp is far from Back Lane", (_town.get_node("JobGoblinCamp") as Node3D).global_position.distance_to((_town.get_node("HomeGerald") as Node3D).global_position) > 40.0)
 
 
 func _people() -> void:
@@ -117,11 +160,12 @@ func _routes() -> void:
 		"to the horse breeder": [Vector3(30, 0, -30), Vector3(100, 0, -30)],
 		"east path to its end": [Vector3(37, 0, -30), Vector3(131, 0, -30)],
 		"to the park": [Vector3(-2, 0, 18.5), Vector3(-9, 0, 20), Vector3(-9, 0, 39)],
+		"round Back Lane": TownPlaces.LANE.map(func(p: Vector2) -> Vector3: return Vector3(p.x, 0, p.y)),
 		"south path to the starting hill": [Vector3(0, 0, 20), Vector3(0, 0, 88)],
 		"north-west road to its end": [nw.call(12), nw.call(102)],
 		"to the gas station": [nw.call(55), site.to_global(Vector3(-5, 0, 0))],
 		"to Globby's": [nw.call(55), site.to_global(Vector3(14, 0, 0))],
-		"south-west road to its end": [Smalltowne_dir(225) * 12, Smalltowne_dir(225) * 98],
+		"south-west road to its end": [Smalltowne_dir(225) * 12, Smalltowne_dir(225) * 138],
 	}
 	for r: String in routes:
 		var pts: Array = routes[r]
@@ -134,8 +178,10 @@ func _routes() -> void:
 				if not hit.is_empty():
 					blocked = "%s at %s" % [(hit.collider as Node).get_parent().name + "/" + (hit.collider as Node).name, hit.position.snapped(Vector3.ONE * 0.1)]
 		_check("clear way %s%s" % [r, "" if blocked == "" else " (blocked by " + blocked + ")"], blocked == "")
-	var hit := _ray(Smalltowne_dir(225) * 97 + Vector3.UP, Smalltowne_dir(225) * 104 + Vector3.UP)
-	_check("the closed main road stops you", not hit.is_empty())
+	var hit := _ray(Vector3(-97, 1.5, 97), Vector3(-103, 1.5, 103))
+	_check("the main road goes on into the Goblin Forest", hit.is_empty())
+	hit = _ray(Vector3(-97, 1.5, 88), Vector3(-103, 1.5, 88))
+	_check("...but beside it the edge stops you", not hit.is_empty())
 
 
 func _lamps_and_trees() -> void:

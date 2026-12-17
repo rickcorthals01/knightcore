@@ -39,6 +39,14 @@ func _initialize() -> void:
 	_brick()
 	_checker()
 	_tiles()
+	_fallen_leaves()
+	rng.seed = 33  # the Orc Camps
+	_ash()
+	_cracked()
+	_mud()
+	_cliff()
+	_dead_wood()
+	_reeds()
 	quit()
 
 
@@ -625,3 +633,149 @@ func _tiles() -> void:
 				c = Color(0.42, 0.44, 0.47)
 			im.set_pixel(x, y, c)
 	_save(im, "tiles")
+
+
+## Fallen leaves that cover everything. Alpha: which leaves stay when they lie thinner (fallen_leaves.gdshader).
+func _fallen_leaves() -> void:
+	rng.seed = 33
+	var n := 512
+	var im := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0.2, 0.1, 0.04, 1.0))
+	var colors := [Color("c9711c"), Color("e0982a"), Color("a8481a"), Color("8a5a22"), Color("d8b23a"), Color("6e3a16")]
+	for i in 1500:
+		var at := Vector2(rng.randf(), rng.randf()) * n
+		var dir := Vector2.from_angle(rng.randf() * TAU)
+		var long := rng.randf_range(22.0, 38.0)
+		var c: Color = colors[rng.randi_range(0, 5)].darkened(rng.randf_range(0.0, 0.4) * (1.0 - i / 1500.0))
+		var keep := snappedf(rng.randf_range(0.04, 0.94), 0.02)
+		for s in range(-2, int(long) + 1):
+			var t := clampf(s / long, 0.0, 1.0)
+			var w := long * 0.3 * pow(sin(PI * pow(t, 0.8)), 0.8) if s > 0 and s < long else 0.0
+			for o in range(-12, 13):
+				if absf(o) <= maxf(w, 0.6):
+					var q := at + dir * s + dir.orthogonal() * o
+					var shade := c.darkened(0.3) if absf(o) < 0.6 else (c.lightened(0.14) if o > 0 else c)
+					if absf(o) > w - 1.4 and s >= 0:
+						shade = shade.darkened(0.25)
+					im.set_pixel(posmod(roundi(q.x), n), posmod(roundi(q.y), n), Color(shade, keep))
+	_save(im, "fallen_leaves")
+
+
+# --- The Orc Camps (GDD §33.1) ---
+
+## Dark ash and earth with small stones in it.
+func _ash() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var u := float(x) / N
+			var v := float(y) / N
+			var k := _fbm(u, v, 4, 4, 330, 5)
+			var c := Color(0.15, 0.14, 0.13).lerp(Color(0.43, 0.41, 0.38), smoothstep(0.25, 0.75, k))
+			im.set_pixel(x, y, c.lerp(Color(0.3, 0.23, 0.16), smoothstep(0.5, 0.75, _fbm(u, v, 3, 3, 331)) * 0.6))
+	for i in 900:
+		_stroke(im, Vector2(rng.randf() * N, rng.randf() * N), Vector2.from_angle(rng.randf() * TAU), rng.randf_range(2, 9), rng.randf_range(0.6, 2.2),
+			Color(0.1, 0.095, 0.09).lerp(Color(0.56, 0.54, 0.5), rng.randf()), 0.35)
+	_save(im, "ash")
+
+
+## Dry mud, cracked into plates.
+func _cracked() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	var cells := 5
+	for y in N:
+		for x in N:
+			var u := float(x) / N
+			var v := float(y) / N
+			var p := Vector2(u, v) * cells + Vector2(_noise(u, v, 18, 18, 340) - 0.5, _noise(u, v, 18, 18, 341) - 0.5) * 0.35
+			var near := 9.0
+			var second := 9.0
+			var id := 0.0
+			for oy in range(-1, 2):
+				for ox in range(-1, 2):
+					var gx := floori(p.x) + ox
+					var gy := floori(p.y) + oy
+					var hx := posmod(gx, cells)
+					var hy := posmod(gy, cells)
+					var d := p.distance_to(Vector2(gx + _hash(hx, hy, 342), gy + _hash(hx, hy, 343)))
+					if d < near:
+						second = near
+						near = d
+						id = _hash(hx, hy, 344)
+					else:
+						second = minf(second, d)
+			var k := clampf(_fbm(u, v, 8, 8, 345, 5) + (id - 0.5) * 0.3, 0.0, 1.0)
+			var c := Color(0.2, 0.19, 0.17).lerp(Color(0.56, 0.53, 0.48), k)
+			var gap := second - near
+			c = c.lerp(Color(0.62, 0.6, 0.55), (1.0 - smoothstep(0.1, 0.2, gap)) * 0.25)  # the plates curl up at their edges
+			c = c.lerp(Color(0.06, 0.055, 0.05), 1.0 - smoothstep(0.02, 0.08, gap))
+			im.set_pixel(x, y, c)
+	for i in 300:
+		_stroke(im, Vector2(rng.randf() * N, rng.randf() * N), Vector2.from_angle(rng.randf() * TAU), rng.randf_range(3, 12), rng.randf_range(0.5, 1.2), Color(0.16, 0.15, 0.13), 0.35)
+	_save(im, "cracked")
+
+
+## Wet, trampled mud: lumps with a shine, and puddly dark spots.
+func _mud() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var u := float(x) / N
+			var v := float(y) / N
+			var k := _fbm(u, v, 7, 7, 350, 4)
+			var lit := (k - _fbm(u - 2.0 / N, v - 3.0 / N, 7, 7, 350, 4)) * 6.0
+			var c := Color(0.15, 0.1, 0.065).lerp(Color(0.43, 0.32, 0.22), clampf(smoothstep(0.25, 0.75, k) + lit * 0.5, 0.0, 1.0))
+			im.set_pixel(x, y, c.lerp(Color(0.2, 0.18, 0.15), 1.0 - smoothstep(0.3, 0.4, k)))
+	for i in 260:
+		_stroke(im, Vector2(rng.randf() * N, rng.randf() * N), Vector2.from_angle(rng.randf_range(-0.5, 0.5)), rng.randf_range(4, 16), rng.randf_range(0.8, 2.6),
+			Color(0.1, 0.07, 0.045) if rng.randf() < 0.6 else Color(0.52, 0.42, 0.31), 0.4)
+	_save(im, "mud")
+
+
+## Dark grey rock, worn in bands that run up and down.
+func _cliff() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var u := float(x) / N
+			var v := float(y) / N
+			var k := _fbm(u, v, 9, 4, 360, 5) * 0.6 + _fbm(u, v, 3, 3, 361, 4) * 0.5
+			im.set_pixel(x, y, Color(0.13, 0.135, 0.14).lerp(Color(0.5, 0.5, 0.49), smoothstep(0.25, 0.85, k)))
+	for i in 620:
+		var at := Vector2(rng.randf() * N, rng.randf() * N)
+		_stroke(im, at, Vector2.from_angle(PI * 0.5 + rng.randf_range(-0.5, 0.5)), rng.randf_range(10, 44), rng.randf_range(0.8, 3.2),
+			Color(0.09, 0.09, 0.1) if rng.randf() < 0.55 else Color(0.64, 0.64, 0.61), 0.22)
+	_save(im, "cliff")
+
+
+## Old grey wood without bark, split along its length.
+func _dead_wood() -> void:
+	var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var u := float(x) / N
+			var v := float(y) / N
+			var k := _fbm(u, v, 22, 3, 370, 4)
+			im.set_pixel(x, y, Color(0.2, 0.16, 0.125).lerp(Color(0.6, 0.53, 0.44), smoothstep(0.25, 0.78, k)))
+	for i in 420:
+		_stroke(im, Vector2(rng.randf() * N, rng.randf() * N), Vector2.from_angle(PI * 0.5 + rng.randf_range(-0.07, 0.07)), rng.randf_range(20, 90), rng.randf_range(0.5, 1.6),
+			Color(0.08, 0.06, 0.05) if rng.randf() < 0.6 else Color(0.7, 0.64, 0.55), 0.4)
+	_save(im, "dead_wood")
+
+
+## A clump of stiff reeds, grey-green, bent every way.
+func _reeds() -> void:
+	var im := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0.25, 0.25, 0.19, 0.0))
+	for i in 30:
+		var x := rng.randf_range(34, 94)
+		var lean := (x - 64) / 64.0 * 0.5 + rng.randf_range(-0.35, 0.35)
+		var tall := rng.randf_range(50, 124)
+		var c := Color(0.15, 0.16, 0.11).lerp(Color(0.55, 0.55, 0.42), rng.randf())
+		for s in int(tall * 2.0):
+			var t := s / (tall * 2.0)
+			var w := 1.9 * (1.0 - t) + 0.5
+			for o in range(-3, 4):
+				if absf(o) <= w:
+					_dot(im, x + lean * t * t * tall + o, 127 - t * tall, c.darkened(0.5 * (1.0 - t)))
+	_save(im, "reeds")

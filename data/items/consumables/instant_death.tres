@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "instant_death"
+display_name = "Instant Death"
+description = "You die."
+price = 50
+use_style = 1
+buff_id = "instant_death"
+use_time = 1.0
+icon_text = "Death"
+icon_color = Color(0.35, 0.95, 0.3, 1)

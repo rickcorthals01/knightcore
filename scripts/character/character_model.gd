@@ -8,7 +8,7 @@ extends Node3D
 ## retargeted (same Mixamo bone names, different proportions).
 const BODIES := {
 	"male": {"file": "res://assets/characters/humblehero/humblehero.glb", "anims": "res://assets/characters/humblehero/anims/", "own": []},
-	"female": {"file": "res://assets/characters/female/female.glb", "anims": "res://assets/characters/female/anims/", "own": ["walk", "run", "flirt"], "fix_arms": true},
+	"female": {"file": "res://assets/characters/female/female.glb", "anims": "res://assets/characters/female/anims/", "own": ["walk", "run", "flirt", "dance_1", "dance_2", "dance_3"], "fix_arms": true},
 }
 ## Clip name -> [file, loops].
 const CLIPS := {
@@ -18,6 +18,8 @@ const CLIPS := {
 	"chat": ["chat", true], "drink": ["drink", false], "sit": ["sit", true],
 	"stand_up": ["stand_up", false], "death": ["death", false],
 	"flirt": ["flirt", true],
+	# Filmed dances (tools/mocap_to_clip.py); the woman's body only.
+	"dance_1": ["dance_1", true], "dance_2": ["dance_2", true], "dance_3": ["dance_3", true],
 }
 const HAIR := {
 	"none": "", "short": "res://assets/characters/hair/hair_short.glb",
@@ -510,7 +512,8 @@ static func _build_library(body_name: String, sk: Skeleton3D) -> AnimationLibrar
 			a = _retarget(a, male_sk, sk)
 		a.loop_mode = Animation.LOOP_LINEAR if CLIPS[clip][1] else Animation.LOOP_NONE
 		_hold_extra_bones(a, sk)
-		for t in a.get_track_count():
+		# (A dance sways over feet that stand still, so its hips keep their sideways movement.)
+		for t in (0 if clip.begins_with("dance_") else a.get_track_count()):
 			if a.track_get_type(t) == Animation.TYPE_POSITION_3D and str(a.track_get_path(t)).ends_with(":mixamorig_Hips"):
 				var first: Vector3 = a.track_get_key_value(t, 0)
 				for k in a.track_get_key_count(t):
