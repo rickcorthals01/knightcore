@@ -2096,7 +2096,7 @@ The map: [south_farms_map.png](south_farms_map.png), 1370 by 800 m. Redraw it wi
 
 **[Open]** The quests' text and the farmers' names (your words, or I draft them for you to approve); what the boss looks like; whether some enemies stay after the peace, so you can still fight here; what the reward at the end is.
 
-### 48.9 Wizard Town [Maps drawn 2026-12-19; waits for your changes. Nothing built]
+### 48.9 Wizard Town [Maps approved by you 2026-12-19 ("perfect!"); nothing built]
 
 Maps: `docs/wizard_town_map.png` (from above, 1250 by 900 m) and `docs/wizard_town_side.png` (the heights). About twice as wide as first planned; new place on the world map.
 
