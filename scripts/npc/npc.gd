@@ -68,6 +68,8 @@ const LETHAL := ["sword", "blade", "gun", "fire", "lightning"]
 const BODY_TIME := 20.0
 ## A quest needs them alive: weapons only knock them out.
 var keep_alive: bool = false
+## Fights on after being knocked over, until there's no Health left (a driver defending their car).
+var stubborn: bool = false
 ## Killed by you: when (Clock.now()), to come back later.
 var _killed_at: float = -1.0
 var _lethal: bool = false
@@ -100,6 +102,7 @@ const LINES := {
 	"assertive_flee": ["Fine! I'm leaving! Psycho.", "You're crazy! I'm going home."],
 	"fed_up": ["That's IT! You asked for it!", "Right. Now I'm angry.", "Oh, you want a fight? FINE."],
 	"defensive_hit": ["You want some?!", "Alright, let's go!", "Big mistake."],
+	"car_defend": ["Hands off my car!", "You want my car? Come and get it.", "I'm still paying this off!"],
 	"give_up": ["Ugh... fine.", "Not worth it.", "My head..."],
 	"story_hit": ["Watch it!", "Hey! Wrong guy!", "Easy there!", "Do you mind?"],
 	"story_hit_ek": ["Watch it, rookie!", "Hit THEM, not me!", "Ow. Rookie mistake."],
@@ -496,6 +499,14 @@ func _provoke(who: Node3D) -> void:
 	add_to_group("fighters")
 
 
+## Someone's after their car: out they come, and they don't stop until one of you is down.
+func defend_car(from_who: Node3D) -> void:
+	stubborn = true
+	bark("car_defend")
+	_provoke(from_who)
+	state = State.FIGHT
+
+
 ## Stops fighting (you died, they ran, they gave up).
 func calm_down() -> void:
 	target = null
@@ -636,7 +647,7 @@ func _get_up() -> void:
 	model.anim.seek(GET_UP_SKIP, true)
 	state = State.GETTING_UP
 	_timer = (model.clip_length("stand_up") - GET_UP_SKIP) / GET_UP_SPEED
-	if team == "town" or health <= 0.0:
+	if (team == "town" and not stubborn) or health <= 0.0:
 		health = maxf(health, max_health * 0.5)
 
 
@@ -656,6 +667,9 @@ func _after_getting_up() -> void:
 		var away := global_position - (player.global_position if player else global_position + Vector3.FORWARD)
 		away.y = 0.0
 		leave(global_position + away.normalized() * 40.0)
+		return
+	if stubborn and not _beaten and _provoked and is_instance_valid(target):
+		state = State.FIGHT
 		return
 	if team == "town":
 		if _provoked or resolve != Resolve.COWARDLY:

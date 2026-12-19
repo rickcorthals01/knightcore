@@ -912,7 +912,7 @@ func _beat_17() -> void:
 	var jd: JoustDummy = dummies[0]
 	var fwd := lc.global_basis.z
 	var left := lc.global_basis.x
-	lc.place(jd.global_position - fwd * 10.0 - left * 0.75 + Vector3.UP * 0.3, lc.global_rotation.y)
+	lc.place(jd.global_position - fwd * 10.0 - left * Car.LANCE_AT.x + Vector3.UP * 0.3, lc.global_rotation.y)
 	await _frames(2)
 	var hit := await _until(func() -> bool:
 		lc.linear_velocity = fwd * 12.0

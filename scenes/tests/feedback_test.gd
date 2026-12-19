@@ -106,6 +106,7 @@ func _hijack() -> void:
 		t.curve = RoadPath.curve()
 		t.at = s - 30.0
 		t.to = RoadPath.length()
+		t.mood = NPC.Resolve.COWARDLY if i % 2 == 0 else NPC.Resolve.ASSERTIVE
 		_town.add_child(t)
 		_player.global_position = RoadPath.point(s, 2.0) + Vector3(0, 0.3, 0)
 		await _until(func() -> bool: return t.speed < 0.1 and t.at > s - 20.0, 12.0)
@@ -118,7 +119,10 @@ func _hijack() -> void:
 		if i == 0:
 			_check("look at a car that stopped: E steals it", _player._looked_at == t and t.can_interact(_player))
 		t.interact(_player)
-		await _frames(5)
+		await _frames(10)
+		if i == 0:
+			_check("  breaking in takes a moment", _player.car == null and t.held)
+		await _frames(int(Car.STEAL_TIME * 60.0) + 10)
 		var c := _player.car
 		_check("stolen on the road: you're driving it, same paint", c != null and c.stolen and c.is_yours() and c.paint.is_equal_approx(color))
 		if i == 0:

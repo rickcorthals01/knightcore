@@ -193,7 +193,11 @@ Burgers stack like beer does. Each burger is a 10-minute buff, and your **burger
 
 ## 7. Crime and the Templars
 
-- **For now:** you can **punch anyone** freely, and they **ragdoll**. You can **steal any car**. There are no consequences yet.
+- **For now:** you can **punch anyone** freely, and they **ragdoll**. You can **steal any car**, but some drivers fight for it. There are no other consequences yet.
+- **Stealing a car (your idea, 2026-12-19) [Built 2026-12-19]:** look at it and press E on "Steal". It goes one of two ways:
+  1. **No trouble.** Breaking in takes 2 seconds, then it's yours. Always so with parked cars. Someone Cowardly or Assertive at the wheel is thrown out.
+  2. **They fight for it.** A Defensive or Aggressive driver (45 in 100) gets out and fights you. The car is locked meanwhile. Beat them and they drop their **car key**: pick it up and the car's yours.
+  - Claude's picks: knocked over, they get up and go on; they only lose with no Health left. Run 40 m off, or die, and they get back in and drive away. Step away while you're breaking in and the car drives on. The key isn't in your bag: it just unlocks that one car.
 - **Later, the wanted system:** attacking citizens brings the **Subaru Templars**, the kingdom's enforcers and a recurring gang, with outfits that change by region. Heat levels, escalation and what getting caught costs will be designed then.
 
 ## 8. Combat
@@ -304,7 +308,7 @@ Saints Row 3-style: not realistic, but fun and impactful.
   - **Upgrades and paint** at Globby's and at the City's Workshop, on a stand next to the repair bay, while the workshop is open. Your own cars only (including stolen ones). Each car keeps its own.
   - **Upgrades, 3 levels each (60, 120 and 180 silver):** Engine (12% more top speed and 15% more power a level), Brakes (25% firmer), Tank (30% further), Armour (20% less crash damage).
   - **Paint:** 10 colours, 20 silver each. New body parts wait until we design the car models.
-  - **Traffic:** up to 6 cars on the road to the City and 8 on the City's streets near you, half as many at night. They drive on the right and stop for you, for people and for other cars. You can't steal a moving one, and Smalltowne's centre stays quiet.
+  - **Traffic:** up to 6 cars on the road to the City and 8 on the City's streets near you, half as many at night. They drive on the right and stop for you, for people and for other cars. Steal one when it has stopped (§7). Smalltowne's centre stays quiet.
 
 ## 12. UI
 
@@ -375,7 +379,7 @@ The class split happens at story beat 13. Before that, everyone gets the same ea
 - **Bossman Steve** (not the boss, the bossman; cool sunglasses), two lessons in the courtyard, both on one day (your change, 2026-12-17):
   1. **Guns:** shoot the 3 dummies with the revolver.
   2. **Ammo:** Mana is a Knight's ammo. Top it up with beer, flirting and dates (Smitten), and a new **Mana Potion** sold at the Potion Seller. Go buy one and bring it to him. Then you're a **Sergeant**.
-- **Knight cars:** always have a **lance** and a **front bumper shield**, and **only Knights can drive them**. Your Templar car stays a normal car.
+- **Knight cars:** always have a **lance** (low along the left side) and a **front bumper shield** (below the bonnet, so you see the road), and **only Knights can drive them**. Your Templar car stays a normal car.
 - **Lance** (prince charming), two lessons:
   1. **Lancing (car jousting):** his Knight car waits at the sparring field. Knock 3 jousting dummies off their posts with the lance. A lance hit on a person at speed knocks them down.
   2. **Courting:** Knights get a new flirt approach, **Court her** (a bow, a kneel, a flower). It never fails, but gives +5 Affection instead of +10. Court a girl (Tessa at the bar will do). He also tells you about Knight dates. Then you're a **Knight-Errant**.
@@ -914,6 +918,8 @@ What's in them, and what the City takes from each:
 - **The mood:** violet evenings and clear purple-blue nights full of stars, with less fog than elsewhere so the castle stands out.
 
 **Later:** MagicBurger and the night shop get their own design; a huge bridge, streets that climb, little waterfalls and chickens are redesigns.
+
+**Later (your note, 2026-12-19):** normal maps for the textures, so stone, wood and cloth catch the light. [Not started]
 
 ### 30.4 The burger and the shops: your pictures (2026-12-16)
 

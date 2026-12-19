@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-19: stealing cars, and a clear view for Knights
+- Stealing a car in traffic takes 2 seconds now, like a parked one.
+- Some drivers won't have it: they get out and fight you. Beat them and they drop their car key.
+- The Knight car: the shield is lower and the lance runs along the side, so you can see the road.
+
 ## 2026-12-19: looting
 - Beaten enemies have things on them: look at a glinting body and press E. Click what you want, or press E again for everything.
 - Pelts, tusks and mana drops are on the body now, not straight in your bag. Goblins, orcs and Templars leave silver, food, drinks or smokes.

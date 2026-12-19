@@ -679,19 +679,21 @@ func set_driver(d: Node3D) -> void:
 
 
 
-## The lance (on the driver's left, reaching well past the bumper) and the bumper shield.
+## The lance (along the car's left side, reaching well past the bumper) and the bumper shield. Both stay
+## low and out of the middle, so the driver sees the road.
+const LANCE_AT := Vector3(1.12, 0.82, LENGTH * 0.5 + 0.5)
 func _build_knight_gear() -> void:
 	var metal := _mat(Color(0.62, 0.63, 0.66))
 	var shield := MeshInstance3D.new()
 	var sb := BoxMesh.new()
-	sb.size = Vector3(1.9, 0.7, 0.12)
+	sb.size = Vector3(1.9, 0.5, 0.12)
 	shield.mesh = sb
 	shield.material_override = metal
-	shield.position = Vector3(0, 0.75, LENGTH * 0.5 + 0.12)
+	shield.position = Vector3(0, 0.45, LENGTH * 0.5 + 0.12)
 	shield.name = "BumperShield"
 	add_child(shield)
 	var cross_mat := _mat(Color(0.7, 0.1, 0.1))
-	for size: Vector3 in [Vector3(0.14, 0.55, 0.04), Vector3(0.5, 0.14, 0.04)]:
+	for size: Vector3 in [Vector3(0.14, 0.4, 0.04), Vector3(0.5, 0.14, 0.04)]:
 		var bar := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = size
@@ -708,9 +710,17 @@ func _build_knight_gear() -> void:
 	lance.mesh = lm
 	lance.material_override = _mat(Color(0.85, 0.82, 0.75))
 	lance.rotation.x = PI * 0.5  # lies along the car, point forward
-	lance.position = Vector3(0.75, 1.15, LENGTH * 0.5 + 0.5)
+	lance.position = LANCE_AT
 	lance.name = "Lance"
 	add_child(lance)
+	for z: float in [-1.9, -0.9]:  # two iron straps hold it to the side
+		var strap := MeshInstance3D.new()
+		var st := BoxMesh.new()
+		st.size = Vector3(0.3, 0.2, 0.08)
+		strap.mesh = st
+		strap.material_override = metal
+		strap.position = LANCE_AT + Vector3(-0.08, 0, z)
+		add_child(strap)
 	# The tip: an Area that knocks people and jousting dummies over.
 	_lance_tip = Area3D.new()
 	_lance_tip.name = "LanceTip"
@@ -719,7 +729,7 @@ func _build_knight_gear() -> void:
 	sphere.radius = 0.7
 	col.shape = sphere
 	_lance_tip.add_child(col)
-	_lance_tip.position = Vector3(0.75, 1.15, LENGTH * 0.5 + 2.8)
+	_lance_tip.position = LANCE_AT + Vector3(0, 0.2, 2.3)
 	_lance_tip.collision_mask = 1 | 4
 	add_child(_lance_tip)
 	_lance_tip.body_entered.connect(_on_lance)
