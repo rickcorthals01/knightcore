@@ -1964,7 +1964,7 @@ The map: [subadoo_map.png](subadoo_map.png). Redraw it with `node tools/draw_sub
 
 **[Open]** The two other head offices and what you do inside them; where the Temple Monks and the Great Teacher of Juji belong (the city or the mountain); where you recruit soldiers (Automans) and where the bastion is (War with the Dark).
 
-### 48.4 Mount Juji (Subaru Mountain) [Map drawn 2026-12-19; waits for your changes. Nothing built]
+### 48.4 Mount Juji (Subaru Mountain) [Map "could work" (you, 2026-12-19); judge it, and the purple grass, once it is built. Nothing built]
 The map: [mount_juji_map.png](mount_juji_map.png). Redraw it with `node tools/draw_juji_map.js`. About 420 by 300 m. You come in from Old Edo.
 
 **From you:**
