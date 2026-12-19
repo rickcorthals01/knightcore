@@ -54,10 +54,11 @@ shape([[1410, -4810], [1570, -4800], [1830, -4800], [2050, -4810], [2170, -4740]
 zone(2150, -3800, 1250, 900, "Wizard Town", "#b394d6", "a city of magic on a mountainside,|where it is always midnight,|with the Wizard Academy inside");
 zone(1030, -2830, 960, 880, "Tower of Bazel", "#b9a6c9", "1800 metres tall:|you see it from everywhere");
 zone(2010, -2600, 1250, 950, "Dragonfields", "#a864a8", "a big open purple plain|where dragons eat mana,|with the Old One asleep in it");
+zone(230, -490, 410, 420, "Witches'|Camp", "#b7a0b8", "", [435, -385]); zone(640, -490, 430, 420, "First|Elf Town", "#9dbb8f", "", [855, -385]);
+zone(1090, -690, 1160, 560, "Magic race track", "#a9c8dc", "the main road to the elves", [2640, -300]);
 zone(1930, -1600, 680, 800, "Elves", "#a8d3ae", "a beautiful town|they will leave again:|they study dragons");
 zone(-230, -1930, 450, 300, "Gnome|Wizard", "#c8b3dc");
 zone(240, -1930, 1680, 1230, "Gnome Forest", "#6fa58c", "one huge untouched forest,|with scrambled mud paths|and villages that hide");
-zone(340, -330, 150, 130, "", "#d6d0c0"); zone(780, -290, 170, 130, "", "#d6d0c0");
 // Lake Sally, and the zones where mobs live (Rick's fourth drawing).
 loop([[32, 418], [76, 212], [278, 85], [553, 41], [794, 120], [1050, 190], [1220, 270], [1256, 380], [1208, 470], [1218, 560], [1196, 660], [1140, 740], [1040, 762], [838, 829], [510, 873], [290, 884], [106, 915], [-30, 900], [-160, 896], [-196, 866], [-192, 800], [-140, 730], [-60, 670], [6, 590], [30, 500]].map(([x, y]) => [x + 1060, y - 4130]), "#6fb3d9", 'stroke="#33606f" stroke-width="2.5"');
 text(1560, -3660, "Lake Sally", 22, 'font-weight="700" fill="#1f4555"'); text(1560, -3580, "with the drowned town", 15, 'fill="#1f4555"');
@@ -103,8 +104,8 @@ road([[2540, -4090], [2590, -3960], [2574, -3800]], 1);
 road([...w.mana_road.filter((_, i) => i % 3 == 0), ...on(WELL, [[40, 176], [134, 156], [190, 150], [256, 148], [340, 126], [378, 116]])]); road([[1262, -3174], ...U([[850, 1082], [930, 1086], [985, 1060]]), [2160, -3220]], 1);
 road(on(WELL, [[190, 150], [190, 268], [196, 298]])); road([[1077, -2988], ...U([[727, 1190]]), [1030, -2507], [1110, -2480]], 1);
 road([[2574, -2900], [2580, -2740], [2620, -2600]], 1);
-road([[130, -80], [230, -190], [340, -260]], 1); road([[490, -270], [580, -310], [660, -240], [780, -230]], 1);
-road([[860, -290], ...U([[713, 1830], [712, 1805], [696, 1797], [725, 1783], [773, 1778], [775, 1790], [767, 1815], [785, 1828], [850, 1825], [930, 1805], [938, 1795], [915, 1783], [878, 1780], [868, 1797], [845, 1798], [822, 1783], [835, 1762], [870, 1755], [980, 1748], [1050, 1730], [1069, 1717]]), [2180, -790]], 1);
+road([[130, -80], [180, -170], [230, -190], [290, -200], [360, -240], [440, -228], [520, -258], [600, -276], [660, -268], [730, -238], [810, -252], [870, -300], [950, -306], [1020, -276], [1090, -280]], 1);
+road([[1090, -280], [1194, -254], [1290, -220], [1420, -210], [1530, -254], [1520, -340], [1420, -372], [1310, -360], [1236, -420], [1240, -530], [1310, -600], [1430, -612], [1510, -550], [1500, -460], [1570, -400], [1680, -428], [1710, -525], [1790, -606], [1910, -616], [1986, -540], [1930, -444], [1790, -374], [1694, -300], [1722, -214], [1850, -182], [1990, -210], [2056, -300], [2020, -398], [2090, -472], [2170, -514], [2188, -610], [2180, -790]], 1);
 road([[2180, -790], [2230, -870], [2410, -880], [2530, -940], [2575, -1120], [2565, -1330], [2500, -1480], [2445, -1560], [2440, -1650]], 1);
 road([[220, -1790], [310, -1760], [370, -1820], [450, -1730], [410, -1640], [510, -1600]], 1);
 road([[1400, -2060], [1389, -1953], [1370, -1850], [1420, -1780], [1330, -1710], [1360, -1620]], 1);
@@ -118,7 +119,7 @@ text(20, -1500, "Black|Forest", 22, big); text(-230, -2700, "Mountain Start", 22
 for (const k of ["Witch cottage", "Coven", "Dancing Hill"]) o.push(`<circle cx="${X(w.coven_places[k][0])}" cy="${Y(w.coven_places[k][1])}" r="5" fill="#f2e8d0"/>`); text(-700, -455, "The Coven|Dancing Hill|Witch cottage", 15);
 dot(P["Starting hill"], "Starting hill"); dot(P["Gas station"], "Gas station"); dot(P["Tower of Bazel"], ""); text(-160, -2860, "Tower of Bazel (for now)", 15); dot(P["Thunder Monks"], "", -1); dot(P["Nedward"], "Nedward the Foul", -1);
 text(130, -4070, "Thunder Monks|(for now)", 15);
-text(1900, -330, "Magic race track", 20, 'font-weight="600"'); text(410, -385, "room for more", 15, 'fill="#5c4d3c"'); text(870, -100, "room for more", 15, 'fill="#5c4d3c"');
+
 for (const k in DP) o.push(`<circle cx="${X(DP[k][0])}" cy="${Y(DP[k][1])}" r="5" fill="#f2e8d0"/>`);
 text((w.deep[0][0] + w.deep[2][0]) / 2, Math.max(...w.deep.map(p => p[1])) + 75, "Great Oak, Glowing Pond|Wolf den, Druid Rave|Goblin Camp", 15);
 text((w.deep[0][0] + w.deep[2][0]) / 2, Math.min(...w.deep.map(p => p[1])) - 30, "Deep Black Forest", 19, 'font-weight="700"');
@@ -127,7 +128,7 @@ text(-372, 150, "Goblin", 20, big); text(-210, 310, "Forest", 20, big); text(-79
 mark(1, -95, -190, 1); mark(2, -155, -375, 1); mark(3, w.deep_gate[0] + 45, w.deep_gate[1], 1); mark(4, -765, -2555); mark(5, w.road.at(-1)[0] - 20, w.road.at(-1)[1] + 110, 1);
 mark(6, -100, 100, 1); mark(7, -540, 381, 1); mark(8, -280, 387, 1); mark(9, 220, -180); mark(10, end("HQRoad")[0] - 30, end("HQRoad")[1] - 60); mark(11, end("Keep")[0] - 40, end("Keep")[1] - 60);
 mark(12, ...end("East")); mark(13, ...end("Avenue")); mark(14, end("South")[0] + 40, end("South")[1]); mark(15, end("SouthWest")[0] + 40, end("SouthWest")[1]);
-mark(16, w.mana_road[2][0], w.mana_road[2][1], 1); mark(17, 2130, -3235, 2); mark(18, 2574, -3830, 2); mark(19, 2575, -2870, 2); mark(21, -225, -1780); mark(22, 1389, -1942); mark(23, 1925, -950); mark(28, 1200, -700);
+mark(16, w.mana_road[2][0], w.mana_road[2][1], 1); mark(17, 2130, -3235, 2); mark(18, 2574, -3830, 2); mark(19, 2575, -2870, 2); mark(21, -225, -1780); mark(22, 1389, -1942); mark(23, 1925, -950); mark(28, 1200, -700); mark(29, 640, -262); mark(30, 1082, -280); mark(31, 2184, -745);
 mark(20, 2440, -1625, 2);
 // The ways to Lake Sally, and the path along its shore
 const LS = a => a.map(([x, y]) => [x + 1060, y - 4130]);

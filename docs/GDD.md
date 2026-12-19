@@ -974,7 +974,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 6 | Smalltowne south-west - Goblin Forest | Open (§33) | Stays |
 | 7 | Goblin Forest - Orc Camps | Open (§33.1) | Stays |
 | 8 | Goblin Forest - Mud Swamps | Open (§33.2) | Stays |
-| 9 | Smalltowne east - magic race track, the elves | Barrier | Road east, with two small places on the way |
+| 9 | Smalltowne east - Witches' Camp | Barrier | Road east (§48.15) |
 | 10 | City - Knights HQ | No gate yet | Gate built by the sparring field (§38), shut for now |
 | 11 | City Keep road - King's Keep | Barrier | Up the hill |
 | 12 | City East road - Outskirts, Mountain Town, Mountain Peak | Barrier | One road north, zones against each other |
@@ -993,6 +993,9 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 26 | Mana Well - Lake Sally | Planks built; the lake isn't | Boats at the planks |
 | 27 | Wizard Town - Lake Sally | Not built | **Gate**, opens with 17 and 18 |
 | 28 | Gnome Forest - magic race track | Not built | Scrambled mud path (§48.13) |
+| 29 | Witches' Camp - First Elf Town | Not built | Old road over a bridge (§48.15) |
+| 30 | First Elf Town - magic race track | Not built | The Light Gate (§48.15) |
+| 31 | Magic race track - the elves | Not built | The magic main road (§48.15) |
 | - | Black Forest - the Hunter, then the Gnomes | Open to the Hunters Lodge (2026-12-17); shut beyond it | A forest path to the Gnomes (your fifth map) |
 
 **When the gates open [Proposed, Claude's picks; overrule anything]:**
@@ -1001,7 +1004,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 
 **The gates still hold:** the gnome paths reach the Tower, the Mana Well and the elves, but every way into Wizard Town and the Dragonfields still goes through 17 to 20.
 
-**[Open]** Who the Gnome Wizard is and what they and the Gnomes want, which mobs live in the mob zones without a name and what they drop, what the two small places on the road east are, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
+**[Open]** Who the Gnome Wizard is and what they and the Gnomes want, which mobs live in the mob zones without a name and what they drop, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
 
 **Walled off, for good:** everything else. [Proposed] You never see an invisible wall: each edge gets something that looks like a reason. Thick trees and rocks in the forests, cliffs along Beach Drive, rock on one side and a drop on the other along Mountain Drive, deep swamp and sea in the south and west. Where a road will open later, there's a gate or a barrier.
 
@@ -2351,3 +2354,37 @@ Maps: `docs/elves_map.png` (680 by 800 m) and `docs/elves_view.png` (the mood).
 **Joins:** Gnome Forest (23) in the west, Dragonfields (gate 20) in the north, magic race track in the south. The town is bigger than on your drawing, so it now reaches up to the Dragonfields. The mob zone beside it stays.
 
 **[Open]** When the elves leave and whether you cause it, what they want to know about the dragons (and what they do with the eggs), where their home is, names, quests and lines.
+
+### 48.15 The road east: Witches' Camp, First Elf Town and the magic race track [Maps wait for your changes. Nothing built]
+
+Maps: `docs/east_ruins_map.png` (both ruins, 840 by 420 m), `docs/race_track_map.png` (1160 by 560 m) and `docs/east_view.png` (the mood).
+
+**What you decided (2026-12-19)**
+- The two "room for more" places get a story. **Closest to Smalltowne: an abandoned witches' camp**, overrun with skeletons and undead.
+- **Next to it: the first elf settlement, which failed** because the witches attacked it. Nature already took it back, and there are undead monsters to fight.
+- **The elves made the magic race track** to keep the witches and skeletons away from them. It is not a place you go to race: it is **the main road** from the failed settlement to the elves' town, and that road is a racetrack. The mechanics below are good.
+
+**Witches' Camp (Claude's picks; overrule anything).** Dead trees and torn tents. Places: the Spilled Cauldron, the Bone Field (24 graves, most of them open) and the hollow of the **Bone Giant**, a boss made of all the bones the witches had left. 36 skeletons (easy) and 8 undead (medium).
+- **Why it is empty (idea):** the witches woke the dead to attack the elves. The dead won, and then turned on the witches too.
+
+**First Elf Town (Claude's picks).** Thick green over white ruins. Places: the Burned Tree (their first Great Tree), the Broken Dome, the Green Baths and the fallen homes: the same buildings as in the new town, so you see what was lost. 53 undead (medium), some with moss and flowers growing on them.
+
+**The magic race track (Claude's picks, mechanics approved)**
+| Part | What |
+|---|---|
+| The Light Gate | Where the old road ends. Elf guards let the living in. No car? They lend you a cart |
+| The Jump | Over a pond |
+| The Floating Road | A piece that hangs in the air |
+| The Loop | You need speed to get round |
+| The Corner that changes | Three ways; it picks another one each time |
+| Speed strips | Make you faster |
+| Mana puddles | Make you slide |
+| Two short cuts | Hidden between the trees |
+
+- **Why the dead can't cross:** the road gives light, a row of crystals closes the woods beside it, and skeletons are too slow for the Loop. Bones lie along the first part.
+- **If you fall off or go too slowly,** you are put back at the start of that piece. You lose nothing.
+- The road works both ways.
+
+**Joins:** Smalltowne (9), Witches' Camp - First Elf Town (29), First Elf Town - race track (30), race track - the elves (31). The path from the Gnome Forest (28) comes out just behind the Light Gate.
+
+**[Open]** Whether witches still come back to the camp, what the Bone Giant drops, whether you can save or bury the elf town, names, quests and lines.

@@ -51,6 +51,15 @@
 <text x="1158.8" y="1232.3" font-size="15" text-anchor="middle" fill="#5c4d3c">a big open purple plain</text>
 <text x="1158.8" y="1249.55" font-size="15" text-anchor="middle" fill="#5c4d3c">where dragons eat mana,</text>
 <text x="1158.8" y="1266.8" font-size="15" text-anchor="middle" fill="#5c4d3c">with the Old One asleep in it</text>
+<rect x="557.5" y="1640" width="102.5" height="105" rx="14" fill="#b7a0b8" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="608.8" y="1660.3" font-size="20" text-anchor="middle" font-weight="600">Witches'</text>
+<text x="608.8" y="1683.3" font-size="20" text-anchor="middle" font-weight="600">Camp</text>
+<rect x="660" y="1640" width="107.5" height="105" rx="14" fill="#9dbb8f" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="713.8" y="1660.3" font-size="20" text-anchor="middle" font-weight="600">First</text>
+<text x="713.8" y="1683.3" font-size="20" text-anchor="middle" font-weight="600">Elf Town</text>
+<rect x="772.5" y="1590" width="290" height="140" rx="14" fill="#a9c8dc" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="1160" y="1684.5" font-size="20" text-anchor="middle" font-weight="600">Magic race track</text>
+<text x="1160" y="1705.5" font-size="15" text-anchor="middle" fill="#5c4d3c">the main road to the elves</text>
 <rect x="982.5" y="1362.5" width="170" height="200" rx="14" fill="#a8d3ae" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
 <text x="1067.5" y="1442.5" font-size="20" text-anchor="middle" font-weight="600">Elves</text>
 <text x="1067.5" y="1463.5" font-size="15" text-anchor="middle" fill="#5c4d3c">a beautiful town</text>
@@ -64,10 +73,6 @@
 <text x="770" y="1434.8" font-size="15" text-anchor="middle" fill="#5c4d3c">one huge untouched forest,</text>
 <text x="770" y="1452.05" font-size="15" text-anchor="middle" fill="#5c4d3c">with scrambled mud paths</text>
 <text x="770" y="1469.3" font-size="15" text-anchor="middle" fill="#5c4d3c">and villages that hide</text>
-<rect x="585" y="1680" width="37.5" height="32.5" rx="14" fill="#d6d0c0" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
-<text x="603.8" y="1701.8" font-size="20" text-anchor="middle" font-weight="600"></text>
-<rect x="695" y="1690" width="42.5" height="32.5" rx="14" fill="#d6d0c0" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
-<text x="716.3" y="1711.8" font-size="20" text-anchor="middle" font-weight="600"></text>
 <path d="M784 783 C794.3 769.1 814.6 758.4 834.5 751.3 C854.4 744.1 881.8 738.8 903.3 740.3 C924.8 741.7 942.8 753.8 963.5 760 C984.2 766.2 1009.8 771.3 1027.5 777.5 C1045.3 783.8 1061.4 789.6 1070 797.5 C1078.6 805.4 1079.5 816.7 1079 825 C1078.5 833.3 1068.6 840 1067 847.5 C1065.4 855 1070 862.1 1069.5 870 C1069 877.9 1067.3 887.5 1064 895 C1060.8 902.5 1056.5 910.8 1050 915 C1043.5 919.3 1037.6 916.8 1025 920.5 C1012.4 924.2 996.6 932.6 974.5 937.3 C952.4 941.9 915.3 946 892.5 948.3 C869.7 950.5 854.3 949.3 837.5 951 C820.7 952.8 804.8 958.1 791.5 958.8 C778.2 959.4 768.6 955.8 757.5 955 C746.4 954.2 731.9 955.4 725 954 C718.1 952.6 717.3 950.5 716 946.5 C714.7 942.5 714.7 935.7 717 930 C719.3 924.3 724.5 917.9 730 912.5 C735.5 907.1 743.9 903.3 750 897.5 C756.1 891.7 762.8 884.6 766.5 877.5 C770.3 870.4 771.4 862.2 772.5 855 C773.6 847.8 771.1 846.5 773 834.5 C774.9 822.5 773.8 796.9 784 783 Z" fill="#6fb3d9" stroke="#33606f" stroke-width="2.5"/>
 <text x="890" y="847.5" font-size="22" text-anchor="middle" font-weight="700" fill="#1f4555">Lake Sally</text>
 <text x="890" y="867.5" font-size="15" text-anchor="middle" fill="#1f4555">with the drowned town</text>
@@ -137,9 +142,8 @@
 <path d="M767.5 977.5 C767.5 982.4 767.3 1000.8 767.5 1007 C767.8 1013.2 768.8 1013.3 769 1014.5" fill="none" stroke="#7a3b1d" stroke-width="6" stroke-linecap="round" />
 <path d="M769.3 1015.5 C765.5 1028 748.6 1070.2 746.6 1090.2 C744.6 1110.2 752.4 1127 757.5 1135.8 C762.6 1144.5 774.2 1141.4 777.5 1142.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M1143.5 1037.5 C1143.8 1044.2 1143.1 1065 1145 1077.5 C1146.9 1090 1153.3 1106.7 1155 1112.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
-<path d="M532.5 1742.5 C536.7 1737.9 548.8 1722.5 557.5 1715 C566.3 1707.5 580.4 1700.4 585 1697.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
-<path d="M622.5 1695 C626.3 1693.3 637.9 1683.8 645 1685 C652.1 1686.3 656.7 1699.2 665 1702.5 C673.3 1705.8 690 1704.6 695 1705" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
-<path d="M715 1690 C718.2 1686 731 1673.9 734 1666.2 C737 1658.5 735.6 1648.7 733.1 1643.7 C730.5 1638.8 716.8 1639.8 718.7 1636.5 C720.7 1633.2 733.3 1626.8 744.8 1623.9 C756.4 1621 780.5 1618.3 788 1619.4 C795.5 1620.5 790.7 1624.7 789.8 1630.2 C788.9 1635.8 781.1 1647 782.6 1652.7 C784.1 1658.4 786.4 1662.9 798.8 1664.4 C811.3 1665.9 835.5 1665.2 857.3 1661.7 C879 1658.3 916.1 1648.2 929.3 1643.7 C942.5 1639.2 938.8 1638 936.5 1634.7 C934.3 1631.4 924.8 1626.2 915.8 1623.9 C906.8 1621.7 889.5 1619.1 882.5 1621.2 C875.5 1623.3 878.5 1633.8 873.5 1636.5 C868.5 1639.2 859.7 1639.5 852.8 1637.4 C845.9 1635.3 833.6 1629.3 832.1 1623.9 C830.6 1618.5 836.6 1609.2 843.8 1605 C851 1600.8 853.5 1600.8 875.3 1598.7 C897 1596.6 947.3 1596.2 974.3 1592.4 C1001.3 1588.7 1024 1580.8 1037.3 1576.2 C1050.7 1571.5 1053.1 1566.4 1054.4 1564.5 C1055.7 1562.6 1046.6 1564.9 1045 1565" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
+<path d="M532.5 1742.5 C534.6 1738.8 540.8 1724.6 545 1720 C549.2 1715.4 552.9 1716.3 557.5 1715 C562.1 1713.8 567.1 1714.6 572.5 1712.5 C577.9 1710.4 583.8 1703.7 590 1702.5 C596.3 1701.3 603.3 1706.3 610 1705.5 C616.7 1704.8 623.3 1700 630 1698 C636.7 1696 644.2 1693.9 650 1693.5 C655.8 1693.1 659.6 1693.9 665 1695.5 C670.4 1697.1 676.3 1702.3 682.5 1703 C688.8 1703.7 696.7 1702.1 702.5 1699.5 C708.3 1696.9 711.7 1689.8 717.5 1687.5 C723.3 1685.3 731.3 1685 737.5 1686 C743.8 1687 749.2 1692.4 755 1693.5 C760.8 1694.6 769.6 1692.7 772.5 1692.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
+<path d="M772.5 1692.5 C776.8 1693.6 790.2 1696.5 798.5 1699 C806.8 1701.5 813.1 1705.7 822.5 1707.5 C831.9 1709.3 845 1711.4 855 1710 C865 1708.6 878.3 1704.4 882.5 1699 C886.7 1693.6 884.6 1682.4 880 1677.5 C875.4 1672.6 863.8 1670.3 855 1669.5 C846.3 1668.7 835.2 1674.5 827.5 1672.5 C819.8 1670.5 811.9 1664.6 809 1657.5 C806.1 1650.4 806.9 1637.5 810 1630 C813.1 1622.5 819.6 1615.9 827.5 1612.5 C835.4 1609.1 849.2 1607.4 857.5 1609.5 C865.8 1611.6 874.6 1618.7 877.5 1625 C880.4 1631.3 872.5 1641.3 875 1647.5 C877.5 1653.8 885 1661.2 892.5 1662.5 C900 1663.8 914.2 1660.7 920 1655.5 C925.8 1650.3 922.9 1638.7 927.5 1631.3 C932.1 1623.8 939.2 1614.8 947.5 1611 C955.8 1607.2 969.3 1605.8 977.5 1608.5 C985.7 1611.3 995.7 1620.3 996.5 1627.5 C997.3 1634.7 990.7 1644.6 982.5 1651.5 C974.3 1658.4 957.3 1663 947.5 1669 C937.7 1675 926.3 1680.8 923.5 1687.5 C920.7 1694.2 924 1704.1 930.5 1709 C937 1713.9 951.3 1716.8 962.5 1717 C973.7 1717.2 988.9 1714.9 997.5 1710 C1006.1 1705.1 1012.8 1695.3 1014 1687.5 C1015.3 1679.7 1003.6 1670.2 1005 1663 C1006.4 1655.8 1016.3 1649.3 1022.5 1644.5 C1028.8 1639.7 1038.4 1639.8 1042.5 1634 C1046.6 1628.3 1046.6 1621.5 1047 1610 C1047.4 1598.5 1045.3 1572.5 1045 1565" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M1045 1565 C1047.1 1561.7 1047.9 1548.8 1057.5 1545 C1067.1 1541.3 1090 1545.4 1102.5 1542.5 C1115 1539.6 1125.6 1537.5 1132.5 1527.5 C1139.4 1517.5 1142.3 1498.8 1143.8 1482.5 C1145.2 1466.3 1144.4 1445 1141.3 1430 C1138.1 1415 1130 1402.1 1125 1392.5 C1120 1382.9 1113.8 1379.6 1111.3 1372.5 C1108.8 1365.4 1110.2 1353.8 1110 1350" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M555 1315 C558.8 1316.3 571.3 1323.8 577.5 1322.5 C583.8 1321.3 586.7 1306.3 592.5 1307.5 C598.3 1308.8 610.8 1322.5 612.5 1330 C614.2 1337.5 600 1347.1 602.5 1352.5 C605 1357.9 623.3 1360.8 627.5 1362.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M850 1247.5 C849.5 1252 848.5 1265.5 847.3 1274.3 C846 1283 841.2 1292.8 842.5 1300 C843.8 1307.2 856.7 1311.7 855 1317.5 C853.3 1323.3 835 1328.3 832.5 1335 C830 1341.7 838.8 1353.8 840 1357.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
@@ -170,9 +174,6 @@
 <circle cx="760.4" cy="653.7" r="5" fill="#3a2c20"/><text x="749.4" y="658.7" font-size="15" text-anchor="end">Nedward the Foul</text>
 <text x="532.5" y="745" font-size="15" text-anchor="middle" >Thunder Monks</text>
 <text x="532.5" y="762.25" font-size="15" text-anchor="middle" >(for now)</text>
-<text x="975" y="1680" font-size="20" text-anchor="middle" font-weight="600">Magic race track</text>
-<text x="602.5" y="1666.3" font-size="15" text-anchor="middle" fill="#5c4d3c">room for more</text>
-<text x="717.5" y="1737.5" font-size="15" text-anchor="middle" fill="#5c4d3c">room for more</text>
 <circle cx="363.6" cy="1375.1" r="5" fill="#f2e8d0"/>
 <circle cx="314.9" cy="1374.1" r="5" fill="#f2e8d0"/>
 <circle cx="331.6" cy="1421.4" r="5" fill="#f2e8d0"/>
@@ -210,6 +211,9 @@
 <circle cx="847.3" cy="1277" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="847.3" y="1282.5" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">22</text>
 <circle cx="981.3" cy="1525" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="981.3" y="1530.5" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">23</text>
 <circle cx="800" cy="1587.5" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="800" y="1593" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">28</text>
+<circle cx="660" cy="1697" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="660" y="1702.5" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">29</text>
+<circle cx="770.5" cy="1692.5" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="770.5" y="1698" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">30</text>
+<circle cx="1046" cy="1576.3" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="1046" y="1581.8" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">31</text>
 <circle cx="1110" cy="1356.3" r="14" fill="#8b2f3a" stroke="#fffaf0" stroke-width="3"/><text x="1110" y="1361.8" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">20</text>
 <polyline points="716,984.5 709.5,960 708,935 716,915 735,900 753.5,880 761.5,857.5 760,835 771.5,816 770,802.5 777,777.5 802.5,755.5 837.5,744 872.5,736.5 903,733.5 935,739.5 966,752 997.5,762.5 1030,771 1055,783.8" fill="none" stroke="#a8683c" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/>
 <path d="M640.9 774 C649.1 776.3 676 783.2 690 787.5 C704 791.8 711.4 795.3 725 800 C738.6 804.8 763.8 813.3 771.5 816" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
