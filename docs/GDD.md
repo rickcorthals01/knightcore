@@ -2035,3 +2035,27 @@ The map: [east_farms_map.png](east_farms_map.png), 560 by 580 m with the hills r
 - **A peaceful zone:** farmers, cows and chickens, no mobs.
 
 **[Open]** What the farm stand sells; whether something comes out of the corn at Night; whether the farmers stay angry after Pumpkin Army.
+
+### 48.7 The road north: City Outskirts, Mountain Town, Mountain Peak [Maps drawn 2026-12-19; wait for your changes. Nothing built]
+Three maps, one road going up: [outskirts_map.png](outskirts_map.png) (500 by 580 m), [mountain_town_map.png](mountain_town_map.png) (540 by 600 m) and [mountain_peak_map.png](mountain_peak_map.png) (800 by 700 m). Redraw them with `node tools/draw_north_maps.js`; the tool checks that every building stands on a road and that none overlap.
+
+**The City Outskirts**
+- **From you:** small houses and farmsteads outside the city walls; **Nedward the Foul** lives just outside the walls.
+- **Claude's picks; overrule anything:** poorer and rougher than the East Farms, with mud lanes, patched roofs and vegetable patches. The **Mud Lanes** on one side of the road, the **Back Lanes** on the other, a tavern, a well, a **scrapyard** with wrecked cars, a pig farm and a grain farm.
+- **Nedward's hut** stands apart by the moat, with a telescope pointed at the City. It moves here from the west gate (§23).
+
+**Mountain Town**
+- **From you:** one of the three towns where you recruit soldiers (Automans, mission 3).
+- **Claude's picks; overrule anything:** built on steps against the mountain, with one road of **hairpin bends** going up through it and stone steps as a short cut on foot. Green at the bottom, snow at the top.
+- **The Square** with the inn and the town hall: you recruit here. A **mine** with a smithy, a gas station at the bottom, a MysticalEast at the top, a lookout over the river.
+- **The parking at the top is the end of the road:** from there you walk, as in your story.
+
+**The Mountain Peak (Thunder Mountain)**, straight from your "Gift of the God(s)":
+- **The cottage** at the bottom: you wake up here when you fall.
+- **On foot,** up a narrow, freezing path with **mountain wolves** and **the image of an angel, three times**.
+- **Three jumps** over ravines, each harder than the last: the broken bridge, the ice pillars, the thin ridge.
+- **The monastery:** steel gates you knock on with a charged heavy attack, empty halls, and the courtyard at the back where the monks pray. Asgrath, your own room, the target dummies.
+- **Rabbits** close by for the blot, **mountain goats** a little further.
+- **Claude's picks; overrule anything:** the summit behind the courtyard where the lightning strikes; an **ice cave** with the demon commander's item (the Witch's "War with the Dark"); and a **sled run** back down to the cottage, open once you've been with the monks, so you never have to do the jumps backwards.
+
+**[Open]** Names for the inn, the tavern and the people of Mountain Town; what the angel is; whether the Outskirts get thieves at Night. **Beetleham** (the paladins' village with the church in your "War with the Dark", near Subadoo and a river) isn't on the world map yet.
