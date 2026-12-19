@@ -455,7 +455,7 @@ See the [rough world map](reference/world_map_rough.jpg). How to read it:
 - North is up.
 
 **The regions, and how they join up:**
-- **Smalltowne** (marked "smallville" on the map; the name stays Smalltowne, decided 2026-12-11) is in the south-middle. The **starter hill** is just south-east of it.
+- **Smalltowne** (marked "smallville" on the map; the name stays Smalltowne, decided 2026-12-11) is in the south-middle. The **starter hill** is just south-east of it. *(2026-12-19: it becomes the **Starting Crater**, a zone of its own south of the town, §48.23.)*
   - **North:** the road runs through the **Black Forest** to **Mountain Start**.
   - **South-west:** a road goes into the **Goblin Forest**. The **Orc Camps** (west) and the **Mud Swamps** (east) are south of it.
   - **East:** a road to an area marked "(coming later)".
@@ -495,7 +495,7 @@ See the [rough sketch](reference/smalltowne_sketch.jpg). It's a draft: keep the 
 - **Exits and what's along them:**
   - **North-west road, by MagicBurger:** Globby's workshop and the gas station are off this road. It leads out to the forest and becomes the Road to the City **[Proposed]**.
   - **North-east dirt path, from the Job Center:** the horse breeder (paddock and barn) is off this path, which continues to the forest.
-  - **South forest path:** leads to the **starting hill**, where you arrive in beat 1.
+  - **South forest path:** leads to the **starting hill**, where you arrive in beat 1. *(Becomes the road to the Starting Crater, §48.23.)*
   - **South-west main road:** where it leads will be decided later.
 
 ### 15.1b The City (layout sketch, 2026-12-11)
@@ -619,7 +619,7 @@ You get the orb in beat 12. It works as the game's phone and menu: calls and tex
 
 | # | Beat | Introduces |
 |---|---|---|
-| 1 | Wake up in Isekailand on the starting hill; EnergyKnight finds you and teaches you Energy on the walk to Smalltowne | Movement, Energy, tutorial |
+| 1 | Wake up in Isekailand on the starting hill (becomes the Starting Crater, §48.23); EnergyKnight finds you and teaches you Energy on the walk to Smalltowne | Movement, Energy, tutorial |
 | 2 | Explore Smalltowne (MagicBurger, MysticalEast; the Job Center is closed) | Shops, silver, buffs, flirting |
 | 3 | Tavern: EnergyKnight insults a bar wench, her boyfriend's Subaru Templars arrive, a 4v2 fight, and the wench accepts EnergyKnight | Dating showcase, group combat |
 | 4 | "Get a job, bum": goblins and orcs steal your wallet in the Job Center queue; you get the package delivery job and need a steed | Jobs, combat |
@@ -955,13 +955,13 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 - **King's Keep, Goblin Forest, Orc Camps and Mud Swamps** stay where they were. (Built a little closer to Smalltowne, so you don't walk an empty road: §33. King's Keep moved next to the City on 2026-12-19: §48.17.)
 - **The Gnome Wizard** lives on the east side of the Black Forest road. A path runs from there to the **Gnomes**, in the middle of the wild forest. From the Gnomes, one path goes north to the Tower of Bazel and one south-east to the elves.
 - **Lake Sally, the Grand Lake** (your fourth map, 2026-12-16): a big lake (about 1,150 by 830 m) against the west side of Wizard Town, between Mountain Drive, South Farms and the Mana Well. The old wizard town stands under the water (side quest "Sally"); people who want to find it wait on the planks by the shore. It replaces the "steep drop" there.
-- **Mob zones** (your fourth map): 14 places off the roads where mobs keep coming back, so you can **farm** them. Mostly animals, or mobs that belong to that area. **Which mobs goes where: you decide later.**
+- **Mob zones** (your fourth map): 14 places off the roads where mobs keep coming back, so you can **farm** them. Mostly animals, or mobs that belong to that area. **Which mobs go where:** Claude's picks in §48.22; overrule anything.
 - **Your fifth map (2026-12-17):**
   - **The Hunter** lives in the mob zone east of the Black Forest road, between the Deep Black Forest and the Coven, with a short road to the house. From there a path goes on to the Gnomes. This is the Hunters Lodge of the Boar Hunt (design: §36).
   - **Boars** live round the Hunter and in the Gnome Forest.
   - **Water elementals** live on the south shore of Lake Sally, along the road from the Mana Well to Wizard Town.
   - **Dragonkin** live in the west of the Dragonfields (§48.12).
-  - Six more mob zones without a name yet: one along that same road (south side), two on the way to the Tower of Bazel, one south of the Dragonfields and two by the elves. So there were 22 zones; two of them went into the Dragonfields on 2026-12-19, three more into the Gnome Forest. So there are 17 now.
+  - Six more mob zones without a name yet: one along that same road (south side), two on the way to the Tower of Bazel, one south of the Dragonfields and two by the elves. So there were 22 zones; two of them went into the Dragonfields on 2026-12-19, three more into the Gnome Forest. So there are 17 now, A to Q on the world map (§48.22).
 - **The cool location** is the **elves' town** (decided 2026-12-19, §48.14).
 
 | # | Join | Now | Plan |
@@ -998,6 +998,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 31 | Magic race track - the elves | Not built | The magic main road (§48.15) |
 | 32 | Automan Desert - Templar HQ | Not built | Road north out of the desert (your drawing, 2026-12-19) |
 | 33 | The elves - Beetleham | Not built | Long road south-east (your drawing, 2026-12-19) |
+| 34 | Smalltowne - Starting Crater | Nothing there; the old starting hill stands inside Smalltowne | Dirt road south (your request, 2026-12-19) |
 | - | Black Forest - the Hunter, then the Gnomes | Open to the Hunters Lodge (2026-12-17); shut beyond it | A forest path to the Gnomes (your fifth map) |
 
 **When the gates open [Proposed, Claude's picks; overrule anything]:**
@@ -1006,7 +1007,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 
 **The gates still hold:** the gnome paths reach the Tower, the Mana Well and the elves, but every way into Wizard Town and the Dragonfields still goes through 17 to 20.
 
-**[Open]** Who the Gnome Wizard is and what they and the Gnomes want, which mobs live in the mob zones without a name and what they drop, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
+**[Open]** Who the Gnome Wizard is and what they and the Gnomes want, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
 
 **Walled off, for good:** everything else. [Proposed] You never see an invisible wall: each edge gets something that looks like a reason. Thick trees and rocks in the forests, cliffs along Beach Drive, rock on one side and a drop on the other along Mountain Drive, deep swamp and sea in the south and west. Where a road will open later, there's a gate or a barrier.
 
@@ -2406,7 +2407,7 @@ You asked whether any zones were forgotten. Claude went through all the files in
 - **The way to Beetleham fits your story:** you flee east and then go south (Subadoo, South Farms, Wizard Town, Dragonfields, the elves, Beetleham), and heal the same zones on the way back. Gates 18 to 20 must be open by then.
 - **The Templar HQ** was already small in the north of the desert map (§48.5). It is now its own zone, with the Hill across from it.
 
-**Zones still to design:** the mob zones (the rule for those: §48.20).
+**Zones still to design:** none. The mob fields are in §48.22 and the Starting Crater in §48.23.
 
 ### 48.17 King's Keep [The feeling of the outside approved by you 2026-12-19; the maps are a proposal. Not built]
 Two pictures: from above, [kings_keep_map.png](kings_keep_map.png) (720 by 520 m), and the halls, [kings_keep_inside.png](kings_keep_inside.png). Redraw both with `node tools/draw_keep_maps.js`.
@@ -2522,3 +2523,55 @@ The map: [templar_hq_map.png](templar_hq_map.png), 600 by 480 m. Redraw it with 
 - **After you win:** the Automans come in through the hole in the east wall, and you escape by the road south.
 
 **[Open]** The Grand Master's name and what he drops; what the fortress is afterwards (Claude's pick: an Automan post with a flag to take).
+
+### 48.22 The mob fields [Proposal, 2026-12-19; nothing built except J]
+Three sheets: [the north](mob_fields_north.png), [the coast and the Black Forest](mob_fields_west.png), [the Mana Well, the Tower and the elves](mob_fields_east.png). Redraw them with `node tools/draw_mob_maps.js`; the outlines are in `tools/mob_zones.js` and the world map uses the same ones.
+
+**From you:** open fields that attach to the areas round them, no roads (§48.20). The places are from your maps; the openings are new, and A and B moved a bit so they reach their neighbours. **Which mobs live where is Claude's pick; overrule anything.**
+
+| | Field | You walk in from | Who | Level | The trick |
+|---|---|---|---|---|---|
+| A | Goat Slope | Mountain Town | 14 mountain goats, the Old Ram | Medium, hard | They ram you, off a ledge if they can |
+| B | Wolf Moor | Field C | 12 wolves, 2 pack leaders | Medium, hard | Beat both leaders and the packs run off |
+| C | The King's Hunting Field | King's Keep, west side | 10 royal deer, 8 poachers | Harmless, medium | The deer only run; the poachers shoot |
+| D | Dummy Field | Knights HQ, past the obstacle course | 16 loose training dummies, a big one | Easy, medium | Hit once too often. Now they hit back |
+| E | Rice Fields | Subaru Mountain | 12 kappas, the Old Kappa | Medium, hard | Bow: they bow back, spill the water on their head, and are weak |
+| F | Gull Cliffs | Mountain Start | 18 giant gulls, the Gull King | Easy, medium | They steal food from your bag; beat them and you get it back |
+| G | Web Field | Black Forest road, Gnome Wizard | 12 giant spiders, a very big one | Medium, hard | Webs slow you down; fire burns them |
+| H | Bear Field | Black Forest road, Deep Black Forest | 7 bears, the Sleeping Bear | Medium, hard | The big one sleeps until you wake it |
+| I | Goblin Field | Black Forest road, Deep Black Forest | 18 goblins, 3 orcs | Easy, medium | Packs of three, with piles of stolen things |
+| J | Boar Grounds | Hunters Lodge | Boars and tuskers | | **Already built** (§36.1); nothing changes |
+| K | Pumpkin Field | Witches' Camp | 14 walking pumpkins, a giant one | Medium, hard | They look like normal pumpkins until you come close |
+| L | Goose Field | Smalltowne side of the Black Forest, Goblin Forest | 12 angry geese, the Goose King | Easy, medium | The first field you find |
+| M | The South Shore | Mana Well | Water elementals | Medium, hard | Designed with Lake Sally (§48.10) |
+| N | Slug Meadow | Mana Well | 14 glow slugs, a fat one | Medium, hard | They shoot mana water at you |
+| O | Stone Field | Tower of Bazel, west side | 8 stone golems | Hard | Just rocks, until you walk past |
+| P | Apprentice Field | Tower of Bazel, north side | 12 lost apprentices | Medium | They teleport, mostly to the wrong place |
+| Q | Unicorn Field | The elves | 8 unicorns, the Old Mare | Hard | The elves say they're gentle |
+
+**For all of them (Claude's picks):**
+- **Mobs come back** after about two minutes, never while you're looking or close by (as at the hubs, §36).
+- **The strong one** comes back once a day and has the 10% gear chance of a tusker (§47.2).
+- **Trees or rocks close the sides.** Where they stop, you can walk in.
+- **New enemies to make:** goats, poachers, dummies, kappas, gulls, bears, pumpkins, geese, glow slugs, golems, apprentices and unicorns. The others exist.
+
+**[Open]** What each one drops.
+
+### 48.23 The Starting Crater [From you, 2026-12-19; nothing built]
+The map: [starting_crater_map.png](starting_crater_map.png), 330 by 320 m. Redraw it with `node tools/draw_starting_crater_map.js`.
+
+**From you:** the starting hill gets its own zone right below Smalltowne, and it's a **crater** now.
+
+**Claude's picks; overrule anything:**
+- **You made the crater.** You fell out of the sky into this world, and you wake up at the bottom in a hole in your own shape. It's about 130 m across and 14 m deep, and it still smokes.
+- **Walking up out of it** teaches you to move. You see only the crater at first, and then the world when you reach the edge.
+- **The edge:** EnergyKnight waits there between empty cans, on the spot with the **first view of Smalltowne**. From there the race to town starts, as now.
+- **All the trees are knocked over,** pointing away from you. Glowing chips lie around that came down with you.
+- **A flattened car,** still warm. Nobody asks whose it is.
+- **The scarecrow's field** lies by the road into town.
+- **Later that day** people from town stand on the edge, looking.
+- **Safe:** no enemies.
+
+**When this gets built:** the hill leaves Smalltowne; the start of the story, EnergyKnight's spot and the race move (`story_director.gd`: HILL_SPAWN, HILL_EK), the forest path gets longer, and his lines that mention the hill need a check with you.
+
+**[Open]** What the glowing chips are, and whether they matter later.
