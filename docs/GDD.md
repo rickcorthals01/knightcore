@@ -590,7 +590,7 @@ Your sketches in `Developer Text Folder/`. Read as below; each area gets its own
 | **The City** | See §15.1b. Hospital (respawn), Armour/Clothes, Weapons, Arms + gun range, Potion Seller, Nightclub, Gentleman's Club, Greedy Goblin, Knight's Guild, Wizard's Guild, Camelot Cuts (barber/customisation), shady alley (Strange Potions seller, witch), Car Workshop, MagicBurger, MysticalEast, Inn | Hub |
 | **Outskirts** | Small houses and farmsteads outside the walls; Nedward the Foul | |
 | **Road East** | A race-track road downhill through flat land; gas station; MagicBurger | |
-| **Subadoo** | A Japanese-inspired village: sake bars, karaoke clubs, the Subarese. Katana (Knight), Rent-a-Girlfriend (Wizard), Curse of Oil (Witch) | Ideas: §45 |
+| **Subadoo** | A Japanese-inspired city, smaller than the main City: sake bars, karaoke clubs, the Subarese. Katana (Knight), Rent-a-Girlfriend (Wizard), Curse of Oil (Witch) | Ideas: §45 |
 | **Mermaid Waterfalls** | Date a mermaid. Water spells (Wizard), harpoon (Knight), Rivers of Blood (Witch) | |
 | **Wizard Sanctum**, **Knight Training Grounds**, **Tower of Bazel**, **Thunder Monks' mountain**, **Druid Rave** | Class and side locations | Placed in §15.0 (Druid Rave still open) |
 
@@ -1717,6 +1717,7 @@ Research: `reports/Clothes and gear for characters.md`. Today clothes are only c
 4. The looks of everything else: later, with the polish (systems before polish).
 
 ## 45. Ideas for Subadoo (your notes, from 2026-12-19) [Ideas only; nothing built]
+- **A smaller city, like the main City (your words, 2026-12-19).** It was a village before.
 - **"Shop HQ offices in Subadoo"** (2026-12-19). Read as: the shop brands you know from the road and the City (MagicBurger, MysticalEast and so on) have their head offices here. To confirm: it could also mean a shop, an HQ and offices.
 - Still to decide: which brands, whether you can go inside, and what you do there.
 - Before it's built: reference pictures from you, like every new place.
