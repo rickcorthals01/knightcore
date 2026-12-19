@@ -163,14 +163,38 @@ const MAZE = [[[486, 262], [560, 232], [600, 190], [660, 212], [720, 176]], [[60
 put(...MAZE.map(p => wide(p, 9, "#6d4a4a")), ...MAZE.map(p => wide(p, 6, "#8a6258")));
 
 // Roads
-const streets = () => { put(...DIRT.map(p => wide(p, 12, "#5f4a30")), ...DIRT.map(p => wide(p, 9, "#b58f5e")), wide(WEST, 16, "#6f6a5f"), wide(MAIN, 16, "#6f6a5f"), wide(WEST, 12.5, "#a8a297"), wide(MAIN, 12.5, "#a8a297"), wide(MAIN, 1.2, "#f3ecd6", 'stroke-dasharray="14 12"'), wide(WEST, 1.2, "#f3ecd6", 'stroke-dasharray="14 12"')); };
+const GOOD = MAIN.slice(0, MAIN.findIndex(p => p[0] > 470) + 1), BROKEN = MAIN.slice(GOOD.length - 1);
+const streets = () => { put(...DIRT.map(p => wide(p, 12, "#5f4a30")), ...DIRT.map(p => wide(p, 9, "#b58f5e")), wide(WEST, 16, "#6f6a5f"), wide(GOOD, 16, "#6f6a5f"), wide(WEST, 12.5, "#a8a297"), wide(GOOD, 12.5, "#a8a297"), wide(GOOD, 1.2, "#f3ecd6", 'stroke-dasharray="14 12"'), wide(WEST, 1.2, "#f3ecd6", 'stroke-dasharray="14 12"')); };
 streets();
+// The road breaks down: cracks after the hub, then holes, then loose slabs with mana in between, and one crater
+const CRATER = [1018, 531];
+function brokenRoad() {
+	put(wide(BROKEN, 15, "#6b5a40", 'opacity="0.85"'), wide(BROKEN, 11, "#8a7350", 'opacity="0.9"'));
+	const step = 5.2; let d = 0, next = 0;
+	for (let i = 1; i < BROKEN.length; i++) {
+		const [ax, ay] = BROKEN[i - 1], [bx, by] = BROKEN[i], l = Math.hypot(bx - ax, by - ay), r = Math.atan2(by - ay, bx - ax);
+		for (; next < d + l; next += step) {
+			const f = (next - d) / l, x = ax + (bx - ax) * f, y = ay + (by - ay) * f, k = Math.max(0, Math.min(1, (x - 470) / 720));
+			if (Math.hypot(x - CRATER[0], y - CRATER[1]) < 17) continue;
+			for (const lane of [-4.2, 0, 4.2]) {
+				if (rnd() < k * 0.72 - 0.02) { if (x > 820 && rnd() < 0.3) put(blob(x - Math.sin(r) * lane, y + Math.cos(r) * lane, 2.2, "#63c8f5", 0.3, 'opacity="0.8"')); continue; }
+				const s = k * 2.2, jx = (rnd() - 0.5) * s, jy = (rnd() - 0.5) * s, w = step + 0.5 - k * 1.5, h = 4.7 - k * 0.9, c = () => (rnd() - 0.5) * (0.3 + k * 1.6), q = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([a, b]) => ((a + c()) * S).toFixed(1) + " " + ((b + c()) * S).toFixed(1));
+				put(at(x - Math.sin(r) * lane + jx, y + Math.cos(r) * lane + jy, deg(r) + (rnd() - 0.5) * 34 * k, `<path d="M${q.join("L")}Z" fill="${["#a8a297", "#9c968b", "#b0aa9f"][Math.floor(rnd() * 3)]}" ${k > 0.12 ? 'stroke="#4b463d" stroke-width="1.2"' : ""}/>`));
+			}
+			if (k < 0.3 && Math.floor(next / step) % 2) put(at(x, y, deg(r), R(4, 1.2, "#f3ecd6", "")));
+			if (rnd() < 0.1 + k * 0.1) { const e = (rnd() - 0.5) * 8; put(at(x, y, deg(r) + 90, `<path d="M${-9} ${e}l5 -4l4 6l5 -5l5 4" fill="none" stroke="#3a342b" stroke-width="2"/>`)); }
+		}
+		d += l;
+	}
+	put(blob(...CRATER, 19, "#5b4a34", 0.14), blob(...CRATER, 14.5, "#2b2430", 0.14, INK), blob(CRATER[0] + 1, CRATER[1] + 1, 8.5, "#3f7fe0", 0.18), blob(CRATER[0], CRATER[1], 5, "#63c8f5", 0.2));
+	for (const p of DIRT) for (let i = 4; i < p.length - 4; i++) { const [x, y] = p[i], k = (x - 640) / 600; if (k > 0 && rnd() < k * 0.75) put(blob(x + rnd() * 6 - 3, y + rnd() * 6 - 3, 1.6 + rnd() * 2.2, x > 900 && rnd() < 0.4 ? "#5fa8e0" : "#5b4630", 0.25)); }
+}
 // The City's wall in the west
 const WALL = [[137, -20], [6, 408], [-60, 388]]; put(wide(WALL.map(([x, y]) => [x + 22, y + 6]), 14, "#4f9fc2"), wide(WALL, 10, "#4b4640"), wide(WALL, 6.5, "#9a958a"), at(125, 106, 34, R(20, 16, "#a8a297")), at(104, 92, 34, R(14, 26, "#e2cf9a") + R(16, 8, "#6f7690", INK, 0, -14) + R(16, 8, "#6f7690", INK, 0, 14)));
 
 // Mana: puddles that glow
 const puddle = (x, y, r) => put(blob(x, y, r * 1.7, "#7fe3ff", 0.15, 'opacity="0.22"'), blob(x, y, r, "#3f7fe0", 0.18, 'stroke="#2b3f8a" stroke-width="2"'), blob(x - r * 0.1, y - r * 0.1, r * 0.6, "#63c8f5", 0.2), circ(x - r * 0.25, y - r * 0.25, r * 0.18, "#eafcff"));
-for (const [x, y, r] of [[222, 420, 9], [320, 400, 11], [470, 520, 13], [345, 545, 10], [480, 640, 14], [620, 600, 13], [660, 560, 9], [820, 560, 16], [890, 590, 11], [760, 610, 9], [930, 680, 18], [1010, 590, 11], [1020, 470, 12], [1100, 440, 15], [1250, 450, 13], [1230, 560, 16], [1120, 590, 10], [1310, 640, 17], [1200, 700, 10], [1060, 660, 9]]) puddle(x, y, r);
+for (const [x, y, r] of [[222, 420, 9], [320, 400, 11], [470, 520, 13], [345, 545, 10], [480, 640, 14], [620, 600, 13], [660, 560, 9], [820, 560, 16], [890, 590, 11], [760, 610, 9], [930, 680, 18], [1020, 470, 12], [1100, 440, 15], [1250, 450, 13], [1230, 560, 16], [1120, 590, 10], [1310, 640, 17], [1200, 700, 10], [1060, 660, 9]]) puddle(x, y, r);
 // Giant vegetables
 const bigCabbage = (x, y, r) => put(circ(x + 3, y + 4, r, "#1c2a18", 'opacity="0.35"'), blob(x, y, r, "#5fa84a", 0.1, INK), blob(x, y, r * 0.72, "#86c766", 0.12), blob(x, y, r * 0.4, "#c5ecA0", 0.12));
 const bigPumpkin = (x, y, r) => put(circ(x + 3, y + 4, r, "#2a2a12", 'opacity="0.35"'), circ(x, y, r, "#e8801f", INK), ...[0.75, 0.42].map(k => at(x, y, 0, `<ellipse rx="${r * k * S}" ry="${r * S}" fill="none" stroke="#a9530f" stroke-width="2"/>`)), circ(x, y, r * 0.16, "#3f6b25", INK));
@@ -188,7 +212,7 @@ put(blob(934, 396, 46, "#2a1226", 0.12, 'stroke="#12060f" stroke-width="4"'), bl
 // --- The hub and the farms ---
 KEEP = (x, y) => inside(EDGE, x, y) && !FIELDS.some(p => inside(p, x, y)) && near(WALL, x, y) > 16;
 const HUB = [[236, 228], [250, 204], [292, 198], [330, 214], [372, 252], [388, 300], [366, 336], [316, 344], [262, 330], [232, 284]];
-put(`<path d="${shape(HUB)}" fill="#c9a66c"/>`); streets(); put(blob(306, 268, 21, "#6f6a5f", 0.04), blob(306, 268, 19, "#d8c79c", 0.04));
+put(`<path d="${shape(HUB)}" fill="#c9a66c"/>`); streets(); brokenRoad(); put(blob(306, 268, 21, "#6f6a5f", 0.04), blob(306, 268, 19, "#d8c79c", 0.04));
 const YARD = [[[306, 268], [282, 290]], [[306, 268], [316, 296]], [[316, 290], [342, 312]], [[306, 268], [330, 254]]]; put(...YARD.map(p => wide(p, 5, "#e8d6a8"))); put(blob(306, 268, 19, "#d8c79c", 0.04));
 put(wide([...HUB, HUB[0]], 5, "#4b3320", 'stroke-dasharray="9 3"'), wide([...HUB, HUB[0]], 2, "#a3713f", 'stroke-dasharray="9 3"'));
 for (const [x, y, r] of [[248, 207, 40], [370, 296, 32], [238, 296, -32]]) put(at(x, y, r, R(13, 17, "#a8a297", "") + R(4, 5, "#7a5330", INK, 0, -10.5) + R(4, 5, "#7a5330", INK, 0, 10.5)));
@@ -217,9 +241,9 @@ PACKS.forEach(p => count(...p)); const total = PACKS.reduce((a, p) => a + p[2], 
 put(`<g transform="translate(${X(934)} ${Y(352)})"><path d="M-20 12L-20 -8L-10 2L0 -14L10 2L20 -8L20 12Z" fill="#ffd23f" stroke="#2b2116" stroke-width="3"/></g>`);
 frame();
 
-label(306, 186, "The Farmers' Hub", "safe; quests, beds, a shop", 28); label(262, 112, "good wheat", "", 17); label(334, 398, "The Giant Vegetables", "", 24); label(646, 182, "The Black Corn", "a maze; demons", 28); label(606, 66, "Burnt farm", "", 18); label(760, 474, "The Floating Fields", "jump from piece to piece", 25); label(934, 452, "The Rotten Heart", "where mana and corruption meet", 24); label(1166, 444, "The Wizards' Dump", "barrels of old mana", 25); label(1170, 690, "shining wheat", "", 18); label(690, 730, "shining wheat", "", 18); label(330, 786, "Lake Sally", "", 24); label(262, 712, "The Lake Shore", "slugs in the reeds", 22); label(600, 455, "dead fields", "", 18);
+label(306, 186, "The Farmers' Hub", "safe; quests, beds, a shop", 28); label(262, 112, "good wheat", "", 17); label(334, 398, "The Giant Vegetables", "", 24); label(646, 182, "The Black Corn", "a maze; demons", 28); label(606, 66, "Burnt farm", "", 18); label(760, 474, "The Floating Fields", "jump from piece to piece", 25); label(934, 452, "The Rotten Heart", "where mana and corruption meet", 24); label(1166, 444, "The Wizards' Dump", "barrels of old mana", 25); label(1018, 560, "crater", "go round it", 18); label(1170, 690, "shining wheat", "", 18); label(690, 730, "shining wheat", "", 18); label(330, 786, "Lake Sally", "", 24); label(262, 712, "The Lake Shore", "slugs in the reeds", 22); label(600, 455, "dead fields", "", 18);
 way(140, 56, "&#8598; the City, south road gate", "start"); way(10, 462, "&#8592; the City, south-west gate", "start"); way(1282, 786, "to Wizard Town &#8595;", "end"); way(1300, 280, "Subadoo &#8593;", "end");
 const svg = (s) => s;
-panel("The South Farms", [[dash("#6f6a5f", 28) + dash("#a8a297", 22), "Road"], [dash("#5f4a30", 20) + dash("#b58f5e", 15), "Farm tracks (you can drive)"], ['<circle cx="28" r="20" fill="#7fe3ff" opacity="0.3"/><circle cx="28" r="13" fill="#3f7fe0" stroke="#2b3f8a" stroke-width="2"/><circle cx="27" cy="-1" r="7" fill="#63c8f5"/>', "Spilled mana: clean it up"], ['<circle cx="28" r="16" fill="#2b1018" stroke="#ff4a5a" stroke-width="3"/><path d="M28 -14L36 11L15 -4H41L20 11Z" fill="none" stroke="#ff4a5a" stroke-width="2"/>', "Witch circle: demons come out, break it"], [dash("#3a2730", 26), "Corrupted crops"], [dash("#6fc3d8", 26), "Crops full of mana"], ['<rect x="10" y="-12" width="36" height="24" fill="#6f6258" stroke="#2b2116" stroke-width="2"/><path d="M22 -12l6 8l-4 7l9 6l5 -12l-4 -9Z" fill="#1d1612"/>', "Empty farm: win it back"], ['<path d="M8 12L8 -8L18 2L28 -14L38 2L48 -8L48 12Z" fill="#ffd23f" stroke="#2b2116" stroke-width="3"/>', "Boss"], ['<circle cx="28" r="18" fill="#3f6b33"/>', "Trees on hills: the edge"]],
+panel("The South Farms", [[dash("#6f6a5f", 28) + dash("#a8a297", 22), "Road"], [dash("#6b5a40", 24) + '<rect x="2" y="-9" width="14" height="10" fill="#a8a297" stroke="#4b463d" transform="rotate(-8 9 -4)"/><rect x="22" y="-3" width="13" height="10" fill="#a8a297" stroke="#4b463d" transform="rotate(14 28 2)"/><rect x="41" y="-9" width="12" height="9" fill="#a8a297" stroke="#4b463d" transform="rotate(-20 47 -4)"/>', "Broken road: worse the deeper you go"], [dash("#5f4a30", 20) + dash("#b58f5e", 15), "Farm tracks (you can drive)"], ['<circle cx="28" r="20" fill="#7fe3ff" opacity="0.3"/><circle cx="28" r="13" fill="#3f7fe0" stroke="#2b3f8a" stroke-width="2"/><circle cx="27" cy="-1" r="7" fill="#63c8f5"/>', "Spilled mana: clean it up"], ['<circle cx="28" r="16" fill="#2b1018" stroke="#ff4a5a" stroke-width="3"/><path d="M28 -14L36 11L15 -4H41L20 11Z" fill="none" stroke="#ff4a5a" stroke-width="2"/>', "Witch circle: demons come out, break it"], [dash("#3a2730", 26), "Corrupted crops"], [dash("#6fc3d8", 26), "Crops full of mana"], ['<rect x="10" y="-12" width="36" height="24" fill="#6f6258" stroke="#2b2116" stroke-width="2"/><path d="M22 -12l6 8l-4 7l9 6l5 -12l-4 -9Z" fill="#1d1612"/>', "Empty farm: win it back"], ['<path d="M8 12L8 -8L18 2L28 -14L38 2L48 -8L48 12Z" fill="#ffd23f" stroke="#2b2116" stroke-width="3"/>', "Boss"], ['<circle cx="28" r="18" fill="#3f6b33"/>', "Trees on hills: the edge"]],
 	"Who's there (how many)", [["easy", "Easy: crazy vegetables, scarecrows"], ["medium", "Medium: slugs, small demons"], ["hard", "Hard: big demons, mana monsters"]], "south_farms_map.svg");
 console.log("south farms", W, H, "enemies:", total);

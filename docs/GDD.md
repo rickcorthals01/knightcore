@@ -2061,7 +2061,7 @@ Three maps, one road going up: [outskirts_map.png](outskirts_map.png) (500 by 58
 
 **[Open]** Names for the inn, the tavern and the people of Mountain Town; what the angel is; a name for the bandit boss. **Beetleham** (the paladins' village with the church in your "War with the Dark", near Subadoo and a river) isn't on the world map yet.
 
-### 48.8 The South Farms [Map drawn 2026-12-19; waits for your changes. Nothing built]
+### 48.8 The South Farms [Map approved by you 2026-12-19 ("great"); nothing built]
 The map: [south_farms_map.png](south_farms_map.png), 1370 by 800 m. Redraw it with `node tools/draw_south_farms_map.js`.
 
 **From you (2026-12-19):**
@@ -2069,6 +2069,7 @@ The map: [south_farms_map.png](south_farms_map.png), 1370 by 800 m. Redraw it wi
 - **Tainted by magic leftovers:** reckless wizards leave mana everywhere, and it turns the land strange.
 - **Witches** were busy here too, trying to corrupt the crops, so some **demons** have spawned.
 - **A group of farmers in a hub** gives quests to help bring the zone back to peace.
+- **The road breaks down the deeper you get** into demon and mana monster territory. (Claude's pick for how: whole up to the hub, then cracks, then holes, then loose slabs with mana in between. A **crater** past the Rotten Heart blocks the main road, so you go round it: over the southern farm track, or past the Wizards' Dump. Slabs make a fast car jump and shake. When the zone is at peace, the farmers mend the road, so the way to Wizard Town gets easy.)
 
 **The places (Claude's picks; overrule anything).** You come from the City into the safe, green west. The further east you go, the stranger and harder it gets.
 - **The Farmers' Hub:** behind a wooden fence, with a fire in the middle, a great barn, a kitchen, beds and a shop. Safe. The last good fields lie round it.
