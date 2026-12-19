@@ -2317,7 +2317,7 @@ Maps: `docs/gnome_forest_map.png` (1680 by 1230 m), `docs/gnome_wizard_map.png` 
 
 **[Open]** The Gnome Wizard's name and quests (idea: a gnome book that you help to fill), what the gnomes want from you, and your forest creatures.
 
-### 48.14 The elves' town [Maps wait for your changes. Nothing built]
+### 48.14 The elves' town [Maps approved by you 2026-12-19 ("Nothing, it's great"); nothing built]
 
 Maps: `docs/elves_map.png` (680 by 800 m) and `docs/elves_view.png` (the mood).
 
