@@ -2241,7 +2241,7 @@ The road comes in from the Mana Well (16), a forest path goes out to the Gnomes 
 
 **[Open]** Which enemies live inside, whether Knights and Witches can climb it too (the pages could work for everyone in the tower), who Bazel was and where Bazel went, the lines of the people in the camp and the Garden, and the reward beside the scroll.
 
-### 48.12 The Dragonfields [Maps wait for your changes. Nothing built]
+### 48.12 The Dragonfields [Maps approved by you 2026-12-19 ("great job again!"); nothing built]
 
 Maps: `docs/dragonfields_map.png` (from above, 1250 by 950 m) and `docs/dragonfields_view.png` (what it looks like when you stand there).
 
@@ -2257,7 +2257,7 @@ Maps: `docs/dragonfields_map.png` (from above, 1250 by 950 m) and `docs/dragonfi
 |---|---|
 | The Spill | Where the wizards did it: a broken stone circle full of purple mana. It runs out through cracks over the whole plain. Boss: **the Glutton**, a dragon that ate so much that it lives on top of it |
 | Mana crystals | Grow all over the field. Dragons graze on them in herds |
-| The Old One | 700 m long, its back 100 m up. One crack runs to its nose: it smells the mana in its sleep |
+| The Old One | 700 m long, its back 100 m up. One crack runs under its head, then on to the south, where it branches (your change): it smells the mana in its sleep |
 | The Breath | Every few minutes the Old One breathes out and burns everything before its nose, the road too. You see the smoke first: wait, then run or drive |
 | The Roost | A nest on its back, with eggs and a mother dragon. You walk up the tail |
 | The Last Oak (south-west) | The biggest green place left: safe, with a clear stream |
