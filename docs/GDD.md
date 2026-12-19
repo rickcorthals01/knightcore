@@ -2577,7 +2577,7 @@ The map: [starting_crater_map.png](starting_crater_map.png), 330 by 320 m. Redra
 
 **[Open]** What the glowing chips are, and whether they matter later.
 
-### 48.24 Small mob fields for every zone [Places proposed, 2026-12-19; no mobs chosen yet, nothing built]
+### 48.24 Small mob fields for every zone [Places "good" (you, 2026-12-19); the mobs are Claude's picks; nothing built]
 **From you:** A to Q and the crater "all look great"; fill the empty spaces on the world map with more small mob zones; every zone has one to three of its own, related to the zone; first the places, then the mobs.
 
 34 new fields (R to AY) on the [world map](world_map.png), most of them 150 to 400 m across, so there are 51 now:
@@ -2604,4 +2604,48 @@ The map: [starting_crater_map.png](starting_crater_map.png), 330 by 320 m. Redra
 | Mountain Start | F | Mermaid Waterfalls | AY |
 
 - AB is only reached through AA.
-- **Next:** you say which places change, then the mobs get chosen, each fitting its zone.
+
+**Who lives there** (you: "choose the mobs"; each fits its zone; overrule anything). Four sheets: [the mountains and the City](mob_fields_small_1.png), [Subadoo, the desert and the farms](mob_fields_small_2.png), [the middle and the east](mob_fields_small_3.png), [the coast and the south](mob_fields_small_4.png). Redraw them with `node tools/draw_mob_maps.js`.
+
+| | Zone | Field | Who | Level | The trick |
+|---|---|---|---|---|---|
+| R | Mountain Town | Mole Field | 10 mine moles and a big one | Medium, hard | They dug out of the mine. They come up right under you. |
+| S | The City | Bull Field | 8 bulls and Big Bertus | Medium, hard | Escaped from the City market. Don't come in a red car. |
+| T | Mountain Drive | Lizard Ledge | 10 rock lizards and a huge one | Medium, hard | They drop their tail and run. The tail fights on. |
+| U | East Farms | Fox Field | 12 foxes | Easy | They stole the farms' chickens. Bring one back. |
+| V | Subaru Mountain | Monkey Field | 14 monkeys and the Old Monkey | Easy, medium | They throw fruit. Block it and you can eat it. |
+| W | Automan Desert | Scorpion Field | 12 scorpions and a giant one | Medium, hard | Poison. Stay away from the tail. |
+| X | Wizard Town | Gargoyle Field | 8 gargoyles | Hard | They only move when you don't look. |
+| Y | Dragonfields | Ember Field | 10 fire elementals and a big one | Hard | Born from dragon fire. Dodge long enough and they burn out. |
+| Z | Gnome Forest | Mushroom Field | 16 angry mushrooms and a fat one | Easy, medium | Their dust makes you sneeze. |
+| AA | The Mana Well | Frog Field | 12 giant frogs and the Frog King | Medium, hard | Grown huge on mana water. Their tongue pulls you in. |
+| AB | The Mana Well | Troll Field | 3 trolls | Hard | Slow, and very strong. Behind the frogs. |
+| AC | Elves | Bee Field | 16 giant bees and the Queen | Easy, medium | The elves' bees. Their honey heals you. |
+| AD | Beetleham | Beetle Field | 12 giant beetles and a very big one | Medium, hard | Flip them on their back and they're helpless. |
+| AE | First Elf Town | Ghost Field | 10 elf ghosts | Medium | From the first elf town. Magic hurts them most. |
+| AF | Goblin Forest | Pig Rider Field | 8 goblins on pigs | Medium | Knock the goblin off and the pig runs away. |
+| AG | Mud Swamps | Croc Field | 6 crocodiles | Hard | Right behind the Mud Swamps. Not for beginners. |
+| AH | Beach | Wreck Field | 8 wreck crabs and a big one | Easy, medium | They wear car parts as a shell. |
+| AI | Mountain Peak | Yeti Field | 5 yetis | Hard | They throw snowballs the size of your head. |
+| AJ | Mountain Peak | Cloud Field | 10 small thunderclouds and a big one | Medium, hard | The Thunder Monks lost them. Lightning follows metal. |
+| AK | City Outskirts | Scrap Field | 10 scrap men and a big one | Medium, hard | Scrapyard rubbish that got up. Arms first, then the rest. |
+| AL | Knights HQ | Failed Knights' Field | 10 failed knights | Medium | Failed the exam. They block a lot, mostly the wrong way. |
+| AM | South Farms | Tainted Cow Field | 8 tainted cows and a big one | Medium, hard | Two heads. They spit glowing milk. |
+| AN | Subadoo | Umbrella Field | 10 one-eyed umbrellas | Medium | Old umbrellas that came alive. They hop, and they lick. |
+| AO | Automan Desert | Worm Field | 4 sand worms | Hard | They hear you walk. Stand still and they lose you. |
+| AP | Templar HQ | Deserters' Field | 10 Templars who ran away | Medium | Hiding from the war. They still fine you for parking. |
+| AQ | Templar HQ | Vulture Field | 12 vultures and an old one | Easy, medium | They grab what your enemies drop. Be faster. |
+| AR | Wizard Town | Book Field | 12 loose spell books and a thick one | Medium, hard | They bite, and open on a random spell. |
+| AS | Lake Sally | Fish Field | 12 fish with legs and a fat one | Easy, medium | They walked out of the lake. Nobody knows why. |
+| AT | Magic race track | Kart Field | 8 loose race karts | Medium | Nobody's in them. They still race. |
+| AU | Beetleham | Imp Field | 14 imps and a big one | Medium, hard | From the Dark. They run when the church bells ring. |
+| AV | Starting Crater | Star Slime Field | 8 star slimes | Easy | They came down with you. The easiest mobs there are. |
+| AW | Orc Camps | Beast Field | 5 War Beasts | Hard | Run away from the camps. The orcs don't want them back. |
+| AX | The Coven | Broom Field | 10 loose brooms | Easy | They sweep you off your feet. |
+| AY | Mermaid Waterfalls | Jellyfish Field | 10 floating jellyfish and a big one | Medium, hard | They float over the grass. Touching them stings. |
+
+- The rules of §48.22 count here too: they come back after two minutes, the strong one once a day.
+- **Already in the game:** War Beasts, crocodiles and Templars. The goblins on pigs use the goblin and a new pig. The others are new, so they get built a few at a time, together with their zone.
+- **Star slimes** are the easiest mobs, for right after the start. They "came down with you", like the glowing chips in the crater (§48.23).
+
+**[Open]** What each one drops.
