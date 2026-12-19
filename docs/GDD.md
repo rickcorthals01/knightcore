@@ -2355,7 +2355,7 @@ Maps: `docs/elves_map.png` (680 by 800 m) and `docs/elves_view.png` (the mood).
 
 **[Open]** When the elves leave and whether you cause it, what they want to know about the dragons (and what they do with the eggs), where their home is, names, quests and lines.
 
-### 48.15 The road east: Witches' Camp, First Elf Town and the magic race track [Maps wait for your changes. Nothing built]
+### 48.15 The road east: Witches' Camp, First Elf Town and the magic race track [Maps approved by you 2026-12-19 ("Nothing, it's great"); nothing built]
 
 Maps: `docs/east_ruins_map.png` (both ruins, 840 by 420 m), `docs/race_track_map.png` (1160 by 560 m) and `docs/east_view.png` (the mood).
 
