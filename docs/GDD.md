@@ -969,7 +969,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 1 | Smalltowne - Black Forest | Open | Stays |
 | 2 | Black Forest - Creepy Path, Coven, Dancing Hill | Open | Stays |
 | 3 | Black Forest - Deep Black Forest (Great Oak, pond, wolves, druids, goblin camp) | Open (§30.2) | Stays |
-| 4 | Mountain Start - Beach, then Mermaid Waterfalls | Barrier | Beach Drive, then a path up the coast |
+| 4 | Mountain Start - Beach, then Mermaid Waterfalls | Barrier | Beach Drive, then a path up the coast. Beach map: §48.1 |
 | 5 | Mountain Drive - City west gate | Open | Stays |
 | 6 | Smalltowne south-west - Goblin Forest | Open (§33) | Stays |
 | 7 | Goblin Forest - Orc Camps | Open (§33.1) | Stays |
@@ -1853,3 +1853,28 @@ The game can already give a weapon its own damage, reach, push and speed (the Gi
 
 **Data:** a loot list is a file per enemy in `data/loot/`, a set is a file in `data/sets/`, so you can change chances and bonuses without code. An item gets its kind and its set's name.
 **To watch:** "Beat 8 boars" must still count when the boar dies, not when you loot it. "Bring 5 pelts" starts counting when you take them.
+
+## 48. The zones that are left: their maps (your request, 2026-12-19)
+Zone by zone: your sketch or a few words, then a map from above, your changes, and only then building. Order: the coast, then the east (Subadoo and round it), then the rest of §31.
+
+### 48.1 The Beach [Map drawn 2026-12-19; waits for your changes. Nothing built]
+The map: [beach_map.png](beach_map.png), after [your sketch](reference/beach_sketch.jpg). Redraw it with `node tools/draw_beach_map.js`. About 320 by 290 m.
+
+**From your sketch, in the same places:**
+- **The ocean** along the whole west side, then the sand.
+- **The beach bar:** four stalls in a row, facing the sand: **Fruity Juice, Fried Fish, Cocktails, Coconutz**. A boardwalk with stools in front of them.
+- **Medieval Poke Bowl** in the north-east, with four tables under straw parasols in front (your four small spots; say so if they were something else).
+- **Beach Drive** comes in from the east, bends south and ends at the **parking lot**, half on the sand.
+- **The night shop** (a MysticalEast) on the east side of that bend, the **beach outfit store** on the south side.
+
+**Claude's ideas, in blue on the map; overrule anything:**
+- **A pier with a boat,** because your quest "The Great Fisherman" sets out to sea from here.
+- **A campfire** on the north end of the sand, for the evenings and for dates with the Beach girl (§9).
+- **A sea cave** in the rocks in the south-west. One of the four things for the demon commanders is "on the beach" (§25), so it could lie here.
+- **6 crabs** near the cave: easy, and the same crabs swarm the boat in the fisherman's quest.
+
+**Ways out:** Beach Drive to Mountain Start (join 4), and a path on foot up the coast to the Mermaid Waterfalls.
+
+**Good to know:** the fisherman's wife says he went *east* to the beach, but from Subadoo it's west. One word to change when we write that quest.
+
+**[Open]** What the four stalls sell and what it does for you, what the outfit store has, and how far you can swim.
