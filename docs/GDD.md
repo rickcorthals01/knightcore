@@ -952,7 +952,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 - **Mermaid Waterfalls** are on the coast, up the beach from the Beach.
 - **Mountain Town** sits between the City Outskirts and the Mountain Peak.
 - **Past Subadoo:** Subaru Mountain, and the huge **Automan Desert** (§48.5) with the **Automan Outpost**. Go in by the road, or sneak in through the **Secret Tunnels**.
-- **King's Keep, Goblin Forest, Orc Camps and Mud Swamps** stay where they were. (Built a little closer to Smalltowne, so you don't walk an empty road: §33.)
+- **King's Keep, Goblin Forest, Orc Camps and Mud Swamps** stay where they were. (Built a little closer to Smalltowne, so you don't walk an empty road: §33. King's Keep moved next to the City on 2026-12-19: §48.17.)
 - **The Gnome Wizard** lives on the east side of the Black Forest road. A path runs from there to the **Gnomes**, in the middle of the wild forest. From the Gnomes, one path goes north to the Tower of Bazel and one south-east to the elves.
 - **Lake Sally, the Grand Lake** (your fourth map, 2026-12-16): a big lake (about 1,150 by 830 m) against the west side of Wizard Town, between Mountain Drive, South Farms and the Mana Well. The old wizard town stands under the water (side quest "Sally"); people who want to find it wait on the planks by the shore. It replaces the "steep drop" there.
 - **Mob zones** (your fourth map): 14 places off the roads where mobs keep coming back, so you can **farm** them. Mostly animals, or mobs that belong to that area. **Which mobs goes where: you decide later.**
@@ -2406,9 +2406,10 @@ You asked whether any zones were forgotten. Claude went through all the files in
 - **The way to Beetleham fits your story:** you flee east and then go south (Subadoo, South Farms, Wizard Town, Dragonfields, the elves, Beetleham), and heal the same zones on the way back. Gates 18 to 20 must be open by then.
 - **The Templar HQ** was already small in the north of the desert map (§48.5). It is now its own zone, with the Hill across from it.
 
-**Zones still to design:** Knights HQ, King's Keep (its inside: §48.17), Templar HQ, Beetleham, and the mob zones.
+**Zones still to design:** Templar HQ, Beetleham, and the mob zones.
 
-### 48.17 King's Keep [The outside approved by you 2026-12-19 ("exactly the vibe we need"); the inside is a proposal. Not built]
+### 48.17 King's Keep [The feeling of the outside approved by you 2026-12-19; the maps are a proposal. Not built]
+Two pictures: from above, [kings_keep_map.png](kings_keep_map.png) (720 by 520 m), and the halls, [kings_keep_inside.png](kings_keep_inside.png). Redraw both with `node tools/draw_keep_maps.js`.
 
 **The look to keep:** [kings_keep_look.png](kings_keep_look.png), taken in the game from inside the City. The castle you see there now (`CityLook.castle`) is a placeholder; the real Keep must give the same feeling. To compare later: `city_shots.tscn` with the prefix `8`.
 
@@ -2418,7 +2419,7 @@ You asked whether any zones were forgotten. Claude went through all the files in
 - The inside has **tons of halls and rooms, fit for a true king**. Your six pictures are kept in `reference/art/kings_keep_*`, only on your computer.
 
 **What must stay the same when it's built:**
-- **The place:** about 450 m from the middle of the City, behind the north wall. The zone on the world map lies roughly a kilometre further away, where the castle would look much smaller. So the zone moves to the castle, not the other way round.
+- **The place:** about 450 m from the middle of the City, behind the north wall. The zone on the world map lay roughly a kilometre further away, where the castle would look much smaller, so it moved to where the castle stands (2026-12-19).
 - **The size:** at least as big as now: about 240 m from the ground to the top of the highest tower, on a 60 m hill. Never smaller; bigger is fine.
 - **What makes it look huge (Claude's picks):** it stands high above the wall and the roofs, so you always look up at it; many tiny windows and small towers next to the big one; haze round its foot; and nothing else near the City as tall.
 - **The shape:** one tall tower just off the middle, twelve lower ones stepping down round it, pointed roofs, a round wall. Blue-grey in the haze by day, small warm windows against a purple sky at Night.
@@ -2440,10 +2441,42 @@ You asked whether any zones were forgotten. Claude went through all the files in
 - **More rooms:** feast hall (the feast in the Knight story), ballroom, royal library, chapel, war room, treasury, trophy hall, portrait gallery, kitchens, guest rooms, guards' rooms, servants' passages, a dungeon, a wine cellar.
 - **Ghoulie's office** is bigger than you'd expect and full of paperwork; he does the real ruling.
 - **The King's rooms** at the top of the tall tower, with a balcony over the City. The Automan assassin strikes here.
-- **Secret passages** behind paintings link the King's rooms, the library and the cellar.
+- **Secret passages** behind paintings link the King's rooms, his study, the library and the wine cellar. From there a tunnel comes out in the King's Woods.
+- **The King's Road:** one road from the City, round the foot of the hill and up to the gatehouse on the far side. You see the Keep from every side before you're in.
+- **The halls run towards the City:** you come in at the gardens and end at the throne, with its stained glass looking out over the City. The gardens lie behind the Keep, so the view from the City stays the same.
+- **Outside:** the royal stables (parking), an orchard, the Mirror Pond and the King's Woods, with a path to the mobs in the west.
+- **About 39 guards.** No fights here until the story brings them.
 - **In the final battle:** your picture with the broken wall and daylight on the stairs is how the Grand Stairs look once the Dark Lord is there. You fight through the same rooms in the same order, up to the throne room.
 - All coats of arms are our own.
 
 **Not fixing the placeholder (you, 2026-12-19):** its round towers and hill are drawn inside out (`CityLook.lathe`). When the real Keep is built, its walls must face the right way.
 
 **[Open]** The King's name; quests inside the Keep; which rooms you can enter before the story takes you there.
+
+### 48.18 Knights HQ [Proposal, 2026-12-19; nothing built]
+The map: [knights_hq_map.png](knights_hq_map.png), 460 by 460 m. Redraw it with `node tools/draw_knights_hq_map.js`.
+
+**The idea:** a proud old castle in the mountains that turns out to be a bit of a clubhouse up close. Clearly smaller than King's Keep.
+
+**From your story:** the HQ opens after the Knight quests in the City; **Ghoulie waits in your new lodgings** once you've done its first quests; it has more quests and training; and it's where the army gets ready.
+
+**Claude's picks; overrule anything:**
+
+| Place | What you do there |
+|---|---|
+| **The Great Hall** | Feasts and the bar; Bob's war room is upstairs |
+| **The Yard** | Where everyone gathers, round a big sword in the floor |
+| **Your room** | Sleep, store things, and get Ghoulie's missions |
+| **Sword yard** | EnergyKnight's lessons |
+| **Shooting range** | Bossman Steve's lessons |
+| **The jousting field** | Lance and the knight cars |
+| **The garage** | Rollo: fuel, repairs, knight cars |
+| **The Rose Lookout** | Above the cliffs, with a view of the sunset over the ocean; for Lance's courting lessons and for dates |
+| **Gym, armoury, stables** | Training, gear, horses |
+| **Obstacle course** | A run beside the path to the mountain mobs |
+| **The army's tents** | They fill up as the war comes closer (missions 3 to 5) |
+
+- **You can drive all the way into the Yard.** There's one road in, from the City's west gate.
+- **About 39 knights.** A safe place: no fights.
+
+**[Open]** Whether Witches and Wizards may come in; the first quests here; names.

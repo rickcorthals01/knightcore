@@ -9,8 +9,8 @@
 <text x="221.3" y="962" font-size="20" text-anchor="middle" font-weight="600">Waterfalls</text>
 <rect x="280" y="542.5" width="115" height="115" rx="14" fill="#c3c8d8" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
 <text x="337.5" y="605.5" font-size="20" text-anchor="middle" font-weight="600">Knights HQ</text>
-<rect x="450" y="230" width="150" height="120" rx="14" fill="#d9c48e" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
-<text x="525" y="295.5" font-size="20" text-anchor="middle" font-weight="600">King's Keep</text>
+<polygon points="545,427.5 728.8,427.5 734.5,445.5 694.5,557 545,557" fill="#d9c48e" stroke-linejoin="round" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="640" y="496.8" font-size="20" text-anchor="middle" font-weight="600">King's Keep</text>
 <polygon points="735,444.3 774.9,341.7 848.3,368.1 811.1,471.6" fill="#d8cfa0" stroke-linejoin="round" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
 <text x="791.6" y="400.2" font-size="20" text-anchor="middle" font-weight="600">City</text>
 <text x="791.6" y="423.2" font-size="20" text-anchor="middle" font-weight="600">Outskirts</text>
@@ -134,8 +134,9 @@
 <path d="M404.3 1408.6 C401.8 1408.4 393.1 1407.4 389.4 1407.3 C385.6 1407.1 384.7 1407.9 381.9 1407.7 C379 1407.4 375.6 1406.2 372.4 1406 C369.2 1405.8 366 1406.1 362.6 1406.3 C359.2 1406.6 355.9 1407.4 351.9 1407.4 C347.8 1407.5 342 1406.7 338.4 1406.7 C334.8 1406.7 333.9 1407.1 330.4 1407.3 C326.8 1407.6 321.4 1407.8 316.9 1408.2 C312.3 1408.5 306.9 1408.5 303.1 1409.4 C299.2 1410.4 296.4 1412.2 293.8 1413.8 C291.1 1415.3 288.3 1417.9 287.2 1418.7" fill="none" stroke="#7a3b1d" stroke-width="6" stroke-linecap="round" />
 <path d="M327.5 1127.5 C323.8 1126.7 313.3 1122.5 305 1122.5 C296.7 1122.5 282.1 1126.7 277.5 1127.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M250 1082.5 C251.7 1076.7 260.4 1058.3 260 1047.5 C259.6 1036.7 249.2 1028.3 247.5 1017.5 C245.8 1006.7 249.6 988.3 250 982.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
-<path d="M689.1 574.7 C680.4 573.9 654.5 574.1 636.8 570 C619.1 565.9 600 559.4 582.8 550.2 C565.5 541 549 509.8 533.3 515.1 C517.5 520.3 504.1 565 488.3 581.7 C472.6 598.4 454.4 610.7 438.8 615 C423.2 619.3 402.1 609 394.7 607.8" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
-<path d="M717.2 496.6 C706 485.5 666.2 456.5 650 430 C633.8 403.5 628.3 357.1 620 337.5 C611.7 317.9 603.3 316.7 600 312.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
+<path d="M689.1 574.7 C683.4 573.7 668.6 568.5 655 568.8 C641.4 569 623.3 577.3 607.5 576.3 C591.7 575.2 573.8 570.2 560 562.5 C546.3 554.8 534.6 532.1 525 530 C515.4 527.9 508.6 541.4 502.5 550 C496.4 558.6 498.9 570.9 488.3 581.7 C477.7 592.5 454.4 610.7 438.8 615 C423.2 619.3 402.1 609 394.7 607.8" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
+<path d="M717.2 496.6 C715.7 498.7 710.8 504 708 509 C705.2 514 704.8 520.8 700.5 526.5 C696.3 532.2 689.7 539.4 682.5 543 C675.3 546.6 669.2 550.9 657.5 548 C645.8 545.1 626.6 534.3 612.5 525.5 C598.4 516.8 579 503.9 573 495.5 C567 487.1 571.6 478.9 576.5 475 C581.4 471.1 598 472.5 602.3 472" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
+<path d="M572.5 472.5 C568.3 469.6 557.1 459.6 547.5 455 C537.9 450.4 525.8 451.7 515 445 C504.2 438.3 487.9 420 482.5 415" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M783.5 462.8 C784.6 457.7 788.9 437.3 790 432.2" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M808.3 368.4 C810.1 363.5 817.1 343.9 818.9 339" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M780 232.5 C780.4 226.7 782.1 203.3 782.5 197.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
