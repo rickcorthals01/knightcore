@@ -962,7 +962,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
   - **Water elementals** live on the south shore of Lake Sally, along the road from the Mana Well to Wizard Town.
   - **Dragonkin** live in the west of the Dragonfields (§48.12).
   - Six more mob zones without a name yet: one along that same road (south side), two on the way to the Tower of Bazel, one south of the Dragonfields and two by the elves. So there were 22 zones; two of them went into the Dragonfields on 2026-12-19, three more into the Gnome Forest. So there are 17 now.
-- **The cool location** could be about **elves** (your idea, not final).
+- **The cool location** is the **elves' town** (decided 2026-12-19, §48.14).
 
 | # | Join | Now | Plan |
 |---|---|---|---|
@@ -984,7 +984,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 17 | Mana Well - Wizard Town | Not built | **Gate** |
 | 18 | South Farms - Wizard Town | Not built | **Gate** |
 | 19 | Wizard Town - Dragonfields | Not built | **Gate** |
-| 20 | The elves - Dragonfields | Not built | **Gate** |
+| 20 | The elves - Dragonfields | Not built | **Gate** (§48.14) |
 | 21 | Black Forest - Gnome Wizard, then the Gnome Forest | Nothing there | New turn-off, then scrambled mud paths (§48.13) |
 | 22 | Gnome Forest - Tower of Bazel | Not built | Scrambled mud path (§48.11, §48.13) |
 | 23 | Gnome Forest - the elves | Not built | Scrambled mud path (§48.13) |
@@ -1001,7 +1001,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 
 **The gates still hold:** the gnome paths reach the Tower, the Mana Well and the elves, but every way into Wizard Town and the Dragonfields still goes through 17 to 20.
 
-**[Open]** Whether the cool location becomes elves, who the Gnome Wizard is and what they and the Gnomes want, which mobs live in the mob zones without a name and what they drop, what the two small places on the road east are, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
+**[Open]** Who the Gnome Wizard is and what they and the Gnomes want, which mobs live in the mob zones without a name and what they drop, what the two small places on the road east are, and what you do at the Mana Well, Subaru Mountain and the Dragonfields.
 
 **Walled off, for good:** everything else. [Proposed] You never see an invisible wall: each edge gets something that looks like a reason. Thick trees and rocks in the forests, cliffs along Beach Drive, rock on one side and a drop on the other along Mountain Drive, deep swamp and sea in the south and west. Where a road will open later, there's a gate or a barrier.
 
@@ -2316,3 +2316,38 @@ Maps: `docs/gnome_forest_map.png` (1680 by 1230 m), `docs/gnome_wizard_map.png` 
 **Joins:** Gnome Wizard (21) and Hunters Lodge in the west, Tower of Bazel (22) in the north, the elves (23) in the east, the magic race track (28, new) in the south. The Dragonfields lie right behind the north-east corner, but thorns shut that side, because gate 20 has to hold. Three mob zones that lay here are now part of the forest.
 
 **[Open]** The Gnome Wizard's name and quests (idea: a gnome book that you help to fill), what the gnomes want from you, and your forest creatures.
+
+### 48.14 The elves' town [Maps wait for your changes. Nothing built]
+
+Maps: `docs/elves_map.png` (680 by 800 m) and `docs/elves_view.png` (the mood).
+
+**What you decided (2026-12-19)**
+- The elves are **one with nature** and come from a **high culture far away**.
+- This town is **temporary**. They are here to do **research into the dragons nearby**, and they will abandon it.
+- The look of your eight pictures: a giant blue tree with lit windows and hanging homes, white marble baths with pink light, a black and white floor with pillars by the water, a tree in a glowing pool inside a hall, stairs between ivy and flowers with a blue waterfall, a stone path over a bridge with a goose, a dome in a lily pond, and a golden dome in a crystal garden.
+
+**The town (Claude's picks; overrule anything)**
+| Place | What |
+|---|---|
+| The Great Tree | The heart of the town: halls round the trunk, with a stair that winds up |
+| The Dragon Watch | A tower with a telescope on the Dragonfields, drawings and dragon scales |
+| The Nest | Three dragon eggs they found and keep warm |
+| Hall of the Seed | A tree from their home, in a pool that gives light |
+| The Marble Baths | Pink light, warm water |
+| The Star Terrace | A black and white floor by the water, to look at the stars |
+| The Gold Dome | Shops, beds and a crystal garden |
+| The Ivy Steps | Stairs up to an old ivy house, with a blue waterfall |
+| The Moon Garden | Rings of flowers round a fountain |
+| Lily Lake and Goose Bridge | A dome on an island, swans, and a goose that won't move |
+| The Hanging Homes | 35 homes that hang in the trees on strings of light |
+
+- **One with nature:** they cut no tree. Homes hang, halls grow round trunks, and the marble only lies on the ground.
+- **You can see they won't stay:** crates and carts at the road, and an empty ring where a house stood. Elves talk about home, not about here.
+- **Leaving (idea for later):** when their research is done, they go. The town stays empty, the lights go out and plants grow over it, but you can still walk round in it.
+- **Crystals** along the north side keep the purple mana out (this is the Green Edge of §48.12).
+- **Day and night** are normal here. At Evening and at Night everything gives light.
+- **Safe:** no fights. 66 elves, shops and beds. Cars stay on the road round the town.
+
+**Joins:** Gnome Forest (23) in the west, Dragonfields (gate 20) in the north, magic race track in the south. The town is bigger than on your drawing, so it now reaches up to the Dragonfields. The mob zone beside it stays.
+
+**[Open]** When the elves leave and whether you cause it, what they want to know about the dragons (and what they do with the eggs), where their home is, names, quests and lines.
