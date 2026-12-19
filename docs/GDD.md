@@ -958,10 +958,10 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 - **Mob zones** (your fourth map): 14 places off the roads where mobs keep coming back, so you can **farm** them. Mostly animals, or mobs that belong to that area. **Which mobs goes where: you decide later.**
 - **Your fifth map (2026-12-17):**
   - **The Hunter** lives in the mob zone east of the Black Forest road, between the Deep Black Forest and the Coven, with a short road to the house. From there a path goes on to the Gnomes. This is the Hunters Lodge of the Boar Hunt (design: §36).
-  - **Boars** live round the Hunter and south of the Gnomes.
+  - **Boars** live round the Hunter and in the Gnome Forest.
   - **Water elementals** live on the south shore of Lake Sally, along the road from the Mana Well to Wizard Town.
   - **Dragonkin** live in the west of the Dragonfields (§48.12).
-  - Six more mob zones without a name yet: one along that same road (south side), two on the way to the Tower of Bazel, one south of the Dragonfields and two by the elves. So there were 22 zones; two of them went into the Dragonfields on 2026-12-19, so there are 20 now.
+  - Six more mob zones without a name yet: one along that same road (south side), two on the way to the Tower of Bazel, one south of the Dragonfields and two by the elves. So there were 22 zones; two of them went into the Dragonfields on 2026-12-19, three more into the Gnome Forest. So there are 17 now.
 - **The cool location** could be about **elves** (your idea, not final).
 
 | # | Join | Now | Plan |
@@ -985,13 +985,14 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 18 | South Farms - Wizard Town | Not built | **Gate** |
 | 19 | Wizard Town - Dragonfields | Not built | **Gate** |
 | 20 | The elves - Dragonfields | Not built | **Gate** |
-| 21 | Black Forest - Gnome Wizard, then the Gnomes | Nothing there | New turn-off, then a forest path |
-| 22 | Gnomes - Tower of Bazel | Not built | Forest path (§48.11) |
-| 23 | Gnomes - the elves | Not built | Forest path |
+| 21 | Black Forest - Gnome Wizard, then the Gnome Forest | Nothing there | New turn-off, then scrambled mud paths (§48.13) |
+| 22 | Gnome Forest - Tower of Bazel | Not built | Scrambled mud path (§48.11, §48.13) |
+| 23 | Gnome Forest - the elves | Not built | Scrambled mud path (§48.13) |
 | 24 | Mountain Drive - Lake Sally | Not built | Steps down the cliff, on foot (§48.10) |
 | 25 | South Farms - Lake Sally | Not built | Farm track to a pier |
 | 26 | Mana Well - Lake Sally | Planks built; the lake isn't | Boats at the planks |
 | 27 | Wizard Town - Lake Sally | Not built | **Gate**, opens with 17 and 18 |
+| 28 | Gnome Forest - magic race track | Not built | Scrambled mud path (§48.13) |
 | - | Black Forest - the Hunter, then the Gnomes | Open to the Hunters Lodge (2026-12-17); shut beyond it | A forest path to the Gnomes (your fifth map) |
 
 **When the gates open [Proposed, Claude's picks; overrule anything]:**
@@ -2274,3 +2275,44 @@ Maps: `docs/dragonfields_map.png` (from above, 1250 by 950 m) and `docs/dragonfi
 - **Enemies:** 159, and the boss. The two mob zones that were here (Dragonkin, and the one south of the fields) are now part of this zone.
 
 **[Open]** The first dragon quest, whether you can save the green places, what happens if the Old One wakes up (something for the end of the story?), what dragons drop, and the names of the wizards in the camp.
+
+### 48.13 The Gnome Wizard and the Gnome Forest [Maps wait for your changes. Nothing built]
+
+Maps: `docs/gnome_forest_map.png` (1680 by 1230 m), `docs/gnome_wizard_map.png` (450 by 300 m) and `docs/gnome_forest_view.png` (the mood).
+
+**What you decided (2026-12-19)**
+- **The Gnome Wizard** is obsessed with gnomes and wants to know everything about them, so the wizard set up a study on the path to their forest. It stands a bit further away, because gnomes are unpredictable. Still, things often disappear.
+- **The gnomes** are shy and don't like to be followed. Most people stay away from them.
+- **The forest** is deep, untouched and overrun by nature: the most magical and beautiful forest there is. No roads, only a few paths. Gnome villages here and there, but they don't want to be found.
+- The paths in from the other zones are **scrambled mud paths**. The forest is much bigger than on your drawing and **connects the zones around it**.
+- **Lots of animals to hunt**, and later forest creatures that you will add.
+- The look of your five pictures: glowing blue mushrooms round a cauldron, a stone path between red mushrooms, a gnome in a pond with a frog, a pool full of stars under a waterfall, and a giant tree in blue mist over bright green moss.
+
+**The forest (Claude's picks; overrule anything)**
+| Place | What |
+|---|---|
+| Mooncap | The biggest village: blue mushrooms that give light, and a cauldron on a circle of runes |
+| Redcap Row | Red mushroom houses along a path of old stones |
+| Underroot | A village under the roots of a giant tree |
+| Loghouse | A village in a fallen tree |
+| Pocket | Six shy gnomes, the hardest to find |
+| The Dreaming Tree | The biggest tree. Lie down on the moss and look up |
+| The Star Pool | Water full of stars, under a waterfall |
+| Frog Pond | Where gnomes bathe and talk to a frog |
+| The Pile | Everything that ever disappeared |
+| Stag Meadow | An open place with many deer |
+| Three fairy rings | Step in one and you come out of another |
+| Six empty dens | Kept free for your forest creatures |
+
+- **Scrambled paths:** they wind, split, stop and fade away. They bring you through the forest, but never to a village. No cars, and the map doesn't show villages you haven't found.
+- **How you find gnomes:** you see a pointed hat between the trees. Follow it quietly and from far away and it walks home along a trail you can't see. Come too close and it's gone in a puff of sparkles.
+- **If a gnome catches you following,** something small from your bag may disappear: never quest items, gear or money. You always find it back on the Pile.
+- **The light:** the trees are so thick that it is dusk under them, even by day, with beams of sun. At Night the mushrooms and the moss give light.
+- **The green ones in your pictures** are forest goblins: old friends of the gnomes, calm and friendly, not like the Goblin Forest's.
+- **Who lives there:** 66 gnomes; 108 animals to hunt (deer, hares, foxes); 32 boars, 42 will-o'-the-wisps that lead you the wrong way, and 24 bears. No boss.
+
+**The study (Claude's picks).** Safe, with beds and a shop. The road stops there. A tower with a telescope on the forest, rows of garden gnomes as bait (three are missing), a gnome house nobody moved into, hides to watch from, footprints with chalk round them, strings with bells, a washing line with one sock left, and a board with everything that disappeared.
+
+**Joins:** Gnome Wizard (21) and Hunters Lodge in the west, Tower of Bazel (22) in the north, the elves (23) in the east, the magic race track (28, new) in the south. The Dragonfields lie right behind the north-east corner, but thorns shut that side, because gate 20 has to hold. Three mob zones that lay here are now part of the forest.
+
+**[Open]** The Gnome Wizard's name and quests (idea: a gnome book that you help to fill), what the gnomes want from you, and your forest creatures.
