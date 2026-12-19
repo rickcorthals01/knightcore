@@ -969,7 +969,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 1 | Smalltowne - Black Forest | Open | Stays |
 | 2 | Black Forest - Creepy Path, Coven, Dancing Hill | Open | Stays |
 | 3 | Black Forest - Deep Black Forest (Great Oak, pond, wolves, druids, goblin camp) | Open (§30.2) | Stays |
-| 4 | Mountain Start - Beach, then Mermaid Waterfalls | Barrier | Beach Drive, then a path up the coast. Beach map: §48.1 |
+| 4 | Mountain Start - Beach, then Mermaid Waterfalls | Barrier | Beach Drive, then a path up the coast. Maps: §48.1, §48.2 |
 | 5 | Mountain Drive - City west gate | Open | Stays |
 | 6 | Smalltowne south-west - Goblin Forest | Open (§33) | Stays |
 | 7 | Goblin Forest - Orc Camps | Open (§33.1) | Stays |
@@ -1857,7 +1857,8 @@ The game can already give a weapon its own damage, reach, push and speed (the Gi
 ## 48. The zones that are left: their maps (your request, 2026-12-19)
 Zone by zone: your sketch or a few words, then a map from above, your changes, and only then building. Order: the coast, then the east (Subadoo and round it), then the rest of §31.
 
-### 48.1 The Beach [Map drawn 2026-12-19; waits for your changes. Nothing built]
+### 48.1 The Beach [Map approved by you 2026-12-19; nothing built]
+**A chill zone (your words):** not a lot of mobs. The 6 crabs are all there is.
 The map: [beach_map.png](beach_map.png), after [your sketch](reference/beach_sketch.jpg). Redraw it with `node tools/draw_beach_map.js`. About 320 by 290 m.
 
 **From your sketch, in the same places:**
@@ -1878,3 +1879,26 @@ The map: [beach_map.png](beach_map.png), after [your sketch](reference/beach_ske
 **Good to know:** the fisherman's wife says he went *east* to the beach, but from Subadoo it's west. One word to change when we write that quest.
 
 **[Open]** What the four stalls sell and what it does for you, what the outfit store has, and how far you can swim.
+
+### 48.2 The Mermaid Waterfalls [Map drawn 2026-12-19; waits for your changes. Nothing built]
+The map: [mermaid_waterfalls_map.png](mermaid_waterfalls_map.png). Redraw it with `node tools/draw_mermaid_map.js`. About 240 by 380 m; the top is 42 m above the sea.
+
+**From you:** date a mermaid; the Knight unlocks the throwable harpoon; the Wizard unlocks water spells; the Witch kills the mermaids for Rivers of Blood and unlocks blood magic. And: no circle this time, it goes **from bottom to top**.
+
+**The shape (everything below is Claude's picks; overrule anything):** one river falls down four cliffs into the sea, and you climb up beside it. The path crosses from side to side, so each step up shows you the next fall. There are five floors:
+
+| Floor | Height | What's there |
+|---|---|---|
+| 1. The Mouth | Sea level | The path from the Beach. The river runs over the sand into the sea; you see all four falls above you |
+| 2. The Harpooner | +8 m | An old harpooner who lives under an upside-down boat, with targets. **Knight: learns the harpoon here** |
+| 3. The Lagoon | +18 m | 5 mermaids lie on the rocks. The flat rock is for dates. Behind the biggest fall is the Grotto. **Witch: Rivers of Blood happens here** |
+| 4. The Ship | +30 m | A whole ship on top of a cliff; nobody knows how it got there. 5 drowned sailors (medium) and a chest |
+| 5. The Singing Spring | +42 m | Where the water starts, between stones that sing. **Wizard: learns the water spell here**. The best view of the coast |
+
+**The way down:** jump in the river at the top. It takes you over all four falls, like a slide, and drops you at the sea. No fall damage in the water.
+
+**Mermaids are friendly** to everyone. If a Witch does Rivers of Blood, the mermaids are gone for good and the lagoon turns red in that save. So the Witch has to choose: date a mermaid, or kill them.
+
+**On foot only:** you leave the car at the Beach.
+
+**[Open]** The mermaids' names and lines, who the harpooner is, what the water spell does, and the Rivers of Blood story.
