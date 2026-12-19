@@ -131,11 +131,11 @@ const FLAG = (x, y) => circ(x, y, 1.2, "#2b2116") + `<path d="M${X(x)} ${Y(y)}v-
 	const EDGE = y => 519.5 + (735 - y) * 0.36;  // the City's edge
 	const ring = (u0, r0, u1, r1, n = 34) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, c = Math.cos(a), s = Math.sin(a); const w = 1 + 0.03 * Math.sin(a * 5) + 0.02 * Math.sin(a * 9 + 1); return p(c > 0 ? u0 + c * r0 * w : u1 + c * r1 * w, s * (c > 0 ? r0 : r0 + (r1 - r0) * Math.min(1, -c * 1.6)) * w); });
 	const ROAD = smooth([[704, 271], [672, 282], [652, 326], [622, 396], [550, 462], [450, 482], [350, 446], [270, 392], [170, 350], [112, 272], [126, 190], [176, 158], p(-282, 0)]);
-	const GATE = p(-282, 0), WOODS = smooth([[126, 190], [80, 140], [40, 120], [-20, 110]]), SIDE = [[[672, 282], [664, 264], [659, 248]], [[270, 392], [244, 424], [214, 440]], [[112, 272], [76, 290]], [[350, 446], [330, 466]]].map(smooth);
-	ROADS = [[ROAD, 5], [WOODS, 2.6], ...SIDE.map(q => [q, 3])];
+	const GATE = p(-282, 0), SIDE = [[[672, 282], [664, 264], [659, 248]], [[270, 392], [244, 424], [214, 440]], [[112, 272], [76, 290]], [[350, 446], [330, 466]]].map(smooth);
+	ROADS = [[ROAD, 5], ...SIDE.map(q => [q, 3])];
 	const FOOT = ring(0, 150, -205, 140), MID = ring(0, 132, -200, 122), TOP = ring(0, 108, -196, 102);
 	ground("#5c7a52", ["#6a8a5c", "#4f6d48", "#748f62"]);
-	row([ROAD], 10, "#4f4a44", "#c3b596"); row([WOODS, ...SIDE], 5, "#5f4a33", "#c3b596");
+	row([ROAD], 10, "#4f4a44", "#c3b596"); row(SIDE, 5, "#5f4a33", "#c3b596");
 	// The hill with its cliffs
 	put(`<path d="${curve([...FOOT, FOOT[0]].map(([x, y]) => [x + 5, y + 8]))}Z" fill="#141a20" opacity="0.3"/>`); layer(FOOT, "#7d8a70", "#3c4436"); layer(MID, "#8f8d86", "#3a3a3a"); layer(TOP, "#8fa474", "#3c4436");
 	const LAST = ROAD.slice(-22); for (let i = 0; i < 9000; i++) { const x = rnd() * WM, y = rnd() * HM; if (near(LAST, x, y) < 13 || inside(TOP, x, y) || !inside(FOOT, x, y) || (!inside(MID, x, y) && rnd() > 0.12) || rnd() > 0.5) continue; put(rock(x, y, 3.4 + rnd() * 4.6, ["#8d9096", "#797d84", "#a3a59f"][i % 3])); }
@@ -172,7 +172,7 @@ const FLAG = (x, y) => circ(x, y, 1.2, "#2b2116") + `<path d="M${X(x)} ${Y(y)}v-
 	frame();
 	label(...p(22, 0), "The Keep", "", 34); label(...p(-178, 34), "The King's Gardens", "", 25); label(...p(-70, -24), "Guards' Hall", "", 18); label(...p(-292, -46), "Gatehouse", "", 20);
 	label(188, 482, "Royal stables", "", 20); label(398, 472, "Orchard", "", 18); label(54, 358, "Mirror Pond", "", 19); label(300, 34, "The King's Woods", "", 24); label(452, 34, "secret way out", "", 18, "start"); label(560, 494, "one road, round and up", "", 18);
-	way(712, 306, "the City →", "end"); way(14, 94, "← mobs", "start");
+	way(712, 306, "the City →", "end"); way(14, 94, "← open fields, mobs", "start");
 	panel("King's Keep", [[dash("#4f4a44", 28) + dash("#c3b596", 23), "The King's Road: it climbs 60 metres"], [dash("#5f4a33", 16) + dash("#c3b596", 11), "Path"], [dash("#7b3fb0", 6, 'stroke-dasharray="11 11"'), "Secret tunnel, from the cellar"], [dash("#4aa6dc", 18), "The City's moat"]], "Safe, until the final battle", [["friend", "Guards (how many)"]], "kings_keep_map.svg");
 	console.log("keep", W, H);
 }

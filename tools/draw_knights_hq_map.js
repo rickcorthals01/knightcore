@@ -130,7 +130,7 @@ const FLAG = (x, y) => circ(x, y, 1.2, "#2b2116") + `<path d="M${X(x)} ${Y(y)}v-
 	start(2.7, 460, 460, 41);
 	const ROAD = smooth([[480, 276], [418, 286], [386, 330], [392, 382], [340, 420], [282, 406], [246, 366], [232, 318], [232, 262]]);
 	const SPURS = [[[282, 406], [248, 398], [212, 394]], [[334, 420], [328, 404]], [[392, 382], [414, 392]]].map(smooth);
-	const PATHS = [[[418, 286], [388, 258], [374, 190], [370, 120], [384, 60], [392, -20]], [[108, 200], [84, 204], [58, 214]], [[84, 204], [66, 176], [62, 152]], [[58, 214], [44, 262], [62, 318], [86, 362]], [[232, 262], [232, 160]]].map(smooth);
+	const PATHS = [[[418, 286], [388, 258], [374, 190], [370, 120], [384, 60]], [[108, 200], [84, 204], [58, 214]], [[84, 204], [66, 176], [62, 152]], [[58, 214], [44, 262], [62, 318], [86, 362]], [[232, 262], [232, 160]]].map(smooth);
 	const COURSE = smooth([[388, 258], [424, 240], [436, 200], [408, 172], [434, 138], [412, 104], [434, 70], [384, 60]]);
 	const WALL = [[140, 118], [232, 78], [330, 104], [352, 196], [318, 288], [258, 310], [206, 310], [146, 284], [112, 200]];
 	const FIELD = [130, 394, 168, 58];
@@ -171,7 +171,7 @@ const FLAG = (x, y) => circ(x, y, 1.2, "#2b2116") + `<path d="M${X(x)} ${Y(y)}v-
 	// The Rose Lookout, over the cliffs and the ocean
 	put(circ(48, 214, 17, "#c9ccd4", INK), circ(48, 214, 13, "#dcdde2", INK), rect(42, 214, 3, 9, 0, "#8a5a30")); for (let i = 0; i < 16; i++) { const a = -2.2 + i * 0.295; put(circ(48 + Math.cos(a) * 20, 214 + Math.sin(a) * 20, 3.2, "#3f7a44"), circ(48 + Math.cos(a) * 20, 214 + Math.sin(a) * 20, 1.7, i % 3 ? "#d8304a" : "#f4a0b8")); }
 	// Pines and rocks
-	const free = (x, y, m = 4) => !inside(WALL, x, y) && near(ring, x, y) > 12 + m && ROADS.every(([l, h]) => near(l, x, y) > h + m) && !(Math.abs(x - fx) < 88 + m && y > 338 - m && y < 424 + m) && !(Math.abs(x - 62) < 30 + m && y > 62 && y < 160) && Math.hypot(x - 48, y - 214) > 25 + m && Math.hypot(x - 424, y - 396) > 30 + m && !(Math.abs(x - 326) < 28 + m && y > 372 && y < 424);
+	const free = (x, y, m = 4) => !(x > 372 && x < 446 && y < 56) && !inside(WALL, x, y) && near(ring, x, y) > 12 + m && ROADS.every(([l, h]) => near(l, x, y) > h + m) && !(Math.abs(x - fx) < 88 + m && y > 338 - m && y < 424 + m) && !(Math.abs(x - 62) < 30 + m && y > 62 && y < 160) && Math.hypot(x - 48, y - 214) > 25 + m && Math.hypot(x - 424, y - 396) > 30 + m && !(Math.abs(x - 326) < 28 + m && y > 372 && y < 424);
 	const T = []; for (let i = 0; i < 1100; i++) { const x = rnd() * WM, y = 50 + rnd() * 410; if (free(x, y, 4) && T.every(t => Math.hypot(t[0] - x, t[1] - y) > 6)) T.push([x, y, 3.4 + rnd() * 2.6]); }
 	for (const t of T.sort((a, b) => a[1] - b[1])) put(t[1] < 105 ? snowtree(...t) : tree(...t, ["#3f6b4a", "#4a7850", "#356043"]));
 	rim(150, 16, ["#8d9096", "#797d84", "#9a9da2"], (x, y) => free(x, y, 7), [5, 6]); for (let i = 0; i < 70; i++) { const x = rnd() * WM, y = rnd() * 55; if (free(x, y, 6)) put(rock(x, y, 4 + rnd() * 6, ["#8d9096", "#a3a7ad", "#e3e8ee"][i % 3])); }
@@ -179,7 +179,7 @@ const FLAG = (x, y) => circ(x, y, 1.2, "#2b2116") + `<path d="M${X(x)} ${Y(y)}v-
 	frame();
 	label(232, 108, "The Great Hall", "", 27); label(232, 252, "The Yard", "", 24); label(298, 262, "Sword yard", "EnergyKnight", 20); label(328, 180, "Armoury", "", 19); label(148, 160, "Your room", "Ghoulie waits here", 19); label(180, 286, "Gym", "", 19); label(286, 288, "Stables", "", 19);
 	label(130, 432, "The jousting field", "knight cars: Lance", 25); label(326, 370, "The garage", "Rollo", 22); label(416, 440, "The army's tents", "", 20); label(62, 52, "Shooting range", "Bossman Steve", 21); label(50, 250, "The Rose Lookout", "for dates", 19); label(416, 158, "Obstacle course", "", 20); label(232, 338, "gate", "", 17);
-	way(446, 268, "the City →", "end"); way(384, 26, "↑ mountain mobs", "end");
+	way(446, 268, "the City →", "end"); way(446, 34, "↑ open field, mobs", "end");
 	panel("Knights HQ", [[dash("#4f4a44", 28) + dash("#b6aa94", 23), "Road, up to the yard"], [dash("#5f4a33", 14) + dash("#cbb083", 10), "Path, on foot"], [dash("#5f4a33", 20) + dash("#e0c07a", 15), "Obstacle course"], [`<g transform="translate(28 4) scale(0.75)"><rect x="-26" y="-12" width="48" height="24" rx="4" fill="#3f63a8" ${INK}/><path d="M22 8h26" stroke="#b3262e" stroke-width="6"/></g>`, "Knight car with a lance"]], "Safe: no fights", [["friend", "Knights (how many)"]], "knights_hq_map.svg");
 	console.log("knights hq", W, H);
 }

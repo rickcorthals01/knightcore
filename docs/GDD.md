@@ -2406,7 +2406,7 @@ You asked whether any zones were forgotten. Claude went through all the files in
 - **The way to Beetleham fits your story:** you flee east and then go south (Subadoo, South Farms, Wizard Town, Dragonfields, the elves, Beetleham), and heal the same zones on the way back. Gates 18 to 20 must be open by then.
 - **The Templar HQ** was already small in the north of the desert map (§48.5). It is now its own zone, with the Hill across from it.
 
-**Zones still to design:** Templar HQ, Beetleham, and the mob zones.
+**Zones still to design:** Templar HQ and the mob zones (the rule for those: §48.20).
 
 ### 48.17 King's Keep [The feeling of the outside approved by you 2026-12-19; the maps are a proposal. Not built]
 Two pictures: from above, [kings_keep_map.png](kings_keep_map.png) (720 by 520 m), and the halls, [kings_keep_inside.png](kings_keep_inside.png). Redraw both with `node tools/draw_keep_maps.js`.
@@ -2444,7 +2444,7 @@ Two pictures: from above, [kings_keep_map.png](kings_keep_map.png) (720 by 520 m
 - **Secret passages** behind paintings link the King's rooms, his study, the library and the wine cellar. From there a tunnel comes out in the King's Woods.
 - **The King's Road:** one road from the City, round the foot of the hill and up to the gatehouse on the far side. You see the Keep from every side before you're in.
 - **The halls run towards the City:** you come in at the gardens and end at the throne, with its stained glass looking out over the City. The gardens lie behind the Keep, so the view from the City stays the same.
-- **Outside:** the royal stables (parking), an orchard, the Mirror Pond and the King's Woods, with a path to the mobs in the west.
+- **Outside:** the royal stables (parking), an orchard, the Mirror Pond and the King's Woods. The open fields with mobs start where the woods end.
 - **About 39 guards.** No fights here until the story brings them.
 - **In the final battle:** your picture with the broken wall and daylight on the stairs is how the Grand Stairs look once the Dark Lord is there. You fight through the same rooms in the same order, up to the throne room.
 - All coats of arms are our own.
@@ -2473,10 +2473,35 @@ The map: [knights_hq_map.png](knights_hq_map.png), 460 by 460 m. Redraw it with 
 | **The garage** | Rollo: fuel, repairs, knight cars |
 | **The Rose Lookout** | Above the cliffs, with a view of the sunset over the ocean; for Lance's courting lessons and for dates |
 | **Gym, armoury, stables** | Training, gear, horses |
-| **Obstacle course** | A run beside the path to the mountain mobs |
+| **Obstacle course** | A run beside the path to the open field with mobs |
 | **The army's tents** | They fill up as the war comes closer (missions 3 to 5) |
 
 - **You can drive all the way into the Yard.** There's one road in, from the City's west gate.
 - **About 39 knights.** A safe place: no fights.
 
 **[Open]** Whether Witches and Wizards may come in; the first quests here; names.
+
+### 48.19 Beetleham [Proposal, 2026-12-19; nothing built]
+The map: [beetleham_map.png](beetleham_map.png), 970 by 510 m. Redraw it with `node tools/draw_beetleham_map.js`.
+
+**From you (2026-12-19):**
+- A **cozy mountain village** with a **huge, beautiful church**, next to a **grand river**.
+- **The road there goes up and down a mountain.**
+
+**From your story (War with the Dark):** a small outpost posing as a village. The church is the paladins' headquarters, with an underground war room; you sleep in the monastery; you fetch water, wolf pelts, berries and grapes, get baptized in the river, and heal the sick.
+
+**Claude's picks; overrule anything:**
+- **The way in:** from the elves, hairpins up to a snowy pass and hairpins down again. On the last bends you see the whole valley, with the church in the middle.
+- **The church:** by far the biggest thing here: white stone, blue roofs, gold domes, two front towers, stained glass. About 150 m long, on a white terrace, with the **Baptism steps** going down into the river.
+- **The river:** about 44 m wide. It starts at a waterfall in the mountains and runs through the whole valley.
+- **The village:** about 40 small buildings with warm roofs round a little square: an inn, a bakery, a mill and the House of the sick (you use the blessing there).
+- **Across the bridge:** vineyards, berry bushes, and the Wolf woods for the pelts (14 wolves, medium). So every chore in your story has its own spot.
+- **The joke:** it's an outpost pretending to be a village, and not very well. The haystacks have a paladin sitting in them.
+- **The paladins drive little round cars** (our own make). The priest blesses one in the garage, for your drive in the final story.
+
+**[Open]** Names for the priest and the paladins; whether you can come here before the story sends you; whether the blessed car is one of these.
+
+### 48.20 The mob zones: the rule [From you, 2026-12-19]
+- **Mob zones are open fields.**
+- **They fit and attach to the areas round them, usually:** you walk in from the zone next to them, and they look like that zone.
+- **No roads, not even mud ones.** A path in a neighbouring zone stops before the field starts.
