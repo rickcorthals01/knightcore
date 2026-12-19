@@ -2142,3 +2142,37 @@ Maps: `docs/wizard_town_map.png` (from above, 1250 by 900 m) and `docs/wizard_to
 - **Other places:** potions, books, robes, magic weapons, pets, a MagicBurger, mana fuel, a practice ground, and glowing mushrooms to pick for potions.
 - **Roads:** South Farms in the north, the Mana Well in the west, the Dragonfields in the south. The gates (17, 18, 19) stay as decided.
 - **[Open]** The four bosses, quests for each street, what's in the Moon Garden and the Star Tower, and how you get down to the drowned town.
+
+### 48.10 Lake Sally and the drowned town [Maps drawn 2026-12-19; waits for your changes. Nothing built]
+
+Maps: `docs/lake_sally_map.png` (from above, 1290 by 1110 m) and `docs/lake_sally_side.png` (the depths). The east shore is the same as on the Wizard Town map.
+
+**What you decided**
+- The story of Sally (your text): the well, the witch's laugh, the young wizard who let the water rise over the town. Nobody knows where the wizard is now.
+- The plan (2026-12-19, "good plan"): piers with people who look for the town, boats, the drowned town to explore with the broken well in the middle, water elementals on the south shore, and a breathing potion from Wizard Town made with glowing mushrooms.
+- The look of your picture: crooked houses with purple roof tiles, light falling through blue water, bubbles, red coral, kelp, and a dark blue fountain with yellow zigzags. That fountain is the well.
+
+**Places (Claude's picks; overrule anything)**
+| Place | What |
+|---|---|
+| The searchers' piers (east) | The people from your story, who want to find the town. Boats to row out with |
+| The old road (east) and the south steps | The old streets still run into the water: you can walk straight in |
+| The drowned town, -30 m | Crooked and broken houses to search for loot |
+| The Wishing Well | In the middle, blasted to pieces, with something still glowing in it |
+| The Dry Tavern | A tavern in a big bubble of air: safe, with beds and people |
+| The Old Hall | At the end of the main street; drowned wizards keep watch |
+| The Deep, -60 m | A dark hole in the west, with the boss: the **Old Pike** |
+| The South Shore | Puddles and water elementals, along the road from the Mana Well to Wizard Town |
+
+**Under water (Claude's picks)**
+- You sink and **walk on the bottom**, slowly, with long floating jumps. Hold jump to swim up. This is new: the game has no swimming yet.
+- You hold your breath for about 30 seconds. **Bubbles** from the ground fill it up again; there are eight spots in the town. A **Bubble Potion** lets you breathe for 5 minutes (one part of the day).
+- Out of breath: you lose health until you breathe. No instant death.
+- Guns shoot only a few metres under water; blades and magic work as normal.
+- No cars in the water.
+- **No way round Wizard Town's gate (17):** until that gate opens, an iron fence under water shuts the old road in the east, and Wizard Town's shore has a wall. The south steps are open from the start.
+- The lake has day and night like everywhere. At Night the coral and the well give light. Midnight only starts at Wizard Town's shore.
+
+**Enemies:** 150, without the boss. In the water pikes (easy), eels and drowned wizards (medium) and the Hall's guards (hard); on the shore small, normal and big water elementals.
+
+**[Open]** Quests down there, what still glows in the well, whether you ever find the wizard, and what the Old Pike has swallowed.
