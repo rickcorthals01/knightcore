@@ -1946,7 +1946,8 @@ The map: [subadoo_map.png](subadoo_map.png). Redraw it with `node tools/draw_sub
 
 **The look of Old Edo (your four pictures, 2026-12-19; kept in `reference/art/subadoo_old_*`, only on your computer):**
 - **Colours:** purple, pink and deep blue, with warm yellow light from the lanterns and windows.
-- **Big purple cherry trees,** taller than the houses, with petals falling and lying on the ground.
+- **Purple grass** (your idea, 2026-12-19): soft and dusky, not bright. One grass texture for three places: soft purple in Old Edo and on Mount Juji, darker and burnt in the **Dragonfields**.
+- **Big cherry trees,** purple-pink (pinker than the grass, so they stand out), taller than the houses, with petals falling and lying on the ground.
 - **Houses:** dark wood, dark blue tiled roofs with curled-up corners, paper windows that glow, and little open food counters with stools and carved wooden signs.
 - **Ground:** worn blue-grey stone paving with a kerb, and stone lanterns along the streets.
 - **The bridge:** a high red arch with round caps on the posts. Claude's pick: no steps, so you can drive over it.
@@ -1961,4 +1962,23 @@ The map: [subadoo_map.png](subadoo_map.png). Redraw it with `node tools/draw_sub
 
 **At Night** Old Edo glows softly with lanterns, and the New City lights up with neon.
 
-**[Open]** The two other head offices and what you do inside them; where the Temple Monks and the Great Teacher of Juji belong (the city or the mountain); whether Subaru Mountain is Mount Juji (the map says so); where you recruit soldiers (Automans) and where the bastion is (War with the Dark).
+**[Open]** The two other head offices and what you do inside them; where the Temple Monks and the Great Teacher of Juji belong (the city or the mountain); where you recruit soldiers (Automans) and where the bastion is (War with the Dark).
+
+### 48.4 Mount Juji (Subaru Mountain) [Map drawn 2026-12-19; waits for your changes. Nothing built]
+The map: [mount_juji_map.png](mount_juji_map.png). Redraw it with `node tools/draw_juji_map.js`. About 420 by 300 m. You come in from Old Edo.
+
+**From you:**
+- "An old Subarese in the inn tells you there is a secret temple somewhere near the top of Mount Juji. There lives an old monk, who teaches mysterious magics." Step 1: find the temple, 1 gold (The Temple of Mount Juji).
+- Two more quests with only a title: **Temple Monks** and **The Great Teacher of Juji**.
+- **The look:** your temple picture: a dark temple on a cliff, rock pillars, wooden walkways with gold caps on the posts, pink trees, a huge moon. And **purple grass**.
+
+**Claude's picks for the rest; overrule anything:**
+- **The Red Gates:** from the parking you walk up stone steps under a long row of red gates, with yellow lanterns. This is the way everybody knows.
+- **The Lookout:** the path ends at a platform with a little shrine and a view over all of Subadoo. Everyone thinks this is the top.
+- **The secret way:** behind the shrine a wooden walkway goes on round the cliff. It has **blue lanterns** that only burn at Night, so the old man's hint can be: "Go at night. Follow the blue light." By day you can still find it if you look well.
+- **The Gorge:** deep and full of purple mist, with three rock pillars and wooden walkways between them. If you fall, you wake up at the Lookout.
+- **The Secret Temple** (+60 m): the great hall, a small tower, a guest house with a bed, and a round practice floor over the edge of the gorge. The old monk and a few other monks live here.
+- **The shortcut:** steps from the temple down to the Red Gates, behind a door you open from the top. After that you don't need the walkways any more.
+- **No enemies** on the mountain for now; it's a quiet, beautiful place.
+
+**[Open]** What the old monk teaches and to which class; the two quests that only have a title; the monk's name and lines; whether you want enemies here.

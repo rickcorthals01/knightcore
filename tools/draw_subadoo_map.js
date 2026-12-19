@@ -100,18 +100,18 @@ const take = (x, y, w, h, r) => boxes.push(corners(x, y, w, h, r));
 const offRoad = (x, y, w, h, r) => [...corners(x, y, w, h, r), ...corners(x, y, w, 0.1, r), ...corners(x, y, 0.1, h, r)].every(([a, b]) => WALLS.every(p => near(p, a, b) > 2.6) && a < 494 && EDO_ROAD.every(p => near(p, a, b) > 4.8) && LANES.every(p => near(p, a, b) > 2.9) && TOKYO.every(p => near(p, a, b) > 7.8) && ALLEYS.every(p => near(p, a, b) > 3.2));
 const dry = (x, y, w, h, r, m = 17) => corners(x, y, w, h, r).every(([a, b]) => near(CANAL, a, b) > m);
 
-ground("#a9b56f", ["#9fac66", "#b4bf7b", "#98a661"]);
+ground("#9179c4", ["#876fba", "#9b85cc", "#8069b3"]);
 for (const [x, y, r] of [[18, 214, 17], [16, 182, 14], [22, 306, 18], [44, 300, 11], [40, 202, 11]]) { put(blob(x, y, r, "#8fc3bd", 0.1, 'stroke="#7c8a4a" stroke-width="5"')); for (let i = -r * 0.6; i < r * 0.6; i += 4) put(`<path d="M${X(x - r * 0.65)} ${Y(y + i)}h${r * 1.3 * S}" stroke="#5f9a4e" stroke-width="4" stroke-dasharray="3 7"/>`); }
 const EAST_SIDE = `M${CANAL.map(([x, y]) => X(x) + " " + Y(y)).join("L")}L${X(520)} ${Y(404)}L${X(520)} ${Y(-14)}Z`;
 put(`<path d="${EAST_SIDE}" fill="#b9b8ba"/>`);
 // Stone paving lies round the streets of the old part
-put(...[...EDO_ROAD.map(p => p.filter(q => q[0] > 46 && q[1] > 30)), ...LANES].map(p => wide(p, 36, "#aaa3c4")));
+put(...[...EDO_ROAD.map(p => p.filter(q => q[0] > 46 && q[1] > 30)), ...LANES].map(p => wide(p, 36, "#b7bbd0")));
 // The hill with the dojo on top
-for (const [k, c] of [[46, "#8fa567"], [38, "#9db274"], [30, "#abbf82"], [22, "#bccd93"]]) put(`<ellipse cx="${X(88)}" cy="${Y(122)}" rx="${k * S}" ry="${k * 0.88 * S}" fill="${c}" stroke="#6f8450" stroke-width="3" transform="rotate(-24 ${X(88)} ${Y(122)})"/>`);
+for (const [k, c] of [[46, "#7d65b0"], [38, "#8b74bf"], [30, "#9a85cb"], [22, "#ab98d8"]]) put(`<ellipse cx="${X(88)}" cy="${Y(122)}" rx="${k * S}" ry="${k * 0.88 * S}" fill="${c}" stroke="#5d478c" stroke-width="3" transform="rotate(-24 ${X(88)} ${Y(122)})"/>`);
 // Canal
 put(wide(CANAL, 34, "#77708a"), wide(CANAL, 28, "#4f93b8"), wide(CANAL, 14, "#62a6c8"));
 for (const y of [20, 66, 106, 206, 250, 300, 356]) put(`<path d="M${X(cx(y) - 2)} ${Y(y)}q8 -8 20 0t20 0" fill="none" stroke="#dff4ff" stroke-width="3" opacity="0.8"/>`);
-put(...LANES.map(p => wide(p, 6, "#6a6488")), ...EDO_ROAD.map(p => wide(p, 10, "#4a4568")), ...LANES.map(p => wide(p, 4.6, "#cbc6de")), ...EDO_ROAD.map(p => wide(p, 8, "#8e89ab")));
+put(...LANES.map(p => wide(p, 6, "#6a6488")), ...EDO_ROAD.map(p => wide(p, 10, "#4a4568")), ...LANES.map(p => wide(p, 4.6, "#e2e2ee")), ...EDO_ROAD.map(p => wide(p, 8, "#8e89ab")));
 put(...ALLEYS.map(p => wide(p, 7, "#7a4a40")), ...ALLEYS.map(p => wide(p, 5.4, "#c08a76")), ...TOKYO.map(p => wide(p, 14.6, "#e2dfdc")), ...TOKYO.map(p => wide(p, 11, "#55555c")), ...TOKYO.map(p => wide(p, 0.5, "#f1ecd8", 'stroke-dasharray="14 14"')));
 
 const R = (w, h, col, extra = INK, x = 0, y = 0) => `<rect x="${(x - w / 2) * S}" y="${(y - h / 2) * S}" width="${w * S}" height="${h * S}" fill="${col}" ${extra}/>`;
@@ -166,7 +166,7 @@ console.log(boxes.length + " buildings, without a street: " + lone.length, lone.
 // Purple cherry trees, petals and lanterns
 const free = (x, y, r) => boxes.every(b => apart(b, corners(x, y, r * 2, r * 2, 0))) && gap(x, y, EDO_ROAD) > r + 5 && gap(x, y, LANES) > r + 2;
 const cherry = (x, y, r) => { for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, d = r * (0.8 + rnd() * 1.1); put(circ(x + Math.cos(a) * d, y + Math.sin(a) * d, 0.45, i % 2 ? "#f2a9e0" : "#e58fd6")); }
-	put(circ(x + 1, y + 1.4, r, "#1c1a22", 'opacity="0.3"')); for (let i = 0; i < 6; i++) { const a = i * 1.047; put(circ(x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45, r * 0.62, ["#9a5bd2", "#b070e0", "#a765da"][i % 3])); } put(circ(x - r * 0.2, y - r * 0.25, r * 0.6, "#c98cec"), circ(x - r * 0.35, y - r * 0.4, r * 0.28, "#eac2f8")); };
+	put(circ(x + 1, y + 1.4, r, "#1c1a22", 'opacity="0.3"')); for (let i = 0; i < 6; i++) { const a = i * 1.047; put(circ(x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45, r * 0.62, ["#d265b8", "#e380cb", "#da72c1"][i % 3])); } put(circ(x - r * 0.2, y - r * 0.25, r * 0.6, "#f09fdb"), circ(x - r * 0.35, y - r * 0.4, r * 0.28, "#fbd5f1")); };
 for (let i = 0, n = 0; i < 6000 && n < 46; i++) { const x = 46 + rnd() * 200, y = 34 + rnd() * 326, r = 4.2 + rnd() * 2.8; if (x < cx(y) - 22 && free(x, y, r * 0.85) && (gap(x, y, [...EDO_ROAD, ...LANES]) < 22 || Math.hypot(x - 88, y - 122) < 44)) { take(x, y, r * 2.4, r * 2.4, 0); cherry(x, y, r); n++; } }
 const lamp = (p, t, side, d) => { const [x, y] = beside(p, t, side, d); if (boxes.every(b => apart(b, corners(x, y, 1, 1, 0))) && gap(x, y) > 2.6) put(circ(x, y, 3.4, "#ffd76a", 'opacity="0.4"'), circ(x, y, 1.2, "#ffb52e", 'stroke="#2b2116" stroke-width="1.5"')); };
 for (let t = 0.2; t < 1; t += 0.055) { lamp(MAIN, t, -1, 5); lamp(MOUNT, t - 0.12, 1, 5); } for (let t = 0.04; t < 1; t += 0.06) lamp(WATER, t, 1, 3.2);
@@ -180,7 +180,7 @@ put(rect(BRIDGE[0] + 1, BRIDGE[1] + 2.5, 50, 14, 0, "#1c1a22", 'opacity="0.3"'),
 put(circ(346, 186, 9, "#55555c")); for (const [p, t] of [[AVENUE, 0.43], [AVENUE, 0.56], [NORTH, 0.065], [SOUTH, 0.033], [STAR, 0.085]]) { const [x, y, r] = beside(p, t, -1, 0); put(at(x, y, deg(r) + 90, [-4, -2, 0, 2, 4].map(i => `<rect x="${i * S - 3}" y="-9" width="6" height="18" fill="#f4f1ea"/>`).join(""))); }
 put(at(346, 186, 20, `<path d="M-22 0H22M0 -22V22" stroke="#f4f1ea" stroke-width="12" stroke-dasharray="5 5"/>`));
 // The edge
-for (let i = 0; i < 900; i++) { const t = rnd() * 3, d = rnd() * 24; const [x, y] = t < 1 ? [rnd() * (cx(6) - 24), d] : t < 2 ? [rnd() * 12, rnd() * HM] : [rnd() * (cx(378) - 22), HM - d]; if (gap(x, y) > 10 && near(CANAL, x, y) > 22 && boxes.every(b => apart(b, corners(x, y, 6, 6, 0))) && !(x < 34 && y > 168 && y < 324)) put(tree(x, y, 4 + rnd() * 3, ["#4f8a45", "#5d9a4c", "#437a3e", "#6aa852"])); }
+for (let i = 0; i < 900; i++) { const t = rnd() * 3, d = rnd() * 24; const [x, y] = t < 1 ? [rnd() * (cx(6) - 24), d] : t < 2 ? [rnd() * 12, rnd() * HM] : [rnd() * (cx(378) - 22), HM - d]; if (gap(x, y) > 10 && near(CANAL, x, y) > 22 && boxes.every(b => apart(b, corners(x, y, 6, 6, 0))) && !(x < 34 && y > 168 && y < 324)) put(tree(x, y, 4 + rnd() * 3, ["#3f7f6b", "#4a8f74", "#356e60", "#57a083"])); }
 put(...WALLS.map(p => wide(p, 4, "#6f6e74")));
 const CLASS = { witch: "#c0392f", wizard: "#2f8f3e", knight: "#2f66c4" };
 const spot = (x, y, who, letter) => put(`<g transform="translate(${X(x)} ${Y(y)})"><rect x="-17" y="-17" width="34" height="34" rx="8" transform="rotate(45)" fill="${CLASS[who]}" stroke="#fff" stroke-width="3"/><text y="7" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">${letter}</text></g>`);
@@ -192,7 +192,7 @@ for (const t of texts) label(...t);
 label(240, 150, "The bridge", "", 21); label(cx(90) + 2, 90, "Canal", "", 21); label(48, 246, "gate", "", 17); label(330, 203, "Big Crossing", "", 19);
 way(5, 281, "&#8592; to the City", "start"); way(164, 22, "to Mount Juji &#8593;", "end"); way(496, 46, "to the Automan Outpost &#8594;", "end"); way(496, 250, "to the Secret Tunnels &#8594;", "end");
 const diamond = c => `<rect x="15" y="-13" width="26" height="26" rx="6" transform="rotate(45 28 0)" fill="${CLASS[c]}" stroke="#fff" stroke-width="3"/>`;
-panel("Subadoo", [[dash("#4a4568", 28) + dash("#8e89ab", 22), "Stone road (you can drive)"], [dash("#6a6488", 18) + dash("#cbc6de", 13), "Lanes, on foot"], [dash("#e2dfdc", 32) + dash("#55555c", 22), "City street (you can drive)"], [dash("#7a4a40", 20) + dash("#c08a76", 15), "Shopping alleys, on foot"],
-	['<circle cx="28" r="17" fill="#b070e0"/><circle cx="24" cy="-5" r="8" fill="#e3b0f5"/>', "Purple cherry trees"], ['<circle cx="28" r="13" fill="#ffd76a" opacity="0.45"/><circle cx="28" r="6" fill="#ffb52e" stroke="#2b2116" stroke-width="1.5"/>', "Stone lanterns"], [diamond("knight"), "Knight: the katana"], [diamond("witch"), "Witch: the Curse of Oil"], [diamond("wizard"), "Wizard: Rent-a-Girlfriend"], ['<circle cx="28" r="17" fill="#4f8a45"/>', "Bamboo: the edge"], [dash("#6f6e74", 14), "City wall: the edge"]],
+panel("Subadoo", [[dash("#4a4568", 28) + dash("#8e89ab", 22), "Stone road (you can drive)"], [dash("#6a6488", 18) + dash("#e2e2ee", 13), "Lanes, on foot"], [dash("#e2dfdc", 32) + dash("#55555c", 22), "City street (you can drive)"], [dash("#7a4a40", 20) + dash("#c08a76", 15), "Shopping alleys, on foot"],
+	['<circle cx="28" r="17" fill="#e380cb"/><circle cx="24" cy="-5" r="8" fill="#fbd5f1"/>', "Cherry trees"], ['<circle cx="28" r="13" fill="#ffd76a" opacity="0.45"/><circle cx="28" r="6" fill="#ffb52e" stroke="#2b2116" stroke-width="1.5"/>', "Stone lanterns"], [diamond("knight"), "Knight: the katana"], [diamond("witch"), "Witch: the Curse of Oil"], [diamond("wizard"), "Wizard: Rent-a-Girlfriend"], ['<circle cx="28" r="17" fill="#3f7f6b"/>', "Bamboo: the edge"], [dash("#9179c4", 26), "Purple grass"], [dash("#6f6e74", 14), "City wall: the edge"]],
 	"", [], "subadoo_map.svg");
 console.log(W, H);
