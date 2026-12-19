@@ -948,7 +948,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 - **Wizard Town** is a big magical city, all about wizards, with the Wizard Academy (their HQ) inside. Made much bigger on 2026-12-19 (1250 by 900 m), see §48.9.
 - **Two big loops:** Mountain Drive, Mana Well, Wizard Town, South Farms, City; and Smalltowne, magic race track, the elves, Dragonfields, Wizard Town.
 - **Gates keep the Dragonfields and Wizard Town shut** so players don't get there too early (17 to 20).
-- **The Tower of Bazel** moves off Mountain Start to its own place past the Mana Well. It has to be **huge**, so you see it from the main road and wonder how to get there. We try this and see. Until then the old one stays.
+- **The Tower of Bazel** moves off Mountain Start to its own place past the Mana Well. It has to be **huge**, so you see it from the main road and wonder how to get there: 1800 m tall, see §48.11. Until it is built the old one stays.
 - **Mermaid Waterfalls** are on the coast, up the beach from the Beach.
 - **Mountain Town** sits between the City Outskirts and the Mountain Peak.
 - **Past Subadoo:** Subaru Mountain, and the huge **Automan Desert** (§48.5) with the **Automan Outpost**. Go in by the road, or sneak in through the **Secret Tunnels**.
@@ -980,13 +980,13 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 12 | City East road - Outskirts, Mountain Town, Mountain Peak | Barrier | One road north, zones against each other |
 | 13 | City Avenue - East Farms, then Subadoo | Barrier | Winding road. Subadoo's map: §48.3 |
 | 14, 15 | City South and South-West roads - South Farms | Barriers | A loop through the farms |
-| 16 | Mountain Drive - Mana Well, then the Tower of Bazel | Open to the Mana Well (2026-12-17); shut beyond it | The Tower road opens when the Tower is built |
+| 16 | Mountain Drive - Mana Well, then the Tower of Bazel | Open to the Mana Well (2026-12-17); shut beyond it | The Tower road opens when the Tower is built (§48.11) |
 | 17 | Mana Well - Wizard Town | Not built | **Gate** |
 | 18 | South Farms - Wizard Town | Not built | **Gate** |
 | 19 | Wizard Town - Dragonfields | Not built | **Gate** |
 | 20 | The elves - Dragonfields | Not built | **Gate** |
 | 21 | Black Forest - Gnome Wizard, then the Gnomes | Nothing there | New turn-off, then a forest path |
-| 22 | Gnomes - Tower of Bazel | Not built | Forest path |
+| 22 | Gnomes - Tower of Bazel | Not built | Forest path (§48.11) |
 | 23 | Gnomes - the elves | Not built | Forest path |
 | 24 | Mountain Drive - Lake Sally | Not built | Steps down the cliff, on foot (§48.10) |
 | 25 | South Farms - Lake Sally | Not built | Farm track to a pier |
@@ -2147,7 +2147,7 @@ Maps: `docs/wizard_town_map.png` (from above, 1250 by 900 m) and `docs/wizard_to
 - **Roads:** South Farms in the north, the Mana Well in the west, the Dragonfields in the south. The gates (17, 18, 19) stay as decided.
 - **[Open]** The four bosses, quests for each street, what's in the Moon Garden and the Star Tower, and how you get down to the drowned town.
 
-### 48.10 Lake Sally and the drowned town [Maps drawn 2026-12-19; waits for your changes. Nothing built]
+### 48.10 Lake Sally and the drowned town [Maps approved by you 2026-12-19 ("Yes good"); nothing built]
 
 Maps: `docs/lake_sally_map.png` (from above, 1530 by 1110 m) and `docs/lake_sally_side.png` (the depths). The shores are the same as on the maps of Wizard Town, the South Farms and the Mana Well.
 
@@ -2192,3 +2192,51 @@ Maps: `docs/lake_sally_map.png` (from above, 1530 by 1110 m) and `docs/lake_sall
 **Enemies:** 150, without the boss. In the water pikes (easy), eels and drowned wizards (medium) and the Hall's guards (hard); on the shore small, normal and big water elementals.
 
 **[Open]** Quests down there, what still glows in the well, whether you ever find the wizard, and what the Old Pike has swallowed.
+
+### 48.11 The Tower of Bazel [Maps wait for your changes. Nothing built]
+
+Maps: `docs/tower_map.png` (the land from above, 960 by 880 m), `docs/tower_inside.png` (the floors) and `docs/tower_views.png` (how big it looks from four places, at the real distances).
+
+**What you decided**
+- It is ridiculously huge and tall. You see it from far away and you are awestruck (2026-12-19).
+- You learn teleporting there, because teleporting is the only way to get around in it (2026-12-19).
+- The old scroll of Bazel lies at the very top (your story). It stands past the Mana Well (§31).
+
+**The size (Claude's picks; overrule anything)**
+- **1800 m tall**, 380 m wide. The Burj Khalifa, the tallest building in the real world, is 828 m. I first drew 1200 m, but from Smalltowne that looked too small.
+- The top is above the clouds, broken into floating pieces, with a beam of mana going up. At Night its windows and the beam give light.
+
+**The land around it (Claude's picks)**
+| Place | What |
+|---|---|
+| Climbers' Camp (west) | People who gave up: beds, a shop, parking |
+| The wooden stair (north) | Somebody tried to build a stair. It stops after 60 metres |
+| Builders' Town (east) | Empty, broken houses to loot, with stone guards |
+| The Stone Field (south) | Pieces that fell off the tower, big as houses; the big stone guards |
+| The shadow | Moves over the land with the sun |
+
+The road comes in from the Mana Well (16), a forest path goes out to the Gnomes (22). Enemies outside: 53.
+
+**The floors (Claude's picks)**
+| Floor | What | You learn |
+|---|---|---|
+| 1. The Hall of No Stairs | Bazel teleported, so nobody ever built stairs | Page one: teleport yourself 15 m, only in this tower |
+| 2. The Clockwork | Ledges on turning gears | Timing |
+| 3. The Glass Halls | You see where to go but can't walk there | Page two: through glass |
+| 4. Bazel's Garden | Safe: wizards stuck here for years, beds, a shop, a balcony | - |
+| 5. The Open Side | The wall is gone: clouds and wind | Page three: 25 m, and in mid-air |
+| 6. The Dark | You can only teleport to what you see: light the ledges | Looking first |
+| 7. The Broken Crown | Floating pieces round the beam. Boss: **Bazel's Shadow**, who teleports like you | - |
+| 8. The top | The old scroll, and the whole world below you | Teleporting everywhere (Blink, as it is now: 25 m) |
+
+- **Falling** puts you back on the last ledge you stood on and costs some health. It never throws you down the whole tower.
+- **Blink stones** save your progress. Each takes you to any floor you already reached, or back to the ground.
+- **Mana** comes back fast inside the tower, so you never wait long for the next jump.
+- **The way down:** jump off the top and teleport just before you hit the ground.
+- Enemies inside: 46, and the boss.
+
+**When this gets built**
+- The fog and the view distance would hide the tower from far away, so it needs its own simple far model that is always drawn.
+- The small tower on Mountain Start goes away, and its quest moves here.
+
+**[Open]** Which enemies live inside, whether Knights and Witches can climb it too (the pages could work for everyone in the tower), who Bazel was and where Bazel went, the lines of the people in the camp and the Garden, and the reward beside the scroll.
