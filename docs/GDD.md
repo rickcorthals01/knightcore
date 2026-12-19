@@ -2276,7 +2276,7 @@ Maps: `docs/dragonfields_map.png` (from above, 1250 by 950 m) and `docs/dragonfi
 
 **[Open]** The first dragon quest, whether you can save the green places, what happens if the Old One wakes up (something for the end of the story?), what dragons drop, and the names of the wizards in the camp.
 
-### 48.13 The Gnome Wizard and the Gnome Forest [Maps wait for your changes. Nothing built]
+### 48.13 The Gnome Wizard and the Gnome Forest [Maps approved by you 2026-12-19 ("Beautiful!"); nothing built]
 
 Maps: `docs/gnome_forest_map.png` (1680 by 1230 m), `docs/gnome_wizard_map.png` (450 by 300 m) and `docs/gnome_forest_view.png` (the mood).
 
