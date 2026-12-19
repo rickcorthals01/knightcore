@@ -2036,12 +2036,13 @@ The map: [east_farms_map.png](east_farms_map.png), 560 by 580 m with the hills r
 
 **[Open]** What the farm stand sells; whether something comes out of the corn at Night; whether the farmers stay angry after Pumpkin Army.
 
-### 48.7 The road north: City Outskirts, Mountain Town, Mountain Peak [Maps drawn 2026-12-19; wait for your changes. Nothing built]
+### 48.7 The road north: City Outskirts, Mountain Town, Mountain Peak [Outskirts "great" (you, 2026-12-19), with enemies added on the empty land; Mountain Town and Mountain Peak wait for your changes. Nothing built]
 Three maps, one road going up: [outskirts_map.png](outskirts_map.png) (500 by 580 m), [mountain_town_map.png](mountain_town_map.png) (540 by 600 m) and [mountain_peak_map.png](mountain_peak_map.png) (800 by 700 m). Redraw them with `node tools/draw_north_maps.js`; the tool checks that every building stands on a road and that none overlap.
 
 **The City Outskirts**
 - **From you:** small houses and farmsteads outside the city walls; **Nedward the Foul** lives just outside the walls.
 - **Claude's picks; overrule anything:** poorer and rougher than the East Farms, with mud lanes, patched roofs and vegetable patches. The **Mud Lanes** on one side of the road, the **Back Lanes** on the other, a tavern, a well, a **scrapyard** with wrecked cars, a pig farm and a grain farm.
+- **Enemies on the empty land** (your idea, 2026-12-19; which ones are Claude's picks), 54 in all: a **bandits' camp** with a boss in the south-east, **road robbers** with a barricade on the road to Mountain Town, **wild dogs** in a den, **wild boars**, **crows** round a dead tree, **rats** in the scrapyard, and **muggers** by the gate, only at Night. The lanes with houses stay safe.
 - **Nedward's hut** stands apart by the moat, with a telescope pointed at the City. It moves here from the west gate (§23).
 
 **Mountain Town**
@@ -2058,4 +2059,38 @@ Three maps, one road going up: [outskirts_map.png](outskirts_map.png) (500 by 58
 - **Rabbits** close by for the blot, **mountain goats** a little further.
 - **Claude's picks; overrule anything:** the summit behind the courtyard where the lightning strikes; an **ice cave** with the demon commander's item (the Witch's "War with the Dark"); and a **sled run** back down to the cottage, open once you've been with the monks, so you never have to do the jumps backwards.
 
-**[Open]** Names for the inn, the tavern and the people of Mountain Town; what the angel is; whether the Outskirts get thieves at Night. **Beetleham** (the paladins' village with the church in your "War with the Dark", near Subadoo and a river) isn't on the world map yet.
+**[Open]** Names for the inn, the tavern and the people of Mountain Town; what the angel is; a name for the bandit boss. **Beetleham** (the paladins' village with the church in your "War with the Dark", near Subadoo and a river) isn't on the world map yet.
+
+### 48.8 The South Farms [Map drawn 2026-12-19; waits for your changes. Nothing built]
+The map: [south_farms_map.png](south_farms_map.png), 1370 by 800 m. Redraw it with `node tools/draw_south_farms_map.js`.
+
+**From you (2026-12-19):**
+- **A lot bigger than planned:** a big farm zone with enough space for lots of enemies.
+- **Tainted by magic leftovers:** reckless wizards leave mana everywhere, and it turns the land strange.
+- **Witches** were busy here too, trying to corrupt the crops, so some **demons** have spawned.
+- **A group of farmers in a hub** gives quests to help bring the zone back to peace.
+
+**The places (Claude's picks; overrule anything).** You come from the City into the safe, green west. The further east you go, the stranger and harder it gets.
+- **The Farmers' Hub:** behind a wooden fence, with a fire in the middle, a great barn, a kitchen, beds and a shop. Safe. The last good fields lie round it.
+- **The Giant Vegetables:** mana made the cabbages, pumpkins and carrots as big as houses, and some of them bite.
+- **The Lake Shore:** slugs in the reeds by Lake Sally.
+- **The Black Corn:** the witches' work. A maze of black corn full of demons, with a witch circle hidden inside.
+- **The Floating Fields:** pieces of farmland that hang in the air; you jump from one to the next.
+- **The Wizards' Dump:** where the wizards of Wizard Town throw their old mana, in carts and barrels.
+- **The Rotten Heart:** where mana and corruption meet, something grew. The boss of the zone, with a boss health bar.
+- **Four witch circles:** demons keep coming out until you break the circle.
+- **Empty farms** along the tracks, to win back.
+
+**Enemies:** 264 places on the map, in packs of 6 to 10. Easy near the hub (crazy vegetables, living scarecrows), medium in the middle (slugs, small demons), hard in the east (big demons, mana monsters). Only the packs near you are switched on, so the game can handle it.
+
+**Bringing back peace (Claude's picks):** each part has its own job. When it's done, that part turns green again, its farmers move back home, and the hub gets better.
+1. **Dinner fights back:** beat the crazy vegetables and bring one home for the kitchen.
+2. **Mop it up:** clean up the mana puddles.
+3. **Four circles:** break the witch circles.
+4. **Lost in the corn:** find a farmer who went missing in the Black Corn.
+5. **Not in my field:** catch the wizards at the dump and make them stop.
+6. **The Rotten Heart:** beat the boss. The whole zone turns green.
+
+**Class ideas (Claude's picks):** a Wizard may drink from a puddle (full mana, strange side effects); a Witch may take over a circle instead of breaking it.
+
+**[Open]** The quests' text and the farmers' names (your words, or I draft them for you to approve); what the boss looks like; whether some enemies stay after the peace, so you can still fight here; what the reward at the end is.

@@ -122,7 +122,7 @@ const snowtree = (x, y, r) => put(circ(x + 0.8, y + 1.2, r, "#20303a", 'opacity=
 {
 	start(3.6, 500, 580, 83);
 	const MAIN = smooth([[190, 548], [214, 494], [226, 450], [206, 396], [236, 330], [300, 296], [318, 236], [282, 176], [304, 112], [336, 60], [346, -20]]);
-	const MUD = [smooth([[206, 396], [150, 384], [108, 350], [116, 290], [164, 260], [212, 276], [236, 330]]), smooth([[300, 296], [350, 306], [392, 292], [428, 254]]), smooth([[282, 176], [222, 170], [178, 128]]), smooth([[318, 236], [374, 214], [420, 168]]), smooth([[226, 450], [180, 440], [130, 420], [92, 392]]), smooth([[164, 260], [168, 322], [150, 384]]), smooth([[350, 306], [344, 350], [352, 402]]), smooth([[215, 420], [274, 392], [352, 402], [404, 384], [436, 348]])];
+	const MUD = [smooth([[206, 396], [150, 384], [108, 350], [116, 290], [164, 260], [212, 276], [236, 330]]), smooth([[300, 296], [350, 306], [392, 292], [428, 254]]), smooth([[282, 176], [222, 170], [178, 128]]), smooth([[318, 236], [374, 214], [420, 168]]), smooth([[226, 450], [180, 440], [130, 420], [92, 392]]), smooth([[164, 260], [168, 322], [150, 384]]), smooth([[350, 306], [344, 350], [352, 402]]), smooth([[215, 420], [274, 392], [352, 402], [404, 384], [436, 348]]), smooth([[352, 402], [340, 440], [350, 472]])];
 	const EDGE = [[0, 440], [40, 320], [80, 180], [130, 50], [230, 20], [420, 30], [474, 130], [456, 250], [450, 400], [390, 500], [340, 540]];
 	const wall = d => [[-20, 412 + d], [500, 600 + d]];
 	ROADS = [[MAIN, 5.5], ...MUD.map(p => [p, 3])];
@@ -144,6 +144,8 @@ const snowtree = (x, y, r) => put(circ(x + 0.8, y + 1.2, r, "#20303a", 'opacity=
 	const tavern = by(0, 0.455, -1, 18, 13, "#7a3f4a", "Tavern");
 	const size = () => [7 + rnd() * 4, 6 + rnd() * 2], cols = ["#8a6a44", "#9a7a4a", "#7d6248", "#a08a5a", "#7a6a60", "#8f5a3a"];
 	houses(1, 0.05, 0.97, 0.035, size, cols); houses(2, 0.05, 0.95, 0.032, size, cols); houses(6, 0.1, 0.92, 0.07, size, cols); houses(7, 0.1, 0.92, 0.07, size, cols); houses(8, 0.04, 0.97, 0.03, size, cols); houses(0, 0.17, 0.58, 0.022, size, cols); houses(5, 0.15, 0.6, 0.12, size, cols, 0.5);
+	// Where the enemies live: [x, y, how much room]
+	const LAIRS = [[350, 478, 24], [146, 196, 17], [262, 34, 15], [396, 62, 16], [398, 236, 12], [282, 470, 12]];
 	check("outskirts");
 	for (const b of B) put(blob(b.x, b.y, Math.max(b.w, b.h) * 0.72, "#a5865a", 0.1, 'opacity="0.7"'));
 	streets();
@@ -157,15 +159,22 @@ const snowtree = (x, y, r) => put(circ(x + 0.8, y + 1.2, r, "#20303a", 'opacity=
 	for (const [x, y, r, c] of [[250, 354, 20, "#8a4a3a"], [261, 351, -60, "#5f6f7a"], [274, 350, 10, "#7a7a5a"], [255, 367, 80, "#5a5a62"], [268, 363, 30, "#9a6a4a"], [278, 364, -20, "#6a7a6a"], [264, 374, -5, "#7a5a6a"]]) put(at(x, y, r, R(4, 8.5, c) + R(2.8, 2.4, "#2b2523", "", 0, -1)));
 	put(circ(...WELL, 10, "#b09468"), circ(...WELL, 3.4, "#8d897f", INK), circ(...WELL, 2, "#4f9fc2", INK));
 	for (let i = 0; i < 7; i++) put(at(216 + rnd() * 28, 76 + rnd() * 40, rnd() * 360, `<ellipse rx="7" ry="4.5" fill="#e8a5a0" ${INK}/><circle cx="-7" r="3" fill="#d98a86" ${INK}/>`));
-	const trees = [], clear = (x, y, r) => ROADS.every(([l, h]) => near(l, x, y) > h + r) && y < 396 + x * 0.36 && !B.some(b => within(b, x, y, r + 1.5));
+	const trees = [], clear = (x, y, r) => LAIRS.every(l => Math.hypot(x - l[0], y - l[1]) > l[2] + r) && ROADS.every(([l, h]) => near(l, x, y) > h + r) && y < 396 + x * 0.36 && !B.some(b => within(b, x, y, r + 1.5));
 	for (let g = 0; trees.length < 760 && g < 40000; g++) { const x = rnd() * WM, y = rnd() * HM; if (!inside(EDGE, x, y) && clear(x, y, 7)) trees.push([x, y, 5 + rnd() * 3.5, ["#4a6b36", "#56783d", "#3f5f33"]]); }
 	const n = trees.length;
 	for (let i = 0; i < 1200; i++) { const x = rnd() * WM, y = rnd() * HM, r = 2.6 + rnd() * 2; if (rnd() < 0.3 && inside(EDGE, x, y) && clear(x, y, r + 2) && !PATCH.some(p => inside(p, x, y) || near([...p, p[0]], x, y) < 5) && !within(YARD, x, y, 6) && Math.hypot(x - WELL[0], y - WELL[1]) > 16 && !trees.slice(n).some(t => Math.hypot(t[0] - x, t[1] - y) < 12)) trees.push([x, y, r, ["#6f8f45", "#7a9a4e"]]); }
+	// The bandits' camp, the wild dogs' den, the road robbers' barricade, the crow tree, the rats
+	put(blob(350, 478, 22, "#a5865a", 0.1, 'stroke="#5b4128" stroke-width="7" stroke-dasharray="12 5"')); for (const [x, y, c] of [[338, 470, "#7a3f3a"], [362, 470, "#4f5f4a"], [352, 490, "#6a5a3a"], [336, 486, "#5a4a5f"]]) put(at(x, y, x * 7 % 40 - 20, R(8, 7, c) + `<path d="M0 ${-3.5 * S}V${3.5 * S}" stroke="#2b2116" stroke-width="3"/>`)); put(fire(350, 478));
+	put(blob(146, 196, 13, "#7d6a4a", 0.12)); for (const [x, y, r] of [[136, 188, 6], [146, 184, 7], [156, 189, 5.5]]) put(rock(x, y, r)); put(circ(146, 193, 3.6, "#1d1612")); for (const [x, y] of [[138, 203], [152, 205]]) put(at(x, y, 30, `<path d="M-7 0H7" stroke="#f3ecd6" stroke-width="3"/><circle cx="-7" r="3" fill="#f3ecd6"/><circle cx="7" r="3" fill="#f3ecd6"/>`));
+	put(at(329, 72, 33, R(9, 2.4, "#6b4526", INK, -7, 0) + R(5, 5, "#7a5330", INK, -13, -1) + R(4, 4, "#7a5330", INK, -12, 5)), at(262, 34, 15, R(10, 8, "#4f5f4a")), fire(274, 40), wide(smooth([[276, 42], [298, 56], [320, 72]]), 1.6, "#7d6a4a", 'stroke-dasharray="8 8"'));
+	put(tree(396, 62, 9, ["#4a3a30"])); for (let i = 0; i < 8; i++) { const a = i * 0.785; put(at(396 + Math.cos(a) * 12, 62 + Math.sin(a) * 10, i * 40, `<path d="M-9 -4Q-4 -5 0 0Q4 -5 9 -4Q3 -1 0 5Q-3 -1 -9 -4Z" fill="#1d1d24"/>`)); }
 	for (const t of trees.sort((a, b) => a[1] - b[1])) put(tree(...t));
+	const FOES = [[366, 452, 8, "hard"], [328, 500, 5, "medium"], [166, 180, 6, "easy"], [196, 236, 4, "easy"], [244, 24, 5, "medium"], [352, 78, 4, "medium"], [412, 44, 6, "easy"], [282, 380, 5, "easy"], [398, 236, 6, "easy"], [282, 470, 5, "easy"]]; FOES.forEach(f => count(...f)); console.log("outskirts enemies:", FOES.reduce((a, f) => a + f[2], 0));
 	frame();
+	label(350, 512, "Bandits' camp", "", 22); label(146, 218, "wild dogs", "", 19); label(240, 48, "road robbers", "", 19, "end"); label(396, 84, "crows", "", 19); label(398, 251, "wild boars", "", 18); label(282, 485, "muggers at Night", "", 18);
 	label(264, 340, "The scrapyard", "", 20); label(192, 311, "well", "", 17); label(ned.x + 6, ned.y - 18, "Nedward the Foul", "with his telescope", 22); label(148, 244, "The Mud Lanes", "small crooked houses", 26); label(424, 412, "The Back Lanes", "", 24); label(tavern.x - 4, tavern.y - 11, "Tavern", "", 19); label(232, 62, "pig farm", "", 20); label(414, 124, "grain farm", "", 20);
 	way(232, 534, "&#8595; the City, east road gate", "start"); way(358, 18, "to Mountain Town &#8593;", "start");
-	panel("The Outskirts", [[dash("#6f6a5f", 30) + dash("#a8a297", 24), "Road (you can drive)"], [dash("#5f452b", 20) + dash("#a37e52", 15), "Mud lanes (you can drive, slowly)"], ['<rect x="12" y="-11" width="32" height="22" fill="#8a6a44" stroke="#2b2116" stroke-width="2"/><path d="M12 0H44" stroke="#2b2116" stroke-width="3"/><rect x="30" y="-8" width="9" height="7" fill="#b5b0a5" stroke="#2b2116"/>', "Small houses, patched roofs"], ['<rect x="8" y="-13" width="40" height="26" fill="#8a4a36" stroke="#2b2116" stroke-width="2"/>', "Farmstead"], [dash("#7d5a35", 26), "Vegetable patches"], [dash("#4f9fc2", 24), "The City's moat"], ['<circle cx="28" r="18" fill="#4a6b36"/>', "Trees on hills: the edge"]], "", [], "outskirts_map.svg");
+	panel("The Outskirts", [[dash("#6f6a5f", 30) + dash("#a8a297", 24), "Road (you can drive)"], [dash("#5f452b", 20) + dash("#a37e52", 15), "Mud lanes (you can drive, slowly)"], ['<rect x="12" y="-11" width="32" height="22" fill="#8a6a44" stroke="#2b2116" stroke-width="2"/><path d="M12 0H44" stroke="#2b2116" stroke-width="3"/><rect x="30" y="-8" width="9" height="7" fill="#b5b0a5" stroke="#2b2116"/>', "Small houses, patched roofs"], ['<rect x="8" y="-13" width="40" height="26" fill="#8a4a36" stroke="#2b2116" stroke-width="2"/>', "Farmstead"], [dash("#7d5a35", 26), "Vegetable patches"], [dash("#4f9fc2", 24), "The City's moat"], ['<circle cx="28" r="18" fill="#4a6b36"/>', "Trees on hills: the edge"]], "Who's there (how many)", [["easy", "Easy: dogs, crows, boars, rats, muggers"], ["medium", "Medium: robbers, bandits"], ["hard", "Hard: the bandit boss and his men"]], "outskirts_map.svg");
 }
 
 // =============================================== Mountain Town ===============================================

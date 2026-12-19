@@ -34,8 +34,9 @@
 <text x="1425" y="543.5" font-size="15" text-anchor="middle" fill="#5c4d3c">battlefield and car fights,</text>
 <text x="1425" y="560.75" font-size="15" text-anchor="middle" fill="#5c4d3c">with the Automan Outpost</text>
 <text x="1425" y="578" font-size="15" text-anchor="middle" fill="#5c4d3c">and the Secret Tunnels</text>
-<polygon points="937.4,580.8 1018.4,585.3 998.6,707.7 920.3,702.3 879.8,689.7 896,626.7" fill="#dfd596" stroke-linejoin="round" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
-<text x="950" y="650.5" font-size="20" text-anchor="middle" font-weight="600">South Farms</text>
+<polygon points="852.5,560 892.5,562.5 957.5,562.5 1012.5,560 1042.5,577.5 1047,630 1067.5,637.5 1152.5,640 1156.3,695 1152.5,752.5 1107.5,752.5 1082.5,733.8 1037.5,742 992.5,747.5 917.5,735 877.5,737.5 845,715 830,680 815.5,665 822.5,655" fill="#dfd596" stroke-linejoin="round" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="987.5" y="654.5" font-size="20" text-anchor="middle" font-weight="600">South Farms</text>
+<text x="987.5" y="675.5" font-size="15" text-anchor="middle" fill="#5c4d3c">tainted by mana and witches</text>
 <rect x="1057.5" y="815" width="150" height="175" rx="14" fill="#b394d6" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
 <text x="1132.5" y="882.5" font-size="20" text-anchor="middle" font-weight="600">Wizard Town</text>
 <text x="1132.5" y="903.5" font-size="15" text-anchor="middle" fill="#5c4d3c">a city of magic,</text>
@@ -128,7 +129,7 @@
 <path d="M1175 577.5 C1180 578.8 1195 583.3 1205 585 C1215 586.7 1230 587.1 1235 587.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M837.8 582.3 C848.9 587.3 893.1 607.3 904.1 612.3" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M807 650.9 C819.9 655.1 871.4 672 884.3 676.2" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
-<path d="M1004 667.2 C1018.5 668 1064.8 667.2 1091.3 671.7 C1117.9 676.2 1149.2 684.5 1163.3 694.2 C1177.4 704 1177.4 715.2 1175.9 730.2 C1174.4 745.2 1158.2 770.1 1154.3 784.2 C1150.4 798.3 1152.8 809.9 1152.5 815" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
+<path d="M1135 740 C1136.5 745.4 1140.8 760 1143.8 772.5 C1146.7 785 1151 807.9 1152.5 815" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M538.5 913.2 C540.6 914.4 547.2 918 551.5 920.5 C555.8 923.1 559.9 926 564.2 928.5 C568.6 930.9 572.9 933.5 577.5 935.2 C582.2 937 587.1 938.2 592 938.9 C596.9 939.6 602 939.1 607 939.3 C612 939.5 617.1 939.2 622 940 C626.8 940.9 631.6 942.5 636.1 944.5 C640.7 946.6 644.9 949.4 649 952.1 C653.2 954.9 657.1 958 661.3 960.8 C665.4 963.6 669.6 966.3 673.9 968.9 C678.1 971.5 682.4 974.1 686.8 976.4 C691.2 978.7 693.1 981.7 700.3 982.9 C707.5 984.2 721.1 984.7 730 984 C738.9 983.3 747.3 980.1 753.5 979 C759.8 977.9 762.4 977.8 767.5 977.5 C772.6 977.2 777.8 978 784 977 C790.3 976 799.9 972.8 805 971.5 C810.1 970.2 812.9 969.4 814.5 969" fill="none" stroke="#7a3b1d" stroke-width="6" stroke-linecap="round" />
 <path d="M815.5 969 C822.5 973 838.3 988.4 857.3 993 C876.3 997.6 909 999.9 929.3 996.6 C949.5 993.3 957.4 984.3 978.8 973.2 C1000.2 962.1 1044.4 937.2 1057.5 930" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M767.5 977.5 C767.5 982.4 767.3 1000.8 767.5 1007 C767.8 1013.2 768.8 1013.3 769 1014.5" fill="none" stroke="#7a3b1d" stroke-width="6" stroke-linecap="round" />
