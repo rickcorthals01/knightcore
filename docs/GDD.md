@@ -1916,7 +1916,7 @@ The map: [mermaid_waterfalls_map.png](mermaid_waterfalls_map.png), after [your m
 
 **[Open]** Names and lines for the mermaids and the Harpooner, the friendly mermaid's quests, what the water spell does, and the Rivers of Blood story.
 
-### 48.3 Subadoo [Map redrawn 2026-12-19, less square; waits for your changes. Nothing built]
+### 48.3 Subadoo [Map approved by you 2026-12-19; nothing built]
 The map: [subadoo_map.png](subadoo_map.png). Redraw it with `node tools/draw_subadoo_map.js`. About 500 by 390 m.
 
 **From you (2026-12-19):** a smaller city, like the main City, in **two parts**: first an **old, Edo-style Japanese city**, then you cross **a bridge over a canal** into a **more modern, Tokyo-looking place** with the modern buildings.
@@ -1924,6 +1924,7 @@ The map: [subadoo_map.png](subadoo_map.png). Redraw it with `node tools/draw_sub
 **The layout (your fishing village picture and note, 2026-12-19: "a bit too square"; picture kept in `reference/art`, only on your computer):**
 - **Old Edo follows the water.** One winding lane runs along the canal: **boathouses** on the water side, each with its boat underneath, and houses packed along the other side. Every house turns with its street.
 - **A hill** stands behind the houses, with the dojo on top.
+- **Every building stands on a street, lane or alley** (your note). The drawing tool checks it and names any that don't; do the same check when it's built.
 - **The New City** bends too: a round ring street, and five streets that meet at the Big Crossing.
 - **Approved by you:** Old Edo leads to the mountain; the New City leads to the Automan Outpost and the Secret Tunnels.
 

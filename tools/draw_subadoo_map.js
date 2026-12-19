@@ -85,9 +85,9 @@ const CANAL = smooth([[312, -14], [300, 36], [268, 84], [242, 128], [240, 178], 
 const cx = y => { for (let i = 0; i < CANAL.length - 1; i++) if (y >= CANAL[i][1] && y <= CANAL[i + 1][1]) return CANAL[i][0] + (CANAL[i + 1][0] - CANAL[i][0]) * (y - CANAL[i][1]) / (CANAL[i + 1][1] - CANAL[i][1]); return 260; };
 const MAIN = smooth([[-10, 268], [44, 262], [84, 240], [112, 210], [146, 196], [180, 186], [206, 166], [216, 160]]), MOUNT = smooth([[146, 196], [140, 166], [152, 134], [180, 108], [188, 72], [172, 38], [176, -10]]);
 const WATER = smooth([[262, 42], [232, 82], [208, 122], [205, 166], [224, 214], [246, 262], [246, 302], [228, 344]]);
-const EDO_ROAD = [MAIN, MOUNT], LANES = [WATER, smooth([[84, 240], [88, 282], [116, 318], [164, 330], [228, 344]]), smooth([[146, 196], [150, 236], [174, 264], [210, 270], [247, 280]]), smooth([[150, 236], [122, 262], [128, 292], [164, 330]]), smooth([[180, 108], [206, 112], [216, 106]]), smooth([[112, 210], [98, 178], [92, 150]])];
+const EDO_ROAD = [MAIN, MOUNT], LANES = [WATER, smooth([[84, 240], [88, 282], [116, 318], [164, 330], [228, 344]]), smooth([[146, 196], [150, 236], [174, 264], [210, 270], [247, 280]]), smooth([[150, 236], [122, 262], [128, 292], [164, 330]]), smooth([[180, 108], [206, 112], [216, 106]]), smooth([[112, 210], [98, 178], [96, 140]]), smooth([[262, 42], [240, 27], [208, 32], [178, 50]])];
 const AVENUE = smooth([[264, 160], [304, 166], [346, 186], [402, 202], [466, 196]]), NORTH = smooth([[346, 186], [342, 138], [356, 88], [400, 56], [456, 50], [510, 58]]), SOUTH = smooth([[346, 186], [336, 236], [352, 290], [396, 330], [444, 324], [474, 284], [476, 236], [466, 196], [472, 146], [474, 98], [456, 50]]), STAR = smooth([[346, 186], [384, 152], [426, 122], [474, 98]]), EAST = smooth([[476, 240], [494, 236], [510, 238]]);
-const TOKYO = [AVENUE, NORTH, SOUTH, STAR, EAST], ALLEYS = [smooth([[330, 30], [314, 68], [284, 108], [268, 134], [268, 160], [276, 196], [300, 234], [314, 282], [298, 336], [286, 366]]), smooth([[284, 108], [312, 118], [344, 122]]), smooth([[300, 234], [320, 232], [336, 236]]), smooth([[312, 290], [332, 300], [358, 298]])];
+const TOKYO = [AVENUE, NORTH, SOUTH, STAR, EAST, smooth([[440, 284], [474, 284]])], ALLEYS = [smooth([[330, 30], [314, 68], [284, 108], [268, 134], [268, 160], [276, 196], [300, 234], [314, 282], [298, 336], [286, 366]]), smooth([[284, 108], [312, 118], [344, 122]]), smooth([[300, 234], [320, 232], [336, 236]]), smooth([[312, 290], [332, 300], [358, 298]]), smooth([[286, 366], [318, 369], [356, 366], [388, 354], [398, 332]]), smooth([[330, 30], [352, 22], [384, 30], [400, 54]]), smooth([[402, 202], [396, 228], [412, 246], [440, 249], [476, 243]])];
 const WALLS = [[[322, 7], [400, 7], [466, 10], [495, 32]], [[495, 76], [496, 120], [496, 180], [495, 222]], [[495, 254], [494, 320], [474, 366], [410, 384], [340, 384], [282, 384]]].map(smooth);
 const all = [...EDO_ROAD, ...LANES, ...TOKYO, ...ALLEYS], boxes = [];
 const gap = (x, y, set = all) => Math.min(...set.map(p => near(p, x, y)));
@@ -156,7 +156,12 @@ function row(p, road, make, from = 0.02, to = 0.98, setback = 0) { for (const si
 	const old = x < cx(Math.max(0, Math.min(389, y))); if (!dry(x, y, w, h, r) || !offRoad(x, y, w, h, r) || !fits(x, y, w, h, r, 1.2)) continue; if (old && Math.hypot((x - 88) / 45, (y - 122) / 42) < 1) continue; take(x, y, w, h, r); old ? edo(x, y, w, h, r, pick(ROOFS)) : tower(x, y, w, h, r, pick(FLAT), 2 + rnd() * 4, rnd() < 0.8 ? pick(NEON) : ""); } }
 const old = () => [10 + rnd() * 5, 9 + rnd() * 3], neu = () => [14 + rnd() * 9, 13 + rnd() * 7], shop = () => [10 + rnd() * 5, 10 + rnd() * 4];
 EDO_ROAD.forEach(p => row(p, 5.6, old)); LANES.forEach(p => row(p, 3.8, old));
-TOKYO.forEach(p => row(p, 8.6, neu)); ALLEYS.forEach(p => row(p, 4, shop)); TOKYO.forEach(p => row(p, 8.6, neu, 0.02, 0.98, 22));
+TOKYO.forEach(p => row(p, 8.6, neu)); ALLEYS.forEach(p => row(p, 4, shop));
+
+// Check: every building must stand on a street, lane or alley (at most 4 m from its edge).
+const lone = boxes.filter(b => { const pts = b.flatMap((p, i) => { const q = b[(i + 1) % 4]; return [0, 0.25, 0.5, 0.75].map(f => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]); });
+	const edge = (set, half) => Math.min(...pts.map(([x, y]) => gap(x, y, set) - half)); return Math.min(edge(EDO_ROAD, 4), edge(LANES, 2.3), edge(TOKYO, 7.3), edge(ALLEYS, 2.7)) > 4; });
+console.log(boxes.length + " buildings, without a street: " + lone.length, lone.map(b => [(b[0][0] + b[2][0]) / 2, (b[0][1] + b[2][1]) / 2].map(Math.round).join(",")).join("  "));
 
 // Purple cherry trees, petals and lanterns
 const free = (x, y, r) => boxes.every(b => apart(b, corners(x, y, r * 2, r * 2, 0))) && gap(x, y, EDO_ROAD) > r + 5 && gap(x, y, LANES) > r + 2;
@@ -185,7 +190,7 @@ frame();
 put(`<text x="${X(112)}" y="${Y(70)}" font-size="48" font-weight="800" text-anchor="middle" ${HALO}>Old Edo</text><text x="${X(410)}" y="${Y(30)}" font-size="44" font-weight="800" text-anchor="middle" ${HALO}>The New City</text>`);
 for (const t of texts) label(...t);
 label(240, 150, "The bridge", "", 21); label(cx(90) + 2, 90, "Canal", "", 21); label(48, 246, "gate", "", 17); label(330, 203, "Big Crossing", "", 19);
-way(5, 281, "&#8592; to the City", "start"); way(183, 22, "&#8593; to Mount Juji", "start"); way(496, 46, "to the Automan Outpost &#8594;", "end"); way(496, 250, "to the Secret Tunnels &#8594;", "end");
+way(5, 281, "&#8592; to the City", "start"); way(164, 22, "to Mount Juji &#8593;", "end"); way(496, 46, "to the Automan Outpost &#8594;", "end"); way(496, 250, "to the Secret Tunnels &#8594;", "end");
 const diamond = c => `<rect x="15" y="-13" width="26" height="26" rx="6" transform="rotate(45 28 0)" fill="${CLASS[c]}" stroke="#fff" stroke-width="3"/>`;
 panel("Subadoo", [[dash("#4a4568", 28) + dash("#8e89ab", 22), "Stone road (you can drive)"], [dash("#6a6488", 18) + dash("#cbc6de", 13), "Lanes, on foot"], [dash("#e2dfdc", 32) + dash("#55555c", 22), "City street (you can drive)"], [dash("#7a4a40", 20) + dash("#c08a76", 15), "Shopping alleys, on foot"],
 	['<circle cx="28" r="17" fill="#b070e0"/><circle cx="24" cy="-5" r="8" fill="#e3b0f5"/>', "Purple cherry trees"], ['<circle cx="28" r="13" fill="#ffd76a" opacity="0.45"/><circle cx="28" r="6" fill="#ffb52e" stroke="#2b2116" stroke-width="1.5"/>', "Stone lanterns"], [diamond("knight"), "Knight: the katana"], [diamond("witch"), "Witch: the Curse of Oil"], [diamond("wizard"), "Wizard: Rent-a-Girlfriend"], ['<circle cx="28" r="17" fill="#4f8a45"/>', "Bamboo: the edge"], [dash("#6f6e74", 14), "City wall: the edge"]],
