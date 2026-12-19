@@ -960,8 +960,8 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
   - **The Hunter** lives in the mob zone east of the Black Forest road, between the Deep Black Forest and the Coven, with a short road to the house. From there a path goes on to the Gnomes. This is the Hunters Lodge of the Boar Hunt (design: §36).
   - **Boars** live round the Hunter and south of the Gnomes.
   - **Water elementals** live on the south shore of Lake Sally, along the road from the Mana Well to Wizard Town.
-  - **Dragonkin** live west of the Dragonfields.
-  - Six more mob zones without a name yet: one along that same road (south side), two on the way to the Tower of Bazel, one south of the Dragonfields and two by the elves. So there are 22 zones now.
+  - **Dragonkin** live in the west of the Dragonfields (§48.12).
+  - Six more mob zones without a name yet: one along that same road (south side), two on the way to the Tower of Bazel, one south of the Dragonfields and two by the elves. So there were 22 zones; two of them went into the Dragonfields on 2026-12-19, so there are 20 now.
 - **The cool location** could be about **elves** (your idea, not final).
 
 | # | Join | Now | Plan |
@@ -996,7 +996,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 
 **When the gates open [Proposed, Claude's picks; overrule anything]:**
 - **Wizard Town (17, 18):** after the first training quests at the Wizard's Guild in the City (as decided on 2026-12-11). Knights and witches get in later through the main story.
-- **Dragonfields (19, 20):** after Wizard Town, with the first dragon quest.
+- **Dragonfields (19, 20):** after Wizard Town, with the first dragon quest. Map: §48.12.
 
 **The gates still hold:** the gnome paths reach the Tower, the Mana Well and the elves, but every way into Wizard Town and the Dragonfields still goes through 17 to 20.
 
@@ -2240,3 +2240,37 @@ The road comes in from the Mana Well (16), a forest path goes out to the Gnomes 
 - The small tower on Mountain Start goes away, and its quest moves here.
 
 **[Open]** Which enemies live inside, whether Knights and Witches can climb it too (the pages could work for everyone in the tower), who Bazel was and where Bazel went, the lines of the people in the camp and the Garden, and the reward beside the scroll.
+
+### 48.12 The Dragonfields [Maps wait for your changes. Nothing built]
+
+Maps: `docs/dragonfields_map.png` (from above, 1250 by 950 m) and `docs/dragonfields_view.png` (what it looks like when you stand there).
+
+**What you decided (2026-12-19)**
+- A bit like the Automan zone but smaller: a big, open, purple zone.
+- Nature is still there, but it fights for survival.
+- The wizards were reckless again: they conjured a special kind of **purple mana that dragons love to eat**.
+- The **Old One** stays in (my idea, you liked it): a dragon that has slept so long that it looks like a hill.
+- Dark, burnt purple grass (§48.3).
+
+**Places (Claude's picks; overrule anything)**
+| Place | What |
+|---|---|
+| The Spill | Where the wizards did it: a broken stone circle full of purple mana. It runs out through cracks over the whole plain. Boss: **the Glutton**, a dragon that ate so much that it lives on top of it |
+| Mana crystals | Grow all over the field. Dragons graze on them in herds |
+| The Old One | 700 m long, its back 100 m up. One crack runs to its nose: it smells the mana in its sleep |
+| The Breath | Every few minutes the Old One breathes out and burns everything before its nose, the road too. You see the smoke first: wait, then run or drive |
+| The Roost | A nest on its back, with eggs and a mother dragon. You walk up the tail |
+| The Last Oak (south-west) | The biggest green place left: safe, with a clear stream |
+| Old Meadow and five small green places | Nature that still holds on. Round them stand trees that are half green, half purple |
+| The Sorry Camp (north) | The wizards who come to clean it up. Safe: beds, a shop |
+| Dragonkin camp (west) | They herd dragons and keep them in a pen |
+| Green Edge (south) | The elves' trees, which keep the purple out |
+| Hot springs | Warm from the Old One's belly. Sit in them for health |
+
+- **Open field:** cars can drive everywhere, as in the Automan Desert. The cracks are wide enough to jump with some speed.
+- **Dragon bait:** break off a crystal and throw it. Dragons go for the mana first, and for you after that.
+- **Grazing dragons leave you alone** until you hit them or touch their food. Small drakes and Dragonkin attack when they see you.
+- **Roads:** Wizard Town in the north (gate 19), the elves in the south (gate 20).
+- **Enemies:** 159, and the boss. The two mob zones that were here (Dragonkin, and the one south of the fields) are now part of this zone.
+
+**[Open]** The first dragon quest, whether you can save the green places, what happens if the Old One wakes up (something for the end of the story?), what dragons drop, and the names of the wizards in the camp.
