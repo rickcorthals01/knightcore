@@ -2193,7 +2193,7 @@ Maps: `docs/lake_sally_map.png` (from above, 1530 by 1110 m) and `docs/lake_sall
 
 **[Open]** Quests down there, what still glows in the well, whether you ever find the wizard, and what the Old Pike has swallowed.
 
-### 48.11 The Tower of Bazel [Maps wait for your changes. Nothing built]
+### 48.11 The Tower of Bazel [Maps approved by you 2026-12-19 ("amazing!"); nothing built]
 
 Maps: `docs/tower_map.png` (the land from above, 960 by 880 m), `docs/tower_inside.png` (the floors) and `docs/tower_views.png` (how big it looks from four places, at the real distances).
 
