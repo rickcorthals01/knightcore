@@ -1983,7 +1983,7 @@ The map: [mount_juji_map.png](mount_juji_map.png). Redraw it with `node tools/dr
 
 **[Open]** What the old monk teaches and to which class; the two quests that only have a title; the monk's name and lines; whether you want enemies here.
 
-### 48.5 The Automan Desert: the battlefield, the Outpost and the Secret Tunnels [Maps drawn 2026-12-19; wait for your changes. Nothing built]
+### 48.5 The Automan Desert: the battlefield, the Outpost and the Secret Tunnels [Outpost and tunnels approved by you 2026-12-19 ("great for the quest, the underground works really well"); the desert map waits for your changes. Nothing built]
 Two maps: the whole desert, [desert_map.png](desert_map.png) (1600 by 1100 m; `node tools/draw_desert_map.js`), and a close-up of the outpost with the tunnels under it, [automan_outpost_map.png](automan_outpost_map.png) (`node tools/draw_outpost_map.js`).
 
 **From you (2026-12-19):**
