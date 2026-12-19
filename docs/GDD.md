@@ -2021,14 +2021,14 @@ Two maps: the whole desert, [desert_map.png](desert_map.png) (1600 by 1100 m; `n
 
 **[Open]** The leader's name; how many people fight in a battle; whether there's a desert boss; names for the six posts.
 
-### 48.6 The East Farms [Map drawn 2026-12-19; waits for your changes. Nothing built]
+### 48.6 The East Farms [Map approved by you 2026-12-19 ("brilliant"); nothing built]
 The map: [east_farms_map.png](east_farms_map.png), 560 by 580 m with the hills round it. Redraw it with `node tools/draw_east_farms_map.js`; the tool checks that every building stands on a road.
 
 **From your notes:** small houses and farmsteads outside the city walls (Map.txt); a race-track-like road to Subadoo through flatter land, going downhill, with a gas station and a burger place; and the Witch side quest **Pumpkin Army** (turn 5 pumpkins into pumpkin men that attack the farmers, go back to the witch, learn Summon Pumpkin Man).
 
 **Claude's picks; overrule anything:**
 - **In by the City's Avenue gate,** over the moat, and straight into the fields.
-- **The road to Subadoo** swings through the farms in wide bends and over a stream, going down all the way. The gas station and a MagicBurger are on the last bends.
+- **The road to Subadoo** swings through the farms in wide bends and over a river, going down all the way. The river comes out of the hills in the north and runs into the City's moat. The gas station and a MagicBurger are on the last bends.
 - **The Pumpkin Field** lies by the stream, with the five big pumpkins of the quest spread over it, so you have to cross the field while the farmers are already angry.
 - **Three farms, each with a red barn:** pumpkins, apples and cows. And a windmill in the wheat, a farm stand by the road, and small houses along the lanes.
 - **The farm lanes** make a loop you can drive. Fences, corn and pumpkins break when you drive through them, and the farmers get angry.
