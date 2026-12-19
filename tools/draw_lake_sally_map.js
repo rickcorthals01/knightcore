@@ -1,10 +1,10 @@
-// Draws docs/lake_sally_map.svg and docs/lake_sally_side.svg: Lake Sally and the drowned town (1290 x 1110 m, north is up;
+// Draws docs/lake_sally_map.svg and docs/lake_sally_side.svg: Lake Sally and the drowned town (1530 x 1110 m, north is up;
 // GDD §48). x and y are the world's x - 1060 and z + 4130.   node tools/draw_lake_sally_map.js
 const fs = require("fs"), path = require("path");
 const MX = 60, MY = 60, B = [];  // B: the buildings on the map being drawn
 let S = 1, WM = 1, HM = 1, W = 1, H = 1, seed = 1, o = [];
 const start = (s, w, h, sd) => { S = s; WM = w; HM = h; W = Math.round(MX * 2 + w * s + 620); H = Math.round(MY * 2 + h * s); seed = sd; o = []; B.length = 0; };
-const X = x => (MX + x * S).toFixed(1), Y = y => (MY + y * S).toFixed(1);
+const OX = 240, X = x => (MX + (x + OX) * S).toFixed(1), Y = y => (MY + y * S).toFixed(1);
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const put = (...s) => o.push(...s);
 
@@ -54,11 +54,11 @@ const seat = (x, y) => [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].map(
 const house = (x, y, w, h, rot, col) => at(x, y, rot, `<rect x="${-w * S / 2 + 5}" y="${-h * S / 2 + 6}" width="${w * S}" height="${h * S}" fill="#1c2a18" opacity="0.35"/><rect x="${-w * S / 2}" y="${-h * S / 2}" width="${w * S}" height="${h * S}" fill="${col}" ${INK}/><rect x="${-w * S / 2}" y="0" width="${w * S}" height="${h * S / 2}" fill="#000" opacity="0.16"/>` +
 	Array.from({ length: Math.floor(w / 2) }, (_, i) => `<path d="M${-w * S / 2 + (i + 1) * 2 * S} ${-h * S / 2}V${h * S / 2}" stroke="#000" opacity="0.13" stroke-width="2"/>`).join("") + `<path d="M${-w * S / 2} 0H${w * S / 2}" stroke="#2b2116" stroke-width="4"/>`);
 const ground = (base, spots) => { put(`<defs><clipPath id="m"><rect x="${MX}" y="${MY}" width="${WM * S}" height="${HM * S}" rx="46"/></clipPath></defs><g clip-path="url(#m)"><rect x="${MX}" y="${MY}" width="${WM * S}" height="${HM * S}" fill="${base}"/>`);
-	for (let i = 0; i < 120; i++) put(blob(rnd() * WM, rnd() * HM, 8 + rnd() * 20, spots[i % spots.length], 0.2, 'opacity="0.5"')); };
+	for (let i = 0; i < 120; i++) put(blob((rnd() * WM - OX), rnd() * HM, 8 + rnd() * 20, spots[i % spots.length], 0.2, 'opacity="0.5"')); };
 // Trees everywhere that's free: thick along the edge.
 function forest(n, cols, dark, free, edge = () => true) {
 	const all = [];
-	for (let i = 0; i < n; i++) { const x = rnd() * WM, y = rnd() * HM; if (free(x, y, 5)) all.push([x, y, 3 + rnd() * 2.8, cols]); }
+	for (let i = 0; i < n; i++) { const x = (rnd() * WM - OX), y = rnd() * HM; if (free(x, y, 5)) all.push([x, y, 3 + rnd() * 2.8, cols]); }
 	for (let i = 0; i < 520; i++) { const k = i / 520 * 2 * (WM + HM), d = rnd() * 17; const [x, y] = k < WM ? [k, d] : k < WM + HM ? [WM - d, k - WM] : k < 2 * WM + HM ? [k - WM - HM, HM - d] : [d, k - 2 * WM - HM];
 		if (edge(x, y) && free(x, y, 3)) all.push([x, y, 5 + rnd() * 3, dark]); }
 	for (const t of all.sort((a, b) => a[1] - b[1])) put(tree(...t));
@@ -113,16 +113,17 @@ function check(map) {
 const roof = (b, snow = 0) => put(house(b.x, b.y, b.w, b.h, b.r, b.col), snow ? at(b.x, b.y, b.r, R(b.w - 1.4, b.h * 0.42 * snow, "#f7f9fc", 'opacity="0.95"', 0, -b.h * 0.22) + R(b.w - 3, b.h * 0.3 * snow, "#e3e9f2", 'opacity="0.9"', 0, b.h * 0.25)) : "");
 const rim = (n, deep, col, free, q = [5, 5]) => {
 	const e = [];
-	for (let i = 0; i < n; i++) { const k = i / n * 2 * (WM + HM), d = rnd() * deep, [x, y] = k < WM ? [k, d] : k < WM + HM ? [WM - d, k - WM] : k < 2 * WM + HM ? [k - WM - HM, HM - d] : [d, k - 2 * WM - HM]; if (free(x, y)) e.push([x, y]); }
+	for (let i = 0; i < n; i++) { const k = i / n * 2 * (WM + HM), d = rnd() * deep, [x, y] = k < WM ? [k, d] : k < WM + HM ? [WM - d, k - WM] : k < 2 * WM + HM ? [k - WM - HM, HM - d] : [d, k - 2 * WM - HM]; if (free(x - OX, y)) e.push([x - OX, y]); }
 	for (const [x, y] of e.sort((a, b) => a[1] - b[1])) { const r = q[0] + rnd() * q[1]; put(circ(x + r * 0.2, y + r * 0.35, r * 0.95, "#20242c", 'opacity="0.3"'), rock(x, y, r, col[Math.floor(rnd() * col.length)])); }
 };
 const snowtree = (x, y, r) => put(circ(x + 0.8, y + 1.2, r, "#20303a", 'opacity="0.3"'), circ(x, y, r, ["#2f5f56", "#376b5f", "#2a544d"][Math.floor(rnd() * 3)]), circ(x - r * 0.18, y - r * 0.22, r * 0.6, "#eef3f7", 'opacity="0.85"'));
 
 
 // ============================================ Lake Sally, from above ============================================
-start(1.45, 1290, 1110, 47);
+start(1.35, 1530, 1110, 47);
 const closed = p => smooth([...p, p[0]]);
-const LAKE = closed([[32, 418], [76, 212], [278, 85], [553, 41], [794, 120], [1050, 190], [1220, 270], [1256, 380], [1208, 470], [1218, 560], [1196, 660], [1140, 740], [1040, 762], [838, 829], [510, 873], [203, 803], [67, 650]]);
+const LAKE = closed([[32, 418], [76, 212], [278, 85], [553, 41], [794, 120], [1050, 190], [1220, 270], [1256, 380], [1208, 470], [1218, 560], [1196, 660], [1140, 740], [1040, 762], [838, 829], [510, 873], [390, 882], [290, 884], [220, 880], [160, 892], [106, 930], [58, 890], [16, 894], [-30, 900], [-68, 892], [-110, 886], [-160, 896], [-196, 866], [-192, 800], [-140, 730], [-60, 670], [6, 590], [30, 500]]);
+const MANA = [10, 976];
 const STEP = closed([[84, 430], [124, 246], [300, 138], [556, 96], [780, 172], [1010, 246], [1140, 330], [1160, 420], [1130, 520], [1120, 620], [1060, 690], [960, 716], [800, 772], [520, 812], [240, 750], [112, 630]]);
 const FLOOR = closed([[128, 440], [170, 282], [330, 190], [560, 146], [760, 222], [960, 290], [1066, 372], [1080, 470], [1050, 590], [960, 650], [780, 712], [540, 752], [280, 700], [160, 610]]);
 const DEEP = closed([[112, 440], [180, 372], [262, 420], [290, 510], [262, 610], [200, 650], [140, 590]]);
@@ -136,9 +137,16 @@ const ROAD = [
 	smooth([[970, 506], [1000, 410], [940, 330], [850, 364]]),
 	smooth([[680, 252], [664, 190], [560, 178], [470, 210], [450, 340]]),
 	smooth([[640, 444], [610, 540], [650, 640]]),
-	smooth([[-20, 896], [80, 906], [202, 956], [369, 1052], [657, 1066], [855, 973], [1060, 910], [1150, 896], [1236, 836], [1266, 754], [1250, 680], [1256, 600], [1264, 520], [1330, 440]])];
+	smooth([[-250, 1026], [-180, 1017], [-46, 1000], [10, 1004], [76, 990], [160, 966], [202, 956], [369, 1052], [657, 1066], [855, 973], [1060, 910], [1150, 896], [1236, 836], [1266, 754], [1250, 680], [1256, 600], [1264, 520], [1330, 440]]),
+	smooth([[10, 1004], [6, 1036], [16, 1072], [10, 1108], [18, 1180]]),
+	smooth([[26, 344], [20, 290], [48, 190], [150, 102], [290, 56], [430, 26], [552, 14], [680, 38], [804, 88], [930, 130], [1060, 164], [1180, 222]]),
+	smooth([[26, 344], [-20, 420], [-14, 510], [-46, 600], [-120, 680], [-196, 740], [-228, 820], [-222, 920], [-196, 1018]]),
+	smooth([[160, 966], [220, 920], [330, 914], [510, 904], [700, 884], [840, 862], [944, 838]]),
+	smooth([[-260, 236], [-196, 268], [-150, 226], [-96, 290], [-50, 268], [26, 344]]),
+	smooth([[610, -30], [606, 14]])];
+const TOWER = 9, FOOT = [10, 11, 12, 13], FARM = 14;
 const SHORE = 8, UNDER = [0, 1, 2, 3, 4, 5, 6, 7];
-ROADS = ROAD.map((p, i) => [p, i === SHORE ? 5 : i === 0 ? 5 : 3.6]);
+ROADS = ROAD.map((p, i) => [p, i === SHORE || i === TOWER ? 5 : FOOT.includes(i) ? 2 : i === 0 ? 5 : 3.6]);
 
 ground("#7f9a55", ["#76904d", "#8aa560", "#6f8a4c"]);
 // Wizard Town's midnight begins in the east; wet ground along the south shore
@@ -147,14 +155,14 @@ for (let i = 0; i < 46; i++) put(blob(230 + rnd() * 780, 850 + rnd() * 210, 16 +
 // The lake: sand, shallow, the step down, the floor, the Deep
 put(`<defs><radialGradient id="deep"><stop offset="0" stop-color="#04101f"/><stop offset="0.7" stop-color="#0a2440"/><stop offset="1" stop-color="#123c5e"/></radialGradient><radialGradient id="beam"><stop offset="0" stop-color="#bfefff" stop-opacity="0.5"/><stop offset="1" stop-color="#bfefff" stop-opacity="0"/></radialGradient></defs>`);
 put(`<path d="${shape(LAKE)}" fill="#4fa3c7" stroke="#d9c48e" stroke-width="${12 * S}"/>`, `<path d="${shape(LAKE)}" fill="#4fa3c7" stroke="#8fd0e2" stroke-width="5"/>`, `<path d="${shape(STEP)}" fill="#3685ae" stroke="#4a9bc0" stroke-width="5"/>`, `<path d="${shape(FLOOR)}" fill="#276a92" stroke="#3a7fa6" stroke-width="5"/>`);
-for (let i = 0; i < 170; i++) { const x = rnd() * WM, y = rnd() * HM; if (inside(FLOOR, x, y)) put(blob(x, y, 12 + rnd() * 18, ["#2f7a78", "#24608a", "#357f8a"][i % 3], 0.2, 'opacity="0.35"')); }
+for (let i = 0; i < 170; i++) { const x = (rnd() * WM - OX), y = rnd() * HM; if (inside(FLOOR, x, y)) put(blob(x, y, 12 + rnd() * 18, ["#2f7a78", "#24608a", "#357f8a"][i % 3], 0.2, 'opacity="0.35"')); }
 put(`<path d="${shape(DEEP)}" fill="url(#deep)" stroke="#5b8fa8" stroke-width="4" stroke-dasharray="14 6"/>`);
 for (const [x, y, r] of [[640, 440, 120], [900, 400, 90], [520, 240, 80], [600, 640, 80], [380, 330, 80]]) put(circ(x, y, r, "url(#beam)"));
 
 // --- Roads ---
 row(UNDER.slice(1).map(i => ROAD[i]), 6, "#1c4258", "#6f9aa0"); row([ROAD[0]], 9, "#1c4258", "#83aab0"); row([ROAD[SHORE]], 9, "#5f4a30", "#b59a6e");
 put(wide(ROAD[SHORE].slice(-76), 10.6, "#3a2f5c"), wide(ROAD[SHORE].slice(-76), 9, "#b3a3d6"));
-const land = [ROAD[0], ROAD[3]].map(p => p.filter(([x, y]) => !inside(LAKE, x, y))); row(land, 6, "#5f4a30", "#b59a6e"); row([ROAD[SHORE]], 9, "#5f4a30", "#b59a6e"); put(wide(ROAD[SHORE].slice(-76), 10.6, "#3a2f5c"), wide(ROAD[SHORE].slice(-76), 9, "#b3a3d6"));
+const land = [ROAD[0], ROAD[3]].map(p => p.filter(([x, y]) => !inside(LAKE, x, y))); row(land, 6, "#5f4a30", "#b59a6e"); row([ROAD[SHORE], ROAD[TOWER]], 9, "#5f4a30", "#b59a6e"); row([ROAD[FARM]], 6, "#5f4a30", "#b59a6e"); put(circ(...MANA, 32, "#5f4a30"), circ(...MANA, 31, "#b59a6e")); for (const i of FOOT) put(wide(ROAD[i], 3, "#6b5636"), wide(ROAD[i], 2, "#e3cf9a", 'stroke-dasharray="11 8"')); put(wide(ROAD[SHORE].slice(-76), 10.6, "#3a2f5c"), wide(ROAD[SHORE].slice(-76), 9, "#b3a3d6"));
 // --- The drowned town ---
 KEEP = (x, y) => (inside(FLOOR, x, y) ? near(FLOOR, x, y) > 6 && !inside(DEEP, x, y) && near(DEEP, x, y) > 14 && Math.hypot(x - WELL[0], y - WELL[1]) > 30 && Math.hypot(x - HALL[0], y - HALL[1]) > 54 && Math.hypot(x - DRY[0], y - DRY[1]) > 25 : inside(STEP, x, y) ? near(STEP, x, y) > 4 && near(FLOOR, x, y) > 4 : !inside(LAKE, x, y) && near(LAKE, x, y) > 9 && x > 20 && x < 1276);
 const SCALES = ["#5f5a9a", "#6a6cae", "#544f86", "#4f6a94", "#5a7a90"];
@@ -167,6 +175,10 @@ for (let t = 0.6; t < 0.99; t += 0.012) for (const side of [1, -1]) { const w = 
 check("lake sally");
 const sunkTower = (x, y, r, c) => put(circ(x + 2, y + 3, r, "#061826", 'opacity="0.5"'), circ(x, y, r, c, INK), ...Array.from({ length: 8 }, (_, k) => `<path d="M${X(x)} ${Y(y)}L${X(x + Math.cos(k * 0.785) * r)} ${Y(y + Math.sin(k * 0.785) * r)}" stroke="#14202e" stroke-width="1.5" opacity="0.6"/>`), circ(x, y, 1.4, "#c9b478", INK));
 for (const b of B) { b.tower ? sunkTower(b.x, b.y, b.w / 2, b.col) : roof(b); if (b.sunk && rnd() < 0.34) put(at(b.x, b.y, b.r, `<path d="M${-3 * S} ${-2 * S}L${-1 * S} ${-3.4 * S}L${2 * S} ${-2.2 * S}L${3 * S} ${0.6 * S}L${0.4 * S} ${2.4 * S}L${-2.6 * S} ${1.2 * S}Z" fill="#071a2a" stroke="#2b2116" stroke-width="1.5"/>`)); }
+// The Mana Well (already built): its round well with standing stones
+put(circ(...MANA, 24, "#8d897f", INK), circ(...MANA, 18, "#b5b0a5", INK), circ(...MANA, 11, "#2b8fd0", INK), circ(...MANA, 6, "#9fe8ff")); for (let k = 0; k < 8; k++) put(at(MANA[0] + Math.cos(k * 0.785) * 21, MANA[1] + Math.sin(k * 0.785) * 21, k * 45, R(5, 3, "#5d6478"))); put(wide(smooth([[2, 952], [-14, 934], [-12, 912], [-16, 894]]), 5, "#9fe8ff", 'opacity="0.6"'), wide(smooth([[2, 952], [-14, 934], [-12, 912], [-16, 894]]), 2.4, "#3fc0f0"));
+// The wall of Wizard Town, where the shore path stops
+put(wide(smooth([[1150, 178], [1196, 214], [1222, 262]]), 7, "#2b2148"), wide(smooth([[1150, 178], [1196, 214], [1222, 262]]), 4.6, "#6a6596"));
 // The Old Hall, at the end of the main street
 {
 	const [x, y] = HALL, C = [[-34, -28], [30, -34], [40, 14], [8, 36], [-36, 26]].map(([a, b]) => [x + a, y + b]); put(`<path d="${shape(C)}" fill="#4f7f8a"/>`, wide([...C, C[0]], 8, "#14283a"), wide([...C, C[0]], 5.4, "#5f7f94"));
@@ -180,11 +192,11 @@ put(circ(...DRY, 25, "#dff6ff", 'opacity="0.3" stroke="#eafaff" stroke-width="4"
 // Kelp, coral, shells, fish
 const free = (x, y, r) => inside(STEP, x, y) && !inside(DEEP, x, y) && ROADS.every(([l, h]) => near(l, x, y) > h + r) && !B.some(b => within(b, x, y, r)) && Math.hypot(x - WELL[0], y - WELL[1]) > 30 && Math.hypot(x - HALL[0], y - HALL[1]) > 52 && Math.hypot(x - DRY[0], y - DRY[1]) > 28;
 for (let i = 0, n = 0; i < 5000 && n < 260; i++) {
-	const x = rnd() * WM, y = rnd() * HM; if (!free(x, y, 5)) continue; n++;
+	const x = (rnd() * WM - OX), y = rnd() * HM; if (!free(x, y, 5)) continue; n++;
 	const k = n % 5; if (k < 3) put(at(x, y, rnd() * 360, [0, 1, 2, 3].map(j => `<path d="M0 0Q${6 + j * 2} ${-6 + j * 5} ${14 + (j % 2) * 5} ${-12 + j * 8}" stroke="${["#3f9a6a", "#2f7f5f", "#5fb07a"][n % 3]}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`).join("")));
 	else put(at(x, y, rnd() * 360, [-40, -14, 14, 40].map(a => `<path d="M0 0L${Math.sin(a / 57) * 13} ${-Math.cos(a / 57) * 13}" stroke="${["#e0555f", "#f08a5f", "#d977b8"][n % 3]}" stroke-width="4" stroke-linecap="round"/>`).join("")));
 }
-for (let i = 0; i < 420; i++) { const x = rnd() * WM, y = rnd() * HM; if (inside(LAKE, x, y)) put(circ(x, y, 0.7 + rnd() * 1.3, "#dff6ff", 'opacity="0.4"')); }
+for (let i = 0; i < 420; i++) { const x = (rnd() * WM - OX), y = rnd() * HM; if (inside(LAKE, x, y)) put(circ(x, y, 0.7 + rnd() * 1.3, "#dff6ff", 'opacity="0.4"')); }
 // Breathing spots: bubbles of air from the ground
 const AIR = [[1040, 520], [930, 440], [700, 392], [604, 220], [700, 636], [492, 536], [430, 286], [380, 600]];
 for (const [x, y] of AIR) put(circ(x, y, 10, "#bfefff", 'opacity="0.35" stroke="#eafaff" stroke-width="3"'), circ(x - 2, y + 2, 4.6, "#eafaff", 'opacity="0.85"'), circ(x + 4.5, y - 3.5, 2.8, "#eafaff", 'opacity="0.85"'), circ(x + 1, y - 7, 1.7, "#fff"));
@@ -194,29 +206,29 @@ put(at(196, 506, -62, `<path d="M-78 0Q-40 -34 26 -22Q58 -14 84 0Q58 14 26 22Q-4
 // --- On the water ---
 const pier = (x, y, w, r) => put(at(x, y, r, `<rect x="${-w / 2 * S + 3}" y="${-2.5 * S + 6}" width="${w * S}" height="${6 * S}" fill="#06202e" opacity="0.4"/>` + R(w, 6, "#9a6a42") + Array.from({ length: 10 }, (_, k) => `<path d="M${(-w / 2 + k * w / 9) * S} ${-3 * S}v${6 * S}" stroke="#3b2413" stroke-width="2"/>`).join("")));
 const boat = (x, y, r, c = "#9a6a42") => put(at(x + 3, y + 6, r, `<path d="M${-9 * S} 0Q${-4 * S} ${-5 * S} ${9 * S} 0Q${-4 * S} ${5 * S} ${-9 * S} 0Z" fill="#06202e" opacity="0.35"/>`), at(x, y, r, `<path d="M${-9 * S} 0Q${-4 * S} ${-5 * S} ${9 * S} 0Q${-4 * S} ${5 * S} ${-9 * S} 0Z" fill="${c}" ${INK}/><path d="M${-2 * S} ${-3 * S}v${6 * S}M${2 * S} ${-2.4 * S}v${4.8 * S}" stroke="#3b2413" stroke-width="4"/>`));
-pier(1206, 450, 56, 12); pier(1200, 530, 62, -4); pier(1186, 674, 54, 20); pier(430, 866, 46, 96); pier(716, 88, 44, 82);
-boat(1150, 440, 30); boat(1166, 584, -20, "#7a4fb5"); boat(1140, 640, 60); boat(404, 826, 20); boat(740, 130, 100, "#a8482c"); boat(560, 110, 10);
+pier(1206, 450, 56, 12); pier(1200, 530, 62, -4); pier(1186, 674, 54, 20); pier(430, 866, 46, 96); pier(612, 72, 52, 88); pier(26, 872, 46, 90); pier(58, 344, 40, 10);
+boat(1150, 440, 30); boat(1166, 584, -20, "#7a4fb5"); boat(1140, 640, 60); boat(404, 826, 20); boat(632, 104, 100, "#a8482c"); boat(590, 112, 80); boat(2, 852, 20, "#3b68b0"); boat(52, 846, -30); boat(96, 366, 30);
 for (const [x, y, c] of [[1190, 447, "#7a4fb5"], [1202, 451, "#3b68b0"], [1182, 530, "#7a4fb5"], [1194, 529, "#2f7f72"], [1176, 671, "#3b68b0"], [428, 850, "#a8482c"]]) put(circ(x, y, 2.4, c, INK));
 // Where the old roads go into the water
 for (const [x, y, r] of [[1170, 490, 8], [942, 812, 82]]) put(at(x, y, r, [0, 1, 2, 3].map(k => R(3, 11, "#c7d8d4", INK, k * 4.4 - 6)).join("")));
 
 // --- The land around it ---
-const dry = (x, y, r) => !inside(LAKE, x, y) && near(LAKE, x, y) > r + 8 && ROADS.every(([l, h]) => near(l, x, y) > h + r + 1) && !B.some(b => within(b, x, y, r + 1));
+const dry = (x, y, r) => !inside(LAKE, x, y) && near(LAKE, x, y) > r + 8 && ROADS.every(([l, h]) => near(l, x, y) > h + r + 1) && !B.some(b => within(b, x, y, r + 1)) && Math.hypot(x - MANA[0], y - MANA[1]) > 36 + r;
 for (let i = 0; i < 26; i++) { const x = 230 + rnd() * 800, y = 860 + rnd() * 220; if (dry(x, y, 15)) put(blob(x, y, 9 + rnd() * 8, "#9cc0b0", 0.2, 'opacity="0.7"'), blob(x, y, 6 + rnd() * 7, "#5fb4d4", 0.2)); }
-for (let i = 0; i < 300; i++) { const q = LAKE[Math.floor(rnd() * LAKE.length)], x = q[0] + rnd() * 30 - 15, y = q[1] + rnd() * 30 - 15; if (q[0] < 1130 && ROADS.every(([l]) => near(l, x, y) > 12)) put(`<path d="M${X(x)} ${Y(y)}l-3 -13M${X(x)} ${Y(y)}l2 -16M${X(x)} ${Y(y)}l6 -11" stroke="#5f7f35" stroke-width="2.4" fill="none"/>`); }
-const all = []; for (let i = 0; i < 9000 && all.length < 560; i++) { const x = rnd() * WM, y = rnd() * HM, r = 5 + rnd() * 5; if (!dry(x, y, r) || all.some(t => Math.hypot(t[0] - x, t[1] - y) < (t[2] + r) * 0.85)) continue; if (y > 840 && x > 220 && x < 1040 && rnd() < 0.82) continue; all.push([x, y, r, x > 1190 ? ["#6a3fa0", "#2f6f6a", "#3a5fa0"] : x < 260 && y < 820 ? ["#4f7a3f", "#45703a", "#5a8548"] : ["#5a8548", "#6a9552", "#4f7a3f"]]); }
+for (let i = 0; i < 300; i++) { const q = LAKE[Math.floor(rnd() * LAKE.length)], x = q[0] + rnd() * 30 - 15, y = q[1] + rnd() * 30 - 15; if (q[0] < 1130 && ROADS.every(([l]) => near(l, x, y) > 5)) put(`<path d="M${X(x)} ${Y(y)}l-3 -13M${X(x)} ${Y(y)}l2 -16M${X(x)} ${Y(y)}l6 -11" stroke="#5f7f35" stroke-width="2.4" fill="none"/>`); }
+const all = []; for (let i = 0; i < 9000 && all.length < 640; i++) { const x = (rnd() * WM - OX), y = rnd() * HM, r = 5 + rnd() * 5; if (!dry(x, y, r) || all.some(t => Math.hypot(t[0] - x, t[1] - y) < (t[2] + r) * 0.85)) continue; if (y > 840 && x > 220 && x < 1040 && rnd() < 0.82) continue; all.push([x, y, r, x > 1190 ? ["#6a3fa0", "#2f6f6a", "#3a5fa0"] : x < 260 && y < 820 ? ["#4f7a3f", "#45703a", "#5a8548"] : ["#5a8548", "#6a9552", "#4f7a3f"]]); }
 for (const t of all.sort((a, b) => a[1] - b[1])) put(tree(...t));
-rim(330, 24, ["#8d897f", "#7d7a72", "#9a968a"], (x, y) => ROADS.every(([l]) => near(l, x, y) > 15) && !inside(LAKE, x, y) && near(LAKE, x, y) > 10 && (x < 60 || y > 1060) && !(x < 220 && y > 860), [9, 9]);
+rim(360, 24, ["#8d897f", "#7d7a72", "#9a968a"], (x, y) => ROADS.every(([l]) => near(l, x, y) > 15) && !inside(LAKE, x, y) && near(LAKE, x, y) > 10 && (x < -200 || y > 1060), [9, 9]);
 
 const FOES = [[1020, 466, 5, "easy"], [940, 520, 6, "easy"], [820, 492, 5, "easy"], [968, 366, 6, "easy"], [880, 660, 6, "easy"], [800, 330, 6, "medium"], [640, 252, 6, "medium"], [566, 296, 5, "medium"], [600, 184, 6, "medium"], [470, 250, 5, "medium"], [748, 548, 6, "medium"], [604, 660, 6, "medium"], [450, 560, 6, "medium"], [622, 560, 5, "medium"], [420, 326, 6, "hard"], [372, 326, 5, "hard"], [336, 606, 6, "hard"],
 	[300, 900, 6, "easy"], [400, 950, 6, "easy"], [520, 920, 6, "easy"], [350, 1000, 5, "easy"], [640, 940, 6, "medium"], [760, 890, 6, "medium"], [500, 1010, 6, "medium"], [770, 960, 5, "medium"], [870, 900, 4, "hard"], [640, 1010, 4, "hard"]];
 FOES.forEach(f => count(...f)); console.log("lake enemies:", FOES.reduce((a, f) => a + f[2], 0));
 frame();
-label(560, 96, "Lake Sally", "the Grand Lake", 38); label(WELL[0] + 34, WELL[1] - 8, "The Wishing Well", "broken by the young wizard", 23, "start"); label(HALL[0] - 16, HALL[1] - 52, "The Old Hall", "drowned wizards keep watch", 23); label(DRY[0] + 30, DRY[1] + 2, "The Dry Tavern", "air, beds and people: safe", 21, "start"); label(196, 366, "The Deep", "the Old Pike", 25);
+label(840, 178, "Lake Sally", "the Grand Lake", 38); label(WELL[0] + 34, WELL[1] - 8, "The Wishing Well", "broken by the young wizard", 23, "start"); label(HALL[0] - 16, HALL[1] - 52, "The Old Hall", "drowned wizards keep watch", 23); label(DRY[0] + 30, DRY[1] + 2, "The Dry Tavern", "air, beds and people: safe", 21, "start"); label(196, 366, "The Deep", "the Old Pike", 25); label(52, 988, "The Mana Well", "", 24, "start"); label(54, 870, "the planks", "", 17, "start"); label(626, 60, "the farmers' pier", "", 17, "start"); label(-84, 246, "the cliff steps", "", 18); label(84, 340, "the ledge", "dive in", 17, "start"); label(1140, 168, "shut until the gate opens", "", 16, "end"); label(-100, 820, "Mana Bay", "", 22);
 label(690, 596, "The drowned town", "", 25, "start"); label(1092, 552, "the old road", "goes down into the water", 17); label(1010, 800, "the south steps", "", 17, "start"); label(446, 836, "fishing", "", 17, "start"); label(1178, 700, "the searchers' piers", "", 18, "end"); label(600, 966, "The South Shore", "water elementals", 26);
 for (const [x, y, t] of [[1130, 250, "-5 m"], [1050, 300, "-15 m"], [520, 468, "-30 m"], [196, 590, "-60 m"]]) put(`<g transform="translate(${X(x)} ${Y(y)})"><rect x="-36" y="-17" width="72" height="26" rx="13" fill="#0a2440" stroke="#dff6ff" stroke-width="2"/><text y="3" font-size="17" font-weight="700" text-anchor="middle" fill="#fff">${t}</text></g>`);
-way(16, 990, "&#8592; the Mana Well", "start"); way(1070, 946, "Wizard Town, the gate", "middle"); way(1280, 330, "Wizard Town &#8594;", "end"); way(250, 40, "&#8593; the South Farms", "start"); way(14, 340, "cliffs up to", "start"); way(14, 360, "Mountain Drive", "start");
-panel("Lake Sally", [[dash("#5f4a30", 22) + dash("#b59a6e", 17), "Road (you can drive)"], [dash("#1c4258", 22) + dash("#83aab0", 17), "Drowned streets, on foot"], ['<rect x="0" y="-12" width="19" height="24" fill="#4fa3c7"/><rect x="19" y="-12" width="19" height="24" fill="#3685ae"/><rect x="38" y="-12" width="19" height="24" fill="#276a92"/>', "Shallow, deeper, the lake floor"], ['<circle cx="28" r="15" fill="#bfefff" opacity="0.6" stroke="#5fa8c8" stroke-width="3"/><circle cx="25" cy="3" r="6" fill="#fff"/><circle cx="34" cy="-5" r="4" fill="#fff"/>', "Bubbles: breathe in here"], ['<rect x="8" y="-13" width="40" height="26" fill="#5f5a9a" stroke="#2b2116" stroke-width="2"/><path d="M20 -5L28 -9L36 -3L33 5L23 6Z" fill="#071a2a"/>', "Drowned houses, crooked or broken"], ['<path d="M6 0Q16 -12 52 0Q16 12 6 0Z" fill="#9a6a42" stroke="#2b2116" stroke-width="2"/>', "Boats: row out and jump in"], ['<path transform="translate(28 4)" d="M-19 9L-22 -10L-9 -1L0 -16L9 -1L22 -10L19 9Z" fill="#ffd23f" stroke="#2b2116" stroke-width="3" stroke-linejoin="round"/>', "Boss"], ['<rect x="-6" y="-13" width="68" height="26" rx="13" fill="#0a2440" stroke="#8fd0e2" stroke-width="2"/><text x="28" y="6" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">-30 m</text>', "Depth"], ['<rect x="8" y="-12" width="40" height="24" fill="#b5562f" stroke="#2b2116" stroke-width="2"/>', "Wizard Town's first houses"]], "Who's there (how many)", [["easy", "Easy: pikes, small elementals"], ["medium", "Medium: drowned wizards, eels, elementals"], ["hard", "Hard: the Hall's guards, big elementals"]], "lake_sally_map.svg");
+way(-226, 1052, "&#8592; Mountain Drive", "start"); way(30, 1096, "&#8595; the Tower of Bazel", "start"); way(1070, 946, "Wizard Town, the gate", "middle"); way(1280, 330, "Wizard Town &#8594;", "end"); way(620, 22, "&#8593; the South Farms", "start"); way(-226, 214, "&#8592; up to Mountain Drive", "start");
+panel("Lake Sally", [[dash("#5f4a30", 22) + dash("#b59a6e", 17), "Road (you can drive)"], [dash("#6b5636", 9) + dash("#e3cf9a", 6, 'stroke-dasharray="11 8"'), "Shore path, on foot"], [dash("#1c4258", 22) + dash("#83aab0", 17), "Drowned streets, on foot"], ['<rect x="0" y="-12" width="19" height="24" fill="#4fa3c7"/><rect x="19" y="-12" width="19" height="24" fill="#3685ae"/><rect x="38" y="-12" width="19" height="24" fill="#276a92"/>', "Shallow, deeper, the lake floor"], ['<circle cx="28" r="15" fill="#bfefff" opacity="0.6" stroke="#5fa8c8" stroke-width="3"/><circle cx="25" cy="3" r="6" fill="#fff"/><circle cx="34" cy="-5" r="4" fill="#fff"/>', "Bubbles: breathe in here"], ['<rect x="8" y="-13" width="40" height="26" fill="#5f5a9a" stroke="#2b2116" stroke-width="2"/><path d="M20 -5L28 -9L36 -3L33 5L23 6Z" fill="#071a2a"/>', "Drowned houses, crooked or broken"], ['<path d="M6 0Q16 -12 52 0Q16 12 6 0Z" fill="#9a6a42" stroke="#2b2116" stroke-width="2"/>', "Boats: row out and jump in"], ['<path transform="translate(28 4)" d="M-19 9L-22 -10L-9 -1L0 -16L9 -1L22 -10L19 9Z" fill="#ffd23f" stroke="#2b2116" stroke-width="3" stroke-linejoin="round"/>', "Boss"], ['<rect x="-6" y="-13" width="68" height="26" rx="13" fill="#0a2440" stroke="#8fd0e2" stroke-width="2"/><text x="28" y="6" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">-30 m</text>', "Depth"], ['<rect x="8" y="-12" width="40" height="24" fill="#b5562f" stroke="#2b2116" stroke-width="2"/>', "Wizard Town's first houses"], ['<circle cx="28" r="18" fill="#8d897f" stroke="#2b2116" stroke-width="2"/><circle cx="28" r="10" fill="#2b8fd0" stroke="#2b2116" stroke-width="2"/><circle cx="28" r="5" fill="#9fe8ff"/>', "The Mana Well (already built)"]], "Who's there (how many)", [["easy", "Easy: pikes, small elementals"], ["medium", "Medium: drowned wizards, eels, elementals"], ["hard", "Hard: the Hall's guards, big elementals"]], "lake_sally_map.svg");
 console.log("lake", W, H);
 
 // ============================================ Lake Sally, from the side ============================================

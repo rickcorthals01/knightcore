@@ -988,6 +988,10 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 21 | Black Forest - Gnome Wizard, then the Gnomes | Nothing there | New turn-off, then a forest path |
 | 22 | Gnomes - Tower of Bazel | Not built | Forest path |
 | 23 | Gnomes - the elves | Not built | Forest path |
+| 24 | Mountain Drive - Lake Sally | Not built | Steps down the cliff, on foot (§48.10) |
+| 25 | South Farms - Lake Sally | Not built | Farm track to a pier |
+| 26 | Mana Well - Lake Sally | Planks built; the lake isn't | Boats at the planks |
+| 27 | Wizard Town - Lake Sally | Not built | **Gate**, opens with 17 and 18 |
 | - | Black Forest - the Hunter, then the Gnomes | Open to the Hunters Lodge (2026-12-17); shut beyond it | A forest path to the Gnomes (your fifth map) |
 
 **When the gates open [Proposed, Claude's picks; overrule anything]:**
@@ -2145,7 +2149,7 @@ Maps: `docs/wizard_town_map.png` (from above, 1250 by 900 m) and `docs/wizard_to
 
 ### 48.10 Lake Sally and the drowned town [Maps drawn 2026-12-19; waits for your changes. Nothing built]
 
-Maps: `docs/lake_sally_map.png` (from above, 1290 by 1110 m) and `docs/lake_sally_side.png` (the depths). The east shore is the same as on the Wizard Town map.
+Maps: `docs/lake_sally_map.png` (from above, 1530 by 1110 m) and `docs/lake_sally_side.png` (the depths). The shores are the same as on the maps of Wizard Town, the South Farms and the Mana Well.
 
 **What you decided**
 - The story of Sally (your text): the well, the witch's laugh, the young wizard who let the water rise over the town. Nobody knows where the wizard is now.
@@ -2155,6 +2159,7 @@ Maps: `docs/lake_sally_map.png` (from above, 1290 by 1110 m) and `docs/lake_sall
 **Places (Claude's picks; overrule anything)**
 | Place | What |
 |---|---|
+| The Mana Bay (south-west) | The lake now reaches the Mana Well, as it was already built there |
 | The searchers' piers (east) | The people from your story, who want to find the town. Boats to row out with |
 | The old road (east) and the south steps | The old streets still run into the water: you can walk straight in |
 | The drowned town, -30 m | Crooked and broken houses to search for loot |
@@ -2163,6 +2168,17 @@ Maps: `docs/lake_sally_map.png` (from above, 1290 by 1110 m) and `docs/lake_sall
 | The Old Hall | At the end of the main street; drowned wizards keep watch |
 | The Deep, -60 m | A dark hole in the west, with the boss: the **Old Pike** |
 | The South Shore | Puddles and water elementals, along the road from the Mana Well to Wizard Town |
+
+**Connected to every zone it touches** (your request, 2026-12-19; how is Claude's pick)
+| Zone | How you get to the lake | Open |
+|---|---|---|
+| South Farms (25) | A farm track to the farmers' pier, with boats | From the start |
+| Mana Well (26) | The planks that are already built, with boats; the stream from the well runs into the lake | From the start |
+| Mountain Drive (24) | Steps down the cliff to a ledge you can dive from | From the start |
+| Wizard Town (27) | The old road goes straight into the water; three piers | When Wizard Town's gate opens |
+
+- A **shore path** on foot links them: from the south steps, past the Mana Well and the cliff steps, to the farmers' pier. In the north-east it stops at Wizard Town's wall until the gate opens.
+- **When this gets built:** Mountain Drive needs a gap in its side for the steps, and the Mana Well's lake must be joined to the real one.
 
 **Under water (Claude's picks)**
 - You sink and **walk on the bottom**, slowly, with long floating jumps. Hold jump to swim up. This is new: the game has no swimming yet.
