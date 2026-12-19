@@ -2016,7 +2016,7 @@ Two maps: the whole desert, [desert_map.png](desert_map.png) (1600 by 1100 m; `n
 - **Rock towers** to drive round and hide behind.
 - **Fuel** in seven places: fill up, or blow it up next to somebody.
 - **Six Automan posts** with a flag: take them one by one to weaken the outpost.
-- **Our camp** in the west, where your army gathers. **The broken Templar HQ** and **the Hill** in the north, from your story. *(2026-12-19: you gave the Templar HQ its own zone, north of the desert. Both move there when that zone is designed, and the desert map changes with it.)*
+- **Our camp** in the west, where your army gathers. A **burnt Templar camp** in the north. *(The broken Templar HQ and the Hill stood there; since 2026-12-19 they're their own zone, §48.21, with a track going up to it.)*
 
 **The Outpost:**
 - **Drift Square** in the middle, with black cars round it; the **Great Tent** with the leader and the battle plans; the sleeping tents; a **workshop**, a **barber**, a **grill** and a **tea lounge**.
@@ -2406,7 +2406,7 @@ You asked whether any zones were forgotten. Claude went through all the files in
 - **The way to Beetleham fits your story:** you flee east and then go south (Subadoo, South Farms, Wizard Town, Dragonfields, the elves, Beetleham), and heal the same zones on the way back. Gates 18 to 20 must be open by then.
 - **The Templar HQ** was already small in the north of the desert map (§48.5). It is now its own zone, with the Hill across from it.
 
-**Zones still to design:** Templar HQ and the mob zones (the rule for those: §48.20).
+**Zones still to design:** the mob zones (the rule for those: §48.20).
 
 ### 48.17 King's Keep [The feeling of the outside approved by you 2026-12-19; the maps are a proposal. Not built]
 Two pictures: from above, [kings_keep_map.png](kings_keep_map.png) (720 by 520 m), and the halls, [kings_keep_inside.png](kings_keep_inside.png). Redraw both with `node tools/draw_keep_maps.js`.
@@ -2505,3 +2505,20 @@ The map: [beetleham_map.png](beetleham_map.png), 970 by 510 m. Redraw it with `n
 - **Mob zones are open fields.**
 - **They fit and attach to the areas round them, usually:** you walk in from the zone next to them, and they look like that zone.
 - **No roads, not even mud ones.** A path in a neighbouring zone stops before the field starts.
+
+### 48.21 The Templar HQ [Proposal, 2026-12-19; nothing built]
+The map: [templar_hq_map.png](templar_hq_map.png), 600 by 480 m. Redraw it with `node tools/draw_templar_hq_map.js`.
+
+**From your story (Automans, missions 7 to 10):** the Automans wrecked the Templars' camps, so they're weak and desperate. Your army gathers on **the hill just across from the broken HQ** and finishes them. While you look after the wounded, the Automans come back and show no mercy, and you run for the City.
+
+**Claude's picks; overrule anything:**
+- **A big white fortress** with blue roofs and gold, already shot to pieces when you get there.
+- **The Hill** in the west: your army, its tents and three cannons, with a clear view of the fortress.
+- **Between them:** craters, wrecked cars and barricades to hide behind.
+- **Three ways in:** the **big hole** in the wall facing the Hill (most of your army goes there), the **broken gate** (you can drive in), and an **old drain** that comes out in the jail.
+- **The Round Temple** in the middle, with half its dome gone. The **Grand Master** waits inside with eight guards: the boss.
+- **The jokes** fit the Templars you know: the **perfect parking**, with one car crooked; the **Fines office**; a **jail** for people who parked wrong; and the mast of **Templar Radio**. Knock it out and the station goes silent.
+- **The enemies:** 56 Templars (medium), 8 guards and the Grand Master (hard).
+- **After you win:** the Automans come in through the hole in the east wall, and you escape by the road south.
+
+**[Open]** The Grand Master's name and what he drops; what the fortress is afterwards (Claude's pick: an Automan post with a flag to take).

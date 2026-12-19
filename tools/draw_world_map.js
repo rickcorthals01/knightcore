@@ -56,7 +56,7 @@ zone(1030, -2830, 960, 880, "Tower of Bazel", "#b9a6c9", "1800 metres tall:|you 
 zone(2010, -2600, 1250, 950, "Dragonfields", "#a864a8", "a big open purple plain|where dragons eat mana,|with the Old One asleep in it");
 zone(230, -490, 410, 420, "Witches'|Camp", "#b7a0b8", "", [435, -385]); zone(640, -490, 430, 420, "First|Elf Town", "#9dbb8f", "", [855, -385]);
 zone(1090, -690, 1160, 560, "Magic race track", "#a9c8dc", "the main road to the elves", [2640, -300]);
-zone(3160, -6170, 430, 400, "Templar HQ", "#c9a8a0", "broken, for the|last attack"); zone(3230, -560, 970, 510, "Beetleham", "#ece2b8", "the paladins' village,|with their church by a river");
+zone(3060, -6230, 600, 480, "Templar HQ", "#c9a8a0", "shot to pieces, for|the last attack"); zone(3230, -560, 970, 510, "Beetleham", "#ece2b8", "the paladins' village,|with their church by a river");
 road([[3440, -5770], [3500, -5640], [3560, -5480], [3570, -5340]], 1); o.push(`<path d="M${X(2900)} ${Y(-700)}L${X(3080)} ${Y(-1060)}L${X(3150)} ${Y(-960)}L${X(3290)} ${Y(-1290)}L${X(3450)} ${Y(-960)}L${X(3520)} ${Y(-1080)}L${X(3740)} ${Y(-700)}Z" fill="#c9c6c2" stroke="#8d8a86" stroke-width="2.5" stroke-linejoin="round"/><path d="M${X(3230)} ${Y(-1150)}L${X(3290)} ${Y(-1290)}L${X(3358)} ${Y(-1150)}L${X(3320)} ${Y(-1180)}L${X(3290)} ${Y(-1140)}L${X(3262)} ${Y(-1180)}Z" fill="#fff"/>`);
 road([[2576, -1206], [2720, -1190], [2860, -1120], [2960, -980], [3160, -930], [3030, -870], [3180, -1000], [3290, -1080], [3400, -1000], [3250, -900], [3500, -870], [3330, -770], [3560, -730], [3420, -650], [3426, -560]], 1);
 zone(1930, -1600, 680, 800, "Elves", "#a8d3ae", "a beautiful town|they will leave again:|they study dragons");

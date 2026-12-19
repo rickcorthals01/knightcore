@@ -83,7 +83,7 @@ const R = (w, h, col, extra = INK, x = 0, y = 0) => `<rect x="${(x - w / 2) * S}
 const deg = r => r * 57.2958;
 
 const ROAD = smooth([[-30, 430], [90, 440], [230, 500], [420, 520], [620, 500], [820, 470], [980, 490], [1104, 478]]);
-const TRACKS = [smooth([[230, 500], [300, 360], [470, 250], [640, 250], [780, 220], [960, 190], [1130, 240], [1300, 220], [1440, 320], [1480, 480], [1430, 640], [1330, 720]]), smooth([[420, 520], [430, 640], [360, 760]]), smooth([[820, 470], [800, 620], [860, 800]]), smooth([[640, 250], [610, 370], [620, 500]]), smooth([[90, 440], [120, 620], [200, 730]])];
+const TRACKS = [smooth([[230, 500], [300, 360], [470, 250], [640, 250], [780, 220], [960, 190], [1130, 240], [1300, 220], [1440, 320], [1480, 480], [1430, 640], [1330, 720]]), smooth([[420, 520], [430, 640], [360, 760]]), smooth([[820, 470], [800, 620], [860, 800]]), smooth([[640, 250], [610, 370], [620, 500]]), smooth([[90, 440], [120, 620], [200, 730]]), smooth([[702, 238], [716, 170], [690, 90], [696, -30]])];
 const RIVER = smooth([[110, 700], [220, 760], [360, 770], [470, 850], [620, 880], [740, 810], [880, 800], [1000, 750], [1110, 770], [1200, 860], [1330, 850], [1400, 740], [1330, 700], [1270, 650]]);
 ground("#dfba74", ["#d7b069", "#e8c888", "#cfa75f"]);
 for (let i = 0; i < 60; i++) put(blob(rnd() * WM, rnd() * HM, 50 + rnd() * 70, ["#d7b069", "#e8c888", "#d3ab63"][i % 3], 0.2, 'opacity="0.45"'));
@@ -106,9 +106,8 @@ for (const [x, y, r] of [[500, 440, 20], [590, 590, -50], [730, 420, 70], [800, 
 // Our camp on the west side
 const tent = (x, y, r, a, b, n = 10) => { put(circ(x + 3, y + 4, r, "#2b1a0c", 'opacity="0.35"')); for (let i = 0; i < n; i++) { const p = k => `${X(x + Math.cos(k / n * 6.2832) * r)} ${Y(y + Math.sin(k / n * 6.2832) * r)}`; put(`<path d="M${X(x)} ${Y(y)}L${p(i)}L${p(i + 1)}Z" fill="${i % 2 ? a : b}" stroke="#2b2116" stroke-width="1.2"/>`); } };
 put(blob(240, 430, 70, "#c9a263", 0.08)); for (const [x, y, r] of [[226, 402, 20], [262, 396, 14], [196, 430, 13], [280, 428, 13], [214, 456, 12]]) tent(x, y, r, "#2f66c4", "#f3ead2"); for (const [x, y] of [[250, 452], [264, 456], [278, 460]]) put(at(x, y, 20, R(7, 14, "#39508c")));
-// The broken Templar HQ and the hill across from it
-for (const [r, c] of [[78, "#cda665"], [56, "#d9b577"], [34, "#e7c98f"]]) put(blob(470, 120, r, c, 0.05, 'stroke="#a97f3c" stroke-width="3"'));
-put(at(780, 110, 8, R(120, 78, "#b9b1a4", 'stroke="#4b4640" stroke-width="6" stroke-dasharray="70 22 30 14"') + R(40, 30, "#8d867b", INK, -24, -8) + R(26, 22, "#8d867b", INK, 28, 10) + R(14, 14, "#5f5952", INK, 48, -30) + R(14, 14, "#5f5952", INK, -54, 32))); for (let i = 0; i < 14; i++) put(rock(700 + rnd() * 160, 60 + rnd() * 110, 4 + rnd() * 7, "#8d867b"));
+// A Templar camp the Automans burnt down
+put(blob(470, 120, 62, "#8f7346", 0.1, 'opacity="0.8"'), blob(470, 120, 42, "#5f4d34", 0.14, 'opacity="0.7"')); for (const [x, y, r, c] of [[444, 98, 14, "#4b4640"], [480, 88, 11, "#26458f"], [506, 116, 13, "#4b4640"], [488, 148, 11, "#26458f"], [446, 142, 13, "#4b4640"]]) { tent(x, y, r, c, "#8f8a7e"); put(blob(x + 2, y, 5, "#17151c", 0.25)); } for (const [x, y, r] of [[424, 120, 30], [470, 122, -50]]) put(at(x, y, r, R(9, 18, "#4a4340", INK) + R(6, 5, "#2b2523", "")));
 // The outpost, at its real size
 const OX = 1012, OY = 300, WALL = [[98, 190], [116, 214], [108, 262], [172, 296], [262, 288], [332, 240], [352, 164], [330, 88], [258, 46], [170, 36], [96, 68], [84, 128], [92, 156]].map(([x, y]) => [x + OX, y + OY]);
 const poly = p => "M" + p.map(([x, y]) => X(x) + " " + Y(y)).join("L");
@@ -122,12 +121,12 @@ const fuel = (x, y) => put(circ(x + 2, y + 3, 9, "#2b1a0c", 'opacity="0.35"'), c
 [[330, 480], [600, 300], [1000, 420], [900, 840], [1380, 260], [1440, 690], [380, 820]].forEach(p => fuel(...p));
 // Automan cars on patrol
 const car = (x, y, r) => put(at(x, y, r, R(9, 18, "#1d1f26") + R(6.6, 5, "#8fb4c9", "", 0, -3))); for (const [x, y, r] of [[905, 470, -85], [918, 492, -85], [880, 452, -70], [1150, 232, 80], [1180, 236, 80], [1490, 440, 170], [840, 700, 160], [560, 262, -80], [730, 832, 60]]) car(x, y, r);
-const edge = []; for (let i = 0; i < 620; i++) { const k = i / 620 * 2 * (WM + HM), d = rnd() * 34, [x, y] = k < WM ? [k, d] : k < WM + HM ? [WM - d, k - WM] : k < 2 * WM + HM ? [k - WM - HM, HM - d] : [d, k - 2 * WM - HM]; if (near(ROAD, x, y) > 44 && !(x < 60 && y > 600 && y < 720)) edge.push([x, y]); }
+const edge = []; for (let i = 0; i < 620; i++) { const k = i / 620 * 2 * (WM + HM), d = rnd() * 34, [x, y] = k < WM ? [k, d] : k < WM + HM ? [WM - d, k - WM] : k < 2 * WM + HM ? [k - WM - HM, HM - d] : [d, k - 2 * WM - HM]; if (near(ROAD, x, y) > 44 && near(TRACKS[TRACKS.length - 1], x, y) > 40 && !(x < 60 && y > 600 && y < 720)) edge.push([x, y]); }
 put(wide(smooth([[-30, 650], [40, 660], [112, 702]]), 16, "#d9b672"));
 for (const [x, y] of edge.sort((a, b) => a[1] - b[1])) { const q = 13 + rnd() * 14; put(circ(x + 3, y + 5, q * 0.95, "#3a2c18", 'opacity="0.3"'), rock(x, y, q, ["#a9875a", "#b8966a", "#967548"][Math.floor(rnd() * 3)])); }
 frame();
 
-label(675, 535, "The Flat", "open ground: big battles and car fights", 40); label(1230, 285, "The Automan Outpost", "", 32); label(240, 345, "Our camp", "where your army gathers", 28); label(780, 195, "The broken Templar HQ", "", 26); label(470, 122, "The Hill", "the last attack starts here", 24);
+label(675, 535, "The Flat", "open ground: big battles and car fights", 40); label(1230, 285, "The Automan Outpost", "", 32); label(240, 345, "Our camp", "where your army gathers", 28); label(470, 196, "Burnt Templar camp", "", 22); way(730, 62, "&#8593; to the Templar HQ", "start");
 label(1190, 60, "The Big Dunes", "jumps", 28); label(590, 935, "The Dry River", "deep and winding: car chases", 30); label(1068, 705, "the old well", "", 19); label(1300, 920, "The Secret Tunnels", "go under the wall", 24); label(330, 648, "rock towers", "", 18); label(800, 590, "wrecks", "", 18, "end");
 way(20, 405, "&#8592; to Subadoo", "start"); way(40, 625, "&#8592; to Subadoo, the back way", "start");
 panel("The Automan Desert", [[dash("#5a5048", 28) + dash("#77706a", 22), "Road"], [dash("#b98f4e", 24) + dash("#d9b672", 12, 'stroke-dasharray="14 6"'), "Sand track: big loops to race"], [dash("#8f6b3a", 32) + dash("#c9a263", 20), "The dry river"], [dash("#f1e2bb", 26), "Flat, hard ground"],
