@@ -1903,7 +1903,7 @@ The map: [mermaid_waterfalls_map.png](mermaid_waterfalls_map.png), after [your m
 | 5. The Singing Spring | +42 m | The friendly mermaid, and the best view of the coast | No wall |
 
 **Claude's picks; overrule anything:**
-- **The Harpooner's fight:** he throws from far away and you can block it with a shield or dodge. Up close he stabs. Below half health he throws a harpoon on a rope: if it hits, he pulls you to him. He drops **his harpoon**; a Knight can use it, the others can sell it. He drops it once; after that he drops silver.
+- **The Harpooner's fight:** he throws from far away and you can block it with a shield or dodge. Up close he stabs. Below half health he throws a harpoon on a rope: if it hits, he pulls you to him. He always drops silver, and has a **10% chance to drop his harpoon** each time you beat him (your change, 2026-12-19); a Knight can use it, the others can sell it. To try again, leave the zone and come back.
 - **The boss health bar:** his name and a wide bar at the top of the screen, from when he sees you until one of you is down or you run away. If you run but stay in the zone, he keeps the damage you did. The same bar can serve every boss, also the giant boar and the demon commanders.
 - **Persuading the mermaids** uses Charisma, in a talk with choices. If it goes wrong they attack. If they like you, you can date one.
 - **What you did with the mermaids is a story choice, so it doesn't reset.** Persuaded: they remember you and let you through next time. Killed: they're gone for good in that save, the lagoon turns red and that wall stays down. For a Witch this is Rivers of Blood.
