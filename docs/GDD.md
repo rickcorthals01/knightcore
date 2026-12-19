@@ -914,7 +914,7 @@ What's in them, and what the City takes from each:
 - **Shops and halls:** steep slate roofs with small gables, arched windows in stone walls, ivy, a wooden name board and a lantern by the door.
 - **Streets:** cobbles with moss and grass growing in from the sides; dirt lanes; low stone bridges with posts; stone quays along the canals.
 - **Lamps:** iron posts with a glowing cup.
-- **The castle:** stands on a hill north of the wall. Only to look at: you can't get there yet. You approved this look on 2026-12-19; the real Keep keeps it (§48.17).
+- **The castle:** stands on a hill north of the wall. Only to look at: you can't get there yet. A placeholder: the real Keep must feel just as huge (§48.17).
 - **The mood:** violet evenings and clear purple-blue nights full of stars, with less fog than elsewhere so the castle stands out.
 
 **Later:** MagicBurger and the night shop get their own design; a huge bridge, streets that climb, little waterfalls and chickens are redesigns.
@@ -2410,15 +2410,17 @@ You asked whether any zones were forgotten. Claude went through all the files in
 
 ### 48.17 King's Keep [The outside approved by you 2026-12-19 ("exactly the vibe we need"); the inside is a proposal. Not built]
 
-**The look to keep:** [kings_keep_look.png](kings_keep_look.png), taken in the game from inside the City. The castle you see there now (`CityLook.castle`) is the design, no longer a stand-in. To compare later: `city_shots.tscn` with the prefix `8`.
+**The look to keep:** [kings_keep_look.png](kings_keep_look.png), taken in the game from inside the City. The castle you see there now (`CityLook.castle`) is a placeholder; the real Keep must give the same feeling. To compare later: `city_shots.tscn` with the prefix `8`.
 
 **From you (2026-12-19):**
 - The Keep is great as it is and **feels grand when you stand in the City**. Keep that grand, imposing look.
+- **The castle there now is only a placeholder.** The real one needs the same imposing feel: **it must look huge.**
 - The inside has **tons of halls and rooms, fit for a true king**. Your six pictures are kept in `reference/art/kings_keep_*`, only on your computer.
 
 **What must stay the same when it's built:**
 - **The place:** about 450 m from the middle of the City, behind the north wall. The zone on the world map lies roughly a kilometre further away, where the castle would look much smaller. So the zone moves to the castle, not the other way round.
-- **The size:** about 240 m from the ground to the top of the highest tower, on a 60 m hill.
+- **The size:** at least as big as now: about 240 m from the ground to the top of the highest tower, on a 60 m hill. Never smaller; bigger is fine.
+- **What makes it look huge (Claude's picks):** it stands high above the wall and the roofs, so you always look up at it; many tiny windows and small towers next to the big one; haze round its foot; and nothing else near the City as tall.
 - **The shape:** one tall tower just off the middle, twelve lower ones stepping down round it, pointed roofs, a round wall. Blue-grey in the haze by day, small warm windows against a purple sky at Night.
 - It always stays visible from the City, also when the real Keep isn't loaded.
 
@@ -2442,6 +2444,6 @@ You asked whether any zones were forgotten. Claude went through all the files in
 - **In the final battle:** your picture with the broken wall and daylight on the stairs is how the Grand Stairs look once the Dark Lord is there. You fight through the same rooms in the same order, up to the throne room.
 - All coats of arms are our own.
 
-**Known fault:** round towers and the castle hill are drawn inside out in the City (the triangles in `CityLook.lathe` turn the wrong way), so you look through the near side. It shows most at the castle hill and the Town Hall tower. A trial fix was one line and kept the castle's outline the same; the hill also showed thin gaps between its layers, to close at the same time. Not changed yet: waits for your yes.
+**Not fixing the placeholder (you, 2026-12-19):** its round towers and hill are drawn inside out (`CityLook.lathe`). When the real Keep is built, its walls must face the right way.
 
 **[Open]** The King's name; quests inside the Keep; which rooms you can enter before the story takes you there.
