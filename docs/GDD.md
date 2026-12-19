@@ -961,7 +961,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
   - **Boars** live round the Hunter and in the Gnome Forest.
   - **Water elementals** live on the south shore of Lake Sally, along the road from the Mana Well to Wizard Town.
   - **Dragonkin** live in the west of the Dragonfields (§48.12).
-  - Six more mob zones without a name yet: one along that same road (south side), two on the way to the Tower of Bazel, one south of the Dragonfields and two by the elves. So there were 22 zones; two of them went into the Dragonfields on 2026-12-19, three more into the Gnome Forest. So there are 17 now, A to Q on the world map (§48.22).
+  - Six more mob zones without a name yet: one along that same road (south side), two on the way to the Tower of Bazel, one south of the Dragonfields and two by the elves. So there were 22 zones; two of them went into the Dragonfields on 2026-12-19, three more into the Gnome Forest. So there were 17, A to Q on the world map (§48.22), and 51 since every zone has its own (§48.24).
 - **The cool location** is the **elves' town** (decided 2026-12-19, §48.14).
 
 | # | Join | Now | Plan |
@@ -2506,6 +2506,7 @@ The map: [beetleham_map.png](beetleham_map.png), 970 by 510 m. Redraw it with `n
 - **Mob zones are open fields.**
 - **They fit and attach to the areas round them, usually:** you walk in from the zone next to them, and they look like that zone.
 - **No roads, not even mud ones.** A path in a neighbouring zone stops before the field starts.
+- **Every zone has one to three mob fields of its own, related to that zone** (2026-12-19).
 
 ### 48.21 The Templar HQ [Proposal, 2026-12-19; nothing built]
 The map: [templar_hq_map.png](templar_hq_map.png), 600 by 480 m. Redraw it with `node tools/draw_templar_hq_map.js`.
@@ -2575,3 +2576,32 @@ The map: [starting_crater_map.png](starting_crater_map.png), 330 by 320 m. Redra
 **When this gets built:** the hill leaves Smalltowne; the start of the story, EnergyKnight's spot and the race move (`story_director.gd`: HILL_SPAWN, HILL_EK), the forest path gets longer, and his lines that mention the hill need a check with you.
 
 **[Open]** What the glowing chips are, and whether they matter later.
+
+### 48.24 Small mob fields for every zone [Places proposed, 2026-12-19; no mobs chosen yet, nothing built]
+**From you:** A to Q and the crater "all look great"; fill the empty spaces on the world map with more small mob zones; every zone has one to three of its own, related to the zone; first the places, then the mobs.
+
+34 new fields (R to AY) on the [world map](world_map.png), most of them 150 to 400 m across, so there are 51 now:
+
+| Zone | Fields | Zone | Fields |
+|---|---|---|---|
+| Mountain Peak | AI, AJ | Dragonfields | Y |
+| Mountain Town | A, R | Gnome Wizard | G |
+| City Outskirts | AK | Gnome Forest | Z |
+| East Farms | U | Hunters Lodge | J |
+| The City | S | Deep Black Forest, Black Forest | G, H, I |
+| King's Keep | B, C | The elves | Q, AC |
+| Knights HQ | D, AL | Beetleham | AD, AU |
+| South Farms | AM | Magic race track | AT |
+| Subaru Mountain | E, V | First Elf Town | AE |
+| Subadoo | AN | Witches' Camp | K |
+| Automan Desert | W, AO | The Coven | AX |
+| Templar HQ | AP, AQ | Smalltowne | L |
+| Wizard Town | X, AR | Starting Crater | AV |
+| Lake Sally | M, AS | Goblin Forest | L, AF |
+| The Mana Well | N, AA, AB | Orc Camps | AW |
+| Tower of Bazel | O, P | Mud Swamps | AG |
+| Mountain Drive | T | Beach | AH |
+| Mountain Start | F | Mermaid Waterfalls | AY |
+
+- AB is only reached through AA.
+- **Next:** you say which places change, then the mobs get chosen, each fitting its zone.

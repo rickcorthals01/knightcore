@@ -55,7 +55,7 @@ zone(2150, -3800, 1250, 900, "Wizard Town", "#b394d6", "a city of magic on a mou
 zone(1030, -2830, 960, 880, "Tower of Bazel", "#b9a6c9", "1800 metres tall:|you see it from everywhere");
 zone(2010, -2600, 1250, 950, "Dragonfields", "#a864a8", "a big open purple plain|where dragons eat mana,|with the Old One asleep in it");
 zone(230, -490, 410, 420, "Witches'|Camp", "#b7a0b8", "", [435, -385]); zone(640, -490, 430, 420, "First|Elf Town", "#9dbb8f", "", [855, -385]);
-zone(1090, -690, 1160, 560, "Magic race track", "#a9c8dc", "the main road to the elves", [2640, -300]);
+zone(1090, -690, 1160, 560, "Magic race track", "#a9c8dc", "", [2560, -470]);
 zone(3060, -6230, 600, 480, "Templar HQ", "#c9a8a0", "shot to pieces, for|the last attack"); zone(3230, -560, 970, 510, "Beetleham", "#ece2b8", "the paladins' village,|with their church by a river");
 road([[3440, -5770], [3500, -5640], [3560, -5480], [3570, -5340]], 1); o.push(`<path d="M${X(2900)} ${Y(-700)}L${X(3080)} ${Y(-1060)}L${X(3150)} ${Y(-960)}L${X(3290)} ${Y(-1290)}L${X(3450)} ${Y(-960)}L${X(3520)} ${Y(-1080)}L${X(3740)} ${Y(-700)}Z" fill="#c9c6c2" stroke="#8d8a86" stroke-width="2.5" stroke-linejoin="round"/><path d="M${X(3230)} ${Y(-1150)}L${X(3290)} ${Y(-1290)}L${X(3358)} ${Y(-1150)}L${X(3320)} ${Y(-1180)}L${X(3290)} ${Y(-1140)}L${X(3262)} ${Y(-1180)}Z" fill="#fff"/>`);
 road([[2576, -1206], [2720, -1190], [2860, -1120], [2960, -980], [3160, -930], [3030, -870], [3180, -1000], [3290, -1080], [3400, -1000], [3250, -900], [3500, -870], [3330, -770], [3560, -730], [3420, -650], [3426, -560]], 1);
@@ -66,7 +66,7 @@ zone(240, -1930, 1680, 1230, "Gnome Forest", "#6fa58c", "one huge untouched fore
 loop([[32, 418], [76, 212], [278, 85], [553, 41], [794, 120], [1050, 190], [1220, 270], [1256, 380], [1208, 470], [1218, 560], [1196, 660], [1140, 740], [1040, 762], [838, 829], [510, 873], [290, 884], [106, 915], [-30, 900], [-160, 896], [-196, 866], [-192, 800], [-140, 730], [-60, 670], [6, 590], [30, 500]].map(([x, y]) => [x + 1060, y - 4130]), "#6fb3d9", 'stroke="#33606f" stroke-width="2.5"');
 text(1560, -3660, "Lake Sally", 22, 'font-weight="700" fill="#1f4555"'); text(1560, -3580, "with the drowned town", 15, 'fill="#1f4555"');
 const MOB = 'fill-opacity=".16" stroke="#c8322f" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"';
-const { FIELDS, outline } = require("./mob_zones.js");  // the 17 mob fields; what lives there: docs/mob_fields_*.png
+const { FIELDS, outline } = require("./mob_zones.js");  // the mob fields; what lives there: docs/mob_fields_*.png
 for (const q of FIELDS) o.push(`<polygon points="${pts(outline(q))}" fill="#c8322f" stroke-linejoin="round" ${MOB}/>`);
 // What's built.
 const LODGE = w["The Hunters Lodge"], WELL = w["The Mana Well"], on = (r, a) => a.map(([x, y]) => [0, 1].map(i => r[0][i] + (r[1][i] - r[0][i]) * x / 380 + (r[3][i] - r[0][i]) * y / 300));  // a spot on a hub's own map
@@ -128,10 +128,10 @@ mark(24, 900, -3850); mark(25, 1666, -4150); mark(26, 1086, -3345); mark(27, 226
 const INN = (a, x, y) => { let c = false; for (let i = 0, j = a.length - 1; i < a.length; j = i++) if ((a[i][1] > y) !== (a[j][1] > y) && x < (a[j][0] - a[i][0]) * (y - a[i][1]) / (a[j][1] - a[i][1]) + a[i][0]) c = !c; return c; }, SOLID = [w.deep, w.coven, LODGE, WELL, w.goblins, w.town];
 for (const q of FIELDS) { const a = outline(q), xs = a.map(p => p[0]), ys = a.map(p => p[1]); let best = [0, 0, 0]; for (let x = Math.min(...xs); x < Math.max(...xs); x += 12) for (let y = Math.min(...ys); y < Math.max(...ys); y += 12) if (INN(a, x, y) && !SOLID.some(b => INN(b, x, y))) { const d = Math.min(...[...a, ...SOLID.flat()].map(p => Math.hypot(p[0] - x, p[1] - y))); if (d > best[0]) best = [d, x, y]; }
 	if (q.mark) best = [0, ...q.mark];
-	o.push(`<text x="${X(best[1])}" y="${Y(best[2]) + 7}" font-size="19" font-weight="700" fill="#a3221f" text-anchor="middle">${q.id}</text>`); }
+	o.push(`<text x="${X(best[1])}" y="${Y(best[2]) + 7}" font-size="${q.id[1] ? 16 : 19}" font-weight="700" fill="#a3221f" text-anchor="middle">${q.id}</text>`); }
 // What closes the edges.
 edge(-560, -630, "thick trees, rocks"); edge(-290, 880, "deep swamp"); edge(560, 560, "thick forest, hills"); edge(-650, -3560, "cliffs");
-edge(-60, -3900, "mountainside"); edge(1740, -6660, "snow and|sheer rock"); edge(2060, -5560, "rice fields,|hills"); edge(3600, -3350, "steep hills"); edge(-650, -4350, "mountains"); edge(3520, -2240, "scorched rock");
+edge(-420, -3990, "mountainside"); edge(1800, -6760, "snow and|sheer rock"); edge(2060, -5560, "rice fields,|hills"); edge(3960, -3350, "steep hills"); edge(-320, -4250, "mountains"); edge(3980, -2240, "scorched rock");
 // Title and legend.
 o.push(`<text x="850" y="1795" font-size="40" font-weight="700">The world of Knightcore</text>`);
 const L = 1825, row = (i, svg, s) => o.push(`<g transform="translate(850 ${L + i * 37})">${svg}<text x="64" y="20" font-size="19">${s}</text></g>`);
@@ -141,6 +141,6 @@ row(2, '<path d="M0 13H44" stroke="#7a3b1d" stroke-width="6" stroke-linecap="rou
 row(3, '<path d="M2 13H44" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>', "Planned road");
 row(4, '<circle cx="22" cy="13" r="13" fill="#2f7d4f"/>', "Connected"); row(5, '<circle cx="22" cy="13" r="13" fill="#c9772b"/>', "To connect: shut for now"); row(6, '<circle cx="22" cy="13" r="13" fill="#8b2f3a"/>', "Gate: opens later in the story");
 row(7, '<text x="22" y="20" font-size="15" font-style="italic" fill="#8a7a66" text-anchor="middle">cliffs</text>', "What could close off the edge there");
-row(8, `<rect width="44" height="26" rx="12" fill="#c8322f" ${MOB}/>`, "Mob fields, A to Q");
+row(8, `<rect width="44" height="26" rx="12" fill="#c8322f" ${MOB}/>`, "Mob fields, A to AY");
 o.push(`<g transform="translate(850 2165)"><path d="M0 0v12M0 6H250M250 0v12" stroke="#3a2c20" stroke-width="3" fill="none"/><text x="266" y="13" font-size="18">1 kilometre</text></g><g transform="translate(1400 1850)"><path d="M0 60V0M-12 18L0 -6L12 18" stroke="#3a2c20" stroke-width="4" fill="none"/><text y="-16" font-size="24" font-weight="700" text-anchor="middle">N</text></g>`);
 fs.writeFileSync(path.join(__dirname, "../docs/world_map.svg"), `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Arial, sans-serif" fill="#2e2318"><rect width="${W}" height="${H}" fill="#f2e8d0"/>${o.join("\n")}</svg>`);

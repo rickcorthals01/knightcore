@@ -184,7 +184,7 @@ function picture(i) {
 	const f = FIELDS[i], [land, mobs] = G[i], L = LAND[land], F0 = outline(f), xs = F0.map(p => p[0]), ys = F0.map(p => p[1]); let x0 = Math.min(...xs) - 55, x1 = Math.max(...xs) + 55, y0 = Math.min(...ys) - 55, y1 = Math.max(...ys) + 55;
 	const s = Math.min(PW / (x1 - x0), PH / (y1 - y0)); { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; x0 = cx - PW / s / 2; x1 = cx + PW / s / 2; y0 = cy - PH / s / 2; y1 = cy + PH / s / 2; }
 	start(s, x1 - x0, y1 - y0, 101 + i * 37); const T = p => p.map(([x, y]) => [x - x0, y - y0]), F = T(F0);
-	const near2 = [...FIELDS.filter(q => q !== f).map(q => [q.name, outline(q), LAND[G[FIELDS.indexOf(q)][0]].g]), ...NEXT].map(([n, a, c]) => [n, T(a), c]).filter(([, a]) => a.some(([x, y]) => x > -300 && y > -300 && x < WM + 300 && y < HM + 300) || inside(a, WM / 2, HM / 2) || [[0, 0], [WM, 0], [WM, HM], [0, HM]].some(p => inside(a, ...p)));
+	const near2 = [...FIELDS.slice(0, G.length).filter(q => q !== f).map(q => [q.name, outline(q), LAND[G[FIELDS.indexOf(q)][0]].g]), ...NEXT].map(([n, a, c]) => [n, T(a), c]).filter(([, a]) => a.some(([x, y]) => x > -300 && y > -300 && x < WM + 300 && y < HM + 300) || inside(a, WM / 2, HM / 2) || [[0, 0], [WM, 0], [WM, HM], [0, HM]].some(p => inside(a, ...p)));
 	const built = (x, y) => near2.some(([, a]) => inside(a, x, y)), sea = x => x + x0 < -1085, u = 1 / s, way2 = PATHS.map(p => T(p[0])), road2 = (x, y, m) => way2.some(p => near(p, x, y) < m);
 	ground(L.out, [L.out]);
 	if (x0 < -1085) put(`<rect x="${MX}" y="${MY}" width="${X(-1085 - x0) - MX}" height="${HM * S}" fill="#a9cbd6"/>`);
