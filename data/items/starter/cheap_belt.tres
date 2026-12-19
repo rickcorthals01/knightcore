@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "cheap_belt"
 display_name = "Cheap Belt"
+rarity = 0
 description = ""
 slot = 5
 allowed_classes = Array[int]([])

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "leather_gloves"
+display_name = "Leather Gloves"
+description = ""
+slot = 2
+allowed_classes = Array[int]([1, 2, 3])
+modifiers = {}
+price = 12
+wear_color = Color(0.32, 0.2, 0.12, 1)
+wear_male = "res://assets/characters/clothes/leather_gloves_male.glb"
+wear_female = "res://assets/characters/clothes/leather_gloves_female.glb"
+covers = Array[String](["hands"])
+layer = 1
+armor = "leather"

@@ -100,6 +100,7 @@ func explode(direct: Object) -> void:
 			var h2 := Hit.make(damage * BLAST_SHARE, away2.normalized() * PUSH * 0.7 + Vector3.UP * 2.0, shooter, "fire")
 			h2.knockdown = true
 			c.call("take_hit", h2)
+	Bushes.blast(get_parent(), global_position, BLAST_RADIUS)
 	_boom()
 
 

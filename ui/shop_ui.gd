@@ -108,11 +108,11 @@ func _refresh() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		_rows.add_child(row)
-		var item_name := UIStyle.label(item.display_name, 15)
+		var item_name := UIStyle.label(item.display_name, 15, item.name_color(UIStyle.TEXT))
 		item_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		item_name.tooltip_text = item.description
 		item_name.mouse_filter = Control.MOUSE_FILTER_STOP
-		row.add_child(item_name)
+		row.add_child(_with_picture(item, item_name))
 		var owned := Inventory.count(item_id)
 		var owned_label := UIStyle.label("x%d" % owned if owned > 0 else "", 13, UIStyle.TEXT_DIM)
 		owned_label.custom_minimum_size.x = 36
@@ -137,9 +137,9 @@ func _refresh() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		_rows.add_child(row)
-		var called := UIStyle.label("%d %s" % [n, item.display_name], 15)
+		var called := UIStyle.label("%d %s" % [n, item.display_name], 15, item.name_color(UIStyle.TEXT))
 		called.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(called)
+		row.add_child(_with_picture(item, called))
 		var worth := UIStyle.label(ModifierText.money(item.price * n), 15, UIStyle.GOLD)
 		worth.custom_minimum_size.x = 90
 		worth.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -147,6 +147,15 @@ func _refresh() -> void:
 		var b := UIStyle.button("Sell")
 		b.pressed.connect(func() -> void: sell(item_id))
 		row.add_child(b)
+
+
+func _with_picture(item: ItemData, called: Label) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 10)
+	box.add_child(BagStyle.framed(item, 34.0))
+	box.add_child(called)
+	return box
 
 
 func _unhandled_input(event: InputEvent) -> void:

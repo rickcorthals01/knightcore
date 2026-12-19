@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "wolf_coat"
 display_name = "Wolf Coat"
+rarity = 3
 price = 300
 slot = 3
 wear_color = Color(0.5, 0.5, 0.54, 1)

@@ -56,6 +56,8 @@ func _physics_process(delta: float) -> void:
 		var body := target.global_position + Vector3.UP * 0.9
 		var off := to - body
 		if Vector2(off.x, off.z).length() < 0.45 + size * 0.5 and absf(off.y) < 1.1:
+			if not is_instance_valid(hit.source):
+				hit.source = null  # whoever threw it is gone already
 			target.call("take_hit", hit)
 			_burst()
 			return

@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "boar_potion"
 display_name = "Boar Potion"
+rarity = 2
 description = "You are a boar for 1 min. Fast. No hands."
 price = 25
 use_style = 1

@@ -12,6 +12,8 @@ uniform vec4 hands_color : source_color = vec4(0.0);
 uniform vec4 legs_color : source_color = vec4(0.0);
 uniform vec4 feet_color : source_color = vec4(0.0);
 uniform bool arms_only = false;
+// Regions under clothes (bit 1 << region) are not drawn, so skin can't poke through (GDD §44).
+uniform int hidden_regions = 0;
 
 varying flat int region;
 varying float arm;
@@ -25,10 +27,17 @@ void fragment() {
 	if (arms_only && arm < 0.5) {
 		discard;
 	}
+	if (((hidden_regions >> region) & 1) == 1) {
+		discard;
+	}
 	vec3 tex = texture(albedo_tex, UV).rgb;
 	vec3 base = tex * skin_tint.rgb;
 	int r = region;
 	vec4 cloth = vec4(0.0);
+#ifdef GARMENT
+	if (!FRONT_FACING) { NORMAL = -NORMAL; }  // its inside, lit like the outside
+	r = 1;  // clothes: their own colour all over (chest_color)
+#endif
 	if (r == 1) { cloth = chest_color; }
 	else if (r == 2) { cloth = forearm_color; }
 	else if (r == 3) { cloth = hands_color; }
@@ -39,4 +48,9 @@ void fragment() {
 	vec3 fabric = cloth.rgb * (0.55 + 0.9 * lum);
 	ALBEDO = mix(base, fabric, cloth.a);
 	ROUGHNESS = mix(0.75, 0.95, cloth.a);
+#ifdef GARMENT
+	// Flat-faced clothes would mirror the sky like metal: fully matte, little shine.
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.15;
+#endif
 }

@@ -343,7 +343,8 @@ func car(car_name: String) -> Car:
 
 
 func _mentor_npc(id: String) -> NPC:
-	return {"steve": steve, "lance": lance, "rollo": rollo}[id]
+	var n: Variant = {"steve": steve, "lance": lance, "rollo": rollo}[id]
+	return n if is_instance_valid(n) else null  # gone when you leave the City
 
 
 ## Beats 16-18: one mentor's lessons, one a day. All done: the next rank, and the next beat.

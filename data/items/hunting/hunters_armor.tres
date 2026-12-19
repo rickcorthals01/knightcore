@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "hunters_armor"
 display_name = "Hunter's Armor"
+rarity = 3
 price = 400
 slot = 3
 wear_color = Color(0.3, 0.24, 0.13, 1)

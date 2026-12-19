@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "blacked_out_shades"
 display_name = "Blacked Out Shades"
+rarity = 5
 description = "You can't see a thing. Cool."
 slot = 1
 wear_color = Color(0, 0, 0, 0)

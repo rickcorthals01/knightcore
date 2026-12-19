@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "big_brain_brew"
 display_name = "Big Brain Brew"
+rarity = 2
 description = "+25 Intelligence, -10 Strength, 2 min."
 price = 15
 use_style = 1

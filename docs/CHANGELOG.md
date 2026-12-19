@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-19: looting
+- Beaten enemies have things on them: look at a glinting body and press E. Click what you want, or press E again for everything.
+- Pelts, tusks and mana drops are on the body now, not straight in your bag. Goblins, orcs and Templars leave silver, food, drinks or smokes.
+- Bodies with something on them stay 2 minutes. With more than 15 around, the oldest turn into small sacks.
+
+## 2026-12-19: the bag
+- New character screen (C) with a real bag: pictures, endless pages with arrows, stacks of 10, and your 4 quick slots.
+- Point at clothes or a weapon to see the difference with what you wear, in green and red.
+- Quest items have their own page. Right-click drops things on the ground.
+- Q and E go from your character to your quests, spells and orb.
+- Every item and buff has a picture, also on the screen while you play.
+- Borders show how rare an item is: grey, white, bronze, silver, gold, diamond. Names show whose it is: red Witch, green Wizard, blue Knight.
+
+## 2026-12-18: clothes you can see
+
+- Clothes are real models on the body now (GDD §44): equip the Rag Chestpiece, Knight Gauntlets, Broken Boots or Knight Helmet and you wear it, in first person too. The body under it is hidden.
+- Items can be dyed (saved with the game), clothes layer, and NPCs can wear outfits. Other items are still painted on.
+
+## 2026-12-17: killing, blood and bushes
+- Fists still knock people out. A sword, the blade, the revolver or a spell kills townsfolk; they're back home 5 minutes later (or after you sleep).
+- Knocked over by a Fireball or a heavy blow, people get up much faster.
+- Pixel blood from the sword and the Sacrificial Blade: a few drops, small square splats, a short trail.
+- Bushes: the first sword hit shakes them, the second makes them go poof into grass. Five punches do the same, a Fireball at once. They grow back the next day.
+
 ## 2026-12-17: attacking out of a block, the weapon wheel, Steve
 - Attacking while you block ends the block and attacks at once. With the sword, that swing comes from the left.
 - Hold the switch button for a weapon wheel; tap it for the next weapon, as before.

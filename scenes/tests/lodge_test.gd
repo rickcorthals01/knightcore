@@ -120,10 +120,10 @@ func _board() -> void:
 	_check("closing it starts the game again", not get_tree().paused and not _player.has_node("BoardUI"))
 	HubQuests.take("lodge", "boars_8")
 	for i in 7:
-		HubQuests.beaten("boar", _player)
-	HubQuests.beaten("wolf", _player)
+		HubQuests.beaten("boar")
+	HubQuests.beaten("wolf")
 	_check("only boars count for a boar quest", HubQuests.progress("lodge") == 7 and HubQuests.hand_in("lodge") == 0)
-	HubQuests.beaten("tusker", _player)
+	HubQuests.beaten("tusker")
 	_check("a tusker is a boar too", HubQuests.is_done("lodge"))
 	_check("then the marker points at the board", QuestManager.side_targets.size() == 1 and _flat(QuestManager.side_targets[0], board.global_position) < 1.0)
 	var had := PlayerStats.money
@@ -145,7 +145,7 @@ func _board() -> void:
 func _selling() -> void:
 	var counter := _lodge.find_child("PeltShed", true, false).find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n is ShopCounter)[0] as ShopCounter
 	_check("you can walk to the pelt shed's counter", await _walk([_land.spot(Vector2(200, 163)), counter.to_global(Vector3(0, 0, 1.7))]))
-	_check("you have pelts from the hunt", Inventory.count("boar_pelt") == 9 and Inventory.count("big_tusk") == 1)
+	Inventory.add("boar_pelt", 9)
 	counter.interact(_player)
 	var shop: Node = _player.get_node("ShopUI")
 	var had := PlayerStats.money
@@ -170,7 +170,7 @@ func _selling() -> void:
 	_lodge._show_trophies()
 	_check("no boar on the wall yet", not (_lodge.find_child("TrophyBoar", true, false) as Node3D).visible)
 	for i in 3:
-		HubQuests.beaten("boar", _player)
+		HubQuests.beaten("boar")
 	_lodge._show_trophies()
 	_check("after 10 boars there is", (_lodge.find_child("TrophyBoar", true, false) as Node3D).visible and not (_lodge.find_child("TrophyWolf", true, false) as Node3D).visible)
 	GameState.flags.erase("beaten")
@@ -206,7 +206,10 @@ func _animals() -> void:
 	for n: NPC in boars:
 		n.take_hit(Hit.make(500.0, Vector3.ZERO, _player, "gun"))
 	await _frames(5)
-	_check("beating them gets you 6 pelts", Inventory.count("boar_pelt") == had + 6 and HubQuests.beaten_count("boar") == 6)
+	_check("a beaten boar has its pelt on it", Inventory.count("boar_pelt") == had and boars.all(func(n: NPC) -> bool: return is_instance_valid(n._loot)))
+	for n: NPC in boars:
+		n._loot.take_all()
+	_check("looting them gets you 6 pelts", Inventory.count("boar_pelt") == had + 6 and HubQuests.beaten_count("boar") == 6)
 	_lodge.crowd.back_after = 3.0
 	await _frames(500)
 	_check("they don't come back while you stand there", (_lodge.crowd.people["oaks"] as Array).is_empty())

@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "rage_juice"
 display_name = "Rage Juice"
+rarity = 2
 description = "+25 Strength, -10 Charisma, 2 min."
 price = 15
 use_style = 1

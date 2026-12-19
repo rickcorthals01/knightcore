@@ -6,9 +6,14 @@
 script = ExtResource("1")
 id = "rag_chestpiece"
 display_name = "Rag Chestpiece"
+rarity = 0
 description = ""
 slot = 3
 wear_color = Color(0.47,0.37,0.25, 1)
 allowed_classes = Array[int]([])
 modifiers = {}
 price = 0
+wear_male = "res://assets/characters/clothes/rag_chestpiece_male.glb"
+wear_female = "res://assets/characters/clothes/rag_chestpiece_female.glb"
+covers = Array[String](["chest"])
+layer = 1

@@ -14,6 +14,8 @@ const SLOT_NAMES := {
 
 ## Slot (ItemData.Slot) -> item id.
 var slots: Dictionary = {}
+## Item id -> the colour you dyed it (GDD §44). Not here: its own colour.
+var dyes: Dictionary = {}
 
 
 func _ready() -> void:
@@ -74,6 +76,15 @@ func unequip(slot: int) -> bool:
 	return true
 
 
+## Gives an item a colour of your own; a = 0 takes it off again.
+func dye(item_id: String, color: Color) -> void:
+	if color.a <= 0.0:
+		dyes.erase(item_id)
+	else:
+		dyes[item_id] = color
+	equipment_changed.emit()
+
+
 ## Every equipped item's [modifiers, multipliers].
 func collect_modifiers() -> Array[Array]:
 	var out: Array[Array] = []
@@ -99,11 +110,18 @@ func to_save_data() -> Dictionary:
 	var out := {}
 	for slot: int in slots:
 		out[str(slot)] = slots[slot]
-	return {"slots": out}
+	var dyed := {}
+	for id: String in dyes:
+		dyed[id] = (dyes[id] as Color).to_html()
+	return {"slots": out, "dyes": dyed}
 
 
 func from_save_data(data: Dictionary) -> void:
 	slots.clear()
+	dyes.clear()
+	var dyed: Dictionary = data.get("dyes", {})
+	for id: String in dyed:
+		dyes[id] = Color.html(dyed[id])
 	var saved: Dictionary = data.get("slots", {})
 	for key: String in saved:
 		if Database.get_item(saved[key]):

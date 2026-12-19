@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "broodmother_veil"
 display_name = "Broodmother's Veil"
+rarity = 4
 description = "Still warm."
 slot = 1
 wear_color = Color(0, 0, 0, 0)

@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "big_tusk"
 display_name = "Big Tusk"
+rarity = 2
 price = 22
 icon_text = "Tsk"
 icon_color = Color(0.95, 0.9, 0.7, 1)

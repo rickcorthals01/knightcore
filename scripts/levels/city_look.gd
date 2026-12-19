@@ -765,7 +765,9 @@ func tufts(grass: Array, bushes: Array) -> void:
 				groups[key] = []
 			groups[key].append(t)
 		for key: Vector2i in groups:
-			WorldLook.many(self, part[1], groups[key], part[2], false, part[3])
+			var mmi := WorldLook.many(self, part[1], groups[key], part[2], false, part[3])
+			if part[0] == bushes and mmi:
+				mmi.add_to_group("bushes")  # you can hit them (Bushes)
 
 
 # --- The mood ---------------------------------------------------------------------------------------

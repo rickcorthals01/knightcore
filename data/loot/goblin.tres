@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LootData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/loot_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "goblin"
+silver_min = 1
+silver_max = 4
+always = {}
+maybe = {"apple": 0.3, "beer": 0.2, "silk_road_smokes": 0.08}

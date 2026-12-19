@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "grandmas_sweater_knight"
 display_name = "Grandma's Knitted Sweater"
+rarity = 4
 description = "Grandma's blessing. Itchy."
 slot = 3
 wear_color = Color(0.62, 0.2, 0.38, 1)

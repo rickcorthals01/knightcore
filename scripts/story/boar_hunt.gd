@@ -343,6 +343,7 @@ func _out() -> void:
 	n.aggressive = false
 	n.story_person = true
 	n.can_die = false
+	n.keep_alive = true
 	w.add_child(n)
 	n.place_at(stuck.global_position + Vector3.UP * 0.1, stuck.global_rotation.y)
 	shine(n)

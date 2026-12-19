@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "kings_sword"
 display_name = "King's Sword"
+rarity = 5
 description = "From the King, for beating the Templars."
 slot = 7
 allowed_classes = Array[int]([1])

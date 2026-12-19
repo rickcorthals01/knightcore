@@ -7,6 +7,8 @@ signal picked(pickup: Pickup)
 
 @export var item_id: String = ""
 @export var flag: String = ""
+## How many you get.
+@export var amount: int = 1
 
 
 ## A small box of `color` you can pick up. Add it to the level, then set its position.
@@ -37,14 +39,14 @@ static func make(item: String, color: Color, box_size: Vector3 = Vector3(0.25, 0
 func _ready() -> void:
 	add_to_group("teleportable")
 	var item := Database.get_item(item_id)
-	prompt = "Take " + (item.display_name if item else "it")
+	prompt = "Take " + (item.display_name if item else "it") + (" x%d" % amount if amount > 1 else "")
 	collision_layer = 1
 	collision_mask = 0
 
 
 func interact(player: Node) -> void:
 	if item_id != "":
-		Inventory.add(item_id)
+		Inventory.add(item_id, amount)
 		var item := Database.get_item(item_id)
 		player.get_node("HUD").notify(item.display_name if item else item_id)
 	if flag != "":

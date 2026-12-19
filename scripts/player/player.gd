@@ -134,6 +134,7 @@ func _ready() -> void:
 	PlayerStats.died.connect(_die)
 	Consumption.health_warning.connect(func(text: String) -> void: _hud.notify(text))
 	_interact_ray.add_exception(self)
+	_interact_ray.collision_mask |= Loot.LAYER  # bodies with something on them
 	_last_ground_position = global_position
 	capture_mouse()
 
@@ -435,7 +436,11 @@ func _update_interaction() -> void:
 
 ## Drinks, eats or smokes whatever is in quick slot 0-3, with the hand motion.
 func use_quick_slot(slot: int) -> void:
-	var item_id := QuickSlots.slots[slot]
+	await use_item(QuickSlots.slots[slot])
+
+
+## The same for anything in your bag.
+func use_item(item_id: String) -> void:
 	if is_using_item or is_dead or is_boar() or combat.is_attacking or item_id == "" or not Inventory.has(item_id) or Sleeping.is_sleeping() or UIManager.is_menu_open():
 		return
 	var item := Database.get_item(item_id)
@@ -453,6 +458,24 @@ func use_quick_slot(slot: int) -> void:
 	elif item_id == "instant_death":
 		_die_soon()
 	is_using_item = false
+
+
+## Puts some of an item on the ground in front of you, to pick up again. False: it can't be dropped (here).
+func drop_item(item_id: String, amount: int) -> bool:
+	var item := Database.get_item(item_id)
+	if item == null or not item.can_drop() or car != null or is_dead or not Inventory.remove(item_id, amount):
+		return false
+	var thing := Pickup.make(item_id, item.icon_color if item.slot == ItemData.Slot.NONE else Color(0.6, 0.45, 0.28), Vector3(0.22, 0.18, 0.22))
+	thing.amount = amount
+	get_parent().add_child(thing)
+	var ahead := -global_basis.z
+	var from := global_position + Vector3.UP * 0.8
+	var space := get_world_3d().direct_space_state
+	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + ahead * 1.2, 1, [get_rid()]))
+	var at := from + ahead * (maxf(0.0, from.distance_to(wall.position) - 0.3) if wall else 0.9)
+	var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 4.0, 1, [get_rid()]))
+	thing.global_position = floor_hit.position if floor_hit else global_position
+	return true
 
 
 ## The Boar Potion: a boar for a minute. Fast, but no talking, hitting or using things.

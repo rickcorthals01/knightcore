@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "witch_nails"
 display_name = "Witch Nails"
+rarity = 2
 description = ""
 slot = 2
 allowed_classes = Array[int]([3])

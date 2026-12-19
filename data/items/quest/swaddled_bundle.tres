@@ -9,3 +9,4 @@ display_name = "Swaddled Bundle"
 description = "Wrapped in a blanket. For Mother Morwen."
 icon_text = "Bnd"
 icon_color = Color(0.7, 0.8, 0.95, 1)
+quest_item = true

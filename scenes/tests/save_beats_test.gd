@@ -2,8 +2,9 @@ extends Node
 ## Phase 21: save and load at the start of every beat (1-22), and for beats 8-22 in the City too
 ## (14-22, the Knight's path, at the Knight Hall as well; 14-16, the Wizard's path, at the Guild).
 ## After loading: the same beat, the same objective, a marker if it had one, and you're where you
-## saved, standing. Saves go to user://test_saves/.
+## saved, standing. Saves go to user://test_saves_beats_<part>/.
 ## Run: godot --headless --path . --fixed-fps 60 res://scenes/tests/save_beats_test.tscn
+## It takes 10 minutes; in 4 parts at the same time, under 3: add "-- 1/4", "-- 2/4" and so on.
 
 const TOWN := "res://scenes/levels/smalltowne.tscn"
 
@@ -20,18 +21,26 @@ func _go() -> void:
 	get_parent().remove_child(self)
 	tree.root.add_child(self)
 	tree.current_scene = null
-	SaveSystem.save_dir = "user://test_saves/"
+	var args := OS.get_cmdline_user_args()
+	var part := int(args[0].get_slice("/", 0)) if not args.is_empty() else 1
+	var parts := int(args[0].get_slice("/", 1)) if not args.is_empty() else 1
+	SaveSystem.save_dir = "user://test_saves_beats_%d/" % part
+	DirAccess.make_dir_recursive_absolute(SaveSystem.save_dir)
 	for f: String in DirAccess.get_files_at(SaveSystem.save_dir):
 		DirAccess.remove_absolute(SaveSystem.save_dir + f)
 	GameState.set_flag("made_character", true)
 	get_tree().change_scene_to_file(TOWN)
 	await _until(_town_ready, 10.0)
+	var beats: Array[Array] = []
 	for n in range(1, 23):
-		await _beat(n)
+		beats.append([n, GameState.PlayerClass.KNIGHT])
 	for n in range(14, 17):
-		await _beat(n, GameState.PlayerClass.WIZARD)
+		beats.append([n, GameState.PlayerClass.WIZARD])
 	for n in range(14, 24):
-		await _beat(n, GameState.PlayerClass.WITCH)
+		beats.append([n, GameState.PlayerClass.WITCH])
+	for i in beats.size():
+		if i % parts == part - 1:
+			await _beat(beats[i][0], beats[i][1])
 	for f: String in DirAccess.get_files_at(SaveSystem.save_dir):
 		DirAccess.remove_absolute(SaveSystem.save_dir + f)
 	print("ALL PASSED: 0 failure(s)" if _failures == 0 else "FAILED: %d failure(s)" % _failures)

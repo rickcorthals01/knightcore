@@ -230,7 +230,7 @@ func _drive_through() -> void:
 	_check("  E opens MagicBurger", _car.use_from_inside(_player) and _player.get_node("ShopUI").visible \
 		and _player.get_node("ShopUI")._shop.venue == "magicburger")
 	var ui := _player.get_node("ShopUI")
-	var rows := func() -> Array: return ui._rows.get_children().filter(func(r: Node) -> bool: return not r.is_queued_for_deletion()).map(func(r: Node) -> String: return (r.get_child(0) as Label).text)
+	var rows := func() -> Array: return ui._rows.get_children().filter(func(r: Node) -> bool: return not r.is_queued_for_deletion()).map(func(r: Node) -> String: return (r.get_child(0).get_child(1) as Label).text)
 	_check("  it sells the Car Burger", "Car Burger" in rows.call())
 	PlayerStats.money = 25
 	_check("  10 silver", ui.buy("car_burger") and PlayerStats.money == 15 and Inventory.count("car_burger") == 1)

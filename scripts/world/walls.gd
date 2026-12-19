@@ -59,6 +59,8 @@ static func strike(who: Node3D, from: Vector3, dir: Vector3, reach: float, kind:
 		var sound := "earth" if type == "cloth" else type
 		Sfx.play("%s_%s" % [sound, kind], at, 0.86 if heavy else 1.0, 2.5 if heavy else 0.0)
 	_bits(who.get_parent(), type, kind, at, normal, heavy)
+	if kind != "fire" and Bushes.hit(hit, kind, heavy):
+		return type
 	if hit.get("tree", false) and kind != "gun":
 		_falling_leaves(who.get_parent(), at)
 	if type not in ["water", "leaves"] and is_instance_valid(hit.on):
@@ -128,6 +130,7 @@ static func _look(world: World3D, a: Vector3, b: Vector3, who: Node3D) -> Dictio
 			continue
 		var mesh: Mesh = null
 		var places: Array[Transform3D] = []
+		var which: Array[int] = []
 		if g is MeshInstance3D:
 			mesh = (g as MeshInstance3D).mesh
 			places = [g.global_transform]
@@ -141,9 +144,11 @@ static func _look(world: World3D, a: Vector3, b: Vector3, who: Node3D) -> Dictio
 				var t := g.global_transform * mm.get_instance_transform(i)
 				if (t * box).intersects_segment(a, b):
 					places.append(t)
+					which.append(i)
 		if mesh == null or (g is MeshInstance3D and (g as MeshInstance3D).skeleton != NodePath() and g.get_parent() is Skeleton3D):
 			continue
-		for t in places:
+		for p in places.size():
+			var t := places[p]
 			if is_zero_approx(t.basis.determinant()):
 				continue
 			var tri := mesh.generate_triangle_mesh()
@@ -164,6 +169,8 @@ static func _look(world: World3D, a: Vector3, b: Vector3, who: Node3D) -> Dictio
 			near = far
 			var n := (back.basis.transposed() * (r.normal as Vector3)).normalized()
 			best = {"at": at, "normal": n if n.dot(b - a) < 0.0 else -n, "on": g, "type": type, "bark": _picture(mat) in ["bark", "redwood"]}
+			if p < which.size():
+				best["index"] = which[p]
 	return best
 
 

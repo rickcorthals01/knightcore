@@ -301,8 +301,8 @@ func _rebuild_quick_slots() -> void:
 		square.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
 		square.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := StyleBoxFlat.new()
-		style.bg_color = (PICTURE_BACK if item.icon else item.icon_color.darkened(0.45)) if item and have > 0 else Color(0.06, 0.06, 0.07, 0.6)
-		style.border_color = UIStyle.FRAME
+		style.bg_color = (PICTURE_BACK if item.picture() else item.icon_color.darkened(0.45)) if item and have > 0 else Color(0.06, 0.06, 0.07, 0.6)
+		style.border_color = ItemFrame.color_of(item) if item and have > 0 else UIStyle.FRAME
 		style.set_border_width_all(2)
 		square.add_theme_stylebox_override("panel", style)
 		square.modulate.a = 1.0 if item and have > 0 else 0.55
@@ -311,7 +311,7 @@ func _rebuild_quick_slots() -> void:
 		key.position = Vector2(3, 0)
 		square.add_child(key)
 		if item:
-			var letters := _icon_of(item.icon, item.icon_text)
+			var letters := _icon_of(item.picture(), item.icon_text)
 			letters.set_anchors_preset(Control.PRESET_FULL_RECT)
 			square.add_child(letters)
 			var count := UIStyle.label(str(have), 11, UIStyle.GOLD)
@@ -373,15 +373,15 @@ func _make_icon(data: BuffData) -> Label:
 	square.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
 	square.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
-	style.bg_color = PICTURE_BACK if data.icon else data.icon_color.darkened(0.25)
+	style.bg_color = PICTURE_BACK if data.picture() else data.icon_color.darkened(0.25)
 	# Buffs get a gold frame, debuffs a red one.
 	style.border_color = UIStyle.BAD if data.is_debuff else UIStyle.GOLD.darkened(0.2)
 	style.set_border_width_all(2)
 	square.add_theme_stylebox_override("panel", style)
 	_buff_row.add_child(square)
-	var letters := _icon_of(data.icon, data.icon_text)
+	var letters := _icon_of(data.picture(), data.icon_text)
 	letters.set_anchors_preset(Control.PRESET_FULL_RECT)
-	if data.icon == null:
+	if data.picture() == null:
 		letters.offset_bottom = -9  # Leave the bottom strip for the "x3" count.
 	square.add_child(letters)
 	var count := UIStyle.label("", 11, UIStyle.GOLD)

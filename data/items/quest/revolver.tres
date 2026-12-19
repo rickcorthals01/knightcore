@@ -9,3 +9,4 @@ display_name = "Revolver"
 description = "Fires magic bullets. 5 Mana a shot."
 icon_text = "Gun"
 icon_color = Color(0.55, 0.75, 1, 1)
+quest_item = true

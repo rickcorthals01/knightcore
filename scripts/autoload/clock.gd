@@ -44,6 +44,11 @@ func skip_stages(count: int, asleep: bool = false) -> void:
 	(slept if asleep else time_skipped).emit(count * SKIP_BUFF_TIME)
 
 
+## Seconds since the game began (days and stages), for things that wait a while.
+func now() -> float:
+	return ((day - 1) * STAGE_COUNT + int(stage)) * STAGE_LENGTH + stage_time
+
+
 func stage_name(s: int = stage) -> String:
 	return STAGE_NAMES[s]
 

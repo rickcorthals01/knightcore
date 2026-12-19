@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "rag_legs"
 display_name = "Rag Legs"
+rarity = 0
 description = ""
 slot = 4
 wear_color = Color(0.4,0.32,0.22, 1)

@@ -586,7 +586,7 @@ Your sketches in `Developer Text Folder/`. Read as below; each area gets its own
 | **The City** | See §15.1b. Hospital (respawn), Armour/Clothes, Weapons, Arms + gun range, Potion Seller, Nightclub, Gentleman's Club, Greedy Goblin, Knight's Guild, Wizard's Guild, Camelot Cuts (barber/customisation), shady alley (Strange Potions seller, witch), Car Workshop, MagicBurger, MysticalEast, Inn | Hub |
 | **Outskirts** | Small houses and farmsteads outside the walls; Nedward the Foul | |
 | **Road East** | A race-track road downhill through flat land; gas station; MagicBurger | |
-| **Subadoo** | A Japanese-inspired village: sake bars, karaoke clubs, the Subarese. Katana (Knight), Rent-a-Girlfriend (Wizard), Curse of Oil (Witch) | |
+| **Subadoo** | A Japanese-inspired village: sake bars, karaoke clubs, the Subarese. Katana (Knight), Rent-a-Girlfriend (Wizard), Curse of Oil (Witch) | Ideas: §45 |
 | **Mermaid Waterfalls** | Date a mermaid. Water spells (Wizard), harpoon (Knight), Rivers of Blood (Witch) | |
 | **Wizard Sanctum**, **Knight Training Grounds**, **Tower of Bazel**, **Thunder Monks' mountain**, **Druid Rave** | Class and side locations | Placed in §15.0 (Druid Rave still open) |
 
@@ -1508,6 +1508,12 @@ A test fights every kind of enemy with every class and measures how long it take
 - Claude's picks: still holding the block button afterwards? Your guard comes back up by itself, 0.15 s after you could attack again. That guard can't parry; for a parry you press the button again. Too little Energy or Mana to attack: you keep blocking. With a heavy blow the block ends when you start holding the click; pressing block again calls the heavy blow off.
 - No new animations needed.
 
+### 40.12 Killing, getting up, blood (your requests, 2026-12-17) [Built 2026-12-17]
+- **Fists knock people out;** they get up after about 4 s, as before.
+- **A sword, the Sacrificial Blade, the revolver or a spell kills townsfolk.** The body lies there for 20 s, then it's gone. They're back home **a part of the day (5 minutes) after they died**, also when you sleep or wait. Leaving the area and coming back brings them back too. Claude's picks: story people, dates, friends and anyone a quest still needs can't be killed (weapons only knock them out). Enemies that already died for good still do.
+- **Knocked over, not out** (a Fireball, a heavy blow) and still standing Health: up again after about 1.3 s instead of 4.
+- **Blood (after your Daemon Hunter):** a sword or the Sacrificial Blade makes a few tiny cubes fly off the way the blade went. They land as small square splats in three dark reds, snapped to a pixel grid. Each cut sprays 9 drops (14 for a heavy blow). Someone who was cut drips for 6 s, also while lying down, leaving a trail. Killed by a blade: a pool spreads under the body over a few seconds. Splats fade after 90 s; at most 300 at once. Fists, spells and the revolver make no blood. People and animals bleed; stone, water and other magic bodies don't.
+
 ### 40.10 Later
 Combos, a difficulty setting (one, two or three attackers), voices, and fighting from the car.
 
@@ -1613,7 +1619,7 @@ The whole report, with sources: [RESEARCH_UI.md](RESEARCH_UI.md). Picture: [ui_i
 1. **Readable letters** for everything except titles, plus text size and plain letters in Options.
 2. **One look:** a worn gold frame, leather and stone slots instead of flat black.
 3. **Pictures** of items, buffs and spells, from our own 3D models.
-4. **A real bag** with slots, and the difference with what you wear in green and red.
+4. **A real bag** with slots, and the difference with what you wear in green and red. **[Built 2026-12-19, §46]**
 5. **All menus together** in tabs; the old keys keep working.
 6. Sound and small movements. 7. Controller and changing keys. 8. The orb as a real glass ball.
 
@@ -1667,7 +1673,7 @@ Every surface gets a type. What you hit it with decides the mark and the sound:
 ### 43.3 Step 3: things break and move
 Crates, barrels, bottles, pots, fences and market stalls fall over or break. Sometimes there's a silver in it. They're back the next day. Nothing a quest needs can break.
 
-**Bushes (your idea, 2026-12-17):** a sword makes a bush shake and rustle on the first hit. On the second it goes *poof* and explodes into grass. Fists need as many hits as it takes to do the same damage. A Fireball blows it up at once.
+**Bushes (your idea, 2026-12-17):** a sword makes a bush shake and rustle on the first hit. On the second it goes *poof* and explodes into grass. Fists need as many hits as it takes to do the same damage. A Fireball blows it up at once. **[Built 2026-12-17]** A bush takes 45: two sword hits, five punches (three heavy ones), three shots, or one Fireball blast (everything within 2.5 m). It leaves a few tufts of grass and is back the next day. Claude's pick: only the round bushes in forests and the City; hedges stay.
 
 ### 43.4 Step 4: fire, water and lightning work on everything
 Fire burns wood and grass, water puts it out, lightning runs through water. This was already step 4 of §39; the surface types from step 1 are what it needs.
@@ -1677,3 +1683,167 @@ Someone you knocked out yesterday is careful today. Someone you helped waves. Sm
 
 ### 43.6 How I'd test it
 F1 gets a **wall room** next to the fight room: one wall of every surface, so you can hit them all in a minute. An automatic test hits every surface with every weapon and checks that there's always a mark and a sound, and that the game stays fast with 80 marks.
+
+
+## 44. Clothes and gear you can see (your request, 2026-12-17) [Test and system done 2026-12-18; real shapes and textures next]
+
+Research: `reports/Clothes and gear for characters.md`. Today clothes are only colours painted on the body (§16). This plan turns them into real clothes, one step at a time.
+
+**How it works (what most games do):**
+- **One skeleton.** Every piece of clothing is made on the same Mixamo skeleton as the two bodies, and bends with it.
+- **The body hides under clothes.** Each body vertex already knows its region (chest, forearm, hands, legs, feet). An item lists the regions it covers, and those parts of the body are not drawn. So skin can't poke through.
+- **Rigid things hang on a bone:** helmets, hats, shields and weapons, as goggles, wizard hats and swords do now.
+- **Two bodies, no sliders.** One man, one woman, fixed. Body sliders would mean every item has to be made several times.
+- **Layers by tier:** underwear, clothes, armour, cloak. An outer tier hides what is under it. Nothing is squashed or bent to fit.
+- **First person for free:** your arms are your real body, so sleeves and gloves show on them by themselves. Gloves and sleeves get the most care.
+- **Colours (dyes):** an item is painted in grey with up to three zones (cloth, leather, metal), and the game colours them. One item gives many looks. Small textures (64-128 px), pixelated like all characters (§30).
+- **Painted colours stay** for crowds of NPCs and plain shirts.
+
+**Item data (adds to §16):** the clothing model for each body, the regions it hides, whether it hides the hair (helmets), its tier and its dye colours.
+
+**How items are made:** in Blender, from the body itself: take the body's faces where the item goes, push them out a little, simplify and shape them. They keep the body's skin weights, so they move exactly like it. MPFB2 (free, installed) can help with clothes later. Meshy only for rigid things like helmets.
+
+**Order:**
+1. **Test (done):** a shirt, a glove, a boot and a helmet on both bodies: do they bend with the body in Godot, does the body hide under them, and do they show in first person? Result: yes, all three. A clothing file made on the same skeleton attaches to the body and bends with it; the body under it is not drawn; sleeves and gloves show on your arms. Made by `tools/make_test_clothes.py`, checked by `clothes_test`. Still rough: the test pieces are cut straight from the body, so the helmet is a round cap and the shirt shows the body's shading.
+2. **System (done):** items name a clothing file per body (`wear_male`, `wear_female`), the body areas it `covers`, `hides_hair` and a `layer` (0 underwear, 1 clothes, 2 armour, 3 cloak; something fully covered by a higher layer isn't drawn). Equipping puts it on you, in first person too; taking it off removes it. Dyes: `Equipment.dye(item, colour)`, saved with the game. NPCs wear items through `outfit`. Items without a file are still painted on. First pieces (rough, cut from the body by `tools/make_clothes.py`): Rag Chestpiece, Knight Gauntlets, Broken Boots, Knight Helmet. No dye menu yet.
+3. **Art (started 2026-12-18):** how pieces are made and what we learned: `docs/CLOTHES_ART.md`. Done: Knight Helmet (Meshy crusader helm), Knight Gauntlets and the new Leather Gloves (blocks per bone, pixel atlas). Rag Chestpiece and Broken Boots (rings measured around the body). Waiting: the Energy Knight helmet (needs a Meshy download).
+3. Then the starting outfit (Rag Chestpiece, Rag Legs, Cheap Belt, Broken Boots), then the shops' clothes.
+4. The looks of everything else: later, with the polish (systems before polish).
+
+## 45. Ideas for Subadoo (your notes, from 2026-12-19) [Ideas only; nothing built]
+- **"Shop HQ offices in Subadoo"** (2026-12-19). Read as: the shop brands you know from the road and the City (MagicBurger, MysticalEast and so on) have their head offices here. To confirm: it could also mean a shop, an HQ and offices.
+- Still to decide: which brands, whether you can go inside, and what you do there.
+- Before it's built: reference pictures from you, like every new place.
+
+## 46. Inventory and bags (your request, 2026-12-19) [Built 2026-12-19]
+Your words: "bottom looks great as a placeholder! the only thing missing is the 4 quickbind slots", "if you have a lot of buffs the quest items might be too much?", "make it so we have infinite bag space, you just need to click a left and right arrow", "don't change the lay out, it's perfect like this". The drawing you approved: [bag_idea.png](bag_idea.png). In the game: [bag_ingame.png](bag_ingame.png).
+
+### 46.1 The rules
+- **Endless.** 24 squares a page; the arrows go to the next or the last page. New pages come when you need them. There's no "Bag full", and no bags to buy.
+- **Stacks:** up to 10 of the same food, drink, potion or loot in a square. Clothes and weapons don't stack.
+- **Order:** clothes and weapons, then things to eat and drink, then the rest.
+- **Quest items** have their own page: click "Quest items" next to "Bag". You can't drop them.
+- **Dropping:** right-click puts the whole square on the ground in front of you; E takes it back. What you dropped is gone once you leave the area or load a save. Clothes and weapons no shop sells can't be dropped, because you'd never get them back. Not while you drive.
+
+### 46.2 The screen (C)
+- Squares round your character: click one to take it off. The last one is your bag.
+- **The 4 quick slots** in a row under the bag. Point at food or a drink and press 1 to 4, or drag it there. Drag one slot to another and they swap. Right-click empties a slot. A quick slot holds the first 10; more of it is in the bag.
+- **The box at the bottom** tells you about what you point at: for clothes and weapons the difference with what you wear, in green and red, or why you can't wear it.
+- Click food or a drink: the screen closes and you have it.
+- **Buffs:** pictures, 5 in a row, 20 before it scrolls. Green is good, red is bad.
+- Class, rank and title are under your character. Point at them for your training.
+- **Tabs:** Q and E (A and E on an AZERTY keyboard; the screen shows your own letters) go from Character to Quests, Spells and Orb and round again. Those three still look the old way (§42 step 5).
+- **Controller:** the stick moves from square to square, A clicks, Y drops, the arrows and RB put it in a quick slot, LB goes to the next tab.
+- Readable letters for everything but the titles: a serif from your own computer, so nothing to license.
+- **Pictures:** every item and buff has one now, also on the screen while you play. `tools/make_item_pictures.js` draws them; an item's own `icon` goes first (your energy drink can).
+
+### 46.3 Code
+`ui/character_screen.gd` (the screen), `ui/item_slot.gd` (a square), `ui/menu_tabs.gd` (Q and E), `ui/bag_style.gd` (the look), `Inventory.stacks()` (what's in each square), `Player.drop_item()`, `scenes/tests/bag_test.tscn`.
+
+### 46.4 How rare, and whose (your list, 2026-12-19) [Built 2026-12-19]
+**The border shows how rare it is.** Which item is what is Claude's pick; overrule anything (`rarity` in the item's file).
+
+| Border | Kind | What's in it now |
+|---|---|---|
+| Grey | Trash | The rags, broken boots and cheap belt you start with |
+| White | Common | Most food and drink, Mana Potion, pelts, small tusks, Mana Drop, Leather Gloves |
+| Bronze | Uncommon | The first Knight, Wizard and Witch gear, Boar Boots, Rain Boots, the stronger potions, Well Water, Big Tusk, Big Mana Drop |
+| Silver | Rare | Wolf Coat, Hunter's Armor, Keeper's Cloak, Coven Robe, Skirt and Boots, Instant Death |
+| Gold | Epic | Broodmother's Veil, Giant Boar Tusk, Grandma's Knitted Sweater |
+| Diamond | Legendary | King's Sword, Blacked Out Shades |
+
+**The colour of the name shows whose it is:** red for the Witch, green for the Wizard, blue for the Knight. Things more than one class can have keep the usual colour.
+- You see both in the bag, shops and the loot window, and the border on the quick slots while you play. The box at the bottom of the bag also says it in words ("Rare, Chest").
+- Bronze, silver, gold and diamond shine like metal, so silver doesn't look like grey or white. Gold and diamond glow a little.
+- Quest items have no rarity.
+
+## 47. Loot, item sets and weapons (your request, 2026-12-19) [Looting built 2026-12-19; gear drops, sets and weapons wait for your go]
+**Your idea:** an enemy dies, you walk up and press E, a loot window opens and you choose what to take. Some gear comes from quests, some from mobs. Everything else here is Claude's pick; overrule anything.
+
+**Before:** beaten animals put their pelts and tusks straight in your bag. Orcs, goblins and Templars left nothing. Animal bodies were gone after 6 seconds, people after 20.
+
+### 47.1 Looting
+- **A body with loot glints** a little. Look at it: "Loot Orc". Nothing on it: no glint, no E.
+- **The window** is small and sits beside the crosshair: the name on top, one line per item (picture, name in its colour, how many), silver as the first line.
+- **Click a line** to take it. **E again** takes everything. Esc or walking away closes it; what you left stays on the body.
+- **The game doesn't pause.** Getting hit closes the window, so you finish the fight first.
+- Point at a piece of gear: what it does, compared with what you wear (the same card as the bag, §46.2).
+- **The bag is endless now** (§46), so everything always fits.
+- **Bodies with loot stay 2 minutes.** Empty ones go as they do now. At most 15 bodies lie around; the oldest one turns into a small **loot sack** with the same things in it. A body that falls far down, out of reach, does that at once.
+- **What's on a body is decided when it dies,** so opening it again changes nothing. Bodies aren't saved: leave the area or load a save and they're gone.
+- **Only what you beat.** Nothing from sparring or the Fight Room.
+- **Townsfolk have no loot for now.** Robbing people should be a crime (§7), and that's a plan of its own.
+- **The same window for chests** later.
+
+### 47.2 What enemies leave
+Every enemy has a **loot list**: things it always has, things it might have, and silver. People carry silver, animals don't.
+
+| Enemy | Always | Might have | Gear chance |
+|---|---|---|---|
+| Boar, wolf, deer | Pelts (as now) | Tusk | 3% (not deer) |
+| Tusker, crocodile | Pelt or hide, big tusk | | 10% |
+| Water elementals | Mana drops (as now) | Mana Potion | 3% small, 5% normal, 10% big |
+| Goblin | 1-4 silver | Apple, beer, smokes | 3% |
+| Orc | 3-8 silver | Beer, burger | 5% |
+| War Beast | Pelt | Big tusk | 10% |
+| War Chief (boss) | 50 silver | | 100% the first time, then 20% |
+| Broodmother | Her Veil (as now) | | Once |
+
+- **Bad luck runs out.** Every enemy without gear makes the next chance a bit better, and you're sure of a piece after twice the normal wait (at 5%: 40 enemies at most).
+- **Pieces you don't have come first.** Doubles only when you have everything from that list; sell them.
+- **Mostly for your class:** you get class gear of your own class. Before you pick a class, only gear anyone can wear.
+- **Quest things stay certain:** fangs, car keys and Loverboy's wallet are never down to luck.
+- **Selling:** pelts at the hubs as now. Gear gets a sell price, a quarter of what it's worth.
+
+### 47.3 How good it is
+Your six kinds (§46.4), and where they come from (Claude's pick):
+- **Trash and common:** shops and any enemy. No bonus, or a small one.
+- **Uncommon:** one bonus. Shops and normal enemies.
+- **Rare:** set pieces and better weapons. Two bonuses.
+- **Epic and legendary:** one of a kind, from bosses and big quests. Never random.
+
+Every item always has the same stats. No random numbers, so you know what you're looking for.
+
+### 47.4 Item sets
+- A set has **4 or 5 pieces**, with a bonus at **2 pieces** and a better one when it's **full**.
+- The item card shows the set, which pieces you wear, and the bonuses. The bonus you have is green, the next one grey.
+- **Each set has one home,** so you know where to look. Some pieces come from a quest, so you always have a start; the rest drop there.
+
+First four (names, bonuses and places are drafts):
+
+| Set | For | Pieces and where they come from | 2 pieces | Full |
+|---|---|---|---|---|
+| **Coven** | Witch | Hat, Nails, Robe, Skirt, Boots: all exist, from the story | +2 Corruption | +2 Intelligence, +30 max Mana |
+| **Hunter** | Anyone | Hunter's Armor and Boar Boots (lodge shop, exist); **Trousers** (wolves), **Belt** (tuskers) | +20 max Health | +15% gun damage |
+| **Mana Well** | Wizard | Keeper's Cloak and Rain Boots (well shop, exist); **Hat** (big elementals), **Rings** (elementals) | +20 max Mana | +2/s Mana regeneration |
+| **Orc Iron** | Knight | **Helmet** (War Chief), **Chestplate**, **Gauntlets**, **Legs** (orcs), **Boots** (war beasts) | +2 Strength | +30 max Health, +3 Strength |
+
+- Only **9 new pieces of clothing** for four sets, because the other 9 exist.
+- The Templars only show up in story fights, so a Templar set can't be farmed yet. It would suit a later quest or camp.
+- Coven and Mana Well pieces that are for anyone now stay that way; only the new hat and rings are Wizard gear.
+
+### 47.5 Weapons
+The game can already give a weapon its own damage, reach, push and speed (the Giant Boar Tusk does).
+
+| Weapon | From | Feels like |
+|---|---|---|
+| **Goblin Shiv** | Goblins | Short and very fast, little damage |
+| **Orc Cleaver** | Orcs | Slow, hits hard |
+| **Tusk Spear** | Tuskers | Long reach, little push |
+| **Chief's Maul** | War Chief, the first time (epic) | Very slow, knocks everyone down |
+
+- All four use the sword's swings at first, faster or slower. A spear stab and a two-handed swing need their own animations: later.
+- **Who uses what (your decision, 2026-12-19):** Knights: swords. Witches: knives. Wizards: **[Open]**, a staff, a wand or maybe rings.
+- So the Goblin Shiv is a Witch's, and the Cleaver is a Knight's. Whether the spear and the maul stay (they're no swords) is **[Open]**.
+
+### 47.6 How it would be built (each step tested)
+1. **Looting (built 2026-12-19):** loot lists (`data/loot/`), bodies that stay, the window, the sack, and the pelts moved over to it. Only things that exist: pelts, silver, food, smokes, potions. Subaru Templars leave 2-6 silver and sometimes smokes or an energy drink (Claude's pick). Swamp animals leave nothing yet: there are no items for them. Checked by `loot_test`; picture: [loot_ingame.png](loot_ingame.png).
+2. **Luck and kinds:** gear chances, bad luck, own class first, selling gear (the rarities and name colours are built, §46.4).
+3. **Sets:** the set bonuses and the card. Coven works straight away.
+4. **Weapons:** the four above, with simple models first.
+5. **New clothes:** the 9 pieces. Until they have a model they're painted on the body, so this step doesn't hold up the rest.
+
+**With the bag (§46):** step 1 works without it (you can carry everything). Build the bag's rules before step 2, or gear piles up in a text list.
+
+**Data:** a loot list is a file per enemy in `data/loot/`, a set is a file in `data/sets/`, so you can change chances and bonuses without code. An item gets its kind and its set's name.
+**To watch:** "Beat 8 boars" must still count when the boar dies, not when you loot it. "Bring 5 pelts" starts counting when you take them.

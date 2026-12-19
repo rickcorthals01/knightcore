@@ -27,6 +27,7 @@ func _init() -> void:
 	key.rotation_degrees = Vector3(-30, 35, 0)
 	_viewport.add_child(key)
 	var cam := Camera3D.new()
+	cam.name = "Camera"
 	var cam_at := Vector3(0, 1.0, 3.3)
 	cam.transform = Transform3D(Basis.looking_at(Vector3(0, 0.95, 0) - cam_at), cam_at)
 	cam.fov = 40.0
@@ -37,10 +38,15 @@ func _init() -> void:
 	refresh()
 
 
+## A wider view (degrees; it starts at 40): you look smaller.
+func step_back(view: float) -> void:
+	(_viewport.get_node("Camera") as Camera3D).fov = view
+
+
 ## Shows the player's current look and gear.
 func refresh() -> void:
 	model.set_look(Looks.from_choice(GameState.appearance))
-	model.wear(Equipment.slots)
+	model.wear(Equipment.slots, Equipment.dyes)
 
 
 ## Shows a look without saving it (the creator's choices).

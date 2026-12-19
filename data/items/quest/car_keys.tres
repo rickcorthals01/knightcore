@@ -9,3 +9,4 @@ display_name = "Car Keys"
 description = "The Subaru Templars' car keys. Your car now."
 icon_text = "Key"
 icon_color = Color(0.85, 0.8, 0.4, 1)
+quest_item = true

@@ -9,3 +9,4 @@ display_name = "Cure Potion"
 description = "Turns a boar back into a man."
 icon_text = "Cure"
 icon_color = Color(0.4, 0.8, 0.95, 1)
+quest_item = true

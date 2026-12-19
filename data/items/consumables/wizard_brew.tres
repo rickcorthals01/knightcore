@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "wizard_brew"
 display_name = "Wizard Brew"
+rarity = 2
 description = "+2 Intelligence, +3/s Mana regen, 10 min"
 price = 0
 use_style = 1

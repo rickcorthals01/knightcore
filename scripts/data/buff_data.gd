@@ -33,3 +33,8 @@ extends Resource
 @export var permanent: bool = false
 ## A debuff that sleep doesn't take away: its timer just runs on while you sleep.
 @export var outlasts_sleep: bool = false
+
+
+## Its picture: its own icon, or the drawn one (tools/make_item_pictures.js). Null: none yet.
+func picture() -> Texture2D:
+	return icon if icon else ItemPictures.of(id)

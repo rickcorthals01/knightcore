@@ -4,16 +4,19 @@ extends Node
 const ITEMS_PATH := "res://data/items"
 const BUFFS_PATH := "res://data/buffs"
 const JOBS_PATH := "res://data/jobs"
+const LOOT_PATH := "res://data/loot"
 
 var items: Dictionary = {}  # id -> ItemData
 var buffs: Dictionary = {}  # id -> BuffData
 var jobs: Dictionary = {}  # id -> JobData
+var loot: Dictionary = {}  # enemy -> LootData
 
 
 func _ready() -> void:
 	_load_folder(ITEMS_PATH, items)
 	_load_folder(BUFFS_PATH, buffs)
 	_load_folder(JOBS_PATH, jobs)
+	_load_folder(LOOT_PATH, loot)
 
 
 func get_item(item_id: String) -> ItemData:
@@ -26,6 +29,10 @@ func get_buff(buff_id: String) -> BuffData:
 
 func get_job(job_id: String) -> JobData:
 	return jobs.get(job_id) as JobData
+
+
+func get_loot(enemy: String) -> LootData:
+	return loot.get(enemy) as LootData
 
 
 func _load_folder(path: String, into: Dictionary) -> void:

@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "instant_death"
 display_name = "Instant Death"
+rarity = 3
 description = "You die."
 price = 50
 use_style = 1

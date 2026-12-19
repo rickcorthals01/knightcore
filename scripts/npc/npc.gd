@@ -59,7 +59,25 @@ enum Resolve { COWARDLY, ASSERTIVE, DEFENSIVE, AGGRESSIVE }
 ## Looks round for someone to fight a few times a second instead of every moment (for big crowds).
 var slow_eyes: bool = false
 
+## Out cold (0 Health): this long on the floor. Only knocked over (a Fireball, a heavy blow): much shorter.
 const KNOCKED_OUT_TIME := 4.0
+const KNOCKED_OVER_TIME := 1.3
+## Townsfolk you beat with a blade, the revolver or a spell die (fists only knock them out). The body goes after
+## BODY_TIME; they're back home a part of the day (5 minutes) after they died, also when you sleep or wait.
+const LETHAL := ["sword", "blade", "gun", "fire", "lightning"]
+const BODY_TIME := 20.0
+## A quest needs them alive: weapons only knock them out.
+var keep_alive: bool = false
+## Killed by you: when (Clock.now()), to come back later.
+var _killed_at: float = -1.0
+var _lethal: bool = false
+## Cut by a blade: drips for this long (Blood).
+var _bleed: float = 0.0
+var _drip: float = 0.0
+const SHARP := ["sword", "blade"]
+const BLEED_TIME := 6.0
+## The hit that's landing now was a blade that got through (for the pool if it kills).
+var _cut := false
 const FLEE_TIME := 4.0
 ## Runners stop this far from you.
 const FLEE_DISTANCE := 8.0
@@ -130,6 +148,8 @@ var model: CharacterModel
 var look: Dictionary = {}
 ## Feet colour (boots) for the outfit.
 var feet_color: Color = Color(0.22, 0.16, 0.1)
+## Items they wear as real clothes (GDD §44), by id. Empty: just the colours above.
+var outfit: Array[String] = []
 var _punch_time: float = 0.0
 var _body: Node3D
 var _collision: CollisionShape3D
@@ -219,6 +239,8 @@ var _before_form: Dictionary = {}
 var _form_node: Node3D
 ## You hit it, so beating it counts for you (HubQuests).
 var _by_you := false
+## What's on the body, if anything.
+var _loot: Loot
 var _stone: float = 0.0
 ## Who you last hit: your minions go for them.
 static var marked: NPC
@@ -250,6 +272,13 @@ func _ready() -> void:
 	model.set_region_color(CharacterModel.Region.CHEST, body_color)
 	model.set_region_color(CharacterModel.Region.LEGS, legs_color)
 	model.set_region_color(CharacterModel.Region.FEET, feet_color)
+	if not outfit.is_empty():  # real clothes (GDD §44): over the colours
+		var worn := {}
+		for id: String in outfit:
+			var item := Database.get_item(id)
+			if item:
+				worn[item.slot] = id
+		model.wear(worn)
 	if creature != "":
 		set_form(creature)
 	if team == "town":
@@ -304,9 +333,12 @@ func take_hit(hit: Hit) -> void:
 			return  # your own minion
 		marked = self
 		_by_you = true
-	if hit.kind == "blade" and can_be_sacrificed():
-		can_die = true  # the sacrificial blade kills anyone
+	if hit.kind == "blade" and can_be_sacrificed() and team != "town":
+		can_die = true  # the sacrificial blade kills anyone (townsfolk: _lethal, and they come back later)
 	var from_you := hit.source != null and hit.source.is_in_group("player")
+	_lethal = from_you and hit.kind in LETHAL and not hit.nonlethal and can_be_killed()
+	_cut = false
+	_bleed_from(hit)
 	if state == State.DOWN:
 		# Down, but not out: hits still hurt (and can finish off an enemy).
 		if _ragdoll:
@@ -318,10 +350,8 @@ func take_hit(hit: Hit) -> void:
 		if health <= 0.0 and not _beaten:
 			_beaten = true
 			defeated.emit(self)
-		if health <= 0.0 and can_die:
-			state = State.DEAD
-			remove_from_group("fighters")
-			_timer = 20.0
+		if health <= 0.0 and (can_die or _lethal):
+			_die()
 		return
 	var damage := hit.damage
 	var breaks := false
@@ -516,13 +546,77 @@ func knock_down(push: Vector3) -> void:
 			part.set_meta("npc", self)
 	_collision.disabled = true
 	velocity = Vector3.ZERO
-	if health <= 0.0 and can_die:
-		state = State.DEAD
-		remove_from_group("fighters")
-		_timer = 20.0  # Then the body goes.
+	if health <= 0.0 and (can_die or _lethal):
+		_die()
 	else:
 		state = State.DOWN
-		_timer = KNOCKED_OUT_TIME
+		_timer = KNOCKED_OUT_TIME if health <= 0.0 else KNOCKED_OVER_TIME
+
+
+## Does a blade make them bleed? People and animals; not stone, water or anything magic.
+func bleeds() -> bool:
+	return form == "" and _stone <= 0.0
+
+
+## A sharp hit that got through: a few drops fly off the way the blade went, and they drip for a bit.
+func _bleed_from(hit: Hit) -> void:
+	if not hit.kind in SHARP or hit.blocked or not bleeds():
+		return
+	var at := Mannequin.ragdoll_position(_ragdoll) + Vector3.UP * 0.2 if _ragdoll else global_position + Vector3.UP * (1.2 * size)
+	var away := hit.push if hit.push.length() > 0.1 else -global_basis.z
+	Blood.spray(self, at, away, 14 if hit.heavy else 9)
+	_bleed = BLEED_TIME
+	_cut = true
+
+
+## Dead. Enemies are gone for good once the body goes; townsfolk come back later (_come_back).
+func _die() -> void:
+	state = State.DEAD
+	remove_from_group("fighters")
+	_timer = BODY_TIME  # Then the body goes.
+	_leave_loot()
+	if _cut:
+		Blood.pool(self, _ragdoll.get_node("hips") if _ragdoll else self)
+	if _lethal and not can_die:
+		_killed_at = Clock.now()
+
+
+## What you beat leaves its things on the body (GDD §47). Nothing from practice, allies or townsfolk.
+func _leave_loot() -> void:
+	if _by_you and not practice and not sparring and team not in ["town", "witch", "allies"]:
+		_loot = Loot.leave(self)
+
+
+## The body is gone for good.
+func body_goes() -> void:
+	if _ragdoll:
+		_ragdoll.queue_free()
+	queue_free()
+
+
+## Townsfolk you can kill: not story people, dates, friends, or someone a quest needs.
+func can_be_killed() -> bool:
+	return team == "town" and not keep_alive and can_be_sacrificed()
+
+
+## Home again, as if nothing happened.
+func _come_back() -> void:
+	_killed_at = -1.0
+	_lethal = false
+	_beaten = false
+	_by_you = false
+	_gave_up = false
+	_stars_after = false
+	calm_down()
+	_ragdoll = null
+	model.stop_ragdoll()
+	global_position = _home
+	global_rotation.y = _home_rotation
+	velocity = Vector3.ZERO
+	health = max_health
+	_collision.disabled = false
+	visible = true
+	state = State.IDLE
 
 
 func _get_up() -> void:
@@ -614,6 +708,15 @@ func _flee_dir() -> Vector3:
 # --- Every frame -------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if _bleed > 0.0:
+		_bleed -= delta
+		_drip -= delta
+		if _drip <= 0.0 and visible:
+			_drip = randf_range(0.08, 0.18)
+			if _ragdoll and is_instance_valid(_ragdoll):
+				Blood.drip(self, Mannequin.ragdoll_position(_ragdoll) + Vector3(randf_range(-0.2, 0.2), 0.1, randf_range(-0.2, 0.2)))
+			else:
+				Blood.drip(self, global_position + Vector3(0, 0.9 * size, 0) + global_basis.x * randf_range(-0.15, 0.15))
 	# Someone leaving is gone after a while, wherever they got to.
 	if _leave_on_arrival and state != State.DOWN and state != State.GETTING_UP:
 		_leave_timer -= delta
@@ -656,10 +759,16 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.DEAD:
 			_timer -= delta
-			if _timer <= 0.0:
-				if _ragdoll:
-					_ragdoll.queue_free()
-				queue_free()
+			if _killed_at >= 0.0:  # a townsperson: the body goes, they come back later
+				if _timer <= 0.0 and visible:
+					model.stop_ragdoll()
+					_ragdoll = null
+					visible = false
+				if Clock.now() - _killed_at >= Clock.STAGE_LENGTH or Clock.now() < _killed_at:
+					_come_back()
+				return
+			if _timer <= 0.0 and not is_instance_valid(_loot):  # (with loot on it: Loot says when)
+				body_goes()
 			return
 		State.DOWN:
 			_timer -= delta
@@ -1510,7 +1619,8 @@ func _form_down(push: Vector3) -> bool:
 		_form_node.position.y = 1.0 * _form_node.scale.y
 	defeated.emit(self)
 	if _by_you and team != "witch" and not practice:
-		HubQuests.beaten(creature, get_tree().get_first_node_in_group("player"))
+		HubQuests.beaten(creature)
+	_leave_loot()
 	return true
 
 

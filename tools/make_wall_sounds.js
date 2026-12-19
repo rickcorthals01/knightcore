@@ -32,6 +32,8 @@ const S = {
   plaster_sword: [0.36, 1900, -1, a => { thump(a, 115, 0.7, 30); for (let k = 0; k < 7; k++) grit(a, 1700, 0.4, 90, 0.012 * k); crumbs(a, 8, 0.08, 0.32, 1700, 0.2); }],
   plaster_gun: [0.36, 2000, 0, a => { thump(a, 110, 1, 30); grit(a, 1700, 0.9, 55); crumbs(a, 12, 0.04, 0.32, 1800, 0.25); }],
   // (wood and glass: tools/make_break_sounds.py)
+  // A bush going poof (Bushes): a soft whump and a shower of leaves. node tools/make_wall_sounds.js bush
+  bush_poof: [0.7, 1900, -2, a => { thump(a, 64, 0.7, 16); grit(a, 1100, 0.7, 22); crumbs(a, 34, 0.0, 0.55, 2000, 0.6); }],
   metal_fist: [0.7, 1300, 0, a => { thump(a, 92, 0.6, 24); ring(a, [[138, 0.6, 8], [221, 0.5, 10], [352, 0.35, 12], [560, 0.16, 16], [870, 0.07, 22]]); grit(a, 800, 0.3, 90); }],
   metal_sword: [0.75, 2100, -1, a => { thump(a, 120, 0.5, 30); ring(a, [[322, 0.5, 8], [548, 0.45, 10], [905, 0.3, 13], [1390, 0.16, 18], [1950, 0.07, 26]]); grit(a, 1500, 0.35, 90); }],
   metal_gun: [0.55, 2200, -1, a => { thump(a, 130, 0.5, 36); ring(a, [[610, 0.45, 12], [980, 0.35, 15], [1560, 0.2, 20]]); grit(a, 1900, 0.5, 100); }],

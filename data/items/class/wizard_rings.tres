@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "wizard_rings"
 display_name = "Wizard Rings"
+rarity = 2
 description = ""
 slot = 2
 allowed_classes = Array[int]([2])

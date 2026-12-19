@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "coven_boots"
 display_name = "Coven Boots"
+rarity = 3
 description = "Corrupted."
 slot = 6
 wear_color = Color(0.08, 0.06, 0.08, 1)

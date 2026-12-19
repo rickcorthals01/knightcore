@@ -1,7 +1,7 @@
 class_name HubQuests
 extends RefCounted
 ## The quest hubs' boards (GDD §36): three quests a day per hub, one taken at a time, as often as they come
-## up. Also what animals drop when you beat them, and how many you've beaten (the lodge's trophy wall).
+## up. Also how many animals you've beaten (the lodge's trophy wall).
 ## Everything is kept in GameState's flags, so it's saved with the rest.
 
 ## Per hub: its name, and all of its quests. kinds: what you beat. item: what you bring instead.
@@ -29,16 +29,6 @@ const A_DAY := 3
 ## Finished quests until the hub sells you better things (flags <hub>_regular and <hub>_friend).
 const REGULAR := 5
 const FRIEND := 15
-## What an animal leaves: [item, how many, chance].
-const DROPS := {
-	"boar": [["boar_pelt", 1, 1.0], ["boar_tusk", 1, 0.5]],
-	"tusker": [["boar_pelt", 2, 1.0], ["big_tusk", 1, 1.0]],
-	"wolf": [["wolf_pelt", 1, 1.0]],
-	"deer": [["deer_pelt", 1, 1.0]],
-	"puddle": [["mana_drop", 1, 1.0]],
-	"elemental": [["mana_drop", 2, 1.0]],
-	"big_elemental": [["mana_drop", 2, 1.0], ["big_mana_drop", 1, 1.0]],
-}
 
 
 static func _state(hub: String) -> Dictionary:
@@ -131,8 +121,8 @@ static func beaten_count(kind: String) -> int:
 	return int((all as Dictionary).get(kind, 0)) if all is Dictionary else 0
 
 
-## You beat an animal (NPC tells us): it counts, and you get what it leaves.
-static func beaten(kind: String, player: Node) -> void:
+## You beat an animal (NPC tells us): it counts. (What it leaves: Loot.)
+static func beaten(kind: String) -> void:
 	if not GameState.flags.get("beaten") is Dictionary:
 		GameState.flags["beaten"] = {}
 	GameState.flags["beaten"][kind] = beaten_count(kind) + 1
@@ -140,13 +130,6 @@ static func beaten(kind: String, player: Node) -> void:
 		var q := taken(hub)
 		if not q.is_empty() and kind in q.get("kinds", []):
 			_state(hub).n = mini(int(_state(hub).n) + 1, int(q.count))
-	var got: PackedStringArray = []
-	for d: Array in DROPS.get(kind, []):
-		if randf() < float(d[2]):
-			Inventory.add(d[0], d[1])
-			got.append("+%d %s" % [d[1], Database.get_item(d[0]).display_name])
-	if not got.is_empty() and player and player.has_node("HUD"):
-		player.get_node("HUD").notify(", ".join(got))
 	show_all()
 
 

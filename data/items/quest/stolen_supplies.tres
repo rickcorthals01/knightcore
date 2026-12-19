@@ -9,3 +9,4 @@ display_name = "Stolen Supplies"
 description = "For Waldo and Nancy. Do not open."
 icon_text = "Box"
 icon_color = Color(0.55, 0.4, 0.25, 1)
+quest_item = true

@@ -9,3 +9,4 @@ display_name = "Mushroom"
 description = "For the Job Center. Do not eat."
 icon_text = "Msh"
 icon_color = Color(0.8, 0.75, 0.65, 1)
+quest_item = true

@@ -225,9 +225,9 @@ static func plant(parent: Node3D, at: Array, bark: Material, leaves: Array, patc
 			many(parent, trees()[key.z][part], groups[key], bark if part == 0 else leaves[(key.x + key.y * 2 + key.z) % leaves.size()])
 
 
-static func many(parent: Node3D, mesh: Mesh, at: Array, mat: Material, shadows: bool = true, see: float = 0.0) -> void:
+static func many(parent: Node3D, mesh: Mesh, at: Array, mat: Material, shadows: bool = true, see: float = 0.0) -> MultiMeshInstance3D:
 	if at.is_empty():
-		return
+		return null
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -251,6 +251,7 @@ static func many(parent: Node3D, mesh: Mesh, at: Array, mat: Material, shadows: 
 	if not shadows:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mmi)
+	return mmi
 
 
 # --- Houses ---

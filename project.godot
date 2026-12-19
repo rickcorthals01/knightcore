@@ -38,6 +38,7 @@ DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 
 [debug]
 
+file_logging/max_log_files=40
 gdscript/warnings/untyped_declaration=1
 
 [display]

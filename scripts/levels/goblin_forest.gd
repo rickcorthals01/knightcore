@@ -364,6 +364,7 @@ func _knight(i: int) -> NPC:
 	n.display_name = "Knight"
 	n.team = "town"
 	n.can_die = false
+	n.keep_alive = true
 	n.resolve = NPC.Resolve.ASSERTIVE
 	n.body_color = Color(0.5, 0.52, 0.57)
 	n.legs_color = Color(0.32, 0.33, 0.38)

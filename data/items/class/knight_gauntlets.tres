@@ -6,9 +6,14 @@
 script = ExtResource("1")
 id = "knight_gauntlets"
 display_name = "Knight Gauntlets"
+rarity = 2
 description = ""
 slot = 2
 allowed_classes = Array[int]([1])
 modifiers = {"strength": 2.0}
 price = 0
 wear_color = Color(0.55, 0.57, 0.6, 1)
+wear_male = "res://assets/characters/clothes/knight_gauntlets_male.glb"
+wear_female = "res://assets/characters/clothes/knight_gauntlets_female.glb"
+covers = Array[String](["hands"])
+layer = 2

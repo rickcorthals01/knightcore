@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "well_water"
 display_name = "Well Water"
+rarity = 2
 price = 20
 description = "+50% max Mana, 5 min."
 use_style = 1

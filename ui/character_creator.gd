@@ -138,7 +138,7 @@ func _update() -> void:
 		var names: Array = Looks.HAIR_NAMES if key == "hair" else row[1]
 		(_values[key] as Label).text = names[int(choice.get(key, 0)) % names.size()]
 	_preview.show_look(choice)
-	_preview.model.wear(Equipment.slots)
+	_preview.model.wear(Equipment.slots, Equipment.dyes)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -69,6 +69,8 @@ const BAKE_VERSION := 2
 ## Body name -> {"mesh": ArrayMesh with regions, "head_box": AABB, "library": AnimationLibrary}.
 static var _shared: Dictionary = {}
 static var _shader: Shader
+## The same, for clothes (GDD §44): one colour all over, and the inside drawn too.
+static var _garment_shader: Shader
 static var _hair_meshes: Dictionary = {}
 
 var skeleton: Skeleton3D
@@ -85,6 +87,8 @@ var _head_box: AABB
 var _hair: MeshInstance3D
 var _beard: MeshInstance3D
 var _ragdoll: Node3D
+## Clothes you can see (GDD §44): item id -> its MeshInstance3D on the skeleton.
+var _garments: Dictionary = {}
 ## Ragdoll piece -> [bone index, offset from the body to the bone].
 var _ragdoll_bones: Dictionary = {}
 
@@ -106,6 +110,7 @@ func _set_body(body_name: String) -> void:
 		_scene.free()
 		_hair = null
 		_beard = null
+		_garments.clear()  # (they were on the old skeleton: wear() puts them on again)
 	_scene = (load(BODIES[body].file) as PackedScene).instantiate()
 	# The Meshy body faces +Z; the game faces -Z.
 	_scene.rotation.y = PI
@@ -149,20 +154,175 @@ func set_look(look: Dictionary) -> void:
 	_beard = _set_piece(_beard, BEARD.get(look.get("beard", "none"), ""), look.get("beard_color", Color.BLACK), false)
 
 
+# --- Clothes you can see (GDD §44) -----------------------------------------------------------------
+
+## Item covers -> body region.
+const COVERS := {"chest": Region.CHEST, "forearms": Region.FOREARM, "hands": Region.HANDS, "legs": Region.LEGS, "feet": Region.FEET}
+
+
+## Puts on a piece of clothing made on this body's skeleton (a .glb with the same bones), in a colour.
+## hides: the body regions under it (they aren't drawn). Rigid things (hats) still go on a bone.
+func put_on(id: String, file: String, color: Color, hides: Array[Region] = [], hides_hair: bool = false, layer: int = 1, dyed: bool = false) -> MeshInstance3D:
+	if _garments.has(id) and (_garments[id] as Node).get_meta("file") == file:  # already on: only the colour
+		var on: MeshInstance3D = _garments[id]
+		if on.get_meta("own") and not dyed:
+			color = Color(0, 0, 0, 0)
+		for u: String in REGION_UNIFORMS:
+			if u != "":
+				(on.material_override as ShaderMaterial).set_shader_parameter(u, color)
+		return on
+	take_off(id)
+	var scene := (load(file) as PackedScene).instantiate()
+	var from: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
+	var piece := MeshInstance3D.new()
+	piece.name = "Wear_" + id
+	piece.mesh = _garment_mesh(from)
+	piece.skin = from.skin
+	# Its own texture (a made piece, like the Meshy helmet), or else the body's, coloured.
+	var own: Texture2D = null
+	var src_mat := from.get_active_material(0)
+	if src_mat is BaseMaterial3D:
+		own = (src_mat as BaseMaterial3D).albedo_texture
+	scene.free()
+	if own and not dyed:
+		color = Color(0, 0, 0, 0)  # its own texture as it is
+	skeleton.add_child(piece)
+	piece.skeleton = NodePath("..")
+	piece.extra_cull_margin = 2.5
+	piece.add_to_group("garment")
+	if _garment_shader == null:
+		_garment_shader = Shader.new()
+		_garment_shader.code = _shader.code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;\n#define GARMENT").replace("filter_linear_mipmap", "filter_nearest_mipmap")
+	var m := ShaderMaterial.new()
+	m.shader = _garment_shader
+	m.set_shader_parameter("albedo_tex", own if own else material.get_shader_parameter("albedo_tex"))
+	m.set_shader_parameter("arms_only", material.get_shader_parameter("arms_only"))
+	for u: String in REGION_UNIFORMS:
+		if u != "":
+			m.set_shader_parameter(u, color)
+	piece.material_override = m
+	piece.set_meta("hides", hides)
+	piece.set_meta("hides_hair", hides_hair)
+	piece.set_meta("layer", layer)
+	piece.set_meta("file", file)
+	piece.set_meta("own", own != null)
+	_garments[id] = piece
+	_update_hidden()
+	return piece
+
+
+func take_off(id: String) -> void:
+	if _garments.has(id):
+		(_garments[id] as Node).queue_free()
+		_garments.erase(id)
+		_update_hidden()
+
+
+func garments() -> Array:
+	return _garments.values()
+
+
+## First person: only the arms of the body and of the clothes.
+func set_arms_only(on: bool) -> void:
+	material.set_shader_parameter("arms_only", on)
+	for g: MeshInstance3D in _garments.values():
+		(g.material_override as ShaderMaterial).set_shader_parameter("arms_only", on)
+
+
+func _update_hidden() -> void:
+	var bits := 0
+	var hair := false
+	for g: MeshInstance3D in _garments.values():
+		for r: int in g.get_meta("hides"):
+			bits |= 1 << r
+		hair = hair or g.get_meta("hides_hair")
+	material.set_shader_parameter("hidden_regions", bits)
+	# Under an outer layer that covers all of it: not drawn.
+	for g: MeshInstance3D in _garments.values():
+		var mine: Array = g.get_meta("hides")
+		var under := false
+		for h: MeshInstance3D in _garments.values():
+			if h != g and int(h.get_meta("layer")) > int(g.get_meta("layer")) and not mine.is_empty() \
+					and mine.all(func(r: int) -> bool: return r in h.get_meta("hides")):
+				under = true
+		g.set_meta("under", under)
+		if under:
+			g.visible = false
+		else:
+			g.visible = true
+	if _hair:
+		_hair.visible = not hair
+
+
+## The clothing's mesh with the body's markings: its region and whether it's part of the arm (red, green).
+func _garment_mesh(from: MeshInstance3D) -> ArrayMesh:
+	var arrays := from.mesh.surface_get_arrays(0)
+	# Built pieces (one bone per block, tools/make_clothes.py) are weighted right already.
+	if BODIES[body].get("fix_arms", false) and not String(from.name).ends_with("_built"):
+		_fix_arm_weights(arrays, from.skin)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var per := bones.size() / verts.size()
+	var skin := from.skin
+	var joint := {}
+	for i in skin.get_bind_count():
+		joint[skin.get_bind_name(i)] = skin.get_bind_pose(i).affine_inverse().origin
+	var colors := PackedColorArray()
+	colors.resize(verts.size())
+	for v in verts.size():
+		var best := 0
+		var best_w := -1.0
+		for k in per:
+			if weights[v * per + k] > best_w:
+				best_w = weights[v * per + k]
+				best = bones[v * per + k]
+		var bone_name := skin.get_bind_name(best)
+		var b := bone_name.trim_prefix("mixamorig_")
+		var arm := 0.0
+		if b.contains("ForeArm") or b.contains("Hand"):
+			arm = 1.0
+		elif b == "LeftArm" or b == "RightArm":
+			var a0: Vector3 = joint.get(bone_name, verts[v])
+			var a1: Vector3 = joint.get(bone_name.replace("Arm", "ForeArm"), a0)
+			var seg := a1 - a0
+			arm = 1.0 if (verts[v] - a0).dot(seg) / maxf(seg.length_squared(), 0.000001) > 0.55 else 0.0
+		colors[v] = Color(_region_for(bone_name) / 8.0, arm, 0, 1)
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, from.mesh.surface_get_format(0) | Mesh.ARRAY_FORMAT_COLOR)
+	return mesh
+
+
 ## Paints clothing on a body region. Alpha 0 = bare.
 func set_region_color(region: Region, color: Color) -> void:
 	if region != Region.SKIN:
 		material.set_shader_parameter(REGION_UNIFORMS[region], color)
 
 
-## Paints the worn items on: chest (and forearms with long sleeves), hands, legs, boots.
-## slots: ItemData.Slot -> item id, as Equipment keeps them.
-func wear(slots: Dictionary) -> void:
+## Dresses the body in the worn items: their clothing models (GDD §44), or else their colour painted on:
+## chest (and forearms with long sleeves), hands, legs, boots.
+## slots: ItemData.Slot -> item id, as Equipment keeps them. dyes: item id -> its colour, if dyed.
+func wear(slots: Dictionary, dyes: Dictionary = {}) -> void:
 	for r in [Region.CHEST, Region.FOREARM, Region.HANDS, Region.LEGS, Region.FEET]:
 		set_region_color(r, Color(0, 0, 0, 0))
+	var keep := {}
 	for slot: int in slots:
 		var item: ItemData = Database.get_item(str(slots[slot]))
-		if item == null or item.wear_color.a <= 0.0:
+		if item == null:
+			continue
+		var file := item.wear_female if body == "female" else item.wear_male
+		if file != "" and ResourceLoader.exists(file):
+			var hides: Array[Region] = []
+			for c: String in item.covers:
+				if COVERS.has(c):
+					hides.append(COVERS[c])
+			# Not dyed: its own colour, or (alpha 0) just its own texture.
+			var color: Color = dyes.get(item.id, item.wear_color)
+			put_on(item.id, file, color, hides, item.hides_hair, item.layer, dyes.has(item.id))
+			keep[item.id] = true
+			continue
+		if item.wear_color.a <= 0.0:
 			continue
 		match slot:
 			ItemData.Slot.CHEST:
@@ -175,6 +335,9 @@ func wear(slots: Dictionary) -> void:
 				set_region_color(Region.LEGS, item.wear_color)
 			ItemData.Slot.BOOTS:
 				set_region_color(Region.FEET, item.wear_color)
+	for id: String in _garments.keys():
+		if not keep.has(id):
+			take_off(id)
 
 
 func hair_id() -> String:

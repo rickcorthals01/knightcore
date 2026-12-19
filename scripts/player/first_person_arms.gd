@@ -48,12 +48,12 @@ func _ready() -> void:
 func refresh() -> void:
 	var old_skeleton := model.skeleton
 	model.set_look(Looks.from_choice(GameState.appearance))
-	model.wear(Equipment.slots)
-	model.material.set_shader_parameter("arms_only", true)
+	model.wear(Equipment.slots, Equipment.dyes)
+	model.set_arms_only(true)
 	model.body_mesh().cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Hair and beard are not part of the arms.
 	for piece in model.find_children("*", "MeshInstance3D", true, false):
-		if piece != model.body_mesh():
+		if piece != model.body_mesh() and not piece.is_in_group("garment"):
 			(piece as MeshInstance3D).visible = false
 	if right_hand == null or old_skeleton != model.skeleton:
 		right_hand = _grip("mixamorig_RightHand", "RightGrip")

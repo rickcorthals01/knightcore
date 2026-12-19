@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LootData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/loot_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "elemental"
+silver_min = 0
+silver_max = 0
+always = {"mana_drop": 2}
+maybe = {"mana_potion": 0.1}

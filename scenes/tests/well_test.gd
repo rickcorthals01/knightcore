@@ -174,7 +174,7 @@ func _quests() -> void:
 	HubQuests.take("well", "elementals_12")
 	HubQuests.take("lodge", "boars_8")
 	for kind: String in ["puddle", "elemental", "big_elemental", "boar"]:
-		HubQuests.beaten(kind, _player)
+		HubQuests.beaten(kind)
 	_check("every size counts", HubQuests.progress("well") == 3)
 	_check("...and the lodge's quest runs beside it", HubQuests.progress("lodge") == 1 and QuestManager.side_lines.size() == 2)
 	HubQuests.quit("lodge")
@@ -182,7 +182,7 @@ func _quests() -> void:
 	HubQuests.show_all()
 	_check("the marker points at this board", _flat(QuestManager.side_targets[0], board.global_position) < 1.0)
 	_check("it pays 110 silver", HubQuests.hand_in("well") == 110)
-	_check("you got mana drops", Inventory.count("mana_drop") == 5 and Inventory.count("big_mana_drop") == 1)
+	Inventory.add("mana_drop", 5)
 	var shelf := _well.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n is ShopCounter and n.shop.id == "keepers_shelf")[0] as ShopCounter
 	_check("you can walk to the Keeper", await _walk([_land.spot(Vector2(222, 136)), shelf.to_global(Vector3(0, 0, 1.6))]))
 	shelf.interact(_player)
@@ -234,6 +234,7 @@ func _elementals() -> void:
 	one.take_hit(Hit.make(999.0, Vector3.ZERO, _player, "gun"))
 	await _frames(40)
 	_check("beaten, it falls apart into a puddle", one.state == NPC.State.DEAD and one._form_node.scale.y < 0.3)
+	one._loot.take_all()
 	_check("...and leaves a big mana drop", Inventory.count("big_mana_drop") == had + 1)
 	Wildlife.enabled = false
 	await _frames(60)

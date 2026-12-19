@@ -47,9 +47,9 @@ func _model_checks() -> void:
 	m.set_look({"hair": "none", "beard": "none"})
 	_check("look: bald, no beard", m.hair_id() == "none" and m.beard_id() == "none")
 	m.wear({ItemData.Slot.CHEST: "rag_chestpiece", ItemData.Slot.LEGS: "rag_legs"})
-	var chest: Color = m.material.get_shader_parameter("chest_color")
+	var chest: Color = _rags(m)
 	var feet: Color = m.material.get_shader_parameter("feet_color")
-	_check("rags paint the chest, bare feet stay bare", chest.a > 0.9 and is_equal_approx(chest.r, 0.47) and feet.a == 0.0)
+	_check("rags on the chest, bare feet stay bare", chest.a > 0.9 and is_equal_approx(chest.r, 0.47) and feet.a == 0.0)
 	m.play("walk")
 	_check("plays clips", m.anim.current_animation == "walk")
 	m.queue_free()
@@ -104,7 +104,7 @@ func _player_checks() -> void:
 	await _frames(3)
 	var preview: CharacterPreview = screen._preview
 	_check("character screen shows your look", preview.model.hair_id() == "long" and preview.model.beard_id() == "full")
-	_check("...and your rags", (preview.model.material.get_shader_parameter("chest_color") as Color).a > 0.9)
+	_check("...and your rags", _rags(preview.model).a > 0.9)
 	# Wait (2026-12-12): asks first, Yes skips 10 minutes, No doesn't.
 	var stage := Clock.stage
 	var day := Clock.day
@@ -129,7 +129,7 @@ func _player_checks() -> void:
 	await _frames(2)
 	var fp: CharacterModel = _player.fp_arms.model
 	_check("first-person arms are your real body, arms only", fp.material.get_shader_parameter("arms_only") == true)
-	_check("first-person body wears your rags", (fp.material.get_shader_parameter("chest_color") as Color).is_equal_approx(Color(0.47, 0.37, 0.25, 1)))
+	_check("first-person body wears your rags", _rags(fp).is_equal_approx(Color(0.47, 0.37, 0.25, 1)))
 	_check("first-person body has your face tone (%s, face %s)" % [fp.material.get_shader_parameter("skin_tint"), GameState.appearance.get("face")], (fp.material.get_shader_parameter("skin_tint") as Color).is_equal_approx(Looks.from_choice(GameState.appearance).skin))
 	Equipment.unequip(ItemData.Slot.CHEST)
 	await _frames(2)
@@ -140,7 +140,7 @@ func _player_checks() -> void:
 	screen.close()
 	Equipment.equip("rag_chestpiece")
 	await _frames(2)
-	_check("put it back on: rags again", (fp.material.get_shader_parameter("chest_color") as Color).is_equal_approx(Color(0.47, 0.37, 0.25, 1)))
+	_check("put it back on: rags again", _rags(fp).is_equal_approx(Color(0.47, 0.37, 0.25, 1)))
 
 
 func _npc_checks() -> void:
@@ -242,3 +242,11 @@ func _check(what: String, ok: bool) -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
+
+
+## The rags' colour: worn as clothes (GDD §44; then it's their own texture, so the item's colour), or else
+## painted on.
+func _rags(m: CharacterModel) -> Color:
+	if m._garments.has("rag_chestpiece") and (m._garments["rag_chestpiece"] as Node).is_inside_tree():
+		return Database.get_item("rag_chestpiece").wear_color
+	return m.material.get_shader_parameter("chest_color")

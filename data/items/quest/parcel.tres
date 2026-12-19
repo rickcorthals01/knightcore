@@ -9,3 +9,4 @@ display_name = "Parcel"
 description = "For a Job Center delivery."
 icon_text = "Pcl"
 icon_color = Color(0.7, 0.55, 0.35, 1)
+quest_item = true

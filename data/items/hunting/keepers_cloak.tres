@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "keepers_cloak"
 display_name = "Keeper's Cloak"
+rarity = 3
 price = 340
 slot = 3
 wear_color = Color(0.16, 0.32, 0.5, 1)

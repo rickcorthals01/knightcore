@@ -9,3 +9,4 @@ display_name = "Sacrificial Blade"
 description = "A kill charges it."
 icon_text = "Bld"
 icon_color = Color(0.7, 0.12, 0.18, 1)
+quest_item = true

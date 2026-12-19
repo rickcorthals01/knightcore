@@ -297,7 +297,9 @@ func undergrowth(ferns: Array, bushes: Array, grass: Array) -> void:
 				cells[key] = []
 			cells[key].append(t)
 		for key: Vector2i in cells:
-			WorldLook.many(self, kind[1], cells[key], kind[2], false, kind[3])
+			var mmi := WorldLook.many(self, kind[1], cells[key], kind[2], false, kind[3])
+			if kind[0] == bushes and mmi:
+				mmi.add_to_group("bushes")  # you can hit them (Bushes)
 
 
 ## Plants the tall trees (solid trunks) in patches.

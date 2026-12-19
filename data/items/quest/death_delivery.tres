@@ -9,3 +9,4 @@ display_name = "Wrapped Bottle"
 description = "For the witch in the Black Forest."
 icon_text = "Dlvr"
 icon_color = Color(0.35, 0.95, 0.3, 1)
+quest_item = true

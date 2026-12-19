@@ -9,3 +9,4 @@ display_name = "Orb"
 description = "Messages. Tab."
 icon_text = "Orb"
 icon_color = Color(0.55, 0.8, 1, 1)
+quest_item = true
