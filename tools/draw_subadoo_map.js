@@ -78,90 +78,114 @@ function panel(title, rows, what, levels, file) {
 	o = [];
 }
 
-const CANAL = [[264, -14], [257, 60], [249, 130], [250, 200], [257, 270], [251, 340], [244, 404]];
-const cx = y => { for (let i = 0; i < CANAL.length - 1; i++) if (y >= CANAL[i][1] && y <= CANAL[i + 1][1]) return CANAL[i][0] + (CANAL[i + 1][0] - CANAL[i][0]) * (y - CANAL[i][1]) / (CANAL[i + 1][1] - CANAL[i][1]); return 250; };
-// Old Edo: one road for cars, the rest are lanes on foot. The modern part: streets in a grid.
-const EDO_ROAD = [[[-10, 232], [112, 232], [112, 200], [232, 200]], [[164, 200], [164, -10]]];
-const LANES = [[[60, 112], [226, 112]], [[70, 112], [70, 316]], [[70, 316], [230, 316]], [[164, 200], [164, 316]], [[112, 232], [112, 316]], [[112, 112], [112, 60]], [[60, 156], [164, 156]], [[164, 258], [226, 258]], [[226, 40], [222, 112], [222, 200], [227, 258], [226, 316], [222, 352]]];
-const TOKYO = [[[268, 200], [462, 200]], [[352, 44], [352, 346]], [[352, 44], [510, 44]], [[462, 44], [462, 346]], [[352, 346], [462, 346]], [[462, 262], [510, 262]], [[352, 122], [462, 122]]];
-const ALLEYS = [[[282, 60], [280, 130], [280, 200], [284, 270], [280, 346]], [[280, 122], [352, 122]], [[282, 270], [352, 270]], [[280, 346], [352, 346]]];
-const poly = (p, w, col, extra = "") => `<path d="M${p.map(([x, y]) => X(x) + " " + Y(y)).join("L")}" fill="none" stroke="${col}" stroke-width="${w * S}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
-const all = [...EDO_ROAD, ...LANES, ...TOKYO, ...ALLEYS], taken = [];
-const gap = (x, y) => Math.min(...all.map(p => near(p, x, y)));
+// The layout follows Rick's picture of a fishing village: one winding road along the water, boathouses on the water
+// side, houses packed along the other side and a hill behind. Nothing is square; every house turns with its street.
+const smooth = p => { const q = i => p[Math.max(0, Math.min(p.length - 1, i))], r = []; for (let i = 0; i < p.length - 1; i++) for (let k = 0; k < 12; k++) { const t = k / 12, [a, b, c, d] = [q(i - 1), q(i), q(i + 1), q(i + 2)]; r.push([0, 1].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); } r.push(p[p.length - 1]); return r; };
+const CANAL = smooth([[312, -14], [300, 36], [268, 84], [242, 128], [240, 178], [266, 226], [284, 280], [266, 338], [250, 404]]);
+const cx = y => { for (let i = 0; i < CANAL.length - 1; i++) if (y >= CANAL[i][1] && y <= CANAL[i + 1][1]) return CANAL[i][0] + (CANAL[i + 1][0] - CANAL[i][0]) * (y - CANAL[i][1]) / (CANAL[i + 1][1] - CANAL[i][1]); return 260; };
+const MAIN = smooth([[-10, 268], [44, 262], [84, 240], [112, 210], [146, 196], [180, 186], [206, 166], [216, 160]]), MOUNT = smooth([[146, 196], [140, 166], [152, 134], [180, 108], [188, 72], [172, 38], [176, -10]]);
+const WATER = smooth([[262, 42], [232, 82], [208, 122], [205, 166], [224, 214], [246, 262], [246, 302], [228, 344]]);
+const EDO_ROAD = [MAIN, MOUNT], LANES = [WATER, smooth([[84, 240], [88, 282], [116, 318], [164, 330], [228, 344]]), smooth([[146, 196], [150, 236], [174, 264], [210, 270], [247, 280]]), smooth([[150, 236], [122, 262], [128, 292], [164, 330]]), smooth([[180, 108], [206, 112], [216, 106]]), smooth([[112, 210], [98, 178], [92, 150]])];
+const AVENUE = smooth([[264, 160], [304, 166], [346, 186], [402, 202], [466, 196]]), NORTH = smooth([[346, 186], [342, 138], [356, 88], [400, 56], [456, 50], [510, 58]]), SOUTH = smooth([[346, 186], [336, 236], [352, 290], [396, 330], [444, 324], [474, 284], [476, 236], [466, 196], [472, 146], [474, 98], [456, 50]]), STAR = smooth([[346, 186], [384, 152], [426, 122], [474, 98]]), EAST = smooth([[476, 240], [494, 236], [510, 238]]);
+const TOKYO = [AVENUE, NORTH, SOUTH, STAR, EAST], ALLEYS = [smooth([[330, 30], [314, 68], [284, 108], [268, 134], [268, 160], [276, 196], [300, 234], [314, 282], [298, 336], [286, 366]]), smooth([[284, 108], [312, 118], [344, 122]]), smooth([[300, 234], [320, 232], [336, 236]]), smooth([[312, 290], [332, 300], [358, 298]])];
+const WALLS = [[[322, 7], [400, 7], [466, 10], [495, 32]], [[495, 76], [496, 120], [496, 180], [495, 222]], [[495, 254], [494, 320], [474, 366], [410, 384], [340, 384], [282, 384]]].map(smooth);
+const all = [...EDO_ROAD, ...LANES, ...TOKYO, ...ALLEYS], boxes = [];
+const gap = (x, y, set = all) => Math.min(...set.map(p => near(p, x, y)));
+const wide = (p, w, col, extra = "") => `<path d="M${p.map(([x, y]) => X(x) + " " + Y(y)).join("L")}" fill="none" stroke="${col}" stroke-width="${w * S}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+// Boxes that may not overlap, turned any way
+const corners = (x, y, w, h, r) => { const c = Math.cos(r), s = Math.sin(r); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * w / 2 * c - b * h / 2 * s, y + a * w / 2 * s + b * h / 2 * c]); };
+const apart = (A, B) => [A, B].some(P => [0, 1].some(i => { const n = [P[i + 1][1] - P[i][1], P[i][0] - P[i + 1][0]], d = Q => Q.map(q => q[0] * n[0] + q[1] * n[1]); const a = d(A), b = d(B); return Math.max(...a) < Math.min(...b) || Math.max(...b) < Math.min(...a); }));
+const fits = (x, y, w, h, r, m = 1) => { const c = corners(x, y, w + m, h + m, r); return boxes.every(b => apart(b, c)); };
+const take = (x, y, w, h, r) => boxes.push(corners(x, y, w, h, r));
+const offRoad = (x, y, w, h, r) => [...corners(x, y, w, h, r), ...corners(x, y, w, 0.1, r), ...corners(x, y, 0.1, h, r)].every(([a, b]) => WALLS.every(p => near(p, a, b) > 2.6) && a < 494 && EDO_ROAD.every(p => near(p, a, b) > 4.8) && LANES.every(p => near(p, a, b) > 2.9) && TOKYO.every(p => near(p, a, b) > 7.8) && ALLEYS.every(p => near(p, a, b) > 3.2));
+const dry = (x, y, w, h, r, m = 17) => corners(x, y, w, h, r).every(([a, b]) => near(CANAL, a, b) > m);
 
 ground("#a9b56f", ["#9fac66", "#b4bf7b", "#98a661"]);
-put(`<path d="M${X(34)} ${Y(30)}L${X(cx(30))} ${Y(30)}L${X(cx(360))} ${Y(360)}L${X(34)} ${Y(360)}Z" fill="#aaa3c4"/>`);
-put(`<path d="M${X(cx(-10))} ${Y(-14)}L${X(520)} ${Y(-14)}L${X(520)} ${Y(404)}L${X(cx(400))} ${Y(404)}Z" fill="#b9b8ba"/>`);
-// Rice fields outside the gate
-for (const [x, y, w, h] of [[14, 188, 24, 36], [14, 148, 24, 36], [14, 268, 24, 44], [14, 310, 24, 34]]) { put(rect(x, y, w, h, 0, "#8fc3bd", 'stroke="#7c8a4a" stroke-width="5"')); for (let i = -h / 2 + 4; i < h / 2 - 2; i += 4) put(`<path d="M${X(x - w / 2 + 2)} ${Y(y + i)}h${(w - 4) * S}" stroke="#5f9a4e" stroke-width="4" stroke-dasharray="3 7"/>`); }
+for (const [x, y, r] of [[18, 214, 17], [16, 182, 14], [22, 306, 18], [44, 300, 11], [40, 202, 11]]) { put(blob(x, y, r, "#8fc3bd", 0.1, 'stroke="#7c8a4a" stroke-width="5"')); for (let i = -r * 0.6; i < r * 0.6; i += 4) put(`<path d="M${X(x - r * 0.65)} ${Y(y + i)}h${r * 1.3 * S}" stroke="#5f9a4e" stroke-width="4" stroke-dasharray="3 7"/>`); }
+const EAST_SIDE = `M${CANAL.map(([x, y]) => X(x) + " " + Y(y)).join("L")}L${X(520)} ${Y(404)}L${X(520)} ${Y(-14)}Z`;
+put(`<path d="${EAST_SIDE}" fill="#b9b8ba"/>`);
+// Stone paving lies round the streets of the old part
+put(...[...EDO_ROAD.map(p => p.filter(q => q[0] > 46 && q[1] > 30)), ...LANES].map(p => wide(p, 36, "#aaa3c4")));
+// The hill with the dojo on top
+for (const [k, c] of [[46, "#8fa567"], [38, "#9db274"], [30, "#abbf82"], [22, "#bccd93"]]) put(`<ellipse cx="${X(88)}" cy="${Y(122)}" rx="${k * S}" ry="${k * 0.88 * S}" fill="${c}" stroke="#6f8450" stroke-width="3" transform="rotate(-24 ${X(88)} ${Y(122)})"/>`);
 // Canal
-put(line(CANAL, 34, "#8c8272"), line(CANAL, 27, "#4f93b8"), line(CANAL, 14, "#62a6c8"));
-for (const y of [30, 84, 140, 246, 300, 352]) put(`<path d="M${X(cx(y) - 5)} ${Y(y)}q8 -8 20 0t20 0" fill="none" stroke="#dff4ff" stroke-width="3" opacity="0.8"/>`);
-// Streets
-put(...LANES.map(p => poly(p, 6, "#6a6488")), ...LANES.map(p => poly(p, 4.6, "#cbc6de")), ...EDO_ROAD.map(p => poly(p, 11, "#4a4568")), ...EDO_ROAD.map(p => poly(p, 9, "#8e89ab")));
-put(...ALLEYS.map(p => poly(p, 7, "#7a4a40")), ...ALLEYS.map(p => poly(p, 5.4, "#c08a76")), ...TOKYO.map(p => poly(p, 15, "#e2dfdc")), ...TOKYO.map(p => poly(p, 11, "#55555c")), ...TOKYO.map(p => poly(p, 0.5, "#f1ecd8", 'stroke-dasharray="14 14"')));
+put(wide(CANAL, 34, "#77708a"), wide(CANAL, 28, "#4f93b8"), wide(CANAL, 14, "#62a6c8"));
+for (const y of [20, 66, 106, 206, 250, 300, 356]) put(`<path d="M${X(cx(y) - 2)} ${Y(y)}q8 -8 20 0t20 0" fill="none" stroke="#dff4ff" stroke-width="3" opacity="0.8"/>`);
+put(...LANES.map(p => wide(p, 6, "#6a6488")), ...EDO_ROAD.map(p => wide(p, 10, "#4a4568")), ...LANES.map(p => wide(p, 4.6, "#cbc6de")), ...EDO_ROAD.map(p => wide(p, 8, "#8e89ab")));
+put(...ALLEYS.map(p => wide(p, 7, "#7a4a40")), ...ALLEYS.map(p => wide(p, 5.4, "#c08a76")), ...TOKYO.map(p => wide(p, 14.6, "#e2dfdc")), ...TOKYO.map(p => wide(p, 11, "#55555c")), ...TOKYO.map(p => wide(p, 0.5, "#f1ecd8", 'stroke-dasharray="14 14"')));
 
-const shadow = (x, y, w, h, d) => `<path d="M${X(x - w / 2)} ${Y(y + h / 2)}L${X(x - w / 2 + d)} ${Y(y + h / 2 + d)}L${X(x + w / 2 + d)} ${Y(y + h / 2 + d)}L${X(x + w / 2 + d)} ${Y(y - h / 2 + d)}L${X(x + w / 2)} ${Y(y - h / 2)}Z" fill="#1c1a22" opacity="0.28"/>`;
-// Old houses: tiled roofs with a ridge. Modern ones: flat roofs with machines on top; the longer the shadow, the taller.
-function edo(x, y, w, h, col) { put(shadow(x, y, w, h, 1.6), rect(x, y, w, h, 0, col)); const lie = w >= h; for (let k = 2; k < (lie ? w : h); k += 2) put(lie ? `<path d="M${X(x - w / 2 + k)} ${Y(y - h / 2)}v${h * S}" stroke="#000" opacity="0.16" stroke-width="2"/>` : `<path d="M${X(x - w / 2)} ${Y(y - h / 2 + k)}h${w * S}" stroke="#000" opacity="0.16" stroke-width="2"/>`);
-	put(lie ? rect(x, y + h / 4, w, h / 2, 0, "#000", 'opacity="0.14"') : rect(x + w / 4, y, w / 2, h, 0, "#000", 'opacity="0.14"'), lie ? rect(x, y, w + 1, 1.3, 0, "#f0e6cf", 'stroke="#2b2116" stroke-width="1.5"') : rect(x, y, 1.3, h + 1, 0, "#f0e6cf", 'stroke="#2b2116" stroke-width="1.5"')); }
-function tower(x, y, w, h, col, tall = 4, neon = "") { put(shadow(x, y, w, h, tall), rect(x, y, w, h, 0, col), rect(x, y, w - 2.4, h - 2.4, 0, "none", 'stroke="#fff" stroke-width="2" opacity="0.45"')); for (let i = 0; i < 3; i++) put(rect(x - w / 4 + rnd() * w / 2, y - h / 4 + rnd() * h / 2, 2.6, 2, 0, "#e9e7e3", 'stroke="#2b2116" stroke-width="1.2"')); if (neon) put(rect(x, y + h / 2 - 0.6, w, 1.8, 0, neon, "")); }
-const keep = (x, y, w, h) => taken.push([x, y, w, h]);
-const clash = (x, y, w, h) => taken.some(([a, b, c, d]) => Math.abs(a - x) < (c + w) / 2 + 2 && Math.abs(b - y) < (d + h) / 2 + 2);
-const clear = (x, y, w, h, road) => { for (let i = -1; i <= 1; i += 0.5) for (let j = -1; j <= 1; j += 0.5) if (gap(x + i * w / 2, y + j * h / 2) < road) return false; return !clash(x, y, w, h); };
+const R = (w, h, col, extra = INK, x = 0, y = 0) => `<rect x="${(x - w / 2) * S}" y="${(y - h / 2) * S}" width="${w * S}" height="${h * S}" fill="${col}" ${extra}/>`;
+const deg = r => r * 57.2958;
+const drop = (x, y, w, h, r, n) => `<g opacity="0.28">${Array.from({ length: Math.ceil(n) }, (_, i) => at(x + i + 1, y + i + 1, deg(r), R(w, h, "#1c1a22", ""))).join("")}</g>`;
+const edo = (x, y, w, h, r, col) => put(drop(x, y, w, h, r, 1.5), at(x, y, deg(r), R(w, h, col) + Array.from({ length: Math.floor(w / 2) }, (_, i) => `<path d="M${(-w / 2 + 1 + i * 2) * S} ${-h / 2 * S}v${h * S}" stroke="#000" opacity="0.18" stroke-width="2"/>`).join("") + R(w, h / 2, "#000", 'opacity="0.15"', 0, h / 4) + R(w + 1, 1.2, "#f0e6cf", 'stroke="#2b2116" stroke-width="1.5"')));
+const tower = (x, y, w, h, r, col, tall, neon) => put(drop(x, y, w, h, r, tall), at(x, y, deg(r), R(w, h, col) + R(w - 2.4, h - 2.4, "none", 'stroke="#fff" stroke-width="2" opacity="0.45"') + [0, 1].map(() => R(2.6, 2, "#e9e7e3", 'stroke="#2b2116" stroke-width="1.2"', (rnd() - 0.5) * w * 0.6, (rnd() < 0.5 ? -1 : 1) * h * 0.33)).join("") + (neon ? R(w, 1.8, neon, "", 0, h / 2 - 0.6) : "")));
+// A spot beside a street: t along it (0 to 1), side -1 or 1, d metres from the middle. The front faces the street.
+const beside = (p, t, side, d) => { const i = Math.max(0, Math.min(p.length - 2, Math.floor(t * (p.length - 1)))), [ax, ay] = p[i], [bx, by] = p[i + 1], l = Math.hypot(bx - ax, by - ay), f = t * (p.length - 1) - i, ux = (bx - ax) / l, uy = (by - ay) / l; return [ax + (bx - ax) * f - uy * side * d, ay + (by - ay) * f + ux * side * d, Math.atan2(uy, ux) + (side > 0 ? Math.PI : 0)]; };
+const ROOFS = ["#33406e", "#3d4b7c", "#2c3760", "#46406e", "#3a3558"], FLAT = ["#5d74c9", "#d9a93a", "#d65a72", "#8f9fd8", "#e58fb5", "#4fae9a", "#c9c4d8"], NEON = ["#ff4fa0", "#35d0ff", "#ffd23f", "#9b6bff"], pick = a => a[Math.floor(rnd() * a.length)];
+const texts = [], lab = (x, y, t, sub = "", size = 20) => texts.push([x, y + 1.5, t, sub, size]);
 
-const PLACES = { inn: [88, 212, 30, 20], dojo: [138, 178, 40, 34], oil: [136, 244, 22, 15], sake1: [203, 226, 24, 13], sake2: [203, 243, 24, 13], sake3: [203, 277, 24, 13], fish: [205, 338, 24, 16], park: [92, 250, 26, 24],
-	rent: [324, 178, 34, 18], kara1: [322, 222, 38, 18], kara2: [322, 246, 38, 18], vend: [316, 146, 46, 30], mb: [380, 83, 34, 50], me: [432, 83, 38, 50], hq3: [380, 160, 32, 44], hq4: [432, 160, 38, 44], burger: [380, 222, 32, 22], night: [432, 222, 34, 22], garage: [382, 258, 34, 24], course: [420, 308, 62, 50], gate: [46, 232, 14, 42] };
-Object.values(PLACES).forEach(p => keep(...p));
-const ROOFS = ["#33406e", "#3d4b7c", "#2c3760", "#46406e", "#3a3558"], FLAT = ["#5d74c9", "#d9a93a", "#d65a72", "#8f9fd8", "#e58fb5", "#4fae9a", "#c9c4d8"];
-for (let y = 42; y < 354; y += 3) for (let x = 46; x < cx(y) - 30; x += 3) { const a = rnd() < 0.6, w = a ? 13 + rnd() * 5 : 9 + rnd() * 2, h = a ? 9 + rnd() * 2 : 13 + rnd() * 4; if (clear(x, y, w, h, 4.2) && gap(x, y) < 24) { keep(x, y, w, h); if (gap(x, y) < 5.5 + 12) edo(x, y, w, h, ROOFS[Math.floor(rnd() * 5)]); } }
-for (let y = 24; y < 372; y += 3) for (let x = cx(y) + 40; x < 475; x += 3) { const w = 15 + rnd() * 12, h = 14 + rnd() * 10; if (clear(x, y, w, h, 8.5)) { keep(x, y, w, h); tower(x, y, w, h, FLAT[Math.floor(rnd() * 7)], 2.5 + rnd() * 4, rnd() < 0.75 ? ["#ff4fa0", "#35d0ff", "#ffd23f", "#9b6bff"][Math.floor(rnd() * 4)] : ""); } }
+// === The places ===
+take(46, 261, 12, 34, 0);
+const place = (p, t, side, w, h, road, draw, t1, t2, size) => { const [x, y, r] = beside(p, t, side, road + h / 2); take(x, y, w, h, r); draw(x, y, w, h, r); if (t1) lab(x, y, t1, t2, size); return [x, y, r]; };
+const E = c => (...a) => edo(...a, c), T = (c, tall, n) => (...a) => tower(...a, c, tall, n);
+take(90, 126, 44, 36, -0.4); put(at(90, 126, -23, R(42, 34, "#d9d3e6", 'stroke="#3a3558" stroke-width="5"'))); edo(87, 119, 32, 14, -0.4, "#2f3a52"); lab(94, 133, "Dojo", "katana", 21);
+place(MAIN, 0.43, -1, 28, 18, 6, E("#5b3f8c"), "Inn", "the old man", 20);
+const [px, py] = place(MAIN, 0.40, 1, 26, 20, 6, (x, y, w, h, r) => put(at(x, y, deg(r), R(w, h, "#9690b2", 'stroke="#4a4568" stroke-width="3"') + [0, 1, 2, 3, 4].map(i => `<path d="M${(-11 + i * 5.5) * S} ${-h / 2 * S}v32" stroke="#f2ead2" stroke-width="3"/>`).join("") + R(3.4, 6.4, "#39508c", INK, -8, -5.5) + R(3.4, 6.4, "#a8392e", INK, 3, -5.5))), "Parking", "", 18);
+const oil = place(LANES[2], 0.30, 1, 20, 14, 4, E("#2a2a3c"), "Oil shop", "", 18);
+for (const t of [0.56, 0.64, 0.72]) { const [x, y, r] = place(WATER, t, 1, 19, 13, 4, E("#7a3f78")); for (let i = -1; i < 2; i++) { const c = Math.cos(r), s = Math.sin(r); put(circ(x + i * 5 * c - 7.5 * s, y + i * 5 * s + 7.5 * c, 1.2, "#e8432e", INK)); } if (t === 0.64) lab(x, y, "Sake bars", "", 21); }
+const fish = place(WATER, 0.93, 1, 22, 14, 4, E("#5c7a8a"), "Fisherman", "sushi", 18);
+place(NORTH, 0.50, 1, 36, 40, 9, T("#d9432f", 9, "#ffd23f"), "MagicBurger", "head office", 20);
+place(NORTH, 0.73, 1, 36, 34, 9, T("#4b3f86", 10, "#ff4fa0"), "MysticalEast", "head office", 20);
+place(STAR, 0.62, 1, 34, 30, 9, T("#b98a3c", 7, "#35d0ff"), "Head office", "yours to pick", 18);
+place(AVENUE, 0.80, -1, 34, 26, 9, T("#3d7f7a", 7, "#9dff6b"), "Head office", "yours to pick", 18);
+const rent = place(AVENUE, 0.30, -1, 30, 17, 9, T("#d97fa6", 4, "#ffffff"), "Rent-a-", "Girlfriend", 18);
+place(AVENUE, 0.60, 1, 30, 20, 9, T("#c9573c", 2, "#ffd23f"), "MagicBurger", "", 18); place(AVENUE, 0.83, 1, 30, 20, 9, T("#6a4f8c", 2, "#c79bff"), "Night shop", "", 18);
+place(ALLEYS[2], 0.45, -1, 30, 18, 4.5, T("#8d3f8f", 4, "#ff4fa0"), "Karaoke", "", 20); place(ALLEYS[0], 0.745, -1, 28, 18, 4.5, T("#4c4aa0", 4, "#35d0ff"), "Karaoke", "", 20);
+place(SOUTH, 0.13, -1, 30, 22, 9, T("#7a8288", 2, "#f2a33a"), "Garage", "", 18);
+take(418, 282, 62, 46, -0.12); put(at(418, 282, -7, R(62, 46, "#67676e", 'stroke="#3d3d42" stroke-width="3"') + `<rect x="${-23 * S}" y="${-15 * S}" width="${46 * S}" height="${30 * S}" rx="56" fill="#8fae6a" stroke="#f1ecd8" stroke-width="4"/>` + R(5.5, 31, "#67676e", "") + [0, 1, 2, 3, 4, 5].map(i => `<circle cx="${(-20 + i * 8) * S}" cy="${19 * S}" r="4" fill="#f2832a" ${INK}/>`).join("") + R(6.4, 3.4, "#39508c", INK, -14, -19))); lab(418, 282, "Driving school", "", 21);
+place(ALLEYS[1], 0.55, -1, 44, 16, 4.5, (x, y, w, h, r) => put(at(x, y, deg(r), R(w, h, "#c9c6c6", 'stroke="#77757a" stroke-width="3"') + Array.from({ length: 9 }, (_, i) => R(3.4, 4, ["#e8432e", "#35a7d6", "#f2c14e", "#4fae5a"][i % 4], 'stroke="#2b2116" stroke-width="1.5"', -19 + i * 4.8, 5) + R(3.4, 4, ["#4fae5a", "#e8432e", "#35a7d6", "#f2c14e"][i % 4], 'stroke="#2b2116" stroke-width="1.5"', -19 + i * 4.8, -5)).join(""))), "Vending machines", "", 18);
 
-for (const y of [62, 84, 106, 128, 150, 172, 194, 216, 238, 290, 312, 334, 356]) tower(481, y, 16, 15, FLAT[Math.floor(rnd() * 7)], 3, ["#ff4fa0", "#35d0ff", "#ffd23f"][Math.floor(rnd() * 3)]);
-// Trees along the city streets
-const street = (x, y) => clash(x, y, 1, 1) || gap(x, y) < 7 || put(circ(x + 0.7, y + 1, 2.7, "#1c1a22", 'opacity="0.3"'), circ(x, y, 2.7, rnd() < 0.4 ? "#d9a441" : "#5f9a62"), circ(x - 0.7, y - 0.8, 1.2, "#fff", 'opacity="0.25"'));
-for (let y = 60; y < 340; y += 15) for (const x of [343.4, 360.6, 453.4]) street(x, y); for (let x = 290; x < 455; x += 15) for (const y of [191.4, 208.6]) street(x, y);
+// === Boathouses: between the winding lane and the water, each with its boat ===
+const BRIDGE = [240, 160];
+for (let t = 0.10; t < 0.99; t += 0.0385) { const [x, y, r] = beside(WATER, t, -1, 0), [nx, ny] = beside(WATER, t, -1, 1), dx = nx - x, dy = ny - y; let d = 4; while (d < 40 && near(CANAL, x + dx * d, y + dy * d) > 13) d++; const len = Math.min(d - 3.4, 17); const mx = x + dx * (3.6 + len / 2), my = y + dy * (3.6 + len / 2);
+	if (len < 7 || Math.hypot(mx - BRIDGE[0], my - BRIDGE[1]) < 23 || !fits(mx, my, 8.4, len, r) || !offRoad(mx, my, 8, len - 1, r)) continue; take(mx, my, 8.4, len, r);
+	edo(mx, my, len, 8.2, r + Math.PI / 2, pick(["#4a5a78", "#55648a", "#3f4d70"])); const bx = x + dx * (6.5 + len + 3), by = y + dy * (6.5 + len + 3); put(at(bx, by, deg(Math.atan2(dy, dx)), `<path d="M-18 -7Q0 -10 20 0Q0 10 -18 7Z" fill="#a8673f" ${INK}/><path d="M-10 0H8" stroke="#f0e6cf" stroke-width="3"/>`)); }
 
-// === Old Edo ===
-const b = (k, f, ...r) => f(...PLACES[k], ...r);
-b("inn", edo, "#5b3f8c"); b("oil", edo, "#2a2a3c"); for (const k of ["sake1", "sake2", "sake3"]) { b(k, edo, "#7a3f78"); for (let i = -1; i < 2; i++) put(circ(PLACES[k][0] + 13.5, PLACES[k][1] + i * 4, 1.2, "#e8432e", INK)); } b("fish", edo, "#6b7f86");
-put(rect(138, 178, 40, 34, 0, "#d9d3e6", 'stroke="#3a3558" stroke-width="5"')); edo(138, 170, 32, 14, "#3f4a56"); for (let i = 0; i < 4; i++) put(circ(126 + i * 8, 188, 1.3, "#b98b50", INK));
-put(rect(92, 250, 26, 24, 0, "#9690b2", 'stroke="#4a4568" stroke-width="3"')); for (let i = 0; i < 5; i++) put(`<path d="M${X(81 + i * 5.5)} ${Y(239)}v36" stroke="#f2ead2" stroke-width="3"/>`); put(rect(89.5, 244, 3.4, 6.4, 0, "#39508c"), rect(100.4, 244, 3.4, 6.4, 0, "#a8392e"));
-for (const y of [222, 242]) put(circ(46, y, 2.6, "#b3332a", INK)); put(rect(46, 232, 4, 26, 0, "#b3332a"), rect(49.4, 232, 1.8, 22, 0, "#7d221c"));  // the gate
-for (const x of [154, 174]) put(circ(x, 34, 2.2, "#b3332a", INK)); put(rect(164, 34, 26, 3.4, 0, "#b3332a"));
-put(rect(232, 338, 18, 4, 0, "#9a7447"), at(246, 347, 70, `<path d="M-26 0Q-16 -12 12 -11L28 0L12 11Q-16 12 -26 0Z" fill="#a8573a" ${INK}/>`));
-// Big purple cherry trees along the canal and between the houses, petals under them, lanterns along the streets (Rick's pictures)
+// === All the other houses: in rows, turned with the street ===
+function row(p, road, make, from = 0.02, to = 0.98, setback = 0) { for (const side of [-1, 1]) for (let t = from; t < to; t += 0.006) { const [w, h] = make(), [x, y, r] = beside(p, t, side, road + h / 2 + setback); if (x < 52 && p === MAIN || y < 40 && p === MOUNT || y < 16 || y > 374 || x > 486) continue;
+	const old = x < cx(Math.max(0, Math.min(389, y))); if (!dry(x, y, w, h, r) || !offRoad(x, y, w, h, r) || !fits(x, y, w, h, r, 1.2)) continue; if (old && Math.hypot((x - 88) / 45, (y - 122) / 42) < 1) continue; take(x, y, w, h, r); old ? edo(x, y, w, h, r, pick(ROOFS)) : tower(x, y, w, h, r, pick(FLAT), 2 + rnd() * 4, rnd() < 0.8 ? pick(NEON) : ""); } }
+const old = () => [10 + rnd() * 5, 9 + rnd() * 3], neu = () => [14 + rnd() * 9, 13 + rnd() * 7], shop = () => [10 + rnd() * 5, 10 + rnd() * 4];
+EDO_ROAD.forEach(p => row(p, 5.6, old)); LANES.forEach(p => row(p, 3.8, old));
+TOKYO.forEach(p => row(p, 8.6, neu)); ALLEYS.forEach(p => row(p, 4, shop)); TOKYO.forEach(p => row(p, 8.6, neu, 0.02, 0.98, 22));
+
+// Purple cherry trees, petals and lanterns
+const free = (x, y, r) => boxes.every(b => apart(b, corners(x, y, r * 2, r * 2, 0))) && gap(x, y, EDO_ROAD) > r + 5 && gap(x, y, LANES) > r + 2;
 const cherry = (x, y, r) => { for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, d = r * (0.8 + rnd() * 1.1); put(circ(x + Math.cos(a) * d, y + Math.sin(a) * d, 0.45, i % 2 ? "#f2a9e0" : "#e58fd6")); }
 	put(circ(x + 1, y + 1.4, r, "#1c1a22", 'opacity="0.3"')); for (let i = 0; i < 6; i++) { const a = i * 1.047; put(circ(x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45, r * 0.62, ["#9a5bd2", "#b070e0", "#a765da"][i % 3])); } put(circ(x - r * 0.2, y - r * 0.25, r * 0.6, "#c98cec"), circ(x - r * 0.35, y - r * 0.4, r * 0.28, "#eac2f8")); };
-const lamp = (x, y) => clash(x, y, 0, 0) || put(circ(x, y, 3.6, "#ffd76a", 'opacity="0.4"'), circ(x, y, 1.3, "#ffb52e", 'stroke="#2b2116" stroke-width="1.5"'));
-for (const y of [50, 74, 98, 124, 148, 172, 230, 252, 276, 300, 322]) cherry(cx(y) - 20.5, y, 5.6);
-for (let i = 0; i < 2600; i++) { const x = 44 + rnd() * 178, y = 44 + rnd() * 306, r = 4.6 + rnd() * 2.6; if (clear(x, y, r * 1.5, r * 1.5, 4.5) && !clash(x, y, r * 1.5, r * 1.5)) { keep(x, y, r * 2.6, r * 2.6); cherry(x, y, r); } }
-for (let x = 62; x < 112; x += 16) lamp(x, 225.5); for (let x = 122; x < 226; x += 17) { if (Math.abs(x - 164) > 8) lamp(x, 193.5); } for (let y = 56; y < 190; y += 22) lamp(170.5, y); for (const y of [62, 88, 136, 162, 218, 244, 270, 306]) lamp(217.5, y);
-// The bridge
-const bx = cx(200); put(rect(bx + 1, 202.5, 46, 15, 0, "#1c1a22", 'opacity="0.3"'), rect(bx, 200, 46, 13, 0, "#c23a2e")); for (let i = -21; i <= 21; i += 3) put(rect(bx + i, 200, 0.4, 10, 0, "#6f1d16", "")); for (const x of [-22, -8, 8, 22]) for (const y of [-6.5, 6.5]) put(circ(bx + x, 200 + y, 1.3, "#f2c14e", INK));
+for (let i = 0, n = 0; i < 6000 && n < 46; i++) { const x = 46 + rnd() * 200, y = 34 + rnd() * 326, r = 4.2 + rnd() * 2.8; if (x < cx(y) - 22 && free(x, y, r * 0.85) && (gap(x, y, [...EDO_ROAD, ...LANES]) < 22 || Math.hypot(x - 88, y - 122) < 44)) { take(x, y, r * 2.4, r * 2.4, 0); cherry(x, y, r); n++; } }
+const lamp = (p, t, side, d) => { const [x, y] = beside(p, t, side, d); if (boxes.every(b => apart(b, corners(x, y, 1, 1, 0))) && gap(x, y) > 2.6) put(circ(x, y, 3.4, "#ffd76a", 'opacity="0.4"'), circ(x, y, 1.2, "#ffb52e", 'stroke="#2b2116" stroke-width="1.5"')); };
+for (let t = 0.2; t < 1; t += 0.055) { lamp(MAIN, t, -1, 5); lamp(MOUNT, t - 0.12, 1, 5); } for (let t = 0.04; t < 1; t += 0.06) lamp(WATER, t, 1, 3.2);
+const street = (p, t, side) => { const [x, y] = beside(p, t, side, 8); if (boxes.every(b => apart(b, corners(x, y, 2.5, 2.5, 0))) && TOKYO.every(q => near(q, x, y) > 7) && ALLEYS.every(q => near(q, x, y) > 5)) put(circ(x + 0.7, y + 1, 2.4, "#1c1a22", 'opacity="0.3"'), circ(x, y, 2.4, rnd() < 0.4 ? "#d9a441" : "#5f9a62"), circ(x - 0.6, y - 0.7, 1, "#fff", 'opacity="0.25"')); };
+for (const p of [AVENUE, NORTH, STAR, SOUTH]) for (let t = 0.06; t < 0.97; t += p === SOUTH ? 0.034 : 0.085) for (const s of [-1, 1]) street(p, t, s);
 
-// === The modern part ===
-put(rect(352, 200, 15, 15, 0, "#55555c", "")); for (const [dx, dy, r] of [[0, -11, 0], [0, 11, 0], [-11, 0, 90], [11, 0, 90]]) for (let i = -4; i <= 4; i += 2) put(at(352 + dx, 200 + dy, r, `<rect x="${i * S - 3}" y="-12" width="6" height="24" fill="#f4f1ea"/>`)); for (const r of [45, -45]) put(at(352, 200, r, `<path d="M-36 0H36" stroke="#f4f1ea" stroke-width="18" stroke-dasharray="6 6"/>`));
-b("mb", tower, "#d9432f", 9, "#ffd23f"); b("me", tower, "#4b3f86", 11, "#ff4fa0"); b("hq3", tower, "#b98a3c", 7, "#35d0ff"); b("hq4", tower, "#3d7f7a", 8, "#9dff6b");
-b("kara1", tower, "#8d3f8f", 4, "#ff4fa0"); b("kara2", tower, "#4c4aa0", 4, "#35d0ff"); b("rent", tower, "#d97fa6", 4, "#ffffff"); b("burger", tower, "#c9573c", 2, "#ffd23f"); b("night", tower, "#6a4f8c", 2, "#c79bff"); b("garage", tower, "#7a8288", 2, "#f2a33a");
-put(rect(316, 146, 46, 30, 0, "#c9c6c6", 'stroke="#77757a" stroke-width="3"')); for (let i = 0; i < 9; i++) for (const y of [135, 157]) put(rect(297 + i * 4.8, y, 3.4, 4, 0, ["#e8432e", "#35a7d6", "#f2c14e", "#4fae5a"][i % 4], 'stroke="#2b2116" stroke-width="1.5"'));
-put(rect(420, 308, 62, 50, 0, "#67676e", 'stroke="#3d3d42" stroke-width="3"'), `<rect x="${X(397)}" y="${Y(291)}" width="${46 * S}" height="${34 * S}" rx="50" fill="#8fae6a" stroke="#f1ecd8" stroke-width="4"/>`, rect(420, 308, 1, 34, 0, "#67676e", 'stroke="#67676e" stroke-width="22"')); for (let i = 0; i < 6; i++) put(circ(400 + i * 8, 329, 0.9, "#f2832a", INK)); put(rect(404, 287, 3.4, 6.4, 90, "#39508c"));
-// The edge: bamboo and trees round the old part, a concrete wall round the new one
-for (let i = 0; i < 620; i++) { const t = rnd() * 3, d = rnd() * 22; const [x, y] = t < 1 ? [rnd() * (cx(0) - 22), d] : t < 2 ? [rnd() * 5, rnd() * HM] : [rnd() * (cx(380) - 20), HM - d * 0.9]; if (gap(x, y) > 11) put(tree(x, y, 4 + rnd() * 3, ["#4f8a45", "#5d9a4c", "#437a3e", "#6aa852"])); }
-put(poly([[cx(6) + 18, 6], [494, 6], [494, 36]], 4, "#6f6e74"), poly([[494, 54], [494, 252]], 4, "#6f6e74"), poly([[494, 272], [494, 384], [cx(384) + 18, 384]], 4, "#6f6e74"));
+// The gate, the way to the mountain, the bridge, the crossing
+for (const y of [251, 272]) put(circ(48, y, 2.4, "#b3332a", INK)); put(rect(48, 261.5, 4, 25, -8, "#b3332a"), rect(51.4, 261.2, 1.8, 21, -8, "#7d221c"));
+for (const x of [163, 185]) put(circ(x, 34, 2.2, "#b3332a", INK)); put(rect(174, 34, 28, 3.4, 4, "#b3332a"));
+put(rect(BRIDGE[0] + 1, BRIDGE[1] + 2.5, 50, 14, 0, "#1c1a22", 'opacity="0.3"'), rect(...BRIDGE, 50, 12, 0, "#c23a2e")); for (let i = -23; i <= 23; i += 3) put(rect(BRIDGE[0] + i, BRIDGE[1], 0.4, 9, 0, "#6f1d16", "")); for (const x of [-24, -8, 8, 24]) for (const y of [-6, 6]) put(circ(BRIDGE[0] + x, BRIDGE[1] + y, 1.3, "#f2c14e", INK));
+put(circ(346, 186, 9, "#55555c")); for (const [p, t] of [[AVENUE, 0.43], [AVENUE, 0.56], [NORTH, 0.065], [SOUTH, 0.033], [STAR, 0.085]]) { const [x, y, r] = beside(p, t, -1, 0); put(at(x, y, deg(r) + 90, [-4, -2, 0, 2, 4].map(i => `<rect x="${i * S - 3}" y="-9" width="6" height="18" fill="#f4f1ea"/>`).join(""))); }
+put(at(346, 186, 20, `<path d="M-22 0H22M0 -22V22" stroke="#f4f1ea" stroke-width="12" stroke-dasharray="5 5"/>`));
+// The edge
+for (let i = 0; i < 900; i++) { const t = rnd() * 3, d = rnd() * 24; const [x, y] = t < 1 ? [rnd() * (cx(6) - 24), d] : t < 2 ? [rnd() * 12, rnd() * HM] : [rnd() * (cx(378) - 22), HM - d]; if (gap(x, y) > 10 && near(CANAL, x, y) > 22 && boxes.every(b => apart(b, corners(x, y, 6, 6, 0))) && !(x < 34 && y > 168 && y < 324)) put(tree(x, y, 4 + rnd() * 3, ["#4f8a45", "#5d9a4c", "#437a3e", "#6aa852"])); }
+put(...WALLS.map(p => wide(p, 4, "#6f6e74")));
 const CLASS = { witch: "#c0392f", wizard: "#2f8f3e", knight: "#2f66c4" };
 const spot = (x, y, who, letter) => put(`<g transform="translate(${X(x)} ${Y(y)})"><rect x="-17" y="-17" width="34" height="34" rx="8" transform="rotate(45)" fill="${CLASS[who]}" stroke="#fff" stroke-width="3"/><text y="7" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">${letter}</text></g>`);
-spot(121, 163, "knight", "K"); spot(147, 240, "witch", "W"); spot(340, 170, "wizard", "W");
+spot(70, 112, "knight", "K"); spot(oil[0] - 9, oil[1] - 8, "witch", "W"); spot(rent[0] + 16, rent[1] - 8, "wizard", "W");
 frame();
 
-put(`<g opacity="0.95"><text x="${X(112)}" y="${Y(88)}" font-size="48" font-weight="800" text-anchor="middle" ${HALO}>Old Edo</text><text x="${X(408)}" y="${Y(27)}" font-size="44" font-weight="800" text-anchor="middle" ${HALO}>The New City</text></g>`);
-const L = (k, t, sub = "", size = 20, dy = 0) => label(PLACES[k][0], PLACES[k][1] + 1.5 + dy, t, sub, size);
-L("inn", "Inn", "the old man"); L("dojo", "Dojo", "katana", 21, 4); L("oil", "Oil shop", "", 18, 4); L("park", "Parking", "", 18, 5); label(203, 235.5, "Sake bars", "", 21); L("fish", "Fisherman", "sushi", 18);
-label(250, 190, "The bridge", "", 22); label(cx(90), 92, "Canal", "", 22); label(46, 215, "gate", "", 17);
-L("mb", "MagicBurger", "head office", 21); L("me", "MysticalEast", "head office", 21); L("hq3", "Head office", "yours to pick", 18); L("hq4", "Head office", "yours to pick", 18);
-L("kara1", "Karaoke", "", 20); L("kara2", "Karaoke", "", 20); L("rent", "Rent-a-", "Girlfriend", 18, -2); L("vend", "Vending machines", "", 18); L("burger", "MagicBurger", "", 18); L("night", "Night shop", "", 18); L("garage", "Garage", "", 18); L("course", "Driving school", "", 21);
-label(352, 214, "Big Crossing", "", 20);
-way(5, 245, "&#8592; to the City", "start"); way(170, 22, "&#8593; to Mount Juji", "start"); way(492, 46, "to the Automan Outpost &#8594;", "end"); way(492, 264, "to the Secret Tunnels &#8594;", "end");
+put(`<text x="${X(112)}" y="${Y(70)}" font-size="48" font-weight="800" text-anchor="middle" ${HALO}>Old Edo</text><text x="${X(410)}" y="${Y(30)}" font-size="44" font-weight="800" text-anchor="middle" ${HALO}>The New City</text>`);
+for (const t of texts) label(...t);
+label(240, 150, "The bridge", "", 21); label(cx(90) + 2, 90, "Canal", "", 21); label(48, 246, "gate", "", 17); label(330, 203, "Big Crossing", "", 19);
+way(5, 281, "&#8592; to the City", "start"); way(183, 22, "&#8593; to Mount Juji", "start"); way(496, 46, "to the Automan Outpost &#8594;", "end"); way(496, 250, "to the Secret Tunnels &#8594;", "end");
 const diamond = c => `<rect x="15" y="-13" width="26" height="26" rx="6" transform="rotate(45 28 0)" fill="${CLASS[c]}" stroke="#fff" stroke-width="3"/>`;
 panel("Subadoo", [[dash("#4a4568", 28) + dash("#8e89ab", 22), "Stone road (you can drive)"], [dash("#6a6488", 18) + dash("#cbc6de", 13), "Lanes, on foot"], [dash("#e2dfdc", 32) + dash("#55555c", 22), "City street (you can drive)"], [dash("#7a4a40", 20) + dash("#c08a76", 15), "Shopping alleys, on foot"],
 	['<circle cx="28" r="17" fill="#b070e0"/><circle cx="24" cy="-5" r="8" fill="#e3b0f5"/>', "Purple cherry trees"], ['<circle cx="28" r="13" fill="#ffd76a" opacity="0.45"/><circle cx="28" r="6" fill="#ffb52e" stroke="#2b2116" stroke-width="1.5"/>', "Stone lanterns"], [diamond("knight"), "Knight: the katana"], [diamond("witch"), "Witch: the Curse of Oil"], [diamond("wizard"), "Wizard: Rent-a-Girlfriend"], ['<circle cx="28" r="17" fill="#4f8a45"/>', "Bamboo: the edge"], [dash("#6f6e74", 14), "City wall: the edge"]],
