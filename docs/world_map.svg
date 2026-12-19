@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="2190" viewBox="0 0 1500 2190" font-family="Segoe UI, Arial, sans-serif" fill="#2e2318"><rect width="1500" height="2190" fill="#f2e8d0"/><path d="M0 0 H230 C255 237.5 205 512.5 230 737.5 S220 1012.5 232.5 1187.5 S255 1437.5 230 1612.5 S130 1787.5 125 1937.5 S137.5 2112.5 120 2192.5 H0 Z" fill="#a9cbd6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="2190" viewBox="0 0 1660 2190" font-family="Segoe UI, Arial, sans-serif" fill="#2e2318"><rect width="1660" height="2190" fill="#f2e8d0"/><path d="M0 0 H230 C255 237.5 205 512.5 230 737.5 S220 1012.5 232.5 1187.5 S255 1437.5 230 1612.5 S130 1787.5 125 1937.5 S137.5 2112.5 120 2192.5 H0 Z" fill="#a9cbd6"/>
 <text x="100" y="837.5" font-size="30" text-anchor="middle" fill="#33606f" font-style="italic">Ocean</text>
-<path d="M1500 242.5 C1440 247.5 1410 372.5 1355 425 S1295 512.5 1300 592.5 S1425 680 1500 730 Z" fill="#ecc983" stroke="#b8925a" stroke-width="2.5"/>
-<text x="1420" y="512.5" font-size="26" text-anchor="middle" fill="#7a5a26" font-style="italic">Desert</text>
+<path d="M1660 242.5 C1440 247.5 1410 372.5 1355 425 S1295 512.5 1300 642.5 S1425 762.5 1660 812.5 Z" fill="#ecc983" stroke="#b8925a" stroke-width="2.5"/>
+<text x="1465" y="742.5" font-size="26" text-anchor="middle" fill="#7a5a26" font-style="italic">Desert</text>
 <rect x="197.5" y="1082.5" width="80" height="85" rx="14" fill="#efdca0" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
 <text x="237.5" y="1130.5" font-size="20" text-anchor="middle" font-weight="600">Beach</text>
 <rect x="167.5" y="907.5" width="107.5" height="75" rx="14" fill="#8fc9c6" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
@@ -29,12 +29,11 @@
 <rect x="1060" y="402.5" width="105" height="75" rx="14" fill="#d9c3c0" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
 <text x="1112.5" y="434" font-size="20" text-anchor="middle" font-weight="600">Subaru</text>
 <text x="1112.5" y="457" font-size="20" text-anchor="middle" font-weight="600">Mountain</text>
-<rect x="1235" y="462.5" width="95" height="90" rx="14" fill="#d99f5c" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
-<text x="1282.5" y="501.5" font-size="20" text-anchor="middle" font-weight="600">Automan</text>
-<text x="1282.5" y="524.5" font-size="20" text-anchor="middle" font-weight="600">Outpost</text>
-<rect x="1235" y="555" width="95" height="72.5" rx="14" fill="#a98f72" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
-<text x="1282.5" y="585.3" font-size="20" text-anchor="middle" font-weight="600">Secret</text>
-<text x="1282.5" y="608.3" font-size="20" text-anchor="middle" font-weight="600">Tunnels</text>
+<rect x="1225" y="405" width="400" height="275" rx="14" fill="#d99f5c" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="1425" y="522.5" font-size="20" text-anchor="middle" font-weight="600">Automan Desert</text>
+<text x="1425" y="543.5" font-size="15" text-anchor="middle" fill="#5c4d3c">battlefield and car fights,</text>
+<text x="1425" y="560.75" font-size="15" text-anchor="middle" fill="#5c4d3c">with the Automan Outpost</text>
+<text x="1425" y="578" font-size="15" text-anchor="middle" fill="#5c4d3c">and the Secret Tunnels</text>
 <polygon points="937.4,580.8 1018.4,585.3 998.6,707.7 920.3,702.3 879.8,689.7 896,626.7" fill="#dfd596" stroke-linejoin="round" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
 <text x="950" y="650.5" font-size="20" text-anchor="middle" font-weight="600">South Farms</text>
 <rect x="1057.5" y="815" width="150" height="175" rx="14" fill="#b394d6" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>

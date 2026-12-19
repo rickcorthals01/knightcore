@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path");
 const w = JSON.parse(fs.readFileSync(path.join(__dirname, "world_shapes.json")));
 const big_ = 'font-weight="700"';
-const X0 = -2000, Z0 = -7050, S = 0.25, W = 1500, H = 2190;
+const X0 = -2000, Z0 = -7050, S = 0.25, W = 1660, H = 2190;
 const X = x => +((x - X0) * S).toFixed(1), Y = z => +((z - Z0) * S).toFixed(1);
 const pts = a => a.map(p => X(p[0]) + "," + Y(p[1])).join(" ");
 const o = [];
@@ -32,8 +32,8 @@ const end = n => w.city_roads[n].at(-1);
 // The ocean, the desert and the planned zones.
 o.push(`<path d="M0 0 H${X(-1080)} C${X(-980)} ${Y(-6100)} ${X(-1180)} ${Y(-5000)} ${X(-1080)} ${Y(-4100)} S${X(-1120)} ${Y(-3000)} ${X(-1070)} ${Y(-2300)} S${X(-980)} ${Y(-1300)} ${X(-1080)} ${Y(-600)} S${X(-1480)} ${Y(100)} ${X(-1500)} ${Y(700)} S${X(-1450)} ${Y(1400)} ${X(-1520)} ${Y(1720)} H0 Z" fill="#a9cbd6"/>`);
 text(-1600, -3700, "Ocean", 30, 'fill="#33606f" font-style="italic"');
-o.push(`<path d="M${W} ${Y(-6080)} C${X(3760)} ${Y(-6060)} ${X(3640)} ${Y(-5560)} ${X(3420)} ${Y(-5350)} S${X(3180)} ${Y(-5000)} ${X(3200)} ${Y(-4680)} S${X(3700)} ${Y(-4330)} ${W} ${Y(-4130)} Z" fill="#ecc983" stroke="#b8925a" stroke-width="2.5"/>`);
-text(3680, -5000, "Desert", 26, 'fill="#7a5a26" font-style="italic"');
+o.push(`<path d="M${W} ${Y(-6080)} C${X(3760)} ${Y(-6060)} ${X(3640)} ${Y(-5560)} ${X(3420)} ${Y(-5350)} S${X(3180)} ${Y(-5000)} ${X(3200)} ${Y(-4480)} S${X(3700)} ${Y(-4000)} ${W} ${Y(-3800)} Z" fill="#ecc983" stroke="#b8925a" stroke-width="2.5"/>`);
+text(3860, -4080, "Desert", 26, 'fill="#7a5a26" font-style="italic"');
 zone(-1210, -2720, 320, 340, "Beach", "#efdca0");
 zone(-1330, -3420, 430, 300, "Mermaid|Waterfalls", "#8fc9c6");
 zone(-880, -4880, 460, 460, "Knights HQ", "#c3c8d8");
@@ -49,8 +49,7 @@ shape([t0, [860, -5900], [900, -6130], [1010, -6180], [1240, -6150], [1340, -602
 shape(peak, [1170, -6560], "Mountain Peak", "#d5d6da", "Thunder Monks' monastery|= Thunder Mountain");
 zone(2200, -4950, 500, 390, "Subadoo", "#e3b7b1");
 zone(2240, -5440, 420, 300, "Subaru|Mountain", "#d9c3c0");
-zone(2940, -5200, 380, 360, "Automan|Outpost", "#d99f5c");
-zone(2940, -4830, 380, 290, "Secret|Tunnels", "#a98f72");
+zone(2900, -5430, 1600, 1100, "Automan Desert", "#d99f5c", "battlefield and car fights,|with the Automan Outpost|and the Secret Tunnels");
 shape(U([[939, 624], [1029, 629], [1007, 765], [920, 759], [875, 745], [893, 675]]), [1800, -4470], "South Farms", "#dfd596");
 zone(2230, -3790, 600, 700, "Wizard Town", "#b394d6", "a city of magic,|with the Wizard|Academy inside");
 zone(1170, -2550, 350, 320, "Tower|of Bazel", "#b9a6c9");

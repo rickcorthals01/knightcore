@@ -951,7 +951,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 - **The Tower of Bazel** moves off Mountain Start to its own place past the Mana Well. It has to be **huge**, so you see it from the main road and wonder how to get there. We try this and see. Until then the old one stays.
 - **Mermaid Waterfalls** are on the coast, up the beach from the Beach.
 - **Mountain Town** sits between the City Outskirts and the Mountain Peak.
-- **Past Subadoo:** Subaru Mountain, and the desert with the **Automan Outpost**. Go in by the road, or sneak in through the **Secret Tunnels**.
+- **Past Subadoo:** Subaru Mountain, and the huge **Automan Desert** (§48.5) with the **Automan Outpost**. Go in by the road, or sneak in through the **Secret Tunnels**.
 - **King's Keep, Goblin Forest, Orc Camps and Mud Swamps** stay where they were. (Built a little closer to Smalltowne, so you don't walk an empty road: §33.)
 - **The Gnome Wizard** lives on the east side of the Black Forest road. A path runs from there to the **Gnomes**, in the middle of the wild forest. From the Gnomes, one path goes north to the Tower of Bazel and one south-east to the elves.
 - **Lake Sally, the Grand Lake** (your fourth map, 2026-12-16): a big lake (about 1,150 by 830 m) against the west side of Wizard Town, between Mountain Drive, South Farms and the Mana Well. The old wizard town stands under the water (side quest "Sally"); people who want to find it wait on the planks by the shore. It replaces the "steep drop" there.
@@ -1982,3 +1982,41 @@ The map: [mount_juji_map.png](mount_juji_map.png). Redraw it with `node tools/dr
 - **No enemies** on the mountain for now; it's a quiet, beautiful place.
 
 **[Open]** What the old monk teaches and to which class; the two quests that only have a title; the monk's name and lines; whether you want enemies here.
+
+### 48.5 The Automan Desert: the battlefield, the Outpost and the Secret Tunnels [Maps drawn 2026-12-19; wait for your changes. Nothing built]
+Two maps: the whole desert, [desert_map.png](desert_map.png) (1600 by 1100 m; `node tools/draw_desert_map.js`), and a close-up of the outpost with the tunnels under it, [automan_outpost_map.png](automan_outpost_map.png) (`node tools/draw_outpost_map.js`).
+
+**From you (2026-12-19):**
+- **The Automans are a mix of Ottomans and modern German Turks in tech tracksuits.**
+- **The zone must be huge,** because it's needed for the battlefield and for **car combat**.
+- From your story (§24): sneak into their camp and steal the battle plans (mission 1), sabotage (2), march east and meet them (5), an ambush and a new camp (6-7), and "the hill just across the broken Templar HQ" for the last attack (9).
+
+**Who they are (Claude's picks; overrule anything):**
+- **Look:** tech tracksuits in black, grey and dark red, a small bag across the chest, bright white sneakers and a fresh fade; with a tall Ottoman hat or a turban on top, a wide sash and a curved sword. The leader wears a fur-trimmed kaftan over his tracksuit.
+- **Auto:** they love their cars: black, low, shiny, loud. That's the "Auto" in Automan.
+- **Feel:** proud, stylish, hospitable and very good at fighting. The joke is the mix of old empire and street style, not where they come from or what they believe. No religion and no real flags in it.
+- **The tracksuit brand is our own,** like all brands.
+
+**The desert, for wars and car fights:**
+- **Crossing it** takes just over a minute at the starter car's top speed (24 m/s), with nothing in the way.
+- **The Flat:** 600 by 330 m of hard, open ground in the middle, with only a few wrecks as cover. Both armies meet here.
+- **The sand tracks:** one big loop round everything, with shortcuts across, so a chase never ends in a corner.
+- **The Dry River:** a deep, winding way through the south: for chases, and to get near the outpost without being seen.
+- **The Big Dunes** and ramps: jumps.
+- **Rock towers** to drive round and hide behind.
+- **Fuel** in seven places: fill up, or blow it up next to somebody.
+- **Six Automan posts** with a flag: take them one by one to weaken the outpost.
+- **Our camp** in the west, where your army gathers. **The broken Templar HQ** and **the Hill** in the north, from your story.
+
+**The Outpost:**
+- **Drift Square** in the middle, with black cars round it; the **Great Tent** with the leader and the battle plans; the sleeping tents; a **workshop**, a **barber**, a **grill** and a **tea lounge**.
+- **Music cannons** on the wall: cannons with loudspeakers. The bass pushes you and your car back.
+- **To break in mission 2:** the fuel, the workshop and the music cannons.
+
+**The Secret Tunnels:** the way in is an old well by the Dry River. They come up in two places: behind the mirror in the barber's, and under a car in the workshop. On the way: a store room, a pool, the den of four sleepy guards, and a treasure behind rubble you have to blow up.
+
+**For car combat, to design later:** what you fight with from a car, how cars break, and how the Automans drive. The Knight's lance on the car already exists.
+
+**To watch when building:** a battle with many people and cars at once is heavy. Test it early with simple figures, before making the desert pretty.
+
+**[Open]** The leader's name; how many people fight in a battle; whether there's a desert boss; names for the six posts.
