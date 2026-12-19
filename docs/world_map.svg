@@ -37,11 +37,11 @@
 <polygon points="852.5,560 892.5,562.5 957.5,562.5 1012.5,560 1042.5,577.5 1047,630 1067.5,637.5 1152.5,640 1156.3,695 1152.5,752.5 1107.5,752.5 1082.5,733.8 1037.5,742 992.5,747.5 917.5,735 877.5,737.5 845,715 830,680 815.5,665 822.5,655" fill="#dfd596" stroke-linejoin="round" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
 <text x="987.5" y="654.5" font-size="20" text-anchor="middle" font-weight="600">South Farms</text>
 <text x="987.5" y="675.5" font-size="15" text-anchor="middle" fill="#5c4d3c">tainted by mana and witches</text>
-<rect x="1057.5" y="815" width="150" height="175" rx="14" fill="#b394d6" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
-<text x="1132.5" y="882.5" font-size="20" text-anchor="middle" font-weight="600">Wizard Town</text>
-<text x="1132.5" y="903.5" font-size="15" text-anchor="middle" fill="#5c4d3c">a city of magic,</text>
-<text x="1132.5" y="920.75" font-size="15" text-anchor="middle" fill="#5c4d3c">with the Wizard</text>
-<text x="1132.5" y="938" font-size="15" text-anchor="middle" fill="#5c4d3c">Academy inside</text>
+<rect x="1037.5" y="812.5" width="312.5" height="225" rx="14" fill="#b394d6" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="1193.8" y="905" font-size="20" text-anchor="middle" font-weight="600">Wizard Town</text>
+<text x="1193.8" y="926" font-size="15" text-anchor="middle" fill="#5c4d3c">a city of magic on a mountainside,</text>
+<text x="1193.8" y="943.25" font-size="15" text-anchor="middle" fill="#5c4d3c">where it is always midnight,</text>
+<text x="1193.8" y="960.5" font-size="15" text-anchor="middle" fill="#5c4d3c">with the Wizard Academy inside</text>
 <rect x="792.5" y="1125" width="87.5" height="80" rx="14" fill="#b9a6c9" fill-opacity=".6" stroke="#6b5a45" stroke-width="2.5" stroke-dasharray="9 7"/>
 <text x="836.3" y="1159" font-size="20" text-anchor="middle" font-weight="600">Tower</text>
 <text x="836.3" y="1182" font-size="20" text-anchor="middle" font-weight="600">of Bazel</text>
@@ -129,12 +129,12 @@
 <path d="M1175 577.5 C1180 578.8 1195 583.3 1205 585 C1215 586.7 1230 587.1 1235 587.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M837.8 582.3 C848.9 587.3 893.1 607.3 904.1 612.3" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M807 650.9 C819.9 655.1 871.4 672 884.3 676.2" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
-<path d="M1135 740 C1136.5 745.4 1140.8 760 1143.8 772.5 C1146.7 785 1151 807.9 1152.5 815" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
+<path d="M1135 740 C1137.1 745.4 1146.1 760.4 1147.5 772.5 C1148.9 784.6 1144.2 805.8 1143.5 812.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M538.5 913.2 C540.6 914.4 547.2 918 551.5 920.5 C555.8 923.1 559.9 926 564.2 928.5 C568.6 930.9 572.9 933.5 577.5 935.2 C582.2 937 587.1 938.2 592 938.9 C596.9 939.6 602 939.1 607 939.3 C612 939.5 617.1 939.2 622 940 C626.8 940.9 631.6 942.5 636.1 944.5 C640.7 946.6 644.9 949.4 649 952.1 C653.2 954.9 657.1 958 661.3 960.8 C665.4 963.6 669.6 966.3 673.9 968.9 C678.1 971.5 682.4 974.1 686.8 976.4 C691.2 978.7 693.1 981.7 700.3 982.9 C707.5 984.2 721.1 984.7 730 984 C738.9 983.3 747.3 980.1 753.5 979 C759.8 977.9 762.4 977.8 767.5 977.5 C772.6 977.2 777.8 978 784 977 C790.3 976 799.9 972.8 805 971.5 C810.1 970.2 812.9 969.4 814.5 969" fill="none" stroke="#7a3b1d" stroke-width="6" stroke-linecap="round" />
-<path d="M815.5 969 C822.5 973 838.3 988.4 857.3 993 C876.3 997.6 909 999.9 929.3 996.6 C949.5 993.3 957.4 984.3 978.8 973.2 C1000.2 962.1 1044.4 937.2 1057.5 930" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
+<path d="M815.5 969 C822.5 973 838.3 988.4 857.3 993 C876.3 997.6 909 999.9 929.3 996.6 C949.5 993.3 960.4 979.7 978.8 973.2 C997.3 966.7 1029.8 960.1 1040 957.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M767.5 977.5 C767.5 982.4 767.3 1000.8 767.5 1007 C767.8 1013.2 768.8 1013.3 769 1014.5" fill="none" stroke="#7a3b1d" stroke-width="6" stroke-linecap="round" />
 <path d="M769.3 1015.5 C765.5 1028 746.9 1069 746.6 1090.2 C746.3 1111.4 759.9 1132.1 767.5 1142.5 C775.1 1152.9 788.3 1150.8 792.5 1152.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
-<path d="M1150 990 C1149.2 1004.6 1144.2 1047.8 1145 1077.5 C1145.8 1107.3 1153.3 1153.3 1155 1168.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
+<path d="M1143.5 1037.5 C1143.8 1044.2 1143.1 1055.7 1145 1077.5 C1146.9 1099.3 1153.3 1153.3 1155 1168.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M532.5 1742.5 C536.7 1737.9 548.8 1722.5 557.5 1715 C566.3 1707.5 580.4 1700.4 585 1697.5" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M622.5 1695 C626.3 1693.3 637.9 1683.8 645 1685 C652.1 1686.3 656.7 1699.2 665 1702.5 C673.3 1705.8 690 1704.6 695 1705" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
 <path d="M715 1690 C718.2 1686 731 1673.9 734 1666.2 C737 1658.5 735.6 1648.7 733.1 1643.7 C730.5 1638.8 716.8 1639.8 718.7 1636.5 C720.7 1633.2 733.3 1626.8 744.8 1623.9 C756.4 1621 780.5 1618.3 788 1619.4 C795.5 1620.5 790.7 1624.7 789.8 1630.2 C788.9 1635.8 781.1 1647 782.6 1652.7 C784.1 1658.4 786.4 1662.9 798.8 1664.4 C811.3 1665.9 835.5 1665.2 857.3 1661.7 C879 1658.3 916.1 1648.2 929.3 1643.7 C942.5 1639.2 938.8 1638 936.5 1634.7 C934.3 1631.4 924.8 1626.2 915.8 1623.9 C906.8 1621.7 889.5 1619.1 882.5 1621.2 C875.5 1623.3 878.5 1633.8 873.5 1636.5 C868.5 1639.2 859.7 1639.5 852.8 1637.4 C845.9 1635.3 833.6 1629.3 832.1 1623.9 C830.6 1618.5 836.6 1609.2 843.8 1605 C851 1600.8 853.5 1600.8 875.3 1598.7 C897 1596.6 947.3 1596.2 974.3 1592.4 C1001.3 1588.7 1024 1580.8 1037.3 1576.2 C1050.7 1571.5 1053.1 1566.4 1054.4 1564.5 C1055.7 1562.6 1046.6 1564.9 1045 1565" fill="none" stroke="#a8663c" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 12"/>
@@ -199,9 +199,9 @@
 <circle cx="847.8" cy="582.3" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="847.8" y="587.8" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">14</text>
 <circle cx="817" cy="650.9" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="817" y="656.4" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">15</text>
 <circle cx="547.2" cy="918" r="14" fill="#2f7d4f" stroke="#fffaf0" stroke-width="3"/><text x="547.2" y="923.5" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">16</text>
-<circle cx="1045" cy="930" r="14" fill="#8b2f3a" stroke="#fffaf0" stroke-width="3"/><text x="1045" y="935.5" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">17</text>
-<circle cx="1152.5" cy="802.5" r="14" fill="#8b2f3a" stroke="#fffaf0" stroke-width="3"/><text x="1152.5" y="808" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">18</text>
-<circle cx="1147.5" cy="1037.5" r="14" fill="#8b2f3a" stroke="#fffaf0" stroke-width="3"/><text x="1147.5" y="1043" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">19</text>
+<circle cx="1032.5" cy="953.8" r="14" fill="#8b2f3a" stroke="#fffaf0" stroke-width="3"/><text x="1032.5" y="959.3" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">17</text>
+<circle cx="1143.5" cy="805" r="14" fill="#8b2f3a" stroke="#fffaf0" stroke-width="3"/><text x="1143.5" y="810.5" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">18</text>
+<circle cx="1143.8" cy="1045" r="14" fill="#8b2f3a" stroke="#fffaf0" stroke-width="3"/><text x="1143.8" y="1050.5" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">19</text>
 <circle cx="443.8" cy="1317.5" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="443.8" y="1323" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">21</text>
 <circle cx="811.3" cy="1347.5" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="811.3" y="1353" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">22</text>
 <circle cx="867.5" cy="1420" r="14" fill="#c9772b" stroke="#fffaf0" stroke-width="3"/><text x="867.5" y="1425.5" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">23</text>
@@ -215,7 +215,7 @@
 <text x="935" y="114.75" font-size="15" text-anchor="middle" fill="#8a7a66" font-style="italic">sheer rock</text>
 <text x="1015" y="372.5" font-size="15" text-anchor="middle" fill="#8a7a66" font-style="italic">rice fields,</text>
 <text x="1015" y="389.75" font-size="15" text-anchor="middle" fill="#8a7a66" font-style="italic">hills</text>
-<text x="1307.5" y="912.5" font-size="15" text-anchor="middle" fill="#8a7a66" font-style="italic">steep hills</text>
+<text x="1400" y="925" font-size="15" text-anchor="middle" fill="#8a7a66" font-style="italic">steep hills</text>
 <text x="337.5" y="675" font-size="15" text-anchor="middle" fill="#8a7a66" font-style="italic">mountains</text>
 <text x="1307.5" y="1202.5" font-size="15" text-anchor="middle" fill="#8a7a66" font-style="italic">scorched rock</text>
 <text x="680" y="1372.5" font-size="15" text-anchor="middle" fill="#8a7a66" font-style="italic">wild forest, hills</text>

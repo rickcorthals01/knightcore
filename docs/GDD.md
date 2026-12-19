@@ -945,7 +945,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 **Good to know:** the City is turned about 70° in the real world, so its "west gate" really faces south.
 
 **Decided (2026-12-16):**
-- **Wizard Town** is a big magical city, all about wizards, with the Wizard Academy (their HQ) inside. About half the size of the City, so it feels full.
+- **Wizard Town** is a big magical city, all about wizards, with the Wizard Academy (their HQ) inside. Made much bigger on 2026-12-19 (1250 by 900 m), see §48.9.
 - **Two big loops:** Mountain Drive, Mana Well, Wizard Town, South Farms, City; and Smalltowne, magic race track, the elves, Dragonfields, Wizard Town.
 - **Gates keep the Dragonfields and Wizard Town shut** so players don't get there too early (17 to 20).
 - **The Tower of Bazel** moves off Mountain Start to its own place past the Mana Well. It has to be **huge**, so you see it from the main road and wonder how to get there. We try this and see. Until then the old one stays.
@@ -2095,3 +2095,50 @@ The map: [south_farms_map.png](south_farms_map.png), 1370 by 800 m. Redraw it wi
 **Class ideas (Claude's picks):** a Wizard may drink from a puddle (full mana, strange side effects); a Witch may take over a circle instead of breaking it.
 
 **[Open]** The quests' text and the farmers' names (your words, or I draft them for you to approve); what the boss looks like; whether some enemies stay after the peace, so you can still fight here; what the reward at the end is.
+
+### 48.9 Wizard Town [Maps drawn 2026-12-19; waits for your changes. Nothing built]
+
+Maps: `docs/wizard_town_map.png` (from above, 1250 by 900 m) and `docs/wizard_town_side.png` (the heights). About twice as wide as first planned; new place on the world map.
+
+**What you decided**
+- A **huge** zone, and something special.
+- **Special relief:** not flat.
+- **Always midnight:** enchanted, because it makes the mana stronger.
+- The look of your six pictures: a road of starlight under a castle with a giant planet behind it; red-roofed houses by the water; purple stone streets; a tavern under a blue tree; a hill path with round green roofs; green windows and a cold green sky.
+- The maps of another game's wizard city are **inspiration only, never copied**. Taken from it: streets with a theme of their own, around a safe centre. Not taken: its layout, names, schools or street themes.
+- **The town isn't a floating island.** It stands on solid ground: a mountainside that climbs from Lake Sally.
+
+**The heights (Claude's picks; overrule anything)**
+| Height | Place |
+|---|---|
+| under water | The drowned town, in Lake Sally |
+| +5 m | The Lake Quarter: red roofs, piers, the Wizard Inn (the old wizard who tells Sally's story) |
+| +15 m | Midnight Square and the Lantern Streets: purple roofs, shops, Lantern Tavern, the Blue Tree |
+| +15 to +35 m | The Hill Gardens: round houses with green roofs |
+| -40 m | The Gorge: a river of glowing mana, straight through the town |
+| +60 m | The far side of the gorge |
+| +95 m | The Wizard Academy on its rock, with the cellar for the demon item (Witch, the war) |
+| +120, +145 m | The Moon Garden and the Star Tower: two small pieces of rock above the gorge, the only things that float |
+
+- **The Star Road:** a road of light from the square, over the gorge, round and up to the Academy. Cars go faster on it.
+- **The Upfall:** in the gorge the mana falls **up**. Jump in and it carries you to the Moon Garden. From there, stepping stones lead to the Star Tower and down to the Academy's side.
+- A canal drops from step to step through the town into the lake.
+
+**Always midnight (Claude's picks)**
+- The sky turns to midnight as you go in, and back as you go out. The clock on the square stands still.
+- The **real time keeps running** outside: the game's clock, quests and sleep don't change. So nothing that needs midnight elsewhere can be skipped by coming here.
+- **Mana comes back twice as fast** here, for you and for everything magical you fight.
+
+**Streets where magic went wrong (Claude's picks).** The centre is safe. Four streets aren't: each has a gate, its own colour and enemies, and a boss tower at the end.
+| Street | What happened | Level |
+|---|---|---|
+| Grabby Row | The furniture came alive and grabs you | Easy |
+| Page Lane | The books flew off and bite | Medium |
+| Fizzle Street | A potion never stopped bubbling: slimes | Medium |
+| Mirror Row | Your own reflection fights you | Hard |
+
+- **The Wild Side** (south-east): spells that got away, and one that grew. 141 enemies in all, without the four bosses.
+- Beat a street's boss and the wizards move back in. (Same idea as the South Farms.)
+- **Other places:** potions, books, robes, magic weapons, pets, a MagicBurger, mana fuel, a practice ground, and glowing mushrooms to pick for potions.
+- **Roads:** South Farms in the north, the Mana Well in the west, the Dragonfields in the south. The gates (17, 18, 19) stay as decided.
+- **[Open]** The four bosses, quests for each street, what's in the Moon Garden and the Star Tower, and how you get down to the drowned town.
