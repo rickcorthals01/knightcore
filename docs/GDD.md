@@ -978,7 +978,7 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 10 | City - Knights HQ | No gate yet | Gate built by the sparring field (§38), shut for now |
 | 11 | City Keep road - King's Keep | Barrier | Up the hill |
 | 12 | City East road - Outskirts, Mountain Town, Mountain Peak | Barrier | One road north, zones against each other |
-| 13 | City Avenue - East Farms, then Subadoo | Barrier | Winding road |
+| 13 | City Avenue - East Farms, then Subadoo | Barrier | Winding road. Subadoo's map: §48.3 |
 | 14, 15 | City South and South-West roads - South Farms | Barriers | A loop through the farms |
 | 16 | Mountain Drive - Mana Well, then the Tower of Bazel | Open to the Mana Well (2026-12-17); shut beyond it | The Tower road opens when the Tower is built |
 | 17 | Mana Well - Wizard Town | Not built | **Gate** |
@@ -1721,6 +1721,7 @@ Research: `reports/Clothes and gear for characters.md`. Today clothes are only c
 - **"Shop HQ offices in Subadoo"** (2026-12-19). Read as: the shop brands you know from the road and the City (MagicBurger, MysticalEast and so on) have their head offices here. To confirm: it could also mean a shop, an HQ and offices.
 - Still to decide: which brands, whether you can go inside, and what you do there.
 - Before it's built: reference pictures from you, like every new place.
+- **The map:** §48.3.
 
 ## 46. Inventory and bags (your request, 2026-12-19) [Built 2026-12-19]
 Your words: "bottom looks great as a placeholder! the only thing missing is the 4 quickbind slots", "if you have a lot of buffs the quest items might be too much?", "make it so we have infinite bag space, you just need to click a left and right arrow", "don't change the lay out, it's perfect like this". The drawing you approved: [bag_idea.png](bag_idea.png). In the game: [bag_ingame.png](bag_ingame.png).
@@ -1914,3 +1915,43 @@ The map: [mermaid_waterfalls_map.png](mermaid_waterfalls_map.png), after [your m
 - **On foot only:** you leave the car at the Beach.
 
 **[Open]** Names and lines for the mermaids and the Harpooner, the friendly mermaid's quests, what the water spell does, and the Rivers of Blood story.
+
+### 48.3 Subadoo [Map drawn 2026-12-19; waits for your changes. Nothing built]
+The map: [subadoo_map.png](subadoo_map.png). Redraw it with `node tools/draw_subadoo_map.js`. About 500 by 390 m.
+
+**From you (2026-12-19):** a smaller city, like the main City, in **two parts**: first an **old, Edo-style Japanese city**, then you cross **a bridge over a canal** into a **more modern, Tokyo-looking place** with the modern buildings.
+
+**Claude's picks for the rest; overrule anything:**
+- **You come in from the west,** through a red gate, so you always see the old part first. There's one bridge, so everybody crosses there.
+- **Old Edo:** one road for cars, the rest narrow lanes on foot. Its look: see below.
+- **The New City:** wide streets in a grid, towers, shopping alleys on foot, and a big crossing where everyone walks at once. Its look: see below.
+
+| Old Edo | The New City |
+|---|---|
+| **Inn:** the old Subarese who tells you about the temple (The Temple of Mount Juji) | **Karaoke clubs** (two) |
+| **Sake bars** (three) along the canal | **Shop head offices** (four towers): MagicBurger, MysticalEast, two to pick |
+| **Dojo:** the katana (Knight) | **Rent-a-Girlfriend office** (Wizard) |
+| **Oil shop:** the Curse of Oil (Witch) | **Vending machine alley** (Broken Vending Machines) |
+| **The fisherman's house** with a jetty: making sushi (The Great Fisherman) | **Garage** (Goblin Auto Parts) and **driving school** (Subaru Driving Lesson) |
+| **Parking** by the gate | **Night shop** and a **MagicBurger** |
+
+**Ways out:** west to the City, north from Old Edo to Subaru Mountain, north-east to the Automan Outpost, east to the Secret Tunnels.
+
+**The look of Old Edo (your four pictures, 2026-12-19; kept in `reference/art/subadoo_old_*`, only on your computer):**
+- **Colours:** purple, pink and deep blue, with warm yellow light from the lanterns and windows.
+- **Big purple cherry trees,** taller than the houses, with petals falling and lying on the ground.
+- **Houses:** dark wood, dark blue tiled roofs with curled-up corners, paper windows that glow, and little open food counters with stools and carved wooden signs.
+- **Ground:** worn blue-grey stone paving with a kerb, and stone lanterns along the streets.
+- **The bridge:** a high red arch with round caps on the posts. Claude's pick: no steps, so you can drive over it.
+- **A temple on a cliff** with a wooden walkway. Claude's pick: that's the temple on Mount Juji, and you see it up there from the city.
+- **The Night sky** turns purple over Subadoo, with pink clouds and a huge moon.
+
+**The look of the New City (your three pictures, 2026-12-19; kept in `reference/art/subadoo_new_*`, only on your computer):**
+- **Main street:** tall buildings in strong colours (blue, yellow, red, purple), covered in big signs from top to bottom: upright name boards, billboards on the roofs with lamps, a giant poster on a blank wall. Street trees, wide crossings, lots of cars.
+- **Electronics shops:** open to the street, stacked with boxes and screens, price cards everywhere, game and claw machines by the door, and rows of round lamps above.
+- **Shopping alleys:** a brick street with low, colourful shops: pink awnings, flags, heart and paw neon, racks outside, and poles full of cables.
+- **All signs are our own:** made-up shops and brands, never the real ones in the pictures.
+
+**At Night** Old Edo glows softly with lanterns, and the New City lights up with neon.
+
+**[Open]** The two other head offices and what you do inside them; where the Temple Monks and the Great Teacher of Juji belong (the city or the mountain); whether Subaru Mountain is Mount Juji (the map says so); where you recruit soldiers (Automans) and where the bastion is (War with the Dark).
