@@ -1880,7 +1880,7 @@ The map: [beach_map.png](beach_map.png), after [your sketch](reference/beach_ske
 
 **[Open]** What the four stalls sell and what it does for you, what the outfit store has, and how far you can swim.
 
-### 48.2 The Mermaid Waterfalls [Map redrawn 2026-12-19 with your changes. Nothing built]
+### 48.2 The Mermaid Waterfalls [Map approved by you 2026-12-19; nothing built]
 The map: [mermaid_waterfalls_map.png](mermaid_waterfalls_map.png), after [your marked map](../Developer%20Text%20Folder/Mermaid%20Falls.jpg). Redraw it with `node tools/draw_mermaid_map.js`. About 240 by 380 m; the top is 42 m above the sea.
 
 **From you:**
@@ -1888,6 +1888,7 @@ The map: [mermaid_waterfalls_map.png](mermaid_waterfalls_map.png), after [your m
 - **The ground is sand and dunes, the borders are stone.** No forest.
 - **The Harpooner** hangs round his boat on floor 2. He's undead, a zombie sailor, and a **miniboss**: he throws harpoons, has a huge health pool, and a **boss health bar** pops up when you fight him. He's the gatekeeper of the zone.
 - **Magic water walls** stand across each floor, along the river. A wall only goes down when you clear that floor's obstacle.
+- **The map and its fights only reset when you leave the zone.** As long as you're in it, what you beat stays beaten and walls that are down stay down. Leave and come back, and the Harpooner, the crabs, the sailors and the water walls are back.
 - **At the very top lives a friendly mermaid.** You design quests for her later.
 - From before: date a mermaid; Knight: throwable harpoon; Wizard: water spells; Witch: Rivers of Blood, which unlocks blood magic.
 
@@ -1902,11 +1903,11 @@ The map: [mermaid_waterfalls_map.png](mermaid_waterfalls_map.png), after [your m
 | 5. The Singing Spring | +42 m | The friendly mermaid, and the best view of the coast | No wall |
 
 **Claude's picks; overrule anything:**
-- **The Harpooner's fight:** he throws from far away and you can block it with a shield or dodge. Up close he stabs. Below half health he throws a harpoon on a rope: if it hits, he pulls you to him. He drops **his harpoon**; a Knight can use it, the others can sell it. Once beaten he stays dead.
-- **The boss health bar:** his name and a wide bar at the top of the screen, from when he sees you until one of you is down or you run away. If you run, his health fills up again. The same bar can serve every boss, also the giant boar and the demon commanders.
+- **The Harpooner's fight:** he throws from far away and you can block it with a shield or dodge. Up close he stabs. Below half health he throws a harpoon on a rope: if it hits, he pulls you to him. He drops **his harpoon**; a Knight can use it, the others can sell it. He drops it once; after that he drops silver.
+- **The boss health bar:** his name and a wide bar at the top of the screen, from when he sees you until one of you is down or you run away. If you run but stay in the zone, he keeps the damage you did. The same bar can serve every boss, also the giant boar and the demon commanders.
 - **Persuading the mermaids** uses Charisma, in a talk with choices. If it goes wrong they attack. If they like you, you can date one.
-- **If you kill them** they're gone for good in that save and the lagoon turns red. For a Witch this is Rivers of Blood.
-- **The walls stay down** once they're down, so you never clear a floor twice. You can't swim, jump or fly past a wall.
+- **What you did with the mermaids is a story choice, so it doesn't reset.** Persuaded: they remember you and let you through next time. Killed: they're gone for good in that save, the lagoon turns red and that wall stays down. For a Witch this is Rivers of Blood.
+- **No way round:** you can't swim, jump or fly past a wall.
 - **The way down:** jump in the river at the top. It takes you over all four falls like a slide and drops you at the sea, without fall damage.
 - **The Wizard's water spell** is at the Spring, so the friendly mermaid can teach it.
 - **On foot only:** you leave the car at the Beach.
