@@ -56,6 +56,8 @@ zone(1030, -2830, 960, 880, "Tower of Bazel", "#b9a6c9", "1800 metres tall:|you 
 zone(2010, -2600, 1250, 950, "Dragonfields", "#a864a8", "a big open purple plain|where dragons eat mana,|with the Old One asleep in it");
 zone(230, -490, 410, 420, "Witches'|Camp", "#b7a0b8", "", [435, -385]); zone(640, -490, 430, 420, "First|Elf Town", "#9dbb8f", "", [855, -385]);
 zone(1090, -690, 1160, 560, "Magic race track", "#a9c8dc", "the main road to the elves", [2640, -300]);
+zone(3160, -6170, 430, 400, "Templar HQ", "#c9a8a0", "broken, for the|last attack"); zone(3230, -560, 970, 510, "Beetleham", "#ece2b8", "the paladins' village,|with their church by a river");
+road([[3440, -5770], [3500, -5640], [3560, -5480], [3570, -5340]], 1); road([[2576, -1206], [2800, -1190], [3020, -1130], [3200, -1010], [3330, -840], [3390, -680], [3400, -540]], 1);
 zone(1930, -1600, 680, 800, "Elves", "#a8d3ae", "a beautiful town|they will leave again:|they study dragons");
 zone(-230, -1930, 450, 300, "Gnome|Wizard", "#c8b3dc");
 zone(240, -1930, 1680, 1230, "Gnome Forest", "#6fa58c", "one huge untouched forest,|with scrambled mud paths|and villages that hide");
@@ -128,7 +130,7 @@ text(-372, 150, "Goblin", 20, big); text(-210, 310, "Forest", 20, big); text(-79
 mark(1, -95, -190, 1); mark(2, -155, -375, 1); mark(3, w.deep_gate[0] + 45, w.deep_gate[1], 1); mark(4, -765, -2555); mark(5, w.road.at(-1)[0] - 20, w.road.at(-1)[1] + 110, 1);
 mark(6, -100, 100, 1); mark(7, -540, 381, 1); mark(8, -280, 387, 1); mark(9, 220, -180); mark(10, end("HQRoad")[0] - 30, end("HQRoad")[1] - 60); mark(11, end("Keep")[0] - 40, end("Keep")[1] - 60);
 mark(12, ...end("East")); mark(13, ...end("Avenue")); mark(14, end("South")[0] + 40, end("South")[1]); mark(15, end("SouthWest")[0] + 40, end("SouthWest")[1]);
-mark(16, w.mana_road[2][0], w.mana_road[2][1], 1); mark(17, 2130, -3235, 2); mark(18, 2574, -3830, 2); mark(19, 2575, -2870, 2); mark(21, -225, -1780); mark(22, 1389, -1942); mark(23, 1925, -950); mark(28, 1200, -700); mark(29, 640, -262); mark(30, 1082, -280); mark(31, 2184, -745);
+mark(16, w.mana_road[2][0], w.mana_road[2][1], 1); mark(17, 2130, -3235, 2); mark(18, 2574, -3830, 2); mark(19, 2575, -2870, 2); mark(21, -225, -1780); mark(22, 1389, -1942); mark(23, 1925, -950); mark(28, 1200, -700); mark(29, 640, -262); mark(30, 1082, -280); mark(31, 2184, -745); mark(32, 3565, -5430); mark(33, 2626, -1204);
 mark(20, 2440, -1625, 2);
 // The ways to Lake Sally, and the path along its shore
 const LS = a => a.map(([x, y]) => [x + 1060, y - 4130]);

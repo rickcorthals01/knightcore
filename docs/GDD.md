@@ -996,6 +996,8 @@ The map: [world_map.png](world_map.png). What's built is drawn from the game's r
 | 29 | Witches' Camp - First Elf Town | Not built | Old road over a bridge (§48.15) |
 | 30 | First Elf Town - magic race track | Not built | The Light Gate (§48.15) |
 | 31 | Magic race track - the elves | Not built | The magic main road (§48.15) |
+| 32 | Automan Desert - Templar HQ | Not built | Road north out of the desert (your drawing, 2026-12-19) |
+| 33 | The elves - Beetleham | Not built | Long road south-east (your drawing, 2026-12-19) |
 | - | Black Forest - the Hunter, then the Gnomes | Open to the Hunters Lodge (2026-12-17); shut beyond it | A forest path to the Gnomes (your fifth map) |
 
 **When the gates open [Proposed, Claude's picks; overrule anything]:**
@@ -2014,7 +2016,7 @@ Two maps: the whole desert, [desert_map.png](desert_map.png) (1600 by 1100 m; `n
 - **Rock towers** to drive round and hide behind.
 - **Fuel** in seven places: fill up, or blow it up next to somebody.
 - **Six Automan posts** with a flag: take them one by one to weaken the outpost.
-- **Our camp** in the west, where your army gathers. **The broken Templar HQ** and **the Hill** in the north, from your story.
+- **Our camp** in the west, where your army gathers. **The broken Templar HQ** and **the Hill** in the north, from your story. *(2026-12-19: you gave the Templar HQ its own zone, north of the desert. Both move there when that zone is designed, and the desert map changes with it.)*
 
 **The Outpost:**
 - **Drift Square** in the middle, with black cars round it; the **Great Tent** with the leader and the battle plans; the sleeping tents; a **workshop**, a **barber**, a **grill** and a **tea lounge**.
@@ -2067,7 +2069,7 @@ Three maps, one road going up: [outskirts_map.png](outskirts_map.png) (500 by 58
 - **Rabbits** close by for the blot, **mountain goats** a little further.
 - **Claude's picks; overrule anything:** the summit behind the courtyard where the lightning strikes; an **ice cave** with the demon commander's item (the Witch's "War with the Dark"); and a **sled run** back down to the cottage, open once you've been with the monks, so you never have to do the jumps backwards.
 
-**[Open]** Names for the inn, the tavern and the people of Mountain Town; what the angel is; a name for the bandit boss. **Beetleham** (the paladins' village with the church in your "War with the Dark", near Subadoo and a river) isn't on the world map yet.
+**[Open]** Names for the inn, the tavern and the people of Mountain Town; what the angel is; a name for the bandit boss. **Beetleham** (the paladins' village with the church in your "War with the Dark") got its own zone south-east of the elves (your drawing, 2026-12-19).
 
 ### 48.8 The South Farms [Map approved by you 2026-12-19 ("great"); nothing built]
 The map: [south_farms_map.png](south_farms_map.png), 1370 by 800 m. Redraw it with `node tools/draw_south_farms_map.js`.
@@ -2388,3 +2390,20 @@ Maps: `docs/east_ruins_map.png` (both ruins, 840 by 420 m), `docs/race_track_map
 **Joins:** Smalltowne (9), Witches' Camp - First Elf Town (29), First Elf Town - race track (30), race track - the elves (31). The path from the Gnome Forest (28) comes out just behind the Light Gate.
 
 **[Open]** Whether witches still come back to the camp, what the Bone Giant drops, whether you can save or bury the elf town, names, quests and lines.
+
+### 48.16 Places in the story files that have no spot yet (checked 2026-12-19)
+
+You asked whether any zones were forgotten. Claude went through all the files in the Developer Text Folder. **No whole zones are missing** now that Beetleham and the Templar HQ are on the world map. Three smaller places are:
+
+| Place | Where it comes from | Claude's pick |
+|---|---|---|
+| **The elves' hospital** | Purp (the Party Orcs' quest): you get elvish medicine there, but only if you're sick | In the elves' town, by the Hall of the Seed |
+| **The horse witch's ranch** | Horse Thief (Witch side quest): the undead horse lives there | Beside the Coven |
+| **The Sodapoppers factory** | Purp: overrun by a new enemy, with a boss's office and a production line | At the edge of Subadoo's New City |
+
+**Good to know**
+- The elves leave one day, so the Purp quest must be possible before that, or the medicine must also be for sale somewhere else.
+- **The way to Beetleham fits your story:** you flee east and then go south (Subadoo, South Farms, Wizard Town, Dragonfields, the elves, Beetleham), and heal the same zones on the way back. Gates 18 to 20 must be open by then.
+- **The Templar HQ** was already small in the north of the desert map (§48.5). It is now its own zone, with the Hill across from it.
+
+**Zones still to design:** Knights HQ, King's Keep (waits for your photos), Templar HQ, Beetleham, and the mob zones.
